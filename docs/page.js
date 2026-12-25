@@ -123,6 +123,7 @@ $("copy").onclick=async()=>{
 
 function language(){
   document.documentElement.lang=ko?"ko":"en";
+  $("audit-link").href="audit.html?lang="+document.documentElement.lang;
   $("intent-link").href="intent.html?lang="+document.documentElement.lang;
   $("bench-link").href="bench.html?lang="+document.documentElement.lang;
   for(const [e,eng] of dict)e.textContent=ko?e.dataset.ko:eng;

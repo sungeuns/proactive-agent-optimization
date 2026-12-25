@@ -9,6 +9,9 @@
 | Subscription and delivery | Loopback publisher, restart and revocation tests, [seven virtual days](experiments/week.py), 18 common vectors, 21 hidden-answer checks, [OpenClaw Gateway with a stub model](research/openclaw.md) | A separately maintained implementation and an observable consumer device |
 | [Local agent experiments](research/agent-experiments.md) | Two Qwen sizes and an isolated OpenClaw Gateway, 136 distinct synthetic requests | A human-reviewed set of unprompted utterances, explicit cancellation UX and an opt-in device test |
 | [Merchant tests](research/merchant-changes.md) | 259,200 unique histories and a paired exploratory rerun on the final 43,200 | Validate fee disclosure, correction timing and display delay against merchant logs |
+| Store inspection | [Browser and CLI](research/audit.md), paired quote checks and [two-reader exercise](research/audit-bridge.md) | Repeat an audit with an operator's authorized records |
+| Browser handoff | [Ten merchant-tab closures](research/browser-watch.md), two visible local alerts | Observe the same controls on an independent notification device |
+| Second domain | [Seat-adjacency study](research/seats.md), 29 synthetic timelines | A real venue's declared topology and eligibility rules |
 | Prospectively assigned pilot | [Nine initial cases and up to 375 later assignments](pilot/plan.md), all gated | Record actual permission, opt-in, reachability and three screening outcomes per surface |
 | Distribution | Bilingual static lab, optional offline browser tests, read-only CI and issue templates | Confirm attribution, licenses, public destination and release date |
 
@@ -29,4 +32,4 @@
 
 ## Profile evolution
 
-Start with shopping and a second domain such as a seat opening. Do both need the same grant, occurrence, quote revision, expiry, evidence and stop semantics? Keep domain-specific price, availability and seating rules in separate profiles. Propose a change upstream when two independently maintained implementations can demonstrate a gap. Record competing proposals, version transitions, unsupported modes and reproducible failures in the open.
+The seat-opening prototype shares grant, expiry, version and stop semantics with shopping. It needs topology and group pricing in addition to a scalar total. Check the finding with a second venue and an external implementer. Keep domain-specific price, availability and seating rules in separate profiles. Propose a change upstream when two independently maintained implementations can demonstrate a gap. Record competing proposals, version transitions, unsupported modes and reproducible failures in the open.

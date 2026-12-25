@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Audit before and after product quotes against the same checkout records. Inspect missed deals, incorrect alerts and missing evidence in your browser.">
+  <title>Merchant quote audit · Proactive Agent Optimization</title>
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="audit.css">
+</head>
+<body id="top">
+<a class="skip" href="#input" data-ko="입력으로 이동">Skip to input</a>
+<header>
+  <a class="brand back" href="index.html">
+    <svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true">
+      <rect x="1" y="1" width="38" height="38" rx="11" fill="#244cf4"/>
+      <path d="M9 23V16a11 11 0 0 1 22 0v2M15 24v-8a5 5 0 1 1 10 0v5a5 5 0 0 1-5 5M15 30v3" fill="none" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="31" cy="25" r="3.2" fill="#ffd04b"/>
+    </svg>
+    <span>Proactive Agent Optimization</span>
+  </a>
+  <nav>
+    <a class="back" href="index.html" data-ko="← 실험실로">← Back to lab</a>
+    <a href="#input" data-ko="견적 입력">Quotes</a>
+    <a href="#format" data-ko="입력 형식">Input format</a>
+  </nav>
+  <button id="lang" lang="ko">한국어</button>
+</header>
+<main>
+  <section class="intro">
+    <div>
+      <div class="tag" data-ko="판매자 도구 / 견적 진단">Merchant tools / Quote audit</div>
+      <h1><span data-ko="견적을 고치면">Better quotes,</span><br><span data-ko="알림도 나아질까?">better alerts?</span></h1>
+    </div>
+    <div>
+      <p data-ko="같은 시각의 결제 기록과 수정 전후 견적을 비교해 보세요. 상품 옵션, 재고, 배송비가 달라지면 에이전트가 어떤 기회를 놓치거나 잘못 알릴지 모의실험합니다.">Compare two versions of your product feed with the same checkout records. See where a personal agent could miss a deal or quote the wrong delivered price.</p>
+      <a href="#format" data-ko="내 견적 데이터 준비하기 ↓">Prepare your own data ↓</a>
+    </div>
+  </section>
+  <noscript>Enable JavaScript to run this offline audit. 자바스크립트를 켜면 오프라인으로 진단할 수 있습니다.</noscript>
+  <section id="input" class="white" aria-labelledby="source">
+    <div class="toolbar">
+      <h2 id="source"></h2>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <button id="load" class="primary" data-ko="JSON 파일 열기">Open JSON file</button>
+      <button id="template" data-ko="예시 내려받기">Download example</button>
+      <button id="reset" data-ko="예시로 초기화">Reset to example</button>
+    </div>
+    <p id="privacy" class="note" data-ko="입력은 이 탭에서만 처리합니다. 인적 사항, 실제 고객의 가격 한도, 주소, 비밀 키를 제거하세요. UTF-8 JSON 최대 1 MiB, 1,000행까지 지원합니다.">Processing stays in this tab. Remove personal details, real customer limits, addresses and secrets. Use UTF-8 JSON up to 1 MiB and 1,000 rows.</p>
+    <details id="editor">
+      <summary data-ko="JSON 붙여넣기 또는 편집">Paste or edit JSON</summary>
+      <label for="raw" class="sr" data-ko="비교할 견적 목록">Paired quotes to audit</label>
+      <textarea id="raw" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" aria-describedby="privacy state"></textarea>
+      <div class="buttons">
+        <button id="run" class="primary" data-ko="다시 진단하기">Run audit</button>
+        <button id="clear" data-ko="입력 지우기">Clear input</button>
+      </div>
+    </details>
+    <p id="state" role="status" aria-atomic="true"></p>
+  </section>
+  <div id="report" hidden>
+    <section id="overview" aria-labelledby="comparison-title">
+      <div class="toolbar">
+        <h2 id="comparison-title" data-ko="알림 판정 비교">Alert decisions</h2>
+        <button id="export" disabled data-ko="진단 결과 내려받기">Download report</button>
+      </div>
+      <p id="scope"></p>
+      <div id="scores"></div>
+      <div id="attention"></div>
+      <p class="note" data-ko="각 행은 동의한 1회 가격 알림을 가정합니다. 알림 판정은 모의 결과이며 실제 기기 수신은 확인하지 않습니다. 결과 파일에는 집계, 행 번호, 판정과 원인 코드만 담습니다.">Each row models one authorized price watch. These decisions simulate alerts without observing device delivery. Exports contain counts, row numbers, decisions and issue codes only.</p>
+    </section>
+    <section class="block" aria-labelledby="action-title">
+      <h2 id="action-title" data-ko="어디를 고쳐야 할까요?">Where to make changes</h2>
+      <p id="action-note" data-ko="각 원인에 해당하는 행 수를 셉니다. 한 행에 여러 원인이 있을 수 있습니다. 원인을 선택하면 관련 행이 표시됩니다.">Counts show rows affected by each issue. A row may have several issues. Select an issue to inspect the matching rows.</p>
+      <div class="findings" id="findings"></div>
+    </section>
+    <section class="block" id="records" aria-labelledby="record-title">
+      <div class="toolbar">
+        <h2 id="record-title" data-ko="행별 진단">Row details</h2>
+        <label for="filter" data-ko="표시할 행">Show rows</label>
+        <select id="filter"></select>
+      </div>
+      <div class="white">
+        <table id="decisions" aria-labelledby="record-title">
+          <thead><tr>
+            <th scope="col" data-ko="행">Row</th>
+            <th scope="col" data-ko="알림 조건">Eligible</th>
+            <th scope="col" data-ko="수정 전">Before</th>
+            <th scope="col" data-ko="수정 후">After</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="pager">
+          <button id="prev" data-ko="← 이전">← Previous</button>
+          <span id="page" role="status"></span>
+          <button id="next" data-ko="다음 →">Next →</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <section id="format" class="block" aria-labelledby="method-title">
+    <div>
+      <div class="tag" data-ko="데이터 준비">Data preparation</div>
+      <h2 id="method-title" data-ko="행 하나에 기회 한 번">One opportunity per row</h2>
+      <p data-ko="예시 파일을 복사하고 같은 시점의 견적을 넣어 보세요. 추가 필드는 제거합니다. 시간은 UTC 기준 유닉스 초, 금액은 통화 최소 단위의 양의 정수입니다.">Start from the example file. Use snapshots for the same instant and remove extra fields. Times are Unix seconds. Amounts are positive integers in currency minor units.</p>
+      <a href="#input" data-ko="견적 입력으로 돌아가기 ↑">Return to input ↑</a>
+    </div>
+    <div>
+      <dl>
+        <dt>id · at · sku · currency · ceiling</dt>
+        <dd data-ko="행마다 고유한 가명 ID, 관측 시각, 정확한 옵션 코드, 대문자 3자리 통화, 배송비 포함 테스트 상한을 넣습니다. ID와 옵션 코드는 영문자, 숫자, 점, 밑줄, 하이픈으로 1~64자이며 점 한 개 또는 두 개만 쓸 수 없습니다.">Provide a unique opaque ID, observation time, exact variant, three-letter uppercase currency and a test ceiling including delivery. IDs and SKUs allow 1–64 ASCII letters, digits, periods, underscores or hyphens. A single or double period alone is invalid.</dd>
+        <dt>checkout · before · after</dt>
+        <dd data-ko="독립적으로 확인한 결제 기준값과 같은 조건의 수정 전후 견적을 순서대로 넣습니다. 확인하지 못한 견적은 null로 둡니다.">Use an independently verified checkout quote, the original feed quote and the proposed feed quote for the same conditions. Use null for a missing snapshot.</dd>
+        <dt>sku · currency · total · stock · version · valid_until</dt>
+        <dd data-ko="세 견적에 같은 필드를 사용합니다. 총액은 배송비와 필수 비용을 모두 더한 값으로, 불명확하면 null입니다. 재고는 true 또는 false, 버전은 양의 정수입니다. 만료 시각에 도달한 견적은 사용할 수 없습니다.">Use the same fields in each snapshot. Include shipping and mandatory fees in the total, or use null if unknown. Stock is true or false. Version is a positive integer. The quote expires at the exact second shown.</dd>
+      </dl>
+      <details>
+        <summary data-ko="알림 조건과 분모 이해하기">How to read the counts</summary>
+        <p data-ko="같은 옵션과 통화에서 재고가 있고 결제 총액이 상한 이하면 알림 대상입니다. 비교 불가 행은 따로 셉니다. 견적이 조건을 충족해도 실제 금액과 다르면 오알림이자 놓친 기회입니다. 두 수를 합치지 마세요. 견적 일치는 버전과 만료 시각을 포함해 모든 필드가 결제 기준과 같을 때만 셉니다.">An opportunity qualifies when the exact variant is in stock and its checkout total in the specified currency is at or below the ceiling. Unknown rows are separate. Quoting the wrong total on an eligible deal counts as both a missed opportunity and an invalid alert. These counts overlap. Exact quotes match every checkout field, including revision and expiry.</p>
+      </details>
+    </div>
+  </section>
+</main>
+<footer>
+  <span>Proactive Agent Optimization</span>
+  <a class="back" href="index.html" data-ko="실험실로 돌아가기">Back to lab</a>
+  <a href="#top" data-ko="맨 위로 ↑">Back to top ↑</a>
+</footer>
+<script src="audit-core.js"></script>
+<script src="audit-ui.js"></script>
+</body>
+</html>

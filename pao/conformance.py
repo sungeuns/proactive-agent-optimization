@@ -6,7 +6,7 @@ from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from .core import require
+from .core import LEASE, LIMIT, integer, iso, require
 from .demo import offer
 from .http import Lab, unique_fields
 
@@ -61,10 +61,28 @@ def without_answers(suite):
 
 
 def execute(fixture, case, *, revisions=False):
-    now = [
-        int(datetime.fromisoformat(fixture["clock"].replace("Z", "+00:00")).timestamp())
-    ]
+    stamp = fixture["clock"]
+    require(type(stamp) is str and stamp.endswith("Z"), "expected UTC clock")
+    now = [int(datetime.fromisoformat(stamp[:-1] + "+00:00").timestamp())]
+    require(now[0] >= 0 and iso(now[0]) == stamp, "expected whole UTC seconds")
     w = fixture["watch"]
+    require(
+        fixture["profile"] == "pao-offer-watch/0.2"
+        and w["merchant"] == "demo"
+        and w["sku"] == "Q"
+        and w["currency"] == "KRW"
+        and integer(w["ttl"])
+        and w["ttl"] <= LEASE
+        and integer(w["ceiling"]),
+        "invalid demo watch",
+    )
+    require(
+        type(case["approved"]) is bool
+        and case["kind"] in ("price", "restock")
+        and (case["kind"] != "price" or w["ceiling"] < 1_000_000)
+        and type(case["steps"]) is list,
+        "invalid case",
+    )
     with TemporaryDirectory() as tmp, Lab(tmp, clock=lambda: now[0], auto=False) as lab:
         lab.publish(offer(1, stock=case["kind"] != "restock", until=now[0] + 600))
         sid = None
@@ -77,14 +95,22 @@ def execute(fixture, case, *, revisions=False):
                 kind=case["kind"],
             )
         for version, step in enumerate(case["steps"], 2):
+            require(type(step) is list and step, "invalid step")
             op = step[0]
+            if op in ("revoke", "flush"):
+                require(len(step) == 1, "unexpected step argument")
+            else:
+                require(len(step) == 2 and integer(step[1], 0), "invalid step argument")
             if op == "advance":
+                require(step[1] <= LIMIT - now[0] - 600, "invalid clock advance")
                 now[0] += step[1]
             elif op == "revoke":
-                lab.revoke(sid)
+                if sid is not None:
+                    lab.revoke(sid)
             elif op == "flush":
                 lab.flush()
             else:
+                require(step[1] > 0, "invalid offer total")
                 require(
                     op
                     in (
@@ -124,14 +150,14 @@ def check(fixture, observed, *, revisions=False):
     if revisions:
         require(
             all(
-                type(row) is list and all(type(v) is int and v >= 2 for v in row)
+                type(row) is list and all(integer(v, 2) for v in row)
                 for row in observed.values()
             ),
             "outcomes must be arrays of offer revisions",
         )
     else:
         require(
-            all(type(n) is int and n >= 0 for n in observed.values()),
+            all(integer(n, 0) for n in observed.values()),
             "outcomes must be non-negative integer receipt counts",
         )
     return sorted(name for name in expected if expected[name] != observed[name])

@@ -16,7 +16,8 @@ function decisions(watch, now, {kind, approved, steps}) {
 
   const expires = now + watch.ttl;
   let quote = {version:1, total:1000000, stock:kind !== "restock"};
-  let active = approved && (kind === "price" ? quote.total > watch.ceiling : !quote.stock);
+  check(kind !== "price" || quote.total > watch.ceiling, "Price watch would already qualify");
+  let active = approved;
   let seen = quote.version;
   const receipts = [];
   const pending = [];
@@ -69,7 +70,8 @@ function run({profile, clock, watch, cases}, revisions=false) {
   check(profile === "pao-offer-watch/0.2" && Array.isArray(cases) && cases.length,
     "Expected PAO Offer Watch 0.2 cases");
   const start = Date.parse(clock);
-  check(Number.isFinite(start) && new Date(start).toISOString().replace(".000Z","Z") === clock &&
+  check(Number.isFinite(start) && start >= 0 && clock.length === 20 &&
+    new Date(start).toISOString().replace(".000Z","Z") === clock &&
     Number.isInteger(start / 1000), "Expected a UTC clock in whole seconds");
   check(watch?.merchant === "demo" && watch.sku === "Q" && watch.currency === "KRW" &&
     positive(watch.ceiling) && positive(watch.ttl) && watch.ttl <= 7 * 86400, "Invalid demo watch");
@@ -94,7 +96,12 @@ if (require.main === module) {
     check(args.length<=1, "Usage: node examples/decision.cjs [fixture.json|-] [--revisions]");
     const input = args[0] ?? path.join(__dirname,"vectors.json");
     const data = fs.readFileSync(input === "-" ? 0 : input,"utf8");
-    console.log(JSON.stringify(run(JSON.parse(data),revisions)));
+    const fixture = JSON.parse(data);
+    // JSON.parse can round a fractional price to an integer before validation.
+    // Ignore quoted strings and check the original number spelling on Node 20+.
+    const unquoted = data.replace(/"(?:[^"\\]|\\.)*"/g, '""');
+    check(!/[0-9][.eE]/.test(unquoted), "Expected integer JSON numbers");
+    console.log(JSON.stringify(run(fixture,revisions)));
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

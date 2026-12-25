@@ -8,9 +8,22 @@
 
 The store changes its catalog and sends a signed reference to the new revision. The agent wakes, reads the current offer from its configured source and checks the exact variant, delivered total, currency, stock, permission and expiry. The store never needs the shopper's price ceiling. A repeat delivery cannot create a second inbox entry for the same watch.
 
-**Status · 0.3.0 research preview.** This repository contains a working loopback publisher and receiver, a proposed cross-protocol decision profile and a reproducible benchmark. The measurements use synthetic offers and local inboxes. No vendor account, buyer's device or real purchase was measured. The HTTP lab binds to loopback only. Keep it there.
+**Status · 0.4.0 research preview.** This repository contains a working loopback publisher and receiver, a proposed cross-protocol decision profile and a reproducible benchmark. The measurements use synthetic offers and local inboxes. No vendor account, buyer's device or real purchase was measured. The HTTP lab binds to loopback only. Keep it there.
 
-## New experiments
+## Test your store
+
+[Open the merchant audit](docs/audit.html) to check one authorized alert against original and corrected quotes at the same moment. Bring synthetic price limits and independent checkout totals. All comparisons run locally. A mismatch report lists row numbers and fixes. The [command line](research/audit.md) also supports a strict gate for automated checks.
+
+~~~sh
+node tools/audit.cjs --sample | node tools/audit.cjs -
+node tools/audit.cjs --require-clean examples/audit-clean.json
+~~~
+
+- [Reader agreement](research/audit-bridge.md). HTTP GET and MCP agreed across 24 observations. The independent checkout ledger still exposed four incorrect alert proposals.
+- [After the store tab closes](research/browser-watch.md). Ten Chromium cases made a real WebMCP proposal and closed the store. A separate local agent used signed callbacks. Five inbox commits led to two visible notifications after final checks. No external device was contacted.
+- [Seat openings](research/seats.md). The 8,192 map and price combinations and 29 timelines exposed two stale-state failures. See the [corresponding price fix](research/handoff-fixes.md) and the [25 additional cross-language cases](research/conformance-delta.md).
+
+## Agent and shopping experiments
 
 | Question | Evidence | Decision |
 | --- | --- | --- |

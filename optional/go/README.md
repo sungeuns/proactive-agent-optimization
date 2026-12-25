@@ -13,6 +13,12 @@ The input is one JSON object with `profile`, `clock`, `watch` and `cases`. Each 
 
 The default output maps each ID to its integer receipt count. With `--revisions`, the value is an array of observed offer revisions. Silence produces `[]`. An alert on a new sale at revision 6 produces `[6]`. A stale alert on a withdrawn sale could have the same count and a different revision.
 
+## Input boundaries
+
+Use whole UTC seconds, a positive lifetime of at most 604,800 seconds and integer JSON tokens for all numeric fields. Prices and ceilings range from 1 through 9,007,199,254,740,991 KRW. Keep the price-watch ceiling below the initial 1,000,000 KRW quote. A restock watch starts out of stock. The consumer rejects invalid inputs before writing any results. Revoking a watch that was never approved leaves the inbox empty.
+
+Run the [25 additional cases](../../research/conformance-delta.md) with `python3 -B -m unittest discover -s tests -p 'test_conformance_edges.py' -v`. The Go check builds a temporary binary using only the standard library. It skips when the Go toolchain is absent.
+
 ## Scope and origin
 
 A separate coding agent first implemented the consumer using the English README, [profile](../../PROFILE.md) and example inputs from the 0.2.0 archive at commit `de4326d`. The agent filtered out answer fields before running the consumer and used the archive comparator afterwards. The original 18 count checks passed. During integration we added revision output and clarified that a valid newer quote advances the stored revision even when its currency or stock fails the watch.

@@ -76,6 +76,12 @@ The reference callback is pinned to the operator's loopback port. The recipient 
 
 Do not expose this teaching server to the public internet. It uses disposable secrets and plain local SQLite files. It has no production account isolation, TLS, key vault, callback registration service, rate controls or device channel. Keep non-public records in protected storage outside the repository. For a production adapter require authenticated users, per-resource authorization, audited egress destinations, encryption, bounded retention, observability, rate limits and tested data deletion.
 
+### Local reader and lease checks in the 0.4 implementation
+
+The public regional GET and both MCP tool variants require the same current KRW quote. The authenticated lab-only revision path can carry expired or out-of-region state so the recipient can retire stale prices. It never represents a payable quote. Keep the highest authenticated, in-scope change revision for each local grant. At inbox commit, reject any snapshot behind that revision, including after a failed read or restart.
+
+The local client sends an optional absolute grant end in Unix seconds under the experimental metadata key `pao.example/leaseExpiresAt`. A publisher that supports it honors the earliest grant cap it received for that identity even on a refresh missing the field. The relative TTL starts before callback verification. A legacy-only publisher may have only a relative TTL. The recipient always enforces its own deadline. See the [reproductions and limits](research/handoff-fixes.md).
+
 ## 6. Compare your implementation
 
 Run these commands from the repository root.

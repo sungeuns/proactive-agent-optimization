@@ -88,37 +88,42 @@ class IntentRuns(unittest.TestCase):
 
     def test_gateway_audit(self):
         for name in intent.MODELS:
-            report = json.loads(
-                (intent.ROOT / "results" / f"gateway-{name}.json").read_text()
-            )
-            self.assertEqual(report["model"], name)
-            self.assertIs(report["delivery_enabled"], False)
-            self.assertIs(report["synthetic"], True)
+            for prefix in ("gateway", "gateway-repeat"):
+                with self.subTest(model=name, prefix=prefix):
+                    self.check_gateway_report(prefix, name)
+
+    def check_gateway_report(self, prefix, name):
+        report = json.loads(
+            (intent.ROOT / "results" / f"{prefix}-{name}.json").read_text()
+        )
+        self.assertEqual(report["model"], name)
+        self.assertIs(report["delivery_enabled"], False)
+        self.assertIs(report["synthetic"], True)
+        self.assertEqual(
+            [r["case"] for r in report["cases"]], [k for k, _ in agent_run.CASES]
+        )
+        exact = 0
+        for case in report["cases"]:
+            expected = case["case"] in {"price", "restock", "last_won", "rebound"}
+            self.assertEqual(case["gateway_posts"], 2 * int(expected))
+            self.assertEqual(case["completed_runs"], int(expected))
+            self.assertEqual(case["replay_same_run"], True if expected else None)
+            self.assertEqual(len(case["generations"]), int(expected))
             self.assertEqual(
-                [r["case"] for r in report["cases"]], [k for k, _ in agent_run.CASES]
+                case["local_receipts"],
+                int(expected or case["case"] in {"cancel_after", "changed"}),
             )
-            exact = 0
-            for case in report["cases"]:
-                expected = case["case"] in {"price", "restock", "last_won", "rebound"}
-                self.assertEqual(case["gateway_posts"], 2 * int(expected))
-                self.assertEqual(case["completed_runs"], int(expected))
-                self.assertEqual(case["replay_same_run"], True if expected else None)
-                self.assertEqual(len(case["generations"]), int(expected))
+            for generation in case["generations"]:
                 self.assertEqual(
-                    case["local_receipts"],
-                    int(expected or case["case"] in {"cancel_after", "changed"}),
+                    generation["total"], dict(agent_run.CASES)[case["case"]]
                 )
-                for generation in case["generations"]:
-                    self.assertEqual(
-                        generation["total"], dict(agent_run.CASES)[case["case"]]
-                    )
-                    self.assertTrue(generation["verified_message"])
-                    self.assertFalse(
-                        generation["tools"] or generation["ceiling_digits_present"]
-                    )
-                    self.assertIs(type(generation["format_only_exact"]), bool)
-                    if generation["exact"]:
-                        self.assertTrue(generation["price_found"])
-                        exact += 1
-            self.assertEqual(report["raw_exact"], exact)
-            self.assertEqual(report["canonical_fallbacks"], 4 - exact)
+                self.assertTrue(generation["verified_message"])
+                self.assertFalse(
+                    generation["tools"] or generation["ceiling_digits_present"]
+                )
+                self.assertIs(type(generation["format_only_exact"]), bool)
+                if generation["exact"]:
+                    self.assertTrue(generation["price_found"])
+                    exact += 1
+        self.assertEqual(report["raw_exact"], exact)
+        self.assertEqual(report["canonical_fallbacks"], 4 - exact)

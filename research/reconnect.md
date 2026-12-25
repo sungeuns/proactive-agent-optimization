@@ -24,9 +24,11 @@ Arrows run from ordinary dispatch to dispatch followed by one opt-in read. Both 
 
 At second 390 the receiver drained queued hints, applied pending cancellations and honored expiry. In the experimental arm a separate one-use permission covered each synthetic enrollment. The receiver consumed that permission once, skipped 636 inactive or expired grants, then checked 324 active ones. It checked the grant before fetching and again at the inbox transaction. A failed extra read never scheduled another one. Ordinary signed callback retries remained unchanged.
 
-Of the 324 GETs, 48 recorded an immediate receipt, 192 found a previously observed revision, 60 found ineligible terms and 24 failed to obtain a complete quote. Thus 276 produced no immediate receipt. Completing a watch or recording the current revision avoided 144 later verification reads. Both arms still attempted 2,988 webhook deliveries. The net increase was 180 reads, or 10 reads per additional watch served. This includes setup and negative cases. It is a count of requests and excludes compute, storage and device costs.
+Of the 324 GETs, 48 recorded an immediate receipt, 168 found a previously observed revision, 24 fell behind a newer authenticated signal, 60 found ineligible terms and 24 failed to obtain a complete quote. Thus 276 produced no immediate receipt. Completing a watch or recording the current revision avoided 144 later verification reads. Both arms still attempted 2,988 webhook deliveries. The net increase was 180 reads, or 10 reads per additional watch served. This includes setup and negative cases. It is a count of requests and excludes compute, storage and device costs.
 
 The extra read caught all 36 prices whose callbacks were aged out, permanently rejected or repeatedly unavailable. This is possible because a dedicated quote request still worked even where callback delivery failed. Of the 48 immediate receipts, 18 were new and 30 arrived earlier. The final 12 of those 30 advanced by only one second after a temporary delivery failure.
+
+The [version ordering fix](handoff-fixes.md) separates older quotes from duplicate reads. Replaying all panels changed the diagnostic split only.
 
 ## Return time sensitivity
 

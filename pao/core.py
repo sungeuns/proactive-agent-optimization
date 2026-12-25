@@ -122,6 +122,7 @@ class Merchant(Database):
     CREATE TABLE IF NOT EXISTS offers(sku TEXT PRIMARY KEY, snapshot TEXT);
     CREATE TABLE IF NOT EXISTS subscriptions(
         id TEXT PRIMARY KEY, sku TEXT, secret TEXT, expires INTEGER, live INTEGER);
+    CREATE TABLE IF NOT EXISTS grant_caps(sub TEXT PRIMARY KEY, until_s INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS outbox(
         event_id TEXT PRIMARY KEY, sub TEXT, body TEXT, created INTEGER,
         due INTEGER, attempts INTEGER DEFAULT 0, state TEXT DEFAULT 'pending');
@@ -149,7 +150,7 @@ class Merchant(Database):
                     del self._registering[sid]
                     self._cancelled.discard(sid)
 
-    def register(self, sid, sku, secret, ttl=LEASE):
+    def register(self, sid, sku, secret, ttl=LEASE, deadline=None, cap=None):
         signing_key(secret)
         with self.transaction() as db:
             with self._guard:
@@ -167,7 +168,25 @@ class Merchant(Database):
                 ),
                 "expired or incompatible grant",
             )
-            expires = self.clock() + ttl
+            now = self.clock()
+            require(integer(ttl) and ttl <= LEASE)
+            require(deadline is None or integer(deadline))
+            expires = now + ttl if deadline is None else min(now + ttl, deadline)
+            # A retry may omit metadata or use an older, longer permission.
+            # A relative lease can renew but cannot erase the owner's cap.
+            if cap is not None:
+                require(integer(cap))
+                db.execute(
+                    """INSERT INTO grant_caps VALUES(?,?)
+                       ON CONFLICT(sub) DO UPDATE SET until_s=min(grant_caps.until_s,excluded.until_s)""",
+                    (sid, cap),
+                )
+            bound = db.execute(
+                "SELECT until_s FROM grant_caps WHERE sub=?", (sid,)
+            ).fetchone()
+            if bound:
+                expires = min(expires, bound[0])
+            require(now < expires, "expired during registration")
             db.execute(
                 """INSERT INTO subscriptions VALUES(?,?,?,?,1)
                           ON CONFLICT(id) DO UPDATE SET expires=excluded.expires""",
@@ -318,6 +337,7 @@ class Agent(Database):
         id TEXT PRIMARY KEY, grant_id TEXT UNIQUE, secret TEXT, sku TEXT,
         currency TEXT, ceiling INTEGER, kind TEXT, expires INTEGER,
         version INTEGER, state TEXT);
+    CREATE TABLE IF NOT EXISTS announced(sub TEXT PRIMARY KEY, version INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS observed(sub TEXT, eid TEXT, PRIMARY KEY(sub,eid));
     CREATE TABLE IF NOT EXISTS inbox(
         sub TEXT PRIMARY KEY, received INTEGER, evidence TEXT);
@@ -368,6 +388,18 @@ class Agent(Database):
                 (sid,),
             )
 
+    def note_change(self, sid, version):
+        """Remember scoped, authenticated hints even if the reader is behind."""
+        require(integer(version))
+        with self.transaction() as db:
+            db.execute(
+                """INSERT INTO announced(sub, version)
+                   SELECT id, ? FROM watches
+                   WHERE id=? AND state IN ('pending','active') AND expires>? AND version<?
+                   ON CONFLICT(sub) DO UPDATE SET version=max(announced.version,excluded.version)""",
+                (version, sid, self.clock(), version),
+            )
+
     def seen(self, sid, eid):
         with self.transaction() as db:
             return bool(
@@ -388,6 +420,13 @@ class Agent(Database):
                 db.execute("UPDATE watches SET state='active' WHERE id=?", (sid,))
             elif w["state"] != "active" or now >= w["expires"]:
                 return "inactive"
+            # Check inside the same transaction as inbox commit. A higher
+            # authenticated hint may have arrived during this read or a restart.
+            latest = db.execute(
+                "SELECT version FROM announced WHERE sub=?", (sid,)
+            ).fetchone()
+            if latest:
+                minimum = max(minimum, latest[0])
             version = snapshot["version"]
             if version < minimum:
                 return "behind"

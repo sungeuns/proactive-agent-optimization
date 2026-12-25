@@ -9,8 +9,16 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"regexp"
 	"time"
 )
+
+const (
+	maxInteger = 1<<53 - 1
+	maxLease   = 7 * 86400
+)
+
+var caseID = regexp.MustCompile("^[A-Za-z0-9_.-]{1,64}$")
 
 type watch struct {
 	Merchant, SKU, Currency string
@@ -41,6 +49,7 @@ type hint struct {
 type state struct {
 	watch   watch
 	active  bool
+	start   int64 // Unix seconds at the fixture clock
 	now     int64 // elapsed seconds since the fixture clock
 	current quote
 	queued  []hint
@@ -58,14 +67,13 @@ func (s *state) drain() {
 		}
 		// Every hint resolves against the latest quote for the watched SKU.
 		q := s.current
-		if q.sku != s.watch.SKU || q.revision < h.revision || q.end <= s.now ||
-			q.total < 1 || q.total > 9_007_199_254_740_991 {
+		if q.sku != s.watch.SKU || q.revision < h.revision {
 			continue
 		}
 		// A valid newer observation advances the revision even if the offer
 		// is unavailable, denominated in another currency or over budget.
 		s.seen = q.revision
-		if q.stock && q.currency == s.watch.Currency && q.total <= s.watch.Ceiling {
+		if q.end > s.now && q.stock && q.currency == s.watch.Currency && q.total <= s.watch.Ceiling {
 			s.inbox = append(s.inbox, q.revision)
 		}
 	}
@@ -93,11 +101,14 @@ func (s *state) apply(step []json.RawMessage, revision int) error {
 		return errors.New("expected one integer argument")
 	}
 	if action == "advance" {
-		if n < 0 || n > 1<<62-s.now {
+		if n < 0 || n > maxInteger-s.start-s.now-600 {
 			return errors.New("invalid clock step")
 		}
 		s.now += n
 		return nil
+	}
+	if n < 1 || n > maxInteger {
+		return errors.New("invalid offer total")
 	}
 	q := quote{
 		sku: s.watch.SKU, currency: s.watch.Currency, stock: true,
@@ -127,7 +138,7 @@ func (s *state) apply(step []json.RawMessage, revision int) error {
 }
 
 // The decision has no access to case identifiers.
-func evaluate(w watch, approved bool, kind string, steps [][]json.RawMessage) ([]int, error) {
+func evaluate(w watch, start int64, approved bool, kind string, steps [][]json.RawMessage) ([]int, error) {
 	if kind != "price" && kind != "restock" {
 		return nil, errors.New("unknown watch kind")
 	}
@@ -139,7 +150,7 @@ func evaluate(w watch, approved bool, kind string, steps [][]json.RawMessage) ([
 		return nil, errors.New("price watch would already qualify")
 	}
 	s := state{
-		watch: w, active: approved, current: baseline,
+		watch: w, start: start, active: approved, current: baseline,
 		seen: baseline.revision, inbox: []int{},
 	}
 	for i, step := range steps {
@@ -163,21 +174,23 @@ func run(revisions bool) error {
 	}
 	w := input.Watch
 	if input.Profile != "pao-offer-watch/0.2" || w.Merchant != "demo" ||
-		w.SKU != "Q" || w.Currency != "KRW" || w.TTL <= 0 || w.Ceiling <= 0 || len(input.Cases) == 0 {
+		w.SKU != "Q" || w.Currency != "KRW" || w.TTL <= 0 || w.TTL > maxLease ||
+		w.Ceiling <= 0 || w.Ceiling > maxInteger || len(input.Cases) == 0 {
 		return errors.New("unsupported fixture")
 	}
-	if _, err := time.Parse(time.RFC3339, input.Clock); err != nil {
-		return err
+	start, err := time.Parse(time.RFC3339, input.Clock)
+	if err != nil || start.Unix() < 0 || start.UTC().Format(time.RFC3339) != input.Clock {
+		return errors.New("expected a UTC clock in whole seconds")
 	}
 	results := make(map[string]any, len(input.Cases))
 	for _, c := range input.Cases {
-		if _, dup := results[c.ID]; dup || c.ID == "" {
-			return errors.New("duplicate or empty fixture ID")
+		if _, dup := results[c.ID]; dup || !caseID.MatchString(c.ID) || c.ID == "." || c.ID == ".." {
+			return errors.New("invalid or duplicate fixture ID")
 		}
 		if c.Approved == nil || c.Steps == nil {
 			return fmt.Errorf("case %q: missing approval or steps", c.ID)
 		}
-		receipts, err := evaluate(w, *c.Approved, c.Kind, c.Steps)
+		receipts, err := evaluate(w, start.Unix(), *c.Approved, c.Kind, c.Steps)
 		if err != nil {
 			return fmt.Errorf("case %q: %w", c.ID, err)
 		}

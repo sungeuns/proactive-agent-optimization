@@ -1,5 +1,12 @@
 # Changes
 
+## 0.4.0 · Merchant audit and browser handoff · 2026-12-25
+
+- Added an offline bilingual store audit, a Node command, a strict regression gate and independent checkout comparison.
+- Exercised WebMCP proposals followed by a closed merchant tab, a separate approval step, signed HTTP changes and a final check in an isolated Chromium inbox.
+- Added a seat availability experiment and kept the highest scoped authenticated change across failed reads and restarts.
+- Aligned regional GET and MCP responses, limited leases across verification and renewal, and corrected Python, Node and Go boundary cases. The existing Offer Watch test profile remains at 0.2.
+
 ## 0.3.0 · Local agents and shopping alerts · 2026-12-25
 
 - Fixed cancellation during verified registration and bounded retries after incomplete price responses. Added restart, fault and optional one-time recovery studies.

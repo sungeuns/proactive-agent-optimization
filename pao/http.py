@@ -34,6 +34,9 @@ MAX_BODY = 16384
 LEGACY = "2025-03-26"
 MODERN = "2026-07-28"
 VERSION = "io.modelcontextprotocol/protocolVersion"
+# Optional local metadata. A relative TTL is measured by the publisher.
+# The absolute cap carries the earlier owner deadline across transport delay.
+LEASE_CAP = "pao.example/leaseExpiresAt"
 CLIENT_INFO = "io.modelcontextprotocol/clientInfo"
 CLIENT_CAPS = "io.modelcontextprotocol/clientCapabilities"
 SERVER_INFO = {"name": "pao-local", "version": __version__}
@@ -293,10 +296,31 @@ class Lab:
         for thread in self.tasks:
             thread.join(2)
 
+    def current_offer(self, sku):
+        require(token(sku) and sku not in (".", ".."))
+        self.counts["offer_reads"] += 1
+        quote = check_offer(self.shop.read(sku))
+        require(
+            quote["sku"] == sku
+            and quote["currency"] == "KRW"
+            and self.clock() < quote["valid_until"],
+            "current quote unavailable",
+        )
+        return quote
+
     def merchant_route(self, method, path, headers, msg, raw):
         if method == "GET" and path.startswith("/offers/"):
             sku = path[len("/offers/") :]
-            require(token(sku))
+            try:
+                return 200, self.current_offer(sku)
+            except (KeyError, ValueError):
+                return 404, {"error": "current quote unavailable"}
+        if method == "GET" and path.startswith("/lab/revisions/"):
+            # An agent must also advance its local cursor past invalidated
+            # offers. This authenticated ledger is never a public quote tool.
+            authorize(headers, self.user_key)
+            sku = path[len("/lab/revisions/") :]
+            require(token(sku) and sku not in (".", ".."))
             self.counts["offer_reads"] += 1
             return 200, self.shop.read(sku)
         if method == "POST" and path == "/publish":
@@ -372,14 +396,8 @@ class Lab:
             require(type(args) is dict and set(args) == {"sku"})
             sku = args["sku"]
             require(token(sku) and sku not in (".", ".."))
-            self.counts["offer_reads"] += 1
             try:
-                quote = check_offer(self.shop.read(sku))
-                require(
-                    quote["sku"] == sku
-                    and quote["currency"] == "KRW"
-                    and self.clock() < quote["valid_until"]
-                )
+                quote = self.current_offer(sku)
             except (KeyError, ValueError):
                 return {
                     "content": [
@@ -415,9 +433,17 @@ class Lab:
         ttl_ms = params.get("ttlMs")
         require(ttl_ms is None or integer(ttl_ms, 1000))
         ttl = LEASE if ttl_ms is None else min(LEASE, ttl_ms // 1000)
+        meta = params.get("_meta", {})
+        require(type(meta) is dict)
+        cap = meta.get(LEASE_CAP)
+        require(LEASE_CAP not in meta or integer(cap))
+        end = self.clock() + ttl
+        if cap is not None:
+            end = min(end, cap)
+        require(self.clock() < end, "expired subscription")
         with self.shop.registering(sid):
             self.verify_callback(sid, secret)
-            return self.shop.register(sid, sku, secret, ttl)
+            return self.shop.register(sid, sku, secret, ttl, end, cap)
 
     def verify_callback(self, sid, secret):
         challenge = secrets.token_urlsafe(24)
@@ -479,6 +505,7 @@ class Lab:
         require(data["sku"] == w["sku"])
         eid = msg["eventId"]
         if w["state"] == "pending":
+            self.agent.note_change(sid, data["version"])
             return 503, {}
         if w["state"] == "complete" and self.clock() < w["expires"]:
             return 200, {}
@@ -486,6 +513,7 @@ class Lab:
             return 410, {}
         if data["version"] <= w["version"] or self.agent.seen(sid, eid):
             return 200, {}
+        self.agent.note_change(sid, data["version"])
         with self.publication:
             try:
                 snapshot = self.snapshot(w["sku"])
@@ -500,7 +528,9 @@ class Lab:
 
     def snapshot(self, sku):
         require(token(sku))
-        status, obj = _request(self.store, "GET", "/offers/" + sku)
+        status, obj = _request(
+            self.store, "GET", "/lab/revisions/" + sku, headers=bearer(self.user_key)
+        )
         if status != 200:
             raise ConnectionError("snapshot unavailable")
         require(check_offer(obj)["sku"] == sku)
@@ -520,6 +550,7 @@ class Lab:
             if method == "tools/call":
                 headers["Mcp-Name"] = params["name"]
             params["_meta"] = {
+                **params.get("_meta", {}),
                 VERSION: MODERN,
                 CLIENT_CAPS: {},
                 CLIENT_INFO: {"name": "pao-lab-client", "version": __version__},
@@ -539,6 +570,7 @@ class Lab:
         if subscribe:
             params["delivery"]["secret"] = w["secret"]
             params["ttlMs"] = (w["expires"] - self.clock()) * 1000
+            params["_meta"] = {LEASE_CAP: w["expires"]}
         return params
 
     def watch(self, sku="Q", *, approved=False, ceiling=700000, kind="price", ttl=3600):
