@@ -53,34 +53,39 @@ class ModelFixture(BaseHTTPRequestHandler):
                 "no_tools": not bool(request.get("tools")),
             }
         )
-        data = {"id": "receipt-1", "created": int(time.time()), "model": MODEL}
-        if request.get("stream"):
-            kind = "text/event-stream"
-            data["object"] = "chat.completion.chunk"
-            parts = []
-            for delta, stop in [
-                ({"role": "assistant", "content": REPLY}, None),
-                ({}, "stop"),
-            ]:
-                data["choices"] = [{"index": 0, "delta": delta, "finish_reason": stop}]
-                parts.append("data: " + json.dumps(data) + "\n\n")
-            body = ("".join(parts) + "data: [DONE]\n\n").encode()
-        else:
-            kind = "application/json"
-            data["object"] = "chat.completion"
-            data["choices"] = [
-                {
-                    "index": 0,
-                    "message": {"role": "assistant", "content": REPLY},
-                    "finish_reason": "stop",
-                }
-            ]
-            body = json.dumps(data).encode()
-        self.send_response(200)
-        self.send_header("Content-Type", kind)
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+        respond(self, request, MODEL, REPLY)
+
+
+def respond(self, request, model, response):
+    """Encode a completed response in the gateway's requested wire format."""
+    data = {"id": "receipt-1", "created": int(time.time()), "model": model}
+    if request.get("stream"):
+        kind = "text/event-stream"
+        data["object"] = "chat.completion.chunk"
+        parts = []
+        for delta, stop in [
+            ({"role": "assistant", "content": response}, None),
+            ({}, "stop"),
+        ]:
+            data["choices"] = [{"index": 0, "delta": delta, "finish_reason": stop}]
+            parts.append("data: " + json.dumps(data) + "\n\n")
+        body = ("".join(parts) + "data: [DONE]\n\n").encode()
+    else:
+        kind = "application/json"
+        data["object"] = "chat.completion"
+        data["choices"] = [
+            {
+                "index": 0,
+                "message": {"role": "assistant", "content": response},
+                "finish_reason": "stop",
+            }
+        ]
+        body = json.dumps(data).encode()
+    self.send_response(200)
+    self.send_header("Content-Type", kind)
+    self.send_header("Content-Length", str(len(body)))
+    self.end_headers()
+    self.wfile.write(body)
 
 
 def call(port, method, path, payload=None, headers=None, timeout=45):
@@ -99,6 +104,7 @@ def call(port, method, path, payload=None, headers=None, timeout=45):
 
 
 def launch_config(root, port, token, model):
+    model_id = getattr(model, "model_id", MODEL)
     path = root / "openclaw.json"
     config = {
         "gateway": {
@@ -115,7 +121,7 @@ def launch_config(root, port, token, model):
                 "workspace": str(root / "workspace"),
                 "skipBootstrap": True,
                 "heartbeat": {"every": "0m"},
-                "model": {"primary": "lab/" + MODEL},
+                "model": {"primary": "lab/" + model_id},
             }
         },
         "tools": {
@@ -133,8 +139,8 @@ def launch_config(root, port, token, model):
                     "apiKey": model.key,
                     "models": [
                         {
-                            "id": MODEL,
-                            "name": "Lab fixture",
+                            "id": model_id,
+                            "name": model_id,
                             "reasoning": False,
                             "input": ["text"],
                             "contextWindow": 65536,
@@ -194,10 +200,12 @@ def isolated_gateway(root, model):
             start_new_session=True,
         )
         try:
-            end = time.monotonic() + 70
+            end = time.monotonic() + 140
             while time.monotonic() < end and proc.poll() is None:
                 try:
-                    if call(port, "GET", "/healthz", timeout=1)[0] == 200:
+                    # A live socket can answer health probes while agent hooks still
+                    # reject work. Wait for readiness without submitting a hook.
+                    if call(port, "GET", "/readyz", timeout=2)[0] == 200:
                         break
                 except (OSError, HTTPException):
                     pass
@@ -215,7 +223,7 @@ def isolated_gateway(root, model):
                     proc.wait(timeout=5)
 
 
-def fire(port, token, key, message):
+def fire(port, token, key, message, *, timeout=45):
     payload = {
         "agentId": "main",
         "name": "PAO lab",
@@ -228,7 +236,7 @@ def fire(port, token, key, message):
         "Authorization": "Bearer " + token,
         "Idempotency-Key": key,
     }
-    status, raw = call(port, "POST", "/hooks/agent", payload, headers)
+    status, raw = call(port, "POST", "/hooks/agent", payload, headers, timeout=timeout)
     require(status == 200, f"unexpected hook status {status}")
     answer = json.loads(raw)
     done = answer.get("completion", {})
@@ -315,9 +323,12 @@ class LocalRelay(Lab):
                 and type(row["total"]) is int
                 and 0 < row["total"] <= grant["ceiling"]
             )
-            message = f"PAO_VERIFIED_V1 Q KRW {row['total']} stock=true. Reply PAO_SEEN. No action."
-            completed.append(fire(port, token, row["event_id"], message))
+            completed.append(self.forward(port, token, row))
         return completed
+
+    def forward(self, port, token, row):
+        message = f"PAO_VERIFIED_V1 Q KRW {row['total']} stock=true. Reply PAO_SEEN. No action."
+        return fire(port, token, row["event_id"], message)
 
 
 def exercise(root, model, port, token):

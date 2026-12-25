@@ -1,5 +1,7 @@
 # A real agent runtime after a signed price change
 
+For actual generations with two local Qwen models see the [paired gateway runs](agent-experiments.md). This page documents the earlier connection test.
+
 **Observed 25 December 2026.** The [optional experiment](../optional/openclaw.py) ran a disposable OpenClaw 2026.12.12 Gateway on Linux with Node.js 24.19.0 and Python 3.14.6. One qualifying receipt started one completed agent run. A replay of the same hook returned the same run ID. We disabled delivery to people. The language-model endpoint was a deterministic HTTP test fixture on loopback.
 
 ## Which part was real?

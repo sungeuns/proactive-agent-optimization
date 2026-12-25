@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Compare five shopping alert policies across 13 synthetic scenarios. Inspect valid alerts, missed opportunities, false positives and merchant traffic.">
+  <title>Alert coverage and traffic · Proactive Agent Optimization</title>
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="bench.css">
+</head>
+<body id="top">
+<a class="skip" href="#compare" data-ko="전략 비교로 이동">Skip to comparison</a>
+<header>
+  <a class="brand back" href="index.html">
+    <svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true">
+      <rect x="1" y="1" width="38" height="38" rx="11" fill="#244cf4"/>
+      <path d="M9 23V16a11 11 0 0 1 22 0v2M15 24v-8a5 5 0 1 1 10 0v5a5 5 0 0 1-5 5M15 30v3" fill="none" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="31" cy="25" r="3.2" fill="#ffd04b"/>
+    </svg>
+    <span>Proactive Agent Optimization</span>
+  </a>
+  <nav>
+    <a class="back" href="index.html" data-ko="← 실험실로">← Back to lab</a>
+    <a href="#scenarios" data-ko="상황별 비교">Scenarios</a>
+    <a href="#method" data-ko="실험 방법">Method</a>
+  </nav>
+  <button id="lang" lang="ko">한국어</button>
+</header>
+<main>
+  <section class="intro">
+    <div>
+      <div class="tag" data-ko="판매자 벤치마크 / 합성 검증 데이터">Merchant benchmark / Synthetic holdout</div>
+      <h1><span data-ko="알림 성공률과">Alert coverage</span><br><span data-ko="판매자 트래픽">and store traffic</span></h1>
+    </div>
+    <p id="lead"></p>
+  </section>
+  <noscript>Enable JavaScript to display this offline report. 자바스크립트를 켜면 오프라인 결과를 볼 수 있습니다.</noscript>
+  <section class="white" id="compare" aria-labelledby="compare-title">
+    <div class="toolbar">
+      <h2 id="compare-title" data-ko="알림 전략 5가지 비교">Five alert strategies</h2>
+      <label><span data-ko="상황">Scenario</span>
+        <select id="scenario"></select>
+      </label>
+      <label><span data-ko="트래픽 단위">Traffic units</span>
+        <select id="units">
+          <option value="average" data-ko="사례당 평균">Per case</option>
+          <option value="total" data-ko="총 요청 수">Total requests</option>
+        </select>
+      </label>
+    </div>
+    <div class="context" role="status" aria-atomic="true">
+      <strong id="denominators"></strong>
+      <span id="description"></span>
+    </div>
+    <table id="policies" aria-labelledby="compare-title">
+      <thead>
+        <tr>
+          <th scope="col" data-ko="전략">Strategy</th>
+          <th scope="col" data-ko="성공률 · 유효 수신">Coverage · Hits</th>
+          <th scope="col" data-ko="놓친 기회">Missed</th>
+          <th scope="col" data-ko="오탐 사례">False positives</th>
+          <th scope="col" data-ko="잘못된 알림">Invalid alerts</th>
+          <th scope="col" class="load-head">
+            <span class="reads" data-ko="조회">Reads</span><span> + </span>
+            <span class="callbacks" data-ko="콜백 시도">Callbacks</span><span data-ko=" → 요청 수"> → Requests</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p class="note" id="legend" data-ko="성공률은 조건을 충족한 사례 중 유효한 알림이 도착한 비율입니다. 오탐 사례는 조건이 한 번도 충족되지 않았는데 알림을 받은 경우입니다. 잘못된 알림은 모든 사례에서 내용이나 도착 시점, 동의에 문제가 있는 알림을 건별로 셉니다.">Coverage is the share of eligible cases with a valid alert. A false positive is an alert in a case that never qualified. Invalid alerts count each wrong, mistimed or unauthorized receipt across all cases.</p>
+    <p class="note" id="load-note"></p>
+    <details>
+      <summary data-ko="전략별로 무엇이 다른가요?">How does each strategy work?</summary>
+      <dl id="glossary"></dl>
+    </details>
+  </section>
+  <section class="block" id="scenarios" aria-labelledby="scenario-title">
+    <div class="toolbar">
+      <h2 id="scenario-title" data-ko="상황별로 달라지는 결과">Across 13 scenarios</h2>
+      <label><span data-ko="비교 지표">Compare by</span>
+        <select id="metric">
+          <option value="hits" data-ko="알림 성공률">Coverage</option>
+          <option value="timely" data-ko="15분 이내 성공률">Coverage within 15 min</option>
+          <option value="misses" data-ko="놓친 기회">Missed opportunities</option>
+          <option value="alerted_controls" data-ko="오탐 사례">False positives</option>
+          <option value="invalid" data-ko="잘못된 알림">Invalid alerts</option>
+          <option value="false_windows" data-ko="잘못된 알림이 있는 사례">Cases with invalid alerts</option>
+          <option value="unauthorized" data-ko="동의 없는 알림">Unauthorized alerts</option>
+          <option value="duplicates" data-ko="중복 알림">Duplicate alerts</option>
+          <option value="reads" data-ko="사례당 조회 수">Reads per case</option>
+          <option value="callbacks" data-ko="사례당 콜백 시도">Callbacks per case</option>
+          <option value="requests" data-ko="사례당 전체 요청 수">Requests per case</option>
+        </select>
+      </label>
+    </div>
+    <p class="note" id="metric-note" role="status"></p>
+    <div class="matrix-wrap">
+      <table id="matrix" aria-labelledby="scenario-title" aria-describedby="metric-note">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note" data-ko="색이 진할수록 수치가 큽니다. 각 상황 이름을 누르면 위에서 5가지 전략의 상세 결과를 볼 수 있습니다.">Darker shades indicate larger values. Select a scenario name to see its five strategies in detail above.</p>
+  </section>
+  <section class="block" id="method" aria-labelledby="method-title">
+    <div>
+      <div class="tag" data-ko="실험 방법과 한계">Method and limits</div>
+      <h2 id="method-title" data-ko="하루 동안 무엇을 세었나요?">What counts in a day?</h2>
+    </div>
+    <div>
+      <p data-ko="개발에 쓰지 않은 가상 판매자의 하루 단위 이력을 모든 전략에 동일하게 적용했습니다. 사용자가 동의하고 정확한 상품의 재고, 구매 자격, 통화, 배송비와 수수료를 포함한 총액이 조건을 충족한 순간이 한 번이라도 있으면 유효한 기회가 있는 사례입니다.">Every strategy replays the same one-day histories from synthetic merchants held out of development. A case qualifies if consent, exact item, stock, eligibility, currency and the total including shipping and fees ever meet the watch.</p>
+      <p data-ko="유효한 알림은 조건이 유지되는 동안 정확한 총액으로 도착해야 합니다. 이력이 여러 번 조건을 충족해도 성공은 한 번만 셉니다. 15분 지표는 처음 조건을 충족한 시점부터 유효한 첫 수신까지 900초 이하인 경우입니다.">A valid alert must arrive while the offer still qualifies and quote the correct total. Each case earns at most one hit, even across separate sales. The 15-minute measure allows up to 900 seconds from the first eligible moment to the first valid receipt.</p>
+      <p data-ko="각 전략의 조회 한도는 사례당 4회입니다. 오류와 재확인도 포함합니다. 콜백은 유실과 재전송을 포함한 판매자의 모든 발송 시도입니다. 조회와 콜백을 각각 한 요청으로 셉니다. 서버 비용이나 지연 시간은 다를 수 있습니다.">Each strategy gets up to four reads per case, including failures and rechecks. Callbacks count every merchant attempt, including losses and retries. A read and a callback each count as one request. Their costs and latency can differ.</p>
+      <p data-ko="상품 가격과 사건 발생 빈도는 실험을 위해 설정했습니다. 실제 매장의 수요나 기기 수신률은 측정하지 않았습니다. 결과는 results/field.json의 holdout 집계를 사용하며 이 페이지는 오프라인으로 작동합니다.">Prices and scenario frequencies are synthetic. The study measures neither real retail demand nor device delivery. This offline page uses the holdout totals in results/field.json.</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <span>Proactive Agent Optimization</span>
+  <a class="back" href="index.html" data-ko="실험실로 돌아가기">Back to lab</a>
+  <a href="#top" data-ko="맨 위로 ↑">Back to top ↑</a>
+</footer>
+<script src="bench-data.js"></script>
+<script src="bench.js"></script>
+</body>
+</html>

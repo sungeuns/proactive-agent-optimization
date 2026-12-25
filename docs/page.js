@@ -2,7 +2,8 @@
 const $=id=>document.getElementById(id);
 // Keep the initial English for switching back without rebuilding form controls.
 const dict=[...document.querySelectorAll("[data-ko]")].map(e=>[e,e.textContent]);
-let ko=navigator.language.startsWith("ko"),report=null;
+const requested=new URLSearchParams(location.search).get("lang");
+let ko=requested==="ko" || (requested!=="en" && navigator.language.startsWith("ko")),report=null;
 const t=(eng,kor)=>ko?kor:eng;
 const put=(id,value)=>{$(id).textContent=value;};
 const fmt=n=>Number(n.toFixed(2)).toLocaleString("en-US");
@@ -122,6 +123,8 @@ $("copy").onclick=async()=>{
 
 function language(){
   document.documentElement.lang=ko?"ko":"en";
+  $("intent-link").href="intent.html?lang="+document.documentElement.lang;
+  $("bench-link").href="bench.html?lang="+document.documentElement.lang;
   for(const [e,eng] of dict)e.textContent=ko?e.dataset.ko:eng;
   // Each stacked row on a narrow screen repeats the translated column names.
   const columns=document.querySelectorAll("#replay th");

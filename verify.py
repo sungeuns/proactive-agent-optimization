@@ -15,6 +15,8 @@ CHECKS = (
     (*PYTHON, "experiments/test_policies.py"),
     (*PYTHON, "experiments/policies.py", "--check"),
     (*PYTHON, "experiments/storefront.py", "--check"),
+    (*PYTHON, "experiments/bench_page.py", "--check"),
+    (*PYTHON, "experiments/intent_page.py", "--check"),
     ("node", "test.js"),
     ("node", "--test", "tests/bindings.test.js"),
     (*PYTHON, "-m", "pao.conformance"),

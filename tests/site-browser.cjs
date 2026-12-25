@@ -79,6 +79,8 @@ async function checkLanguage(browser,locale) {
   assert.equal(await text("base"),"12.5%");
   assert.equal(await text("combo"),"91.25%");
   await checkLinks(page);
+  assert.match(await page.locator("#intent-link").getAttribute("href"), new RegExp("lang="+lang+"$"));
+  assert.match(await page.locator("#bench-link").getAttribute("href"), new RegExp("lang="+lang+"$"));
   for (const width of widths) {
     await page.setViewportSize({width,height:980});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,lang+" overflow at "+width);

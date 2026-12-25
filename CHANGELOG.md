@@ -1,5 +1,12 @@
 # Changes
 
+## 0.3.0 · Local agents and shopping alerts · 2026-12-25
+
+- Fixed cancellation during verified registration and bounded retries after incomplete price responses. Added restart, fault and optional one-time recovery studies.
+- Added 259,200 synthetic histories with reproducible generators, a separate comparison of merchant changes and a bilingual scenario viewer.
+- Exercised 136 distinct synthetic messages with two local Qwen models. Compared advisory classification rules, checked price rendering in disposable OpenClaw sessions and added an offline decision viewer.
+- The reference protocol stays at Offer Watch 0.2. Policy variants are experiments. Public release, commercial integrations and verified device delivery remain open.
+
 ## 0.2.1 · Interoperability checks · 2026-12-25
 
 - Added an authenticated MCP quote tool and 2026-07-28 discovery alongside the earlier handshake.

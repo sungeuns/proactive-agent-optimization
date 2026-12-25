@@ -6,8 +6,10 @@ import json
 import re
 import secrets
 import sqlite3
+from collections import Counter
 from contextlib import contextmanager
 from datetime import datetime, timezone
+from threading import Lock
 
 EVENT = "offer.changed"
 MERCHANT = "demo"
@@ -126,9 +128,32 @@ class Merchant(Database):
     CREATE INDEX IF NOT EXISTS due_events ON outbox(state, due);
     """
 
+    def __init__(self, path, clock):
+        super().__init__(path, clock)
+        self._guard = Lock()
+        self._registering = Counter()
+        self._cancelled = set()
+
+    @contextmanager
+    def registering(self, sid):
+        # The challenge crosses an HTTP boundary. Only keep cancellation
+        # markers while requests for this exact identity are in flight.
+        with self._guard:
+            self._registering[sid] += 1
+        try:
+            yield
+        finally:
+            with self._guard:
+                self._registering[sid] -= 1
+                if not self._registering[sid]:
+                    del self._registering[sid]
+                    self._cancelled.discard(sid)
+
     def register(self, sid, sku, secret, ttl=LEASE):
         signing_key(secret)
         with self.transaction() as db:
+            with self._guard:
+                require(sid not in self._cancelled, "cancelled during registration")
             row = db.execute(
                 "SELECT * FROM subscriptions WHERE id=?", (sid,)
             ).fetchone()
@@ -157,6 +182,9 @@ class Merchant(Database):
 
     def cancel(self, sid):
         with self.transaction() as db:
+            with self._guard:
+                if sid in self._registering:
+                    self._cancelled.add(sid)
             db.execute("UPDATE subscriptions SET live=0,secret=NULL WHERE id=?", (sid,))
             db.execute(
                 "UPDATE outbox SET state='cancelled' WHERE sub=? AND state='pending'",

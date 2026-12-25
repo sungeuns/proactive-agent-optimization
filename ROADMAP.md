@@ -7,6 +7,8 @@
 | Baseline, timing and parsing | Four generators, seven checked artifacts and [a single verifier](verify.py) | Ask an external operator to run a release candidate without changing code |
 | Merchant-controlled changes | [90 local HTTP trials](research/storefront.md), [375 simulated trials](research/experiments.md), 43,200 matched clocks per policy | A supported, observable device path with merchant permission |
 | Subscription and delivery | Loopback publisher, restart and revocation tests, [seven virtual days](experiments/week.py), 18 common vectors, 21 hidden-answer checks, [OpenClaw Gateway with a stub model](research/openclaw.md) | A separately maintained implementation and an observable consumer device |
+| [Local agent experiments](research/agent-experiments.md) | Two Qwen sizes and an isolated OpenClaw Gateway, 136 distinct synthetic requests | A human-reviewed set of unprompted utterances, explicit cancellation UX and an opt-in device test |
+| [Merchant tests](research/merchant-changes.md) | 259,200 unique histories and a paired exploratory rerun on the final 43,200 | Validate fee disclosure, correction timing and display delay against merchant logs |
 | Prospectively assigned pilot | [Nine initial cases and up to 375 later assignments](pilot/plan.md), all gated | Record actual permission, opt-in, reachability and three screening outcomes per surface |
 | Distribution | Bilingual static lab, optional offline browser tests, read-only CI and issue templates | Confirm attribution, licenses, public destination and release date |
 

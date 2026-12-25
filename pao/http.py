@@ -415,6 +415,11 @@ class Lab:
         ttl_ms = params.get("ttlMs")
         require(ttl_ms is None or integer(ttl_ms, 1000))
         ttl = LEASE if ttl_ms is None else min(LEASE, ttl_ms // 1000)
+        with self.shop.registering(sid):
+            self.verify_callback(sid, secret)
+            return self.shop.register(sid, sku, secret, ttl)
+
+    def verify_callback(self, sid, secret):
         challenge = secrets.token_urlsafe(24)
         body = encode({"type": "verification", "challenge": challenge})
         auth = signed(
@@ -434,7 +439,6 @@ class Lab:
             or not hmac.compare_digest(echo, challenge)
         ):
             raise CallbackError("challenge_failed")
-        return self.shop.register(sid, sku, secret, ttl)
 
     def post_hint(self, body, headers, *, verification=False):
         return _request(
@@ -483,7 +487,12 @@ class Lab:
         if data["version"] <= w["version"] or self.agent.seen(sid, eid):
             return 200, {}
         with self.publication:
-            snapshot = self.snapshot(w["sku"])
+            try:
+                snapshot = self.snapshot(w["sku"])
+            except (ValueError, RecursionError):
+                # The signed hint was valid. A malformed upstream quote is
+                # not a client error. Retry without consuming the hint.
+                return 503, {}
             decision = self.agent.decide(sid, snapshot, data["version"], eid)
         if decision == "behind":
             return 503, {}

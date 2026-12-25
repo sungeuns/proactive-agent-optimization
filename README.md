@@ -8,7 +8,18 @@
 
 The store changes its catalog and sends a signed reference to the new revision. The agent wakes, reads the current offer from its configured source and checks the exact variant, delivered total, currency, stock, permission and expiry. The store never needs the shopper's price ceiling. A repeat delivery cannot create a second inbox entry for the same watch.
 
-**Status · 0.2.1 research preview.** This repository contains a working loopback publisher and receiver, a proposed cross-protocol decision profile and a reproducible benchmark. The measurements use synthetic offers and local inboxes. No vendor account, buyer's device or real purchase was measured. The HTTP lab binds to loopback only. Keep it there.
+**Status · 0.3.0 research preview.** This repository contains a working loopback publisher and receiver, a proposed cross-protocol decision profile and a reproducible benchmark. The measurements use synthetic offers and local inboxes. No vendor account, buyer's device or real purchase was measured. The HTTP lab binds to loopback only. Keep it there.
+
+## New experiments
+
+| Question | Evidence | Decision |
+| --- | --- | --- |
+| [Can the model set an alert?](research/agent-experiments.md) | 416 local classifications of 136 distinct bilingual messages. Eight OpenClaw turns with real inference across two model sizes. [Inspect the proposals](docs/intent.html). | Require confirmed structured permissions and expose cancellation independently. Derive prices from a verified quote. |
+| [Can a failed callback be recovered?](research/reliability.md) | Fixed retries for incomplete quotes and cancellation during registration. 960 histories matched the prescribed behavior. The receiver still missed 36 of 108 first-sale windows. | [One authorized reconnect read](research/reconnect.md) can rescue a live sale. It has a cost and cannot revive an expired deal. |
+| [Which policy wins?](research/field.md) | 216,000 synthetic histories and 43,200 new follow-up histories. Adaptive recovery caught 52.60% vs 46.04% for bounded recovery in the main holdout. [Explore 13 scenarios](docs/bench.html). | Check the read budget and callback attempts separately. A fresh quote can still change before display. |
+| [What should a merchant change?](research/merchant-changes.md) | At the same four-read cap, disclosing charges gained 747 valid watches on the follow-up set with no losses or increase in invalid receipts. | Expose the payable total first. Measure corrections before speeding up publication. |
+
+The model, HTTP and synthetic replay results have different denominators. No shopper was messaged. [Korean decision memo](research/validation.ko.md)
 
 ## Try it in three minutes
 
