@@ -47,6 +47,8 @@ class MerchantClient(unittest.TestCase):
             self.assertEqual(observed["noBearer"], 403)
             for mode in ("legacy", "pinned"):
                 self.assertEqual(observed[mode]["quote"], quote)
+            self.assertIs(observed["pinned"]["eventsSupported"], True)
+            self.assertIs(observed["legacy"]["eventsSupported"], False)
             self.assertEqual(lab.agent.receipts(), [])
             print(json.dumps({"sdk": version, **observed}))
 

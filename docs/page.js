@@ -123,6 +123,9 @@ $("copy").onclick=async()=>{
 
 function language(){
   document.documentElement.lang=ko?"ko":"en";
+  for(const link of document.querySelectorAll('a[href^="bindings.html"]')){
+    link.href="bindings.html?lang="+document.documentElement.lang;
+  }
   $("audit-link").href="audit.html?lang="+document.documentElement.lang;
   $("intent-link").href="intent.html?lang="+document.documentElement.lang;
   $("bench-link").href="bench.html?lang="+document.documentElement.lang;

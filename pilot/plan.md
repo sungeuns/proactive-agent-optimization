@@ -48,4 +48,6 @@ Missing telemetry keeps a screen pending. Any failed screen stops the entire pla
 2. **Day 1**. At the matched UTC start, apply a 30% cut for 45 minutes. Record actual ledger boundaries, channel visibility, reads, callback attempts, sends and device receipts independently. Do not infer receipt from acknowledgment.
 3. **Days 2–7**. Observe without follow-up prompts. At seven days reconcile late or duplicate receipts, verify silence where possible and cancel remaining watches and schedules. Use [observations.csv](observations.csv) and [the importer](import.md) only for observed evidence. Split windows at price or consent changes and retain the matched `pair_id`.
 
+Run [assignment reconciliation](reconcile.md) for the prespecified day-one window before reporting pair estimates. Compare remaining segments and late deliveries separately.
+
 Primary contrast is C versus B under watch within complete matched blocks. Count exact, in-stock, delivered-price receipts before expiry. Report under-15-minute hits, no-alert violations, duplicates, reads and missing telemetry separately. Keep unsupported routes in the coverage report. Verify each denied or unknown cell before assigning a reason. Five repeats give coarse estimates, and repeated accounts may be correlated.

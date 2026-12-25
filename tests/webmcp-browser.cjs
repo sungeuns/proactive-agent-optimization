@@ -37,7 +37,16 @@ async function runMatrix(browser, width, locale) {
       assert.equal(verified === null,mode !== "active");
     }
   }
+  const trace=page.locator(".trace button");
+  assert.equal(await trace.count(),4);
+  for(const [i,words] of (ko?["90만","3번","68만","멈췄"]:["900,000","revision 3","680,000","no further"]).entries()){
+    await trace.nth(i).click();
+    assert.ok((await page.locator("#explain").textContent()).includes(words));
+    assert.equal(await page.locator(".trace button[aria-pressed=true]").count(),1);
+  }
   await page.locator("#language").click();
+  assert.match(await page.locator("#explain").textContent(),ko?/no further/:/멈췄/);
+  assert.equal(await page.locator("header a").getAttribute("href"),"index.html?lang="+(ko?"en":"ko"));
   assert.equal(await page.locator("#decision").textContent(),ko?"Stay silent":"알림 보류");
   assert.deepEqual(errors,[]);
   await page.close();

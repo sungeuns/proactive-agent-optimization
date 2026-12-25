@@ -54,6 +54,8 @@ Both tools take an empty JSON object. `read_current_offer` returns a validated q
 
 ### Agent relay
 
+The [SDK relay](a2a.md) runs a real local A2A request. The [combined experiment](webhook-a2a.md) supplies it with signed changes from the Python merchant. The static page presents the recorded price decisions separately from its interactive simulation.
+
 The application chooses the peer, merchant and variant before parsing a packet. `toA2A(event, scope, messageId)` wraps an `offer.changed` reference in one JSON data part for [A2A 1.0](https://a2a-protocol.org/v1.0.0/specification/) JSON-RPC `SendMessage`. `ROLE_USER` identifies the client direction. It supplies no evidence of personal approval. Keep the source cursor, personal budget and grant records on the originating system.
 
 `fromA2A(request, scope, authenticatedPeer, now)` accepts only that narrow shape with an independently supplied matching peer, an exact merchant and variant, a positive safe integer version and a UTC timestamp less than 300 seconds old. It rejects future timestamps. It returns a candidate event. The receiver must still check the local grant, deduplicate, fetch a fresh quote, compare the exact revision and recheck authorization at delivery.

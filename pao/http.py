@@ -41,6 +41,7 @@ CLIENT_INFO = "io.modelcontextprotocol/clientInfo"
 CLIENT_CAPS = "io.modelcontextprotocol/clientCapabilities"
 SERVER_INFO = {"name": "pao-local", "version": __version__}
 CAPABILITIES = {"events": {}, "tools": {}}
+EVENTS_EXTENSION = "io.modelcontextprotocol/events"
 UNAVAILABLE = (TimeoutError, OSError, HTTPException, sqlite3.OperationalError)
 
 
@@ -207,10 +208,6 @@ def modern_error(headers, method, params):
         or type(meta) is not dict
         or meta.get(VERSION) != MODERN
         or headers.get_all("Mcp-Method") != [method]
-        or (
-            method == "tools/call"
-            and headers.get_all("Mcp-Name") != [params.get("name")]
-        )
     ):
         return {"code": -32020, "message": "Header mismatch"}
     info = meta.get(CLIENT_INFO)
@@ -222,6 +219,15 @@ def modern_error(headers, method, params):
         )
     ):
         return {"code": -32602, "message": "Invalid client metadata"}
+    extensions = meta[CLIENT_CAPS].get("extensions", {})
+    if type(extensions) is not dict:
+        return {"code": -32602, "message": "Invalid client extensions"}
+    event_call = method in ("events/subscribe", "events/unsubscribe")
+    mirror = event_call and (EVENTS_EXTENSION in extensions or "Mcp-Name" in headers)
+    if (method == "tools/call" or mirror) and headers.get_all("Mcp-Name") != [
+        params.get("name")
+    ]:
+        return {"code": -32020, "message": "Header mismatch"}
     return None
 
 
@@ -385,7 +391,10 @@ class Lab:
             return {
                 "resultType": "complete",
                 "supportedVersions": [MODERN],
-                "capabilities": CAPABILITIES,
+                "capabilities": {
+                    **CAPABILITIES,
+                    "extensions": {EVENTS_EXTENSION: {}},
+                },
                 "_meta": {"io.modelcontextprotocol/serverInfo": SERVER_INFO},
             }
         if method == "tools/list":
@@ -419,8 +428,12 @@ class Lab:
         require(type(args) is dict and set(args) == {"grant", "sku"})
         require(
             type(dest) is dict
-            and dest["mode"] == "webhook"
-            and dest["url"] == self.callback
+            and dest.get("url") == self.callback
+            # The official Events SDK sends only the target URL when stopping.
+            and (
+                dest.get("mode") == "webhook"
+                or (method == "events/unsubscribe" and set(dest) == {"url"})
+            )
         )
         sku, grant = args["sku"], args["grant"]
         require(token(sku) and sku not in (".", "..") and token(grant))
@@ -547,7 +560,7 @@ class Lab:
                     "Accept": "application/json, text/event-stream",
                 }
             )
-            if method == "tools/call":
+            if method in ("tools/call", "events/subscribe", "events/unsubscribe"):
                 headers["Mcp-Name"] = params["name"]
             params["_meta"] = {
                 **params.get("_meta", {}),

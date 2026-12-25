@@ -8,7 +8,13 @@
 
 The store changes its catalog and sends a signed reference to the new revision. The agent wakes, reads the current offer from its configured source and checks the exact variant, delivered total, currency, stock, permission and expiry. The store never needs the shopper's price ceiling. A repeat delivery cannot create a second inbox entry for the same watch.
 
-**Status · 0.4.0 research preview.** This repository contains a working loopback publisher and receiver, a proposed cross-protocol decision profile and a reproducible benchmark. The measurements use synthetic offers and local inboxes. No vendor account, buyer's device or real purchase was measured. The HTTP lab binds to loopback only. Keep it there.
+**Status · 0.4.1 research preview.** This repository contains a working loopback publisher and receiver, a proposed cross-protocol decision profile and a reproducible benchmark. The measurements use synthetic offers and local inboxes. No vendor account, buyer's device or real purchase was measured. The HTTP lab binds to loopback only. Keep it there.
+
+## Connect two agents
+
+[Four price changes, one alert](research/webhook-a2a.md). A Python shop sends signed changes to the MCP Events SDK. The receiving host forwards each reference over A2A HTTP. The personal agent reads a current offer and keeps the shopper's ceiling local. A second test forces a failed cancellation and checks the store's retry queue after recovery. [Inspect the recorded decisions](docs/bindings.html#sdk).
+
+Run `sh tools/check-sdks.sh --install` with Python 3.10+, Node.js 24, npm and a POSIX shell. The first run downloads locked packages. Rerun with `sh tools/check-sdks.sh`. The host roles are local and use synthetic data. See [the 15 A2A cases](research/a2a.md) for relay admission and timing tests.
 
 ## Test your store
 
@@ -74,7 +80,7 @@ All counts are conditional on the declared clocks, delivery assumptions, costs a
 | A storefront | Add a versioned [current offer](examples/openapi.json) including shipping, expose a read tool and publish changes from the same transaction as the catalog update. [Operator steps](pilot/README.ko.md) |
 | A personal agent | Keep the watch and its expiry locally. Check the grant again at final delivery. [Python lab](pao/http.py) · [Node decision example](examples/decision.cjs) |
 | A protocol adapter | [MCP Events, WebMCP, Poppy, A2A, CloudEvents and more](research/standards.md) · [Implemented subset](PROFILE.md#5-transport-bindings-and-local-limits) |
-| An evaluation harness | [18 decision vectors](examples/vectors.json) · [Manual assignments](pilot/plan.md) · [Ledger import](pilot/import.md) · [Matched outcomes](pilot/paired.md) |
+| An evaluation harness | [18 decision vectors](examples/vectors.json) · [Manual assignments](pilot/plan.md) · [Ledger import](pilot/import.md) · [Assignment checks](pilot/reconcile.md) · [Matched outcomes](pilot/paired.md) |
 | A product integration | Read [the product evidence](research/agents.md) for OpenAI dots, Claude Duet, Meta Muse, Instinct and Pickle. Check permission, availability and actual receipt evidence separately. |
 
 Run a second language implementation against the same cases. The JavaScript example operates on fixture state. The Python implementation exercises the wire and inbox. Both were developed in this repository. We still seek independent reproductions.

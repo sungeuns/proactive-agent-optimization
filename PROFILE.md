@@ -62,11 +62,11 @@ An accepted decision produces a generic response for both silence and an alert. 
 | MCP Events push | [Official server and client SDKs](research/stream.md) on an in-memory connection with explicit push, filtering and cancellation | Offline wake-up, remote peer authentication and recovery after disconnect |
 | WebMCP | Current-offer read and watch proposal, page-lifetime cleanup, feature detection | Durable background subscription or automatic permission |
 | Poppy 1.0 | Validate the example discovery path and resolve one same-origin OpenAPI quote reader | Live session signatures, OAuth, proposals for push |
-| A2A | Structured SendMessage reference and peer/scope validation using a host-supplied peer | Remote transport, live peer authentication or task lifecycle |
+| A2A | [SendMessage over local HTTP](research/a2a.md) with a pinned peer and temporary bearer credential | Independent identity systems, public TLS, task lifecycle or A2A task push |
 | CloudEvents 1.0 | [Structured JSON](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/formats/json-format.md) conversion with a pinned source and exact reference round trip | Broker deployment and peer authentication |
 | Polling, schedule, hybrid | Controlled comparative experiments | Automatic scanning of arbitrary sites |
 
-The Python merchant advertises the OpenAI-style events capability. The separate SDK stream advertises io.modelcontextprotocol/events. These are different discovery paths. The [client probe](research/mcp-client.md) checks the Python tool path separately.
+The Python merchant advertises the OpenAI-style events capability on both handshakes. Modern discovery also lists `io.modelcontextprotocol/events` under extensions. In the [linked SDK check](research/webhook-a2a.md), the client subscribes over HTTP and receives a signed webhook before an A2A relay. A URL-only unsubscribe target is accepted for the same grant, SKU and pinned URL. Confirm remote removal independently of local cancellation.
 
 The merchant supports a legacy initialize handshake and a [2026-07-28 discovery subset](https://modelcontextprotocol.io/specification/2026-07-28/server/discover). The read-only get_offer tool accepts exactly one sku. It returns structuredContent with the current regional KRW quote or isError for a missing, expired or unsupported quote. The legacy protocol alone cannot support Poppy's MCP requirements. The example Poppy descriptor lists OpenAPI. Before an actual session, follow [issuer discovery](https://personalagentprotocol.org/docs/1.0/spec) including protected resource metadata. An absent auth property does not prove that no issuer exists. Stop on inconclusive authority.
 

@@ -1,5 +1,11 @@
 # Changes
 
+## 0.4.1 · SDK delivery and pilot reconciliation · 2026-12-25
+
+- Connected the official MCP Events subscriber and A2A SDK over loopback HTTP. Added a [linked cancellation failure test](research/webhook-a2a.md) and fifteen [peer scenarios](research/a2a.md).
+- Added modern extension discovery and accepted a URL-only target for scoped unsubscribe. Kept legacy discovery and the pinned callback.
+- Added an interactive recorded trace, one SDK reproduction command and an assignment-to-observation check that catches a completely missing pair.
+
 ## 0.4.0 · Merchant audit and browser handoff · 2026-12-25
 
 - Added an offline bilingual store audit, a Node command, a strict regression gate and independent checkout comparison.

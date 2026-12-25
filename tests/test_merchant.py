@@ -44,8 +44,14 @@ class MerchantTests(unittest.TestCase):
         self.assertEqual(
             modern["_meta"]["io.modelcontextprotocol/serverInfo"], legacy["serverInfo"]
         )
-        self.assertEqual(modern["capabilities"], {"tools": {}, "events": {}})
-        self.assertEqual(modern["capabilities"], legacy["capabilities"])
+        self.assertEqual(legacy["capabilities"], {"tools": {}, "events": {}})
+        self.assertEqual(
+            modern["capabilities"],
+            {
+                **legacy["capabilities"],
+                "extensions": {"io.modelcontextprotocol/events": {}},
+            },
+        )
         for use_modern in (False, True):
             catalog = self.lab.rpc("tools/list", modern=use_modern)
             [tool] = catalog["tools"]
@@ -124,6 +130,51 @@ class MerchantTests(unittest.TestCase):
         )
         self.assertEqual((status, result["error"]["code"]), (400, -32022))
         self.assertEqual(self.lab.counts["offer_reads"], 0)
+
+    def test_official_stop_shape_is_scoped_to_callback_and_grant(self):
+        active = self.lab.watch(approved=True)
+        other = self.lab.watch(approved=True)
+        simple = self.lab.params(active, False)
+        del simple["delivery"]["mode"]
+        for invalid in (
+            {"url": self.lab.callback + "/other"},
+            {"url": self.lab.callback, "mode": None},
+            {"url": self.lab.callback, "mode": "stream"},
+            {"url": self.lab.callback, "secret": "unexpected"},
+        ):
+            with self.assertRaises(ValueError):
+                self.lab.rpc(
+                    "events/unsubscribe", {**simple, "delivery": invalid}, modern=True
+                )
+        invalid = self.lab.params(active)
+        del invalid["delivery"]["mode"]
+        with self.assertRaises(ValueError):
+            self.lab.rpc("events/subscribe", invalid, modern=True)
+        self.assertEqual(self.lab.publish(offer(2, 600000, until=self.now + 50)), 2)
+        for _ in range(2):
+            self.lab.rpc("events/unsubscribe", simple, modern=True)
+        self.assertEqual([r["sub"] for r in self.lab.shop.ready()], [other])
+        self.assertEqual(self.lab.publish(offer(3, 590000, until=self.now + 60)), 1)
+
+    def test_event_name_mirror_must_match_before_state_change(self):
+        from pao.http import CLIENT_CAPS, CLIENT_INFO, EVENTS_EXTENSION, MODERN, VERSION
+
+        sid = self.lab.watch(approved=True)
+        params = self.lab.params(sid, False)
+        params["_meta"] = {
+            VERSION: MODERN,
+            CLIENT_INFO: {"name": "client", "version": "1"},
+            CLIENT_CAPS: {"extensions": {EVENTS_EXTENSION: {}}},
+        }
+        for method in ("events/subscribe", "events/unsubscribe"):
+            heads = {"MCP-Protocol-Version": MODERN, "Mcp-Method": method}
+            for extra in ({}, {"Mcp-Name": "unrelated"}):
+                code, reply = self.request(method, params, **{**heads, **extra})
+                self.assertEqual((code, reply["error"]["code"]), (400, -32020))
+        params["_meta"][CLIENT_CAPS]["extensions"] = None
+        code, reply = self.request(method, params, **heads)
+        self.assertEqual((code, reply["error"]["code"]), (400, -32602))
+        self.assertEqual(self.lab.publish(offer(2, 650000, until=self.now + 60)), 1)
 
     def test_modern_event_methods_and_quote_verification(self):
         lab = self.lab

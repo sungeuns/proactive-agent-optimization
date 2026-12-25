@@ -13,6 +13,8 @@
 | Browser handoff | [Ten merchant-tab closures](research/browser-watch.md), two visible local alerts | Observe the same controls on an independent notification device |
 | Second domain | [Seat-adjacency study](research/seats.md), 29 synthetic timelines | A real venue's declared topology and eligibility rules |
 | Prospectively assigned pilot | [Nine initial cases and up to 375 later assignments](pilot/plan.md), all gated | Record actual permission, opt-in, reachability and three screening outcomes per surface |
+| [SDK subscription and relay](research/webhook-a2a.md) | Signed HTTP delivery, four A2A messages, zero event polls, explicit recovery from a failed stop | Repeat with an independently operated recipient, durable handoff and an observed device |
+| [Observation coverage](pilot/reconcile.md) | An entirely missing pair withheld the synthetic comparison | Freeze the operator gates before enrollment and reconcile real evidence |
 | Distribution | Bilingual static lab, optional offline browser tests, read-only CI and issue templates | Confirm attribution, licenses, public destination and release date |
 
 ## First external trial
