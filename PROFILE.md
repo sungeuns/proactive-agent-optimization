@@ -58,12 +58,19 @@ An accepted decision produces a generic response for both silence and an alert. 
 
 | Binding | Implemented boundary | Outside this release |
 | --- | --- | --- |
-| MCP Events | Authenticated JSON-RPC initialize, events/list, events/subscribe and events/unsubscribe. Per-grant signed verification and webhook over pinned loopback HTTP. | Full MCP server compliance, externally routable TLS, provider onboarding and hosted credentials |
+| MCP Events | Authenticated initialize or server/discover, tools/list, tools/call, events/list, events/subscribe and events/unsubscribe. Per-grant signed verification and webhook over pinned loopback HTTP. | Full MCP server compliance, externally routable TLS, key rotation with overlapping signatures, challenge caching, provider onboarding and hosted credentials |
+| MCP Events push | [Official server and client SDKs](research/stream.md) on an in-memory connection with explicit push, filtering and cancellation | Offline wake-up, remote peer authentication and recovery after disconnect |
 | WebMCP | Current-offer read and watch proposal, page-lifetime cleanup, feature detection | Durable background subscription or automatic permission |
 | Poppy 1.0 | Validate the example discovery path and resolve one same-origin OpenAPI quote reader | Live session signatures, OAuth, proposals for push |
 | A2A | Structured SendMessage reference and peer/scope validation using a host-supplied peer | Remote transport, live peer authentication or task lifecycle |
 | CloudEvents 1.0 | [Structured JSON](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/formats/json-format.md) conversion with a pinned source and exact reference round trip | Broker deployment and peer authentication |
 | Polling, schedule, hybrid | Controlled comparative experiments | Automatic scanning of arbitrary sites |
+
+The Python merchant advertises the OpenAI-style events capability. The separate SDK stream advertises io.modelcontextprotocol/events. These are different discovery paths. The [client probe](research/mcp-client.md) checks the Python tool path separately.
+
+The merchant supports a legacy initialize handshake and a [2026-07-28 discovery subset](https://modelcontextprotocol.io/specification/2026-07-28/server/discover). The read-only get_offer tool accepts exactly one sku. It returns structuredContent with the current regional KRW quote or isError for a missing, expired or unsupported quote. The legacy protocol alone cannot support Poppy's MCP requirements. The example Poppy descriptor lists OpenAPI. Before an actual session, follow [issuer discovery](https://personalagentprotocol.org/docs/1.0/spec) including protected resource metadata. An absent auth property does not prove that no issuer exists. Stop on inconclusive authority.
+
+For ordinary notifications any 2xx response is an acknowledgment. Verification additionally requires a matching challenge echo. Recheck an outbox item's age and grant before dispatch, including after delays in the same batch. A receiver must still reject withdrawn or expired authority once a message is in flight. The [SDK reproduction](research/interop.md) accepts the equivalent .000Z spelling of a whole-second CloudEvents timestamp after authentication. Nonzero fractions stay outside this binding.
 
 The reference callback is pinned to the operator's loopback port. The recipient checks Standard Webhooks v1 HMAC over exact bytes, a 60-second signing window, and an occurrence age in [0, 300) seconds. Four delivery attempts allow 1, 2 and 4 seconds of backoff. No replay cursor is offered. Local leases last at most seven days. This lab uses a stricter age boundary than the 30-minute experimental sensitivity model. The model and the wire implementation have different purposes.
 
@@ -90,6 +97,28 @@ python3 -m pao.conformance --compare local-counts.json
 | advance, revoke | Advance by seconds, or withdraw local permission before unsubscribe |
 
 Dispatch remaining pending messages after the last step. An independent runner writes one JSON object mapping every case ID to its nonnegative integer inbox count. Missing rows, extra rows and mismatches fail the comparator. Use only opaque fixture IDs. Publish the adapter version and raw counts. Passing this decision suite says nothing about provider certifications, delivery reach or human satisfaction.
+
+### Additional suite with hidden answers
+
+The original 18-case CLI stays stable. The extended suite assigns opaque IDs to those 18 cases and three new cases and removes all answer fields from the input. IDs and ordering are deterministic. This is a safeguard against accidental use of labels. It cannot prove that a developer has never seen the answers.
+
+~~~sh
+mkdir -p artifacts
+python3 -B -m pao.conformance --blind > artifacts/inputs.json
+node examples/decision.cjs artifacts/inputs.json --revisions > artifacts/revisions.json
+python3 -B -m pao.conformance --blind --revisions --compare artifacts/revisions.json
+python3 -B -m pao.conformance --blind --revisions --json
+~~~
+
+[Go](optional/go/README.md) accepts the same input on stdin. For counts, omit --revisions on both sides. To compare actual observations, return an array of observed offer versions in inbox order for each ID. An empty array means silence. A wrong version fails even if the receipt count matches. The 21 inputs yield eight one-shot receipts and thirteen silent windows.
+
+A queue step changes the live Q quote immediately to an in-stock KRW offer. It holds the signal. Every other offer update, including sibling, expired, sold and usd, dispatches all pending signals after updating the ledger. Flush drains all pending signals. Advance and revoke only change local state and time or authorization. Dispatch again after the last step. Each step, including a non-price step, consumes its position in the version sequence. For a qualifying hint, look up the newest live revision of the exact SKU. A valid newer snapshot advances the seen revision even when stock, currency, total or expiry suppresses a receipt. A restock watch with an unavailable baseline may first qualify after stock returns if a later correction brings the total within budget.
+
+| Extra scenario | Correct evidence |
+| --- | --- |
+| Queue a discount at 650,000, change to 900,000 and flush | Silence. The old discount was withdrawn. |
+| Repeat the withdrawal, advance one second, then offer 699,000 | Only version 6. A receipt from version 2 would be stale. |
+| Restock at 710,000 and later reduce to 699,000 | Only version 3. |
 
 ## 7. Evidence and adoption
 

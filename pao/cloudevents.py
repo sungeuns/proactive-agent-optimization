@@ -4,6 +4,8 @@ An operator must authenticate the sender before calling decode. This is a
 representation converter. The event's source string cannot authenticate a peer.
 """
 
+import re
+
 from .core import EVENT, check_event, require
 
 SOURCE = "https://shop.example"
@@ -44,10 +46,18 @@ def decode(message, now, *, authenticated_source):
     require(
         message["type"] == TYPE and message["datacontenttype"] == "application/json"
     )
+    # The CloudEvents JavaScript SDK serializes whole seconds with .000Z.
+    # Preserve the exact instant. Never round fractional seconds or alter signed bytes.
+    stamp = message["time"]
+    require(isinstance(stamp, str))
+    if re.fullmatch(
+        r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.000Z", stamp
+    ):
+        stamp = stamp[:-5] + "Z"
     event = {
         "name": EVENT,
         "eventId": message["id"],
-        "timestamp": message["time"],
+        "timestamp": stamp,
         "data": message["data"],
     }
     data = check_event(event, now)

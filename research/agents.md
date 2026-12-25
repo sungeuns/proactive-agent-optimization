@@ -16,6 +16,10 @@ Use a merchant event to wake a subscribed agent. Let the agent recheck current p
 
 Treat inferred interest and a watch as separate permissions. For example, the [Muse Interests Connector announcement, December 18](https://muse.ai/blog/muse-interests-connector) describes preference sharing with other Meta apps. The PAO pilot never interprets a preference, click, saved item, shared conversation or prior purchase as permission to deliver a merchant alert.
 
+## An executable host comparison
+
+The [isolated OpenClaw Gateway](openclaw.md) demonstrates an agent turn from a verified local receipt with a deterministic provider fixture and no communication channel. The [connected MCP SDK pair](stream.md) demonstrates native event delivery to a running client. Neither run establishes a product score for the five named consumer services.
+
 ## Developer path for a dot
 
 OpenAI's [plugin developer instructions](https://developers.openai.com/plugins/build/mcp-events) describe a specific implementation of a draft event protocol. The [scheduled task help page](https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt) describes built-in Work triggers such as Gmail, Slack and GitHub. Check which route is actually available. Enabling an app does not create a watch, and a webhook sent to an arbitrary chat URL is not the integration.

@@ -8,7 +8,7 @@
 
 The store changes its catalog and sends a signed reference to the new revision. The agent wakes, reads the current offer from its configured source and checks the exact variant, delivered total, currency, stock, permission and expiry. The store never needs the shopper's price ceiling. A repeat delivery cannot create a second inbox entry for the same watch.
 
-**Status · 0.2 research preview.** This repository contains a working loopback publisher and receiver, a proposed cross-protocol decision profile and a reproducible benchmark. The measurements use synthetic offers and local inboxes. No vendor account, buyer's device or real purchase was measured. The HTTP lab binds to loopback only. Keep it there.
+**Status · 0.2.1 research preview.** This repository contains a working loopback publisher and receiver, a proposed cross-protocol decision profile and a reproducible benchmark. The measurements use synthetic offers and local inboxes. No vendor account, buyer's device or real purchase was measured. The HTTP lab binds to loopback only. Keep it there.
 
 ## Try it in three minutes
 
@@ -60,6 +60,13 @@ mkdir -p artifacts
 node examples/decision.cjs > artifacts/node-counts.json
 python3 -B -m pao.conformance --compare artifacts/node-counts.json
 ~~~
+
+## What worked with other implementations?
+
+- A [Go consumer](optional/go/README.md) built from the written profile agreed on the original 18 counts. Go, Node and Python also matched all 21 [unlabeled cases](PROFILE.md#additional-suite-with-hidden-answers), including the actual revision of each qualifying receipt. One retracted sale would otherwise pass with the wrong price version.
+- The [official MCP client](research/mcp-client.md) discovered and read a current quote over loopback. The [SDK push example](research/stream.md) used one connected stream, zero event polls and two reads. A withdrawn discount stayed silent. Only the later ₩680,000 offer reached the inbox.
+- The [official Standard Webhooks and CloudEvents JavaScript SDKs](research/interop.md) exposed a timestamp spelling mismatch. After the adapter fix, either arrival order gave one inbox entry.
+- An [installed OpenClaw Gateway](research/openclaw.md) ran an agent hook for one verified price change. The repeated request returned the same completed run. A local stub supplied the model response. Outbound messaging was disabled.
 
 ## Why this project exists
 

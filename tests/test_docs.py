@@ -14,6 +14,7 @@ class LocalReferences(unittest.TestCase):
             "research",
             "pilot",
             "docs/designs",
+            "optional/go",
             ".github/ISSUE_TEMPLATE",
         ):
             for doc in (ROOT / directory).glob("*.md"):

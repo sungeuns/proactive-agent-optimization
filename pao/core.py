@@ -228,6 +228,33 @@ class Merchant(Database):
                 )
             ]
 
+    def for_dispatch(self, event_id):
+        """Recheck one queued event immediately before signing it, outside network I/O."""
+        with self.transaction() as db:
+            now = self.clock()
+            row = db.execute(
+                """SELECT o.*, s.live, s.expires, s.secret
+                   FROM outbox o JOIN subscriptions s ON s.id=o.sub
+                   WHERE o.event_id=? AND o.state='pending' AND o.due<=?""",
+                (event_id, now),
+            ).fetchone()
+            if row is None:
+                return None
+            if (
+                row["live"]
+                and now < row["expires"]
+                and 0 <= now - row["created"] < MAX_AGE
+            ):
+                return dict(row)
+            db.execute(
+                "UPDATE outbox SET state='expired' WHERE event_id=?", (event_id,)
+            )
+            db.execute(
+                "UPDATE subscriptions SET live=0,secret=NULL WHERE id=? AND expires<=?",
+                (row["sub"], now),
+            )
+            return None
+
     def finish_attempt(self, item, status):
         retry = status in (0, 408, 429) or status >= 500
         attempts = item["attempts"] + 1

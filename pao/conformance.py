@@ -13,7 +13,54 @@ from .http import Lab, unique_fields
 VECTOR = Path(__file__).resolve().parents[1] / "examples" / "vectors.json"
 
 
-def execute(fixture, case):
+def blind_suite():
+    """Use stable aliases so two runners can compare without sharing answer fields."""
+    suite = json.loads(VECTOR.read_text(encoding="utf-8"))
+    expected = {
+        "match": [2],
+        "one-time": [2],
+        "last-second": [3],
+        "restocked": [2],
+        "wrong-then-right": [3],
+        "out-of-stock-then-back": [3],
+    }
+    for case in suite["cases"]:
+        case["revisions"] = expected.get(case["id"], [])
+        require(len(case["revisions"]) == case["expected"], "inconsistent label")
+    withdrawn = [["queue", 650000], ["price", 900000], ["flush"]]
+    for kind, steps, versions in [
+        ("price", withdrawn, []),
+        ("price", [*withdrawn, ["advance", 1], ["price", 699000]], [6]),
+        ("restock", [["restock", 710000], ["price", 699000]], [3]),
+    ]:
+        suite["cases"].append(
+            {
+                "kind": kind,
+                "approved": True,
+                "steps": steps,
+                "expected": len(versions),
+                "revisions": versions,
+            }
+        )
+    # Deterministic reordering. This prevents accidental label use, not deliberate lookup.
+    cases = suite["cases"]
+    order = [(i * 8 + 5) % len(cases) for i in range(len(cases))]
+    require(len(set(order)) == len(cases))
+    suite["cases"] = [dict(cases[k], id=f"r{i:03d}") for i, k in enumerate(order, 1)]
+    return suite
+
+
+def without_answers(suite):
+    return {
+        **suite,
+        "cases": [
+            {k: c[k] for k in ("id", "approved", "kind", "steps")}
+            for c in suite["cases"]
+        ],
+    }
+
+
+def execute(fixture, case, *, revisions=False):
     now = [
         int(datetime.fromisoformat(fixture["clock"].replace("Z", "+00:00")).timestamp())
     ]
@@ -63,19 +110,30 @@ def execute(fixture, case):
                 if op != "queue":
                     lab.flush()
         lab.flush()
-        return len(lab.agent.receipts())
+        rows = lab.agent.receipts()
+        return [r["version"] for r in rows] if revisions else len(rows)
 
 
-def check(fixture, observed):
-    expected = {case["id"]: case["expected"] for case in fixture["cases"]}
+def check(fixture, observed, *, revisions=False):
+    key = "revisions" if revisions else "expected"
+    expected = {case["id"]: case[key] for case in fixture["cases"]}
     require(
         type(observed) is dict and set(observed) == set(expected),
         "provide exactly one outcome per case",
     )
-    require(
-        all(type(n) is int and n >= 0 for n in observed.values()),
-        "outcomes must be non-negative integer receipt counts",
-    )
+    if revisions:
+        require(
+            all(
+                type(row) is list and all(type(v) is int and v >= 2 for v in row)
+                for row in observed.values()
+            ),
+            "outcomes must be arrays of offer revisions",
+        )
+    else:
+        require(
+            all(type(n) is int and n >= 0 for n in observed.values()),
+            "outcomes must be non-negative integer receipt counts",
+        )
     return sorted(name for name in expected if expected[name] != observed[name])
 
 
@@ -87,8 +145,27 @@ def main():
     parser.add_argument(
         "--json", action="store_true", help="print local counts as JSON"
     )
+    parser.add_argument(
+        "--blind",
+        action="store_true",
+        help="export 21 unlabeled inputs, or use the 21 cases with --compare or --json",
+    )
+    parser.add_argument(
+        "--revisions",
+        action="store_true",
+        help="compare receipt version arrays in the 21-case suite",
+    )
     args = parser.parse_args()
-    fixture = json.loads(VECTOR.read_text(encoding="utf-8"))
+    if args.revisions and not args.blind:
+        parser.error("--revisions requires --blind")
+    fixture = (
+        blind_suite() if args.blind else json.loads(VECTOR.read_text(encoding="utf-8"))
+    )
+    if args.blind and not (args.compare or args.json):
+        if args.revisions:
+            parser.error("choose --json or --compare for revisions")
+        print(json.dumps(without_answers(fixture)))
+        return 0
     try:
         outcomes = (
             json.loads(
@@ -96,9 +173,12 @@ def main():
                 object_pairs_hook=unique_fields,
             )
             if args.compare
-            else {case["id"]: execute(fixture, case) for case in fixture["cases"]}
+            else {
+                case["id"]: execute(fixture, case, revisions=args.revisions)
+                for case in fixture["cases"]
+            }
         )
-        errors = check(fixture, outcomes)
+        errors = check(fixture, outcomes, revisions=args.revisions)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     if args.json:

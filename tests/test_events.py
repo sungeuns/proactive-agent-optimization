@@ -38,6 +38,33 @@ class Events(unittest.TestCase):
             with self.assertRaises(ValueError):
                 decode(envelope, now + 300, authenticated_source=SOURCE)
 
+    def test_whole_second_sdk_serialization(self):
+        now = 1893456000
+        reference = {
+            "eventId": "evt_001",
+            "name": "offer.changed",
+            "timestamp": "2030-01-01T00:00:00Z",
+            "data": {"merchant": "demo", "sku": "Q", "version": 2},
+        }
+        envelope = wrap(reference, now)
+        seconds = "2030-01-01T00:00:00"
+        sdk = {**envelope, "time": seconds + ".000Z"}
+        restored = decode(sdk, now + 299, authenticated_source=SOURCE)
+        self.assertEqual(restored, reference)
+        self.assertEqual(sdk["time"], seconds + ".000Z")
+        self.assertEqual(wrap(restored, now), envelope)
+        with self.assertRaises(ValueError):
+            decode(sdk, now, authenticated_source="https://other.example")
+        with self.assertRaises(ValueError):
+            decode(sdk, now + 300, authenticated_source=SOURCE)
+        with self.assertRaises(ValueError):
+            wrap({**reference, "timestamp": sdk["time"]}, now)
+        for suffix in [".001Z", ".999Z", ".00Z", ".0000Z", ".000+00:00", ".000z"]:
+            with self.subTest(suffix=suffix), self.assertRaises(ValueError):
+                decode(
+                    {**sdk, "time": seconds + suffix}, now, authenticated_source=SOURCE
+                )
+
     def test_different_currency_at_registration(self):
         with tempfile.TemporaryDirectory() as tmp, Lab(tmp, auto=False) as lab:
             lab.publish(offer(1, currency="USD"))

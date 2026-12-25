@@ -10,7 +10,7 @@ function check(ok, reason) {
 const positive = value => Number.isSafeInteger(value) && value > 0;
 const updates = new Set(["price","restock","queue","expired","usd","sibling","sold"]);
 
-function count(watch, now, {kind, approved, steps}) {
+function decisions(watch, now, {kind, approved, steps}) {
   check(typeof approved === "boolean" && ["price","restock"].includes(kind) &&
     Array.isArray(steps), "Invalid case");
 
@@ -18,7 +18,7 @@ function count(watch, now, {kind, approved, steps}) {
   let quote = {version:1, total:1000000, stock:kind !== "restock"};
   let active = approved && (kind === "price" ? quote.total > watch.ceiling : !quote.stock);
   let seen = quote.version;
-  let receipts = 0;
+  const receipts = [];
   const pending = [];
 
   function dispatch() {
@@ -29,7 +29,7 @@ function count(watch, now, {kind, approved, steps}) {
       seen = quote.version;
       if (quote.stock && quote.currency === watch.currency &&
           quote.total <= watch.ceiling && now < quote.validUntil) {
-        receipts++;
+        receipts.push(quote.version);
         active = false;
       }
     }
@@ -65,7 +65,7 @@ function count(watch, now, {kind, approved, steps}) {
   return receipts;
 }
 
-function run({profile, clock, watch, cases}) {
+function run({profile, clock, watch, cases}, revisions=false) {
   check(profile === "pao-offer-watch/0.2" && Array.isArray(cases) && cases.length,
     "Expected PAO Offer Watch 0.2 cases");
   const start = Date.parse(clock);
@@ -78,7 +78,8 @@ function run({profile, clock, watch, cases}) {
     const id = item.id;
     check(typeof id === "string" && /^[A-Za-z0-9_.-]{1,64}$/.test(id) &&
       id !== "." && id !== ".." && !counts.has(id), "Invalid or duplicate case ID");
-    counts.set(id,count(watch,start / 1000,item));
+    const observed=decisions(watch,start / 1000,item);
+    counts.set(id,revisions ? observed : observed.length);
   }
   return Object.fromEntries(counts);
 }
@@ -87,10 +88,13 @@ module.exports = {run};
 
 if (require.main === module) {
   try {
-    check(process.argv.length <= 3, "Usage: node examples/decision.cjs [fixture.json|-]");
-    const input = process.argv[2] ?? path.join(__dirname,"vectors.json");
+    const args=process.argv.slice(2);
+    const revisions=args.at(-1)==="--revisions";
+    if(revisions) args.pop();
+    check(args.length<=1, "Usage: node examples/decision.cjs [fixture.json|-] [--revisions]");
+    const input = args[0] ?? path.join(__dirname,"vectors.json");
     const data = fs.readFileSync(input === "-" ? 0 : input,"utf8");
-    console.log(JSON.stringify(run(JSON.parse(data))));
+    console.log(JSON.stringify(run(JSON.parse(data),revisions)));
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

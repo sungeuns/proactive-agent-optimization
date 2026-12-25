@@ -19,6 +19,14 @@ python3 -B verify.py
 
 첫 명령은 로컬 상점과 수신 서버를 열고 구독합니다. 기준가 조회와 등록 직후 대조를 마치면 상품을 반복 조회하지 않습니다. 할인 시점에 서버가 서명한 신호를 보내면 한 번 다시 읽고 받은 편지함에 남깁니다. 두 번째 명령은 가상 시계로 7일을 진행합니다. 실제 기기와 상용 서비스를 쓰는 시험은 별도입니다. 서버를 외부에 노출하지 마세요.
 
+## 0.2.1에서 실제로 연결한 범위
+
+[OpenClaw 게이트웨이 시험](research/openclaw.md)에서는 판매자가 새 가격을 전송한 뒤 MCP 도구로 총액과 재고를 다시 읽었습니다. 상한이 70만 원인 감시는 65만 원의 제안을 받았고, 상한이 60만 원인 감시는 조용했습니다. 동일한 요청을 두 번 보내도 게이트웨이는 한 번만 실행했습니다. 로컬 모의 모델을 썼고, 외부 알림과 구매 기능은 껐습니다. 기존 개인 게이트웨이와 분리한 선택 시험은 `python3 -B -m optional.openclaw`로 재현합니다.
+
+[공식 MCP 클라이언트](research/mcp-client.md)에서 실제 로컬 HTTP로 최신 견적을 확인했습니다. 별도의 [MCP 푸시 실험](research/stream.md)은 공식 서버와 클라이언트를 메모리에서 한 번 연결하고, 이벤트 폴링 0회와 견적 조회 2회로 끝났습니다. 65만 원으로 내렸다가 철회한 첫 할인은 건너뛰고 뒤에 68만 원으로 내려간 상품만 알렸습니다. 상시 실행 중인 에이전트는 연결형 푸시를 쓸 수 있습니다. 연결이 끊긴 동안에도 신호를 받아야 하는 경우에는 별도 수신 서버가 필요합니다.
+
+[공식 SDK 검증](research/interop.md)에서 CloudEvents의 소수점 이하 0 세 자리 표기 때문에 거부되던 시각을 수정했습니다. [Go 판정기](optional/go/README.md)와 Python, JavaScript는 정답을 가린 21개 조건에서 알림 수와 실제 상품 버전까지 일치했습니다. 별도 코딩 에이전트의 구현이므로 외부 개발자 재현은 여전히 필요합니다.
+
 ## 어디까지 독창적인가
 
 [Alexa의 세일 예고](https://www.aboutamazon.com/news/devices/try-these-new-convenient-ways-to-shop-with-alexa), [UCP의 상품 조회](https://ucp.dev/), [Poppy의 알림 제안](https://github.com/personal-agent-protocol/personal-agent-protocol/issues/22)에는 직접 겹치는 사례가 있습니다. [Personal Agent Optimization](https://promptingcompany.com/blog/personal-agents)도 PAO라는 약자를 씁니다. 외부에서는 **Proactive Agent Optimization**을 풀어 쓰고, 첫 기술 제안에는 **Offer Watch 0.2**, 평가 도구에는 **OfferWatch Bench**라는 이름을 씁니다. 최초 발명이나 업계 표준이라는 표현은 근거가 부족합니다.

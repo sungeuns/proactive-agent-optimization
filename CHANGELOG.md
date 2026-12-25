@@ -1,5 +1,13 @@
 # Changes
 
+## 0.2.1 · Interoperability checks · 2026-12-25
+
+- Added an authenticated MCP quote tool and 2026-07-28 discovery alongside the earlier handshake.
+- Fixed webhook success handling for non-JSON responses, challenge failure classification, late cancellation within a queued batch and the exact whole-second CloudEvents SDK timestamp variant.
+- Preserved the 18 original decision cases. Added a 21-case input without answers, an optional Go consumer and receipt revision comparisons.
+- Exercised the official MCP HTTP client and a connected SDK event stream. Fixed modern tool-list cache hints and the unsupported GET response.
+- Added an isolated OpenClaw agent-hook run, an official SDK exercise and checks for withdrawal immediately before handoff. Provider inference and consumer notifications remain outside this evidence.
+
 ## 0.2.0 · Local research preview · 2026-12-25
 
 - Added the Offer Watch profile, two loopback services with a durable outbox and inbox, a signed change reference and a revocable one-shot grant.

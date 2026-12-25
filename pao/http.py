@@ -12,9 +12,11 @@ from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from . import __version__
 from .core import (
     EVENT,
     LEASE,
+    LIMIT,
     MERCHANT,
     Agent,
     Merchant,
@@ -29,6 +31,13 @@ from .core import (
 )
 
 MAX_BODY = 16384
+LEGACY = "2025-03-26"
+MODERN = "2026-07-28"
+VERSION = "io.modelcontextprotocol/protocolVersion"
+CLIENT_INFO = "io.modelcontextprotocol/clientInfo"
+CLIENT_CAPS = "io.modelcontextprotocol/clientCapabilities"
+SERVER_INFO = {"name": "pao-local", "version": __version__}
+CAPABILITIES = {"events": {}, "tools": {}}
 UNAVAILABLE = (TimeoutError, OSError, HTTPException, sqlite3.OperationalError)
 
 
@@ -42,16 +51,38 @@ def schema(properties):
 
 
 CODE = {"type": "string", "pattern": "^[A-Za-z0-9_.-]{1,64}$"}
+SKU = {"type": "string", "pattern": "^(?![.]{1,2}$)[A-Za-z0-9_.-]{1,64}$"}
+POSITIVE = {"type": "integer", "minimum": 1, "maximum": LIMIT}
+QUOTE_TOOL = {
+    "name": "get_offer",
+    "description": "Read one current demo-region quote by exact SKU. The total includes shipping and mandatory charges.",
+    "inputSchema": schema({"sku": SKU}),
+    "outputSchema": schema(
+        {
+            "merchant": {"type": "string", "const": MERCHANT},
+            "sku": SKU,
+            "version": POSITIVE,
+            "currency": {"type": "string", "const": "KRW"},
+            "total": POSITIVE,
+            "stock": {"type": "boolean"},
+            "valid_until": {
+                **POSITIVE,
+                "description": "Exclusive expiry in Unix seconds.",
+            },
+        }
+    ),
+    "annotations": {"readOnlyHint": True, "openWorldHint": False},
+}
 CATALOG = {
     "name": EVENT,
     "description": "An offer version changed. Verify current terms.",
     "delivery": ["webhook"],
-    "inputSchema": schema({"sku": CODE, "grant": CODE}),
+    "inputSchema": schema({"sku": SKU, "grant": CODE}),
     "payloadSchema": schema(
         {
             "merchant": {"const": MERCHANT},
-            "sku": CODE,
-            "version": {"type": "integer", "minimum": 1},
+            "sku": SKU,
+            "version": POSITIVE,
         }
     ),
 }
@@ -78,7 +109,7 @@ def signed(secret, sid, msg_id, now, body):
     }
 
 
-def _request(server, method, path, body=b"", headers=None):
+def _request(server, method, path, body=b"", headers=None, *, expect_json=True):
     # Never dereference a URL supplied by either side of the protocol.
     conn = HTTPConnection("127.0.0.1", server.server_port, timeout=3)
     try:
@@ -86,9 +117,14 @@ def _request(server, method, path, body=b"", headers=None):
             method, path, body, {"Content-Type": "application/json", **(headers or {})}
         )
         result = conn.getresponse()
+        if not expect_json:
+            # Ordinary webhook acknowledgments are defined by status alone.
+            return result.status, {}
         data = result.read(MAX_BODY + 1)
         require(len(data) <= MAX_BODY)
-        return result.status, json.loads(data) if data else {}
+        return result.status, json.loads(
+            data, object_pairs_hook=unique_fields
+        ) if data else {}
     finally:
         conn.close()
 
@@ -130,6 +166,8 @@ class Handler(BaseHTTPRequestHandler):
             status, obj = 503, {"error": "temporarily unavailable"}
         data = encode(obj) if obj is not None else b""
         self.send_response(status)
+        if status == 405:
+            self.send_header("Allow", "POST")
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
@@ -149,6 +187,43 @@ def authorize(headers, key):
         headers.get("Authorization", "").encode(), bearer(key)["Authorization"].encode()
     ):
         raise PermissionError
+
+
+def modern_error(headers, method, params):
+    """Validate the mirrors used by this subset of MCP Streamable HTTP."""
+    meta = params.get("_meta") if type(params) is dict else None
+    version = headers.get("MCP-Protocol-Version")
+    if version not in (None, MODERN):
+        return {
+            "code": -32022,
+            "message": "Unsupported protocol version",
+            "data": {"supported": [MODERN, LEGACY], "requested": version},
+        }
+    if (
+        headers.get_all("MCP-Protocol-Version") != [MODERN]
+        or type(meta) is not dict
+        or meta.get(VERSION) != MODERN
+        or headers.get_all("Mcp-Method") != [method]
+        or (
+            method == "tools/call"
+            and headers.get_all("Mcp-Name") != [params.get("name")]
+        )
+    ):
+        return {"code": -32020, "message": "Header mismatch"}
+    info = meta.get(CLIENT_INFO)
+    if (
+        type(info) is not dict
+        or type(meta.get(CLIENT_CAPS)) is not dict
+        or not all(
+            isinstance(info.get(k), str) and info[k] for k in ("name", "version")
+        )
+    ):
+        return {"code": -32602, "message": "Invalid client metadata"}
+    return None
+
+
+class CallbackError(Exception):
+    """Endpoint verification failed before subscription storage."""
 
 
 class Lab:
@@ -230,6 +305,8 @@ class Lab:
                 count = self.shop.change(msg)
             self.wake.set()
             return 200, {"queued": count}
+        if method == "GET" and path == "/mcp":
+            return 405, {}  # No standalone server-sent event stream.
         if method != "POST" or path != "/mcp":
             return 404, {}
         authorize(headers, self.user_key)
@@ -239,17 +316,36 @@ class Lab:
         rid = msg.get("id")
         require(type(rid) in (int, str))
         reply = {"jsonrpc": "2.0", "id": rid}
+        params = msg.get("params", {})
+        method = msg["method"]
+        meta = params.get("_meta") if type(params) is dict else None
+        modern = (
+            method == "server/discover"
+            or headers.get("MCP-Protocol-Version") not in (None, LEGACY)
+            or (isinstance(meta, dict) and VERSION in meta)
+        )
+        if modern:
+            error = modern_error(headers, method, params)
+            if error:
+                return 400, {**reply, "error": error}
         try:
-            reply["result"] = self.rpc_method(msg["method"], msg.get("params", {}))
+            if modern and method == "initialize":
+                raise NotImplementedError
+            result = self.rpc_method(method, params)
+            if modern and method == "tools/list":
+                result.update(ttlMs=0, cacheScope="private")
+            reply["result"] = {"resultType": "complete", **result} if modern else result
         except (ValueError, TypeError, KeyError):
             reply["error"] = {"code": -32602, "message": "Invalid params"}
         except NotImplementedError:
             reply["error"] = {"code": -32601, "message": "Unknown method"}
-        except ConnectionError:
+            if modern:
+                return 404, reply
+        except CallbackError as error:
             reply["error"] = {
                 "code": -32015,
                 "message": "CallbackEndpointError",
-                "data": {"reason": "challenge_failed"},
+                "data": {"reason": str(error)},
             }
         return 200, reply
 
@@ -257,12 +353,45 @@ class Lab:
         require(type(params) is dict)
         if method == "initialize":
             return {
-                "protocolVersion": "2025-03-26",
-                "capabilities": {"events": {}, "tools": {}},
-                "serverInfo": {"name": "pao-local", "version": "0.2.0"},
+                "protocolVersion": LEGACY,
+                "capabilities": CAPABILITIES,
+                "serverInfo": SERVER_INFO,
+            }
+        if method == "server/discover":
+            return {
+                "resultType": "complete",
+                "supportedVersions": [MODERN],
+                "capabilities": CAPABILITIES,
+                "_meta": {"io.modelcontextprotocol/serverInfo": SERVER_INFO},
             }
         if method == "tools/list":
-            return {"tools": []}
+            return {"tools": [QUOTE_TOOL]}
+        if method == "tools/call":
+            require(params["name"] == QUOTE_TOOL["name"])
+            args = params["arguments"]
+            require(type(args) is dict and set(args) == {"sku"})
+            sku = args["sku"]
+            require(token(sku) and sku not in (".", ".."))
+            self.counts["offer_reads"] += 1
+            try:
+                quote = check_offer(self.shop.read(sku))
+                require(
+                    quote["sku"] == sku
+                    and quote["currency"] == "KRW"
+                    and self.clock() < quote["valid_until"]
+                )
+            except (KeyError, ValueError):
+                return {
+                    "content": [
+                        {"type": "text", "text": "Current KRW quote unavailable."}
+                    ],
+                    "isError": True,
+                }
+            return {
+                "content": [{"type": "text", "text": encode(quote).decode()}],
+                "structuredContent": quote,
+                "isError": False,
+            }
         if method == "events/list":
             return {"events": [CATALOG]}
         if method not in ("events/subscribe", "events/unsubscribe"):
@@ -276,7 +405,7 @@ class Lab:
             and dest["url"] == self.callback
         )
         sku, grant = args["sku"], args["grant"]
-        require(token(sku) and token(grant))
+        require(token(sku) and sku not in (".", "..") and token(grant))
         sid = identifier(grant, sku, self.callback)
         if method == "events/unsubscribe":
             self.shop.cancel(sid)
@@ -291,18 +420,26 @@ class Lab:
         auth = signed(
             secret, sid, "verify_" + secrets.token_hex(12), self.clock(), body
         )
-        status, answer = self.post_hint(body, auth)
-        echo = answer.get("challenge")
+        try:
+            status, answer = self.post_hint(body, auth, verification=True)
+        except TimeoutError as exc:
+            raise CallbackError("timeout") from exc
+        except (OSError, HTTPException, ValueError, RecursionError) as exc:
+            raise CallbackError("challenge_failed") from exc
+        echo = answer.get("challenge") if type(answer) is dict else None
         if (
-            status != 200
+            not 200 <= status < 300
             or type(echo) is not str
+            or not echo.isascii()
             or not hmac.compare_digest(echo, challenge)
         ):
-            raise ConnectionError("verification")
+            raise CallbackError("challenge_failed")
         return self.shop.register(sid, sku, secret, ttl)
 
-    def post_hint(self, body, headers):
-        return _request(self.receiver, "POST", "/events", body, headers)
+    def post_hint(self, body, headers, *, verification=False):
+        return _request(
+            self.receiver, "POST", "/events", body, headers, expect_json=verification
+        )
 
     def agent_route(self, method, path, headers, msg, raw):
         if method != "POST" or path != "/events":
@@ -360,11 +497,26 @@ class Lab:
         require(check_offer(obj)["sku"] == sku)
         return obj
 
-    def rpc(self, method, params=None):
-        query = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params or {}}
-        status, result = _request(
-            self.store, "POST", "/mcp", encode(query), bearer(self.user_key)
-        )
+    def rpc(self, method, params=None, *, modern=False):
+        headers = bearer(self.user_key)
+        params = dict(params or {})
+        if modern or method == "server/discover":
+            headers.update(
+                {
+                    "MCP-Protocol-Version": MODERN,
+                    "Mcp-Method": method,
+                    "Accept": "application/json, text/event-stream",
+                }
+            )
+            if method == "tools/call":
+                headers["Mcp-Name"] = params["name"]
+            params["_meta"] = {
+                VERSION: MODERN,
+                CLIENT_CAPS: {},
+                CLIENT_INFO: {"name": "pao-lab-client", "version": __version__},
+            }
+        query = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+        status, result = _request(self.store, "POST", "/mcp", encode(query), headers)
         require(status == 200 and "result" in result, "RPC failed")
         return result["result"]
 
@@ -425,7 +577,13 @@ class Lab:
 
     def flush(self):
         with self.flush_lock:
-            for item in self.shop.ready():
+            # Only keep identifiers between sends. A slow POST can outlive
+            # another event's authorization, subscription lease or freshness.
+            pending = [row["event_id"] for row in self.shop.ready()]
+            for event_id in pending:
+                item = self.shop.for_dispatch(event_id)
+                if item is None:
+                    continue
                 body = item["body"].encode()
                 headers = signed(
                     item["secret"], item["sub"], item["event_id"], self.clock(), body

@@ -13,6 +13,8 @@ A merchant can already publish prices, send changes and delegate tasks. The miss
 
 This makes integration useful even when an agent never sees raw vendor text. One product update can trigger verification for multiple local watches. Coalesce those reads only when the merchant, variant, region, entitlement and quote context are identical.
 
+The [official MCP client](mcp-client.md) read an actual loopback quote from the Python merchant. The SDK did not detect a generic Events extension on its OpenAI-style capability. A [separate official SDK server and client](stream.md) did negotiate the extension and delivered changes through a single open stream without polling.
+
 ## Protocol crosswalk
 
 | Interface | Verified role | PAO mapping and boundary |
