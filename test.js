@@ -1,0 +1,25 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict");
+const {simulate,grade,sample}=require("./docs/engine.js"), replay=require("./experiments/replay.js");
+const row={...sample[0]};
+const alert=(at,sku="Q",total=700000)=>({at,sku,total});
+const score=(receipts,changes={})=>grade([{...row,...changes,receipts}]).summary;
+test("endpoint excluded, negative time excluded",()=>assert.equal(score([alert(-1),alert(45)]).invalidReceipts,2));
+test("deadline is strict",()=>assert.equal(score([alert(15)]).timely,0));
+test("earliest valid receipt and duplicate",()=>{const s=score([alert(42),alert(0)]);assert.equal(s.duplicate,1);assert.equal(s.timely,1);});
+test("other variant and wrong total are never hits",()=>assert.equal(score([alert(0,"S"),alert(1,"Q",700001)]).missed,1));
+test("negative windows vs invalid receipts",()=>{let s=score([alert(0),alert(1)],{qualifies:false});assert.equal(s.falseWindows,1);assert.equal(s.invalidReceipts,2);});
+test("no permission or withdrawn",()=>{for(const mode of ["browse","interest","revoked"]) assert.equal(score([alert(1)],{mode}).permissionViolations,1);});
+test("missing instrumentation is not a miss",()=>{assert.equal(score(null).eligible,0);assert.equal(score([]).missed,1);});
+test("reject duplicate and malformed rows",()=>{assert.throws(()=>grade([row,row]));assert.throws(()=>grade([{...row,qualifies:"false"}]));assert.throws(()=>score([alert(1.4)]));});
+test("polling grid equals closed form",()=>{for(const period of [15,60,360]) for(const w of [1,45,1440]) assert.equal(simulate(period,w).hit,10*Math.min(period,w));});
+test("loss, expiry and fallback",()=>{assert.equal(simulate(360,45,1).hit,3285);assert.equal(simulate(360,45,1,45).hit,450);});
+test("paired replay, permission and duplicate gates",()=>{const r=replay();assert.equal(r.rows.length,2880);assert.deepEqual(r.summary.map(s=>s.hit),[9,9,30,54,72]); for(const s of r.summary){assert.equal(s.eligible,72);assert.equal(s.negative,504);assert.equal(s.duplicate+s.invalidReceipts+s.permissionViolations,0);}});
+test("schedule boundary and same-budget comparator",()=>{
+  const compare=require("./experiments/matched.js");
+  assert.equal(compare(2).schedule,518400);
+  assert.equal(compare(3).schedule,64800);
+  assert.equal(compare(-43).schedule,64800);
+  assert.equal(compare(-42).schedule,518400);
+  assert.equal(compare(60).blind,78975);
+});

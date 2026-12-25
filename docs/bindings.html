@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Agent handoff lab | Proactive Agent Optimization</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:system-ui,sans-serif;line-height:1.55;color:#15213d;background:#f7f8fc}
+body{margin:0 auto;width:min(94%,1050px);padding:0 10px 50px;overflow-wrap:anywhere;word-break:keep-all}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding:24px 0;border-bottom:1px solid #d1d6e6}a{color:#2341c0;text-underline-offset:3px}
+button,select{font:inherit;color:inherit;cursor:pointer;background:white;border:1px solid #bfc9df;border-radius:9px;padding:9px 13px}
+button{font-weight:650}button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #ed9838;outline-offset:4px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(36px,5vw,63px);line-height:1.1;letter-spacing:-.045em;margin:38px 0 15px}
+p{color:#495672;margin-bottom:16px}h2{font-size:22px;line-height:1.3;margin-bottom:10px}
+.lead{max-width:78ch;font-size:18px}section{margin:25px 0}
+form{display:grid;grid-template-columns:1fr 1fr auto;gap:18px;align-items:end}
+label{font-weight:600;font-size:14px}select{width:100%;display:block;margin-top:6px;background:#f6f8ff}
+#run{background:#244cf4;color:white;border-color:#244cf4}
+#status{font-size:14px;margin:0;padding:12px 0}
+.lab,.outcome{border-radius:16px;padding:clamp(16px,3vw,28px)}
+.lab{background:white;border:1px solid #d6dcee}
+.outcome{display:grid;grid-template-columns:1fr 1fr;gap:25px;background:#15213d;color:white;margin-top:18px}
+.outcome p{color:#d0daf5;margin:6px 0 0}.outcome small{color:#f3d570;font-weight:700}
+#decision{font-size:26px;line-height:1.25;margin:7px 0}
+details{border-top:1px solid #d6dcee;padding:13px 0}summary{cursor:pointer;font-weight:650}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;background:#eef2ff;border-radius:12px;padding:16px;line-height:1.35;font-size:14px}
+.note{font-size:14px;margin:14px 0 0}
+@media(max-width:640px){form,.outcome{grid-template-columns:1fr;gap:14px}a{font-size:14px}h1{margin-top:25px}header{padding:14px 0}}
+</style>
+</head>
+<body>
+<header><a href="index.html" data-ko="← PAO 알림 실험">← PAO watch lab</a><button type="button" id="language">한국어</button></header>
+<main>
+<h1 data-ko="가격 변경을 전달받은 에이전트">A price change reaches an agent.</h1>
+<p class="lead" data-ko="가게가 보내는 정보와 내 에이전트가 결정하는 내용을 분리해 봅니다. 퀸 매트리스의 희망 가격은 배송비 포함 70만 원입니다. 아래 모의실험에서 동의 상태나 실제 상품 조건을 바꿔 보세요.">A shopper wants a queen mattress for ₩700,000 or less, delivered. Change the local permission or the verified offer to see why the same merchant signal can lead to different decisions.</p>
+<section class="lab" aria-labelledby="lab">
+<h2 id="lab" data-ko="알림 조건 시험">Try a handoff</h2>
+<form id="controls">
+<label><span data-ko="개인 에이전트의 권한">Personal agent permission</span>
+<select id="permission">
+<option value="proposal" data-ko="제안만 받음">Proposed only</option>
+<option value="active" data-ko="한 번 알림 승인">One alert authorized</option>
+<option value="revoked" data-ko="알림 철회">Revoked</option>
+</select></label>
+<label><span data-ko="확인한 상품 상태">Offer at verification</span>
+<select id="scenario">
+<option value="valid" data-ko="재고 있음 · 70만 원">In stock · ₩700,000</option>
+<option value="shipping" data-ko="배송비 포함 71만 원">With shipping · ₩710,000</option>
+<option value="empty" data-ko="품절">Out of stock</option>
+<option value="expired" data-ko="종료 시각 도달">Expired at this second</option>
+<option value="superseded" data-ko="이미 더 새 버전이 있음">Offer revision has changed</option>
+</select></label>
+<button id="run" type="submit" data-ko="다시 실행">Run again</button>
+</form>
+<div class="outcome" role="status">
+<div><small data-ko="모의 판정">SIMULATED DECISION</small><h3 id="decision"></h3><p id="reason"></p></div>
+<div><small data-ko="중계 에이전트가 받은 정보">RELAY PAYLOAD</small><p id="payload"></p><p data-ko="희망 가격과 동의 내역은 포함하지 않습니다.">The shopper's budget and permission stay local.</p></div>
+</div>
+<p class="note" data-ko="이 페이지는 가상 상품과 가상 시계를 사용합니다. 어떤 서버에도 연결하지 않으며 구독, 결제, 알림 전송도 하지 않습니다.">This page uses a synthetic catalog and a fixed clock. No network requests, subscriptions, payments or notifications are made by this simulation.</p>
+</section>
+<section aria-labelledby="inspect">
+<h2 id="inspect" data-ko="인터페이스별 데이터 확인">Inspect each handoff</h2>
+<p id="status"></p>
+<details><summary data-ko="1. Poppy로 찾은 조회 경로">1. Poppy discovery and the read route</summary><pre id="route"></pre></details>
+<details><summary data-ko="2. WebMCP로 읽은 상품과 미승인 제안">2. WebMCP read and proposal, before permission</summary><pre id="proposal"></pre></details>
+<details><summary data-ko="3. A2A로 보낸 변경 정보">3. A2A structured message</summary><pre id="relay"></pre></details>
+<details><summary data-ko="4. 승인 확인 후의 상품 재조회">4. Fresh offer after the permission check</summary><pre id="verified"></pre></details>
+<p class="note" data-ko="실험은 등록된 도구와 같은 함수를 직접 호출합니다. 실제 에이전트가 도구를 사용했다는 증거는 아닙니다. 전송자 인증과 서명 검증은 이 예제의 범위 밖입니다.">The simulation calls the same functions exposed to compatible browsers. Browser registration does not establish use by an external agent. Sender authentication and signature verification are outside this page.</p>
+</section>
+</main>
+<script src="bindings.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const api = window.PAOBindings;
+const language = [...document.querySelectorAll("[data-ko]")].map(el=>[el,el.textContent]);
+let ko = navigator.language.startsWith("ko"), web = "pending", revision = 0;
+const t = (en,kr) => ko ? kr : en;
+const timestamp = "2026-12-25T11:30:00Z", now = Date.parse(timestamp)/1000;
+const scope = {merchant:"demo",sku:"Q",peer:"demo-relay"};
+const original = {merchant:"demo",sku:"Q",currency:"KRW",total:1000000,version:1,stock:true,valid_until:now+2700};
+const page = {...scope,read:async()=>({...original}),now:()=>now};
+const event = {eventId:"evt_demo",name:"offer.changed",timestamp,data:{merchant:"demo",sku:"Q",version:2}};
+const originURL = "https://shop.example";
+// Minimal offline projections of the illustrative HTTPS descriptors in examples/.
+const route = api.discoverOffer(originURL,"Q",originURL+"/.well-known/poppy.json",{
+  protocol_version:"1.0",organization:{name:"PAO demonstration shop",domain:"shop.example"},
+  apis:[{type:"openapi",url:originURL+"/openapi.json",description:"Read the offer."}]
+},{openapi:"3.1.0",servers:[{url:originURL}],paths:{"/offers/{sku}":{get:{operationId:"getOffer"}}}});
+function json(id,x){ $(id).textContent = JSON.stringify(x,null,2); }
+function showStatus(){
+  $("status").textContent = ({
+    pending:t("Checking browser tool support…","브라우저 도구 지원을 확인합니다."),
+    unsupported:t("WebMCP unavailable here. Simulated calls are available.","이 환경은 WebMCP를 지원하지 않습니다. 모의 호출은 가능합니다."),
+    error:t("WebMCP registration failed. Simulated calls are available.","WebMCP 등록에 실패했습니다. 모의 호출은 가능합니다.")
+  })[web] || t("Two WebMCP tools registered through ","WebMCP 도구 2개 등록 완료 · ")+web;
+}
+async function run() {
+  const current = ++revision;
+  const [read, draft] = api.makeTools(page);
+  const [offer, proposal] = await Promise.all([read.execute({}),draft.execute({})]);
+  if (current !== revision) return;
+  const packet = api.toA2A(event,scope,"msg_demo");
+  const change = api.fromA2A(packet,scope,"demo-relay",now);
+  const mode = $("permission").value, scenario = $("scenario").value;
+  json("route",route); json("proposal",{offer,proposal}); json("relay",packet);
+  $("payload").textContent = [change.name,change.data.merchant,change.data.sku,"v"+change.data.version].join(" / ");
+  let eligible = false, reason;
+  if (mode !== "active") {
+    json("verified",null);
+    reason = mode === "revoked" ? t("Permission was withdrawn. Skip the read.","철회되어 다시 조회하지 않습니다.") :
+      t("A proposal grants no permission. Skip the read.","제안만 있고 승인이 없어 다시 조회하지 않습니다.");
+  } else {
+    const latest = {...original,version:2,total:700000};
+    if (scenario === "empty") latest.stock = false;
+    if (scenario === "expired") latest.valid_until = now;
+    if (scenario === "shipping") latest.total = 710000;
+    if (scenario === "superseded") latest.version = 3;
+    json("verified",latest);
+    try {
+      const quote = api.checkOffer(latest,scope,now);
+      if (quote.version !== change.data.version) reason = t("The signal refers to another revision.","변경 신호와 현재 버전이 다릅니다.");
+      else if (!quote.stock) reason = t("The selected size is out of stock.","선택한 사이즈가 품절됐습니다.");
+      else if (quote.total > 700000) reason = t("The delivered total exceeds the limit.","배송비 포함 금액이 예산을 넘습니다.");
+      else {eligible=true; reason=t("Permission, price, stock and revision match.","승인, 가격, 재고와 버전이 모두 일치합니다.");}
+    } catch {reason=t("The quote is invalid or has expired.","유효한 현재 가격을 확인할 수 없습니다.");}
+  }
+  $("decision").textContent = eligible ? t("Eligible for one alert","한 번 알릴 수 있음") : t("Stay silent","알림 보류");
+  $("reason").textContent=reason;
+}
+function render(){
+  document.documentElement.lang=ko?"ko":"en";
+  $("language").textContent=ko?"English":"한국어";
+  for (const [el,en] of language) el.textContent=ko?el.dataset.ko:en;
+  showStatus(); run();
+}
+$("controls").onsubmit=e=>{e.preventDefault();run();};
+$("controls").onchange=run;
+$("language").onclick=()=>{ko=!ko;render();};
+async function register() {
+  try { web=(await api.registerWebMCP(window,page)).surface; }
+  catch { web="error"; }
+  showStatus();
+}
+window.addEventListener("pageshow",e=>{if (e.persisted) register();});
+render(); register();
+</script>
+</body>
+</html>

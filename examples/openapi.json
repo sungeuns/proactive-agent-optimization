@@ -1,0 +1,50 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PAO demonstration offer reader",
+    "version": "0.1.0",
+    "description": "Illustrative HTTPS deployment. Offers are public for the demo region. No purchase operations or callback registration."
+  },
+  "servers": [{"url": "https://shop.example"}],
+  "paths": {
+    "/offers/{sku}": {
+      "get": {
+        "operationId": "getOffer",
+        "summary": "Read a current offer by exact variant",
+        "parameters": [
+          {
+            "name": "sku",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^(?![.]{1,2}$)[A-Za-z0-9_.-]{1,64}$"},
+            "example": "Q"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current quote for the demonstration region. The delivered total includes mandatory charges.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["merchant", "sku", "version", "currency", "total", "stock", "valid_until"],
+                  "properties": {
+                    "merchant": {"type": "string", "const": "demo"},
+                    "sku": {"type": "string", "pattern": "^(?![.]{1,2}$)[A-Za-z0-9_.-]{1,64}$"},
+                    "version": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+                    "currency": {"type": "string", "const": "KRW"},
+                    "total": {"type": "integer", "minimum": 1, "maximum": 9007199254740991, "description": "Delivered total in KRW."},
+                    "stock": {"type": "boolean"},
+                    "valid_until": {"type": "integer", "minimum": 1, "maximum": 9007199254740991, "description": "Exclusive expiry, in Unix seconds."}
+                  }
+                }
+              }
+            }
+          },
+          "404": {"description": "Unknown product variant."}
+        }
+      }
+    }
+  }
+}

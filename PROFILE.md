@@ -1,0 +1,96 @@
+# PAO Offer Watch 0.2
+
+**Proposed interoperability profile · 25 December 2026**
+
+A user may want a queen mattress only if it costs at most KRW 700,000 with delivery. A merchant knows when a specific offer changes. The assistant knows whether to interrupt the user. These roles can exchange a small change reference without exchanging the buyer’s budget, messages or personal history.
+
+This document proposes a decision rule and evidence format. It does not have standards body endorsement. Version 0.2 targets single-merchant, one-time price and restock requests. The [transport crosswalk](research/standards.md) records upstream sources and maturity. The [example bindings](research/bindings.md) describe which parts run today.
+
+## 1. Interoperability contract
+
+An implementation can adopt one role. Report each role separately with the protocol, revision, test date, scope and evidence. A missing interface is unsupported. An inaccessible app or unobserved receipt is unknown.
+
+| Role | Input | Output | Evidence |
+| --- | --- | --- | --- |
+| Publisher | Committed change to one variant | One versioned hint per scoped subscription | Commit, event and attempt times |
+| Reader | Known merchant and exact variant | Authoritative current offer or an explicit failure | Revision and observation time |
+| Personal agent | Explicit authorization, hint and read | One local receipt or silence | Permission and local decision log |
+| Delivery observer | User-controlled notification channel | Received, verified silence or unknown | Separate observation timestamp |
+
+The actor who displays an alert must enforce consent again at the last boundary they control. A webhook acknowledgment, agent wake-up or merchant page view cannot establish device delivery. A response time measured between two lab services is not end-to-end latency to a shopper.
+
+## 2. Authorization and setup
+
+1. A page can propose a variant. Only the trusted user surface can create an active watch. Viewing, asking for a recommendation, sharing a preference and calling a page tool are separate from granting permission.
+2. Record the exact merchant, variant, local quote context, currency, ceiling in integer minor units, kind, expiry, one-shot limit and a fresh opaque grant ID. The lab has one merchant, region and user, with KRW totals. Region, eligibility, required tax, fees and shipping must all be resolved for the same quote context. Reject unknown charges or mixed currencies.
+3. Read a baseline. Require a valid, higher price for a price-drop watch, or an unavailable baseline for a restock watch. If the product already qualifies, return current information directly. A restock watch means the first later in-stock quote within budget. No inferred consent and no implied purchase authority.
+4. Provision a separate callback key for each grant. Subscribe to the exact SKU using the opaque grant ID. Budget and local preference fields do not travel in the subscription. The publisher learns that this client monitors the SKU. Call patterns can still reveal interest.
+5. Verify the endpoint before sending offer data. Ignore pending grants for delivery and retry transient activation races. Reconcile current state once at registration. Activate and decide atomically. A change that both starts and ends inside setup may still be missed.
+6. Revoke locally first. Stop downstream delivery even when remote cleanup fails. Request idempotent unsubscribe, report cleanup failure and repeat or wait for expiry. Use a fresh grant, baseline and signing key on re-enrollment.
+
+## 3. Change and quote formats
+
+Example signed body carried by the [OpenAI-documented MCP Events subset](https://developers.openai.com/plugins/build/mcp-events). The example timestamp is illustrative.
+
+~~~json
+{"eventId":"evt_01","name":"offer.changed","timestamp":"2030-01-01T00:00:00Z","data":{"merchant":"demo","sku":"Q","version":2}}
+~~~
+
+The only interpretation is “check whether this revision changes eligibility.” Keep content free of action instructions, customer identifiers, tracking URLs and unverified prices. This profile uses UTC timestamps with whole seconds. IDs and SKUs contain 1–64 ASCII letters, digits, dots, underscores or hyphens. Exclude the single and double dot path segments. Use opaque local aliases where real merchant identifiers exceed that format. Offer versions increase within a merchant and variant. Retransmit the same event ID and body under a fresh signing timestamp. Reject an ID, subscription or scope mismatch.
+
+Read the quote from the merchant endpoint configured at onboarding. Never follow an event-supplied destination. [OpenAPI fixture](examples/openapi.json) documents GET /offers/{sku}. Example response with an exclusive expiry in Unix seconds follows.
+
+~~~json
+{"merchant":"demo","sku":"Q","currency":"KRW","total":700000,"stock":true,"version":2,"valid_until":1893458700}
+~~~
+
+The total is positive, all-inclusive and representable as a safe integer. Stock is boolean. Readers must refuse expired quotes and suppress conflicting or unverifiable claims. The local publisher represents its own authoritative ledger. When the page and event share a stale database, a second page read is insufficient. Test against a distinct checkout quote or merchant ledger before using real customer notifications.
+
+## 4. Decision boundary
+
+Accept a candidate only after authenticating the transport, checking the event scope and consulting the local grant. If the stored revision is already at or beyond the hint, suppress it. A snapshot behind the hint can be retried. A newer snapshot supersedes a stale hint. Verify the same SKU, stock, currency, total and both exclusive deadlines. A qualifying observation is useful only if the watch is still active at inbox commit.
+
+The reference agent commits its revision, delivery identity and inbox row in one SQLite transaction. A unique per-watch inbox key stops repeated delivery across retries. The local HTTP publisher and read-to-commit section share a lock. For distributed deployments an update can still occur after the read. State the exact observation time, limit staleness, and re-price before any later transaction. A separate device sender needs an idempotency key and its own revocation check.
+
+An accepted decision produces a generic response for both silence and an alert. Completed watches ignore further hints and return the same acknowledgment through lease expiry. A short lease limits this overhead. An explicit cancellation stops the publisher as well. Do not infer user action from a successful response.
+
+## 5. Transport bindings and local limits
+
+| Binding | Implemented boundary | Outside this release |
+| --- | --- | --- |
+| MCP Events | Authenticated JSON-RPC initialize, events/list, events/subscribe and events/unsubscribe. Per-grant signed verification and webhook over pinned loopback HTTP. | Full MCP server compliance, externally routable TLS, provider onboarding and hosted credentials |
+| WebMCP | Current-offer read and watch proposal, page-lifetime cleanup, feature detection | Durable background subscription or automatic permission |
+| Poppy 1.0 | Validate the example discovery path and resolve one same-origin OpenAPI quote reader | Live session signatures, OAuth, proposals for push |
+| A2A | Structured SendMessage reference and peer/scope validation using a host-supplied peer | Remote transport, live peer authentication or task lifecycle |
+| CloudEvents 1.0 | [Structured JSON](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/formats/json-format.md) conversion with a pinned source and exact reference round trip | Broker deployment and peer authentication |
+| Polling, schedule, hybrid | Controlled comparative experiments | Automatic scanning of arbitrary sites |
+
+The reference callback is pinned to the operator's loopback port. The recipient checks Standard Webhooks v1 HMAC over exact bytes, a 60-second signing window, and an occurrence age in [0, 300) seconds. Four delivery attempts allow 1, 2 and 4 seconds of backoff. No replay cursor is offered. Local leases last at most seven days. This lab uses a stricter age boundary than the 30-minute experimental sensitivity model. The model and the wire implementation have different purposes.
+
+Do not expose this teaching server to the public internet. It uses disposable secrets and plain local SQLite files. It has no production account isolation, TLS, key vault, callback registration service, rate controls or device channel. Keep non-public records in protected storage outside the repository. For a production adapter require authenticated users, per-resource authorization, audited egress destinations, encryption, bounded retention, observability, rate limits and tested data deletion.
+
+## 6. Compare your implementation
+
+Run these commands from the repository root.
+
+~~~sh
+python3 -m pao.demo
+python3 -m pao.conformance
+python3 -m pao.conformance --json > local-counts.json
+python3 -m pao.conformance --compare local-counts.json
+~~~
+
+[The 18 fixtures](examples/vectors.json) start at version 1 with Q at KRW 1,000,000. Restock cases start out of stock. The watch is authorized only where approved is true. TTL is 60 seconds. Steps advance the clock only when explicitly requested. Updates use the step index plus two as the version, with zero-based indexing, and expire after 600 seconds unless marked expired.
+
+| Step | Meaning |
+| --- | --- |
+| price, restock | Publish an in-stock Q at the stated total and dispatch |
+| queue, flush | Publish without dispatch, or deliver pending messages |
+| sold, sibling, usd, expired | Publish with no stock, SKU S, wrong currency, or a quote expiring now |
+| advance, revoke | Advance by seconds, or withdraw local permission before unsubscribe |
+
+Dispatch remaining pending messages after the last step. An independent runner writes one JSON object mapping every case ID to its nonnegative integer inbox count. Missing rows, extra rows and mismatches fail the comparator. Use only opaque fixture IDs. Publish the adapter version and raw counts. Passing this decision suite says nothing about provider certifications, delivery reach or human satisfaction.
+
+## 7. Evidence and adoption
+
+Measure from the instant the authoritative offer is actually usable. Report eligible windows, timely hits under 15 minutes and before expiry, all hits before expiry, invalid and duplicate receipts, negative windows with an alert, unauthorized receipts, unknowns, reads and callbacks. Distinguish denied registration from missing evidence. Retain a negative result when a delivery channel does worse than a simple calendar. A site can implement a revisioned reader first, then add transport once a partner has a working subscriber.
