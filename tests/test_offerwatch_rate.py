@@ -10,6 +10,43 @@ from optional import markup_shipping_policy as policy
 
 
 class RateTest(unittest.TestCase):
+    def test_gap_comes_from_the_registered_cart(self):
+        # The posted charge is 7 but the original cart adds 9. The first
+        # subsequent quote is 10. Only 9 avoids both an early and a late miss.
+        data = (
+            tool.HEADER
+            + """
+a,2,0,100,100,7,109
+a,2,1,100,93,10,103
+a,2,2,100,91,9,100
+"""
+        )
+        summary = tool.analyze(data.encode())
+        self.assertEqual(summary["registered_gap_vs_first"], {"gained": 1, "lost": 0})
+        self.assertEqual(summary["current_vs_registered_gap"], {"gained": 0, "lost": 0})
+        for name in ("registered_gap", "reserve", "current"):
+            self.assertEqual(summary["policies"][name]["first_hit"], 1)
+        self.assertEqual(summary["policies"]["one_read_old"]["hits"], 0)
+
+    def test_reserve_cannot_predict_when_a_watch_ends(self):
+        data = (
+            tool.HEADER
+            + """
+a,1,0,100,100,9,109
+a,1,1,100,98,1,99
+b,2,0,100,100,9,109
+b,2,1,100,98,1,99
+b,2,2,100,98,2,100
+"""
+        )
+        summary = tool.analyze(data.encode())
+        self.assertEqual(summary["registered_gap_vs_first"], {"gained": 0, "lost": 2})
+        self.assertEqual(summary["current_vs_registered_gap"], {"gained": 2, "lost": 0})
+        self.assertEqual(
+            summary["policies"]["reserve"],
+            {"checks": 1, "eligible": 2, "hits": 1, "first_hit": 0},
+        )
+
     def test_three_examples(self):
         result = tool.analyze(tool.EXAMPLE.encode())
         self.assertEqual(result["watches"], 3)

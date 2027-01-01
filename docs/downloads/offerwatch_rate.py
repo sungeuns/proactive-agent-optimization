@@ -21,13 +21,21 @@ sample3,1,1,100000,97500,2500,102200
 MAX_BYTES = 2 * 1024 * 1024
 POLICIES = (
     "first",
+    "registered_gap",
+    "reserve",
     "second",
     "last_known",
     "current",
     "one_read_old",
     "one_won_high",
     "retry",
+    "unit_cache",
+    "version_once",
+    "version_retry",
+    "version",
+    "version_lag",
 )
+REPEAT = {"retry", "unit_cache", "version_retry", "version", "version_lag"}
 
 
 def score(history, policy, limit):
@@ -37,17 +45,29 @@ def score(history, policy, limit):
     if policy not in POLICIES:
         raise ValueError("Unknown policy")
     counts = Counter(eligible=int(bool(eligible)), checks=0, hits=0, first_hit=0)
+    failed = None
+    gap = prior["total"] - prior["unit"]
     for index, row in enumerate(offers):
         if policy == "second" and index == 0:
             continue
         if policy == "last_known" and index != len(offers) - 1:
             continue
         rate = 0
+        if policy == "registered_gap" or (policy == "reserve" and index == 0):
+            rate = gap
         if policy == "one_read_old":
             rate = prior["shipping"]
         if policy in ("current", "one_won_high"):
             rate = row["shipping"] + int(policy == "one_won_high")
+        # Treat quotes as opaque version labels here. A real merchant would
+        # have to maintain the equality contract within each shipping scope.
+        version = prior["shipping"] if policy == "version_lag" else row["shipping"]
+        if policy.startswith("version") and version == history[0]["shipping"]:
+            rate = gap
+        key = (row["unit"], version if policy != "unit_cache" else None)
         prior = row
+        if policy in ("unit_cache", "version", "version_lag") and key == failed:
+            continue
         if row["unit"] + rate > limit:
             continue
         counts["checks"] += 1
@@ -55,8 +75,9 @@ def score(history, policy, limit):
             counts["hits"] = 1
             counts["first_hit"] = int(index == eligible[0])
             break
-        if policy != "retry":
+        if policy not in REPEAT:
             break
+        failed = key
     return counts
 
 
@@ -92,14 +113,21 @@ def parse(data):
 def analyze(data):
     histories = parse(data)
     policies = {k: Counter() for k in POLICIES}
-    gains = losses = disagreements = 0
+    comparisons = {
+        "current_vs_first": ("current", "first"),
+        "registered_gap_vs_first": ("registered_gap", "first"),
+        "current_vs_registered_gap": ("current", "registered_gap"),
+    }
+    paired = {k: {"gained": 0, "lost": 0} for k in comparisons}
+    disagreements = 0
     for _, limit, history in histories:
         runs = {k: score(history, k, limit) for k in POLICIES}
         for key, outcome in runs.items():
             policies[key].update(outcome)
-        delta = runs["current"]["hits"] - runs["first"]["hits"]
-        gains += int(delta > 0)
-        losses += int(delta < 0)
+        for key, (left, right) in comparisons.items():
+            delta = runs[left]["hits"] - runs[right]["hits"]
+            paired[key]["gained"] += int(delta > 0)
+            paired[key]["lost"] += int(delta < 0)
         disagreements += sum(
             r["unit"] + r["shipping"] != r["total"] for r in history[1:]
         )
@@ -108,7 +136,7 @@ def analyze(data):
         "watches": len(histories),
         "eligible": policies["first"]["eligible"],
         "quote_mismatches": disagreements,
-        "current_vs_first": {"gained": gains, "lost": losses},
+        **paired,
         "policies": policies,
     }
 

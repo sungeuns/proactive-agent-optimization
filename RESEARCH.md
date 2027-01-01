@@ -2,6 +2,8 @@
 
 ## Start with a measured alert
 
+- [Can a store just flag a shipping change?](research/markup-versions.ko.md) · [Check the cost of enrollment](docs/markup.ko.html?lang=en#revisionStudy) · [Compare 14 policies locally](docs/markup.ko.html?lang=en#rateLab) · [Historical Amazon offers](research/markup-market.ko.md) · [Olist payment records](research/markup-paid.ko.md)
+
 - [When the product price stays the same but shipping changes](research/markup-shipping.ko.md) · [WooCommerce playback](docs/markup.ko.html?lang=en#shipping) · [Offline checker](docs/downloads/offerwatch_rate.py?raw=1)
 
 - [What changes when the only addition is JSON-LD?](research/markup-trial.ko.md) · [Try a simulated inbox](docs/markup.ko.html?lang=en) · [Vary delay and clock error](research/markup-delivery.ko.md) · [Grade your own trials](pilot/markup.ko.md)

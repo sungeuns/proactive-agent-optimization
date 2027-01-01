@@ -421,6 +421,239 @@
     }
   }
   $("shippingArm").onchange = shipping;
+  // Kept separate from the receipt ledger. Only the aggregate survives a read.
+  const rateTool = window.OfferRate;
+  function renderRevision() {
+    const panel = rateTool.revisions[$("revisionCohort").value];
+    const include = $("revisionEnroll").checked;
+    const initial = include ? panel.watches : 0;
+    const baseline = panel.retry[0] + initial;
+    const saved = panel.retry[0] - panel.version[0];
+    const pct = ((100 * saved) / baseline).toFixed(1) + "%";
+    const missed = num(panel.version[1] - panel.version_lag[1]);
+    $("revisionSavings").textContent = t(
+      "최신 버전으로 카트 확인 " + pct + " 절감",
+      pct + " fewer cart checks with a timely version",
+    );
+    $("revisionDelay").textContent = t(
+      "단가 기준보다 " +
+        num(saved) +
+        "회 줄었습니다. 버전이 한 번 늦으면 첫 기회 " +
+        missed +
+        "건을 놓칩니다.",
+      num(saved) +
+        " checks saved versus unit price alone. A one-read delay misses " +
+        missed +
+        " first opportunities.",
+    );
+    $("revisionScope").textContent = t(
+      "등록 요청 " +
+        num(panel.watches) +
+        "건 · 등록 시 카트 확인 " +
+        (include ? "포함" : "제외") +
+        " · 막대 전체 길이는 단가 기준 확인 횟수입니다.",
+      num(panel.watches) +
+        " watches · enrollment checks " +
+        (include ? "included" : "excluded") +
+        " · full bar equals the unit-price baseline.",
+    );
+    const rows = $("revisionRows");
+    rows.replaceChildren();
+    for (const [policy, label] of [
+      ["retry", t("단가만", "Unit price only")],
+      ["version", t("최신 버전", "Timely version")],
+      ["version_lag", t("한 번 늦은 버전", "One read late")],
+    ]) {
+      const [checks, first] = panel[policy];
+      const row = node("tr"),
+        title = node("th", label),
+        cost = node("td"),
+        bar = node("span"),
+        meter = node("progress");
+      row.dataset.policy = policy;
+      title.scope = "row";
+      meter.setAttribute("aria-hidden", "true");
+      meter.max = baseline;
+      meter.value = checks + initial;
+      bar.append(meter, node("b", num(checks + initial)));
+      cost.append(bar);
+      row.append(
+        title,
+        cost,
+        node("td", num(first) + " / " + num(panel.eligible)),
+      );
+      rows.append(row);
+    }
+  }
+  $("revisionCohort").onchange = renderRevision;
+  $("revisionEnroll").onchange = renderRevision;
+  let rateResult = null,
+    rateState = "empty",
+    rateGeneration = 0;
+  const rateLabels = {
+    first: ["단가만", "Unit price"],
+    registered_gap: ["등록 당시 부대비용", "Enrollment gap"],
+    current: ["현재 배송비", "Current shipping"],
+    reserve: ["두 번째에 단가로 완화", "Relax on second read"],
+    second: ["두 번째 조회만", "Second read only"],
+    last_known: ["마지막 조회를 미리 알 때", "Last read known in advance"],
+    one_read_old: ["직전 배송비", "Previous shipping"],
+    one_won_high: ["배송비를 1원 높게 추정", "Shipping overestimated by KRW 1"],
+    retry: ["단가만 · 재확인 허용", "Unit price with retry"],
+    unit_cache: ["단가가 바뀌면 재확인", "Retry if unit price changes"],
+    version_once: ["모의 버전 · 한 번만", "Modeled version · one check"],
+    version_retry: ["모의 버전 · 재확인 허용", "Modeled version · retry"],
+    version: ["모의 버전 · 중복 생략", "Modeled version · skip repeats"],
+    version_lag: [
+      "모의 버전 · 한 단계 지연",
+      "Modeled version · one read late",
+    ],
+  };
+  function renderRate() {
+    $("rateSource").textContent =
+      rateState === "example"
+        ? t("가상 예제", "Synthetic data")
+        : rateResult
+          ? t("내 이력", "Your history")
+          : "";
+    $("rateResults").hidden = $("rateSave").disabled = !rateResult;
+    $("rateRows").replaceChildren();
+    $("rateExtra").replaceChildren();
+    $("rateMore").setAttribute("aria-expanded", String(!$("rateExtra").hidden));
+    $("rateVersions").hidden = $("rateExtra").hidden;
+    $("rateMore").textContent = $("rateExtra").hidden
+      ? t("다른 규칙도 비교하기 ＋", "Compare other rules ＋")
+      : t("추가 규칙 접기 −", "Hide other rules −");
+    $("rateMismatch").textContent = $("rateDelta").textContent = "";
+    $("rateStatus").classList.toggle("rateError", rateState === "error");
+    if (!rateResult) {
+      $("rateStatus").textContent =
+        rateState === "busy"
+          ? t("파일을 읽고 있습니다.", "Reading history…")
+          : rateState === "error"
+            ? t(
+                "이전 집계를 지웠습니다. 예제의 열 순서와 등록·조회 기록, 금액을 확인하세요.",
+                "Previous results cleared. Check the sample columns, enrollment, reads and amounts.",
+              )
+            : t(
+                "내 기기에서 CSV를 선택하거나 예제를 불러오세요.",
+                "Choose a local CSV or load the example.",
+              );
+      return;
+    }
+    const r = rateResult;
+    $("rateStatus").textContent = t(
+      "전체 요청 " +
+        num(r.watches) +
+        "건 중 예산에 맞는 기회가 있었던 요청은 " +
+        num(r.eligible) +
+        "건입니다.",
+      "Within budget at least once for " +
+        num(r.eligible) +
+        " of " +
+        num(r.watches) +
+        " watches.",
+    );
+    const { gained, lost } = r.current_vs_registered_gap;
+    $("rateDelta").textContent =
+      r.eligible === 0
+        ? t(
+            "예산에 맞는 기회가 없어 포착 성과를 비교할 수 없습니다.",
+            "No verified totals met the budget, so there were no opportunities to compare.",
+          )
+        : t(
+            "등록 당시 부대비용 대신 현재 배송비를 쓰면 새로 포착 " +
+              num(gained) +
+              "건 · 놓침 " +
+              num(lost) +
+              "건",
+            "Current shipping compared with the enrollment gap · " +
+              num(gained) +
+              " gained · " +
+              num(lost) +
+              " lost",
+          );
+    for (const [key, label] of Object.entries(rateLabels)) {
+      const stats = r.policies[key];
+      const tr = node("tr"),
+        title = node("th", t(...label));
+      title.scope = "row";
+      tr.dataset.policy = key;
+      tr.append(
+        title,
+        ...[
+          stats.checks,
+          stats.hits,
+          r.eligible - stats.hits,
+          stats.first_hit,
+        ].map((n) => node("td", num(n))),
+      );
+      $(
+        ["first", "registered_gap", "current", "reserve"].includes(key)
+          ? "rateRows"
+          : "rateExtra",
+      ).append(tr);
+    }
+    $("rateMismatch").textContent =
+      r.quote_mismatches === 0
+        ? t(
+            "모든 조회에서 단가와 배송비의 합이 확인한 총액과 일치했습니다.",
+            "Unit price plus shipping matched the verified total on every read.",
+          )
+        : t(
+            "단가와 배송비의 합이 실제 카트와 달랐던 조회 " +
+              num(r.quote_mismatches) +
+              "회. 추가 요금이나 변경 시각을 확인하세요.",
+            "Reads where price plus shipping differed from the verified total · " +
+              num(r.quote_mismatches) +
+              ". Check fees and timing.",
+          );
+  }
+  function resetRate(state) {
+    rateGeneration++;
+    rateState = state;
+    rateResult =
+      state === "example"
+        ? rateTool.analyze(new TextEncoder().encode(rateTool.sample))
+        : null;
+    $("rateFile").value = "";
+    $("rateExtra").hidden = true;
+    renderRate();
+  }
+  $("rateOpen").onclick = () => $("rateFile").click();
+  $("rateClear").onclick = () => resetRate("empty");
+  $("rateDemo").onclick = () => resetRate("example");
+  $("rateMore").onclick = () => {
+    $("rateExtra").hidden = !$("rateExtra").hidden;
+    renderRate();
+  };
+  $("rateFile").onchange = async () => {
+    const file = $("rateFile").files[0];
+    if (!file) return;
+    resetRate("busy");
+    const token = rateGeneration;
+    try {
+      if (file.size > rateTool.maxBytes) throw new Error("limit");
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (token !== rateGeneration) return;
+      rateResult = rateTool.analyze(bytes);
+      rateState = "loaded";
+    } catch {
+      if (token !== rateGeneration) return;
+      rateState = "error";
+    }
+    renderRate();
+  };
+  $("rateSample").onclick = () =>
+    save("history.csv", rateTool.sample, "text/csv;charset=utf-8");
+  $("rateSave").onclick = () => {
+    if (rateResult)
+      save(
+        "offerwatch-cart-summary.json",
+        JSON.stringify(rateResult, null, 2) + "\n",
+        "application/json",
+      );
+  };
   function render() {
     delivery();
     shipping();
@@ -566,6 +799,8 @@
     $("language").setAttribute("aria-label", t("English", "한국어"));
     $("home").href = "./index.html?lang=" + (en ? "en" : "ko");
     $("back").href = $("home").getAttribute("href") + "#evidence";
+    renderRevision();
+    renderRate();
     render();
   }
   function reset(example) {
@@ -660,6 +895,7 @@
         "application/json",
       );
   };
+  resetRate("example");
   reset("adaptive");
   language();
 })();

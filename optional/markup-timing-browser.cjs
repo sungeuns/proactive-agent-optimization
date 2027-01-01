@@ -10,6 +10,7 @@ const docs = path.resolve(__dirname, "../docs"),
   prefix = "/proactive-agent-optimization/",
   file = pathToFileURL(docs + path.sep).href;
 const lab = "markup.ko.html",
+  rate = require("../docs/markup-rate.js"),
   moduleName = "downloads/offerwatch_compare.js",
   api = require(path.join(docs, moduleName));
 const assets = new Map([
@@ -17,6 +18,7 @@ const assets = new Map([
   [moduleName, "text/javascript"],
   ["downloads/offerwatch_rate.py", "text/plain"],
   ["markup-trial.js", "text/javascript"],
+  ["markup-rate.js", "text/javascript"],
   ["markup.js", "text/javascript"],
   ["markup.css", "text/css"],
   ["pulse.svg", "image/svg+xml"],
@@ -232,6 +234,238 @@ async function inputs(p, demo) {
   assert.equal(await p.innerText("#panels"), "");
   assert(!(await p.inputValue("#ledgerFile")));
 }
+async function checkRates(p) {
+  await p.click("#jumpRate");
+  assert.equal(new URL(p.url()).hash, "#rateLab");
+  assert(await p.isVisible("#rateLab"));
+  assert.equal(await p.textContent("#rateSource"), "가상 예제");
+  assert.equal(
+    String(await download(p, "rateSample", "history.csv")),
+    rate.sample,
+  );
+  const summary = async () =>
+    JSON.parse(await download(p, "rateSave", "offerwatch-cart-summary.json"));
+  assert.deepEqual(await summary(), rate.analyze(Buffer.from(rate.sample)));
+  const history = rate.sample
+    .replaceAll("sample1", "NOT_PUBLIC")
+    .replace("97500,2500,100000", "97500,2501,100000");
+  const report = rate.analyze(Buffer.from(history));
+  const [picker] = await Promise.all([
+    p.waitForEvent("filechooser"),
+    p.click("#rateOpen"),
+  ]);
+  await picker.setFiles({
+    name: "NOT_PUBLIC.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(history),
+  });
+  await p.waitForSelector("#rateSave:enabled");
+  assert.equal(await p.inputValue("#rateFile"), "");
+  assert.equal(await p.textContent("#rateSource"), "내 이력");
+  assert(await p.isDisabled("#save"));
+  await p.click("#language");
+  assert.equal(await p.textContent("#rateSource"), "Your history");
+  assert(!(await p.innerText("body")).includes("NOT_PUBLIC"));
+  assert.equal(await p.locator("#rateRows tr").count(), 4);
+  assert(!(await p.isVisible("#rateExtra")));
+  assert(!(await p.isVisible("#rateVersions")));
+  await p.click("#rateMore");
+  assert.equal(await p.getAttribute("#rateMore", "aria-expanded"), "true");
+  assert(await p.isVisible("#rateExtra"));
+  assert.equal(await p.locator("#rateExtra tr").count(), 10);
+  await p.click("#rateVersions summary");
+  for (const language of ["en", "ko"]) {
+    if (language === "ko") await p.click("#language");
+    const label = language === "en" ? "Modeled version" : "모의 버전";
+    assert.equal(
+      (await p.locator("#rateExtra th").allTextContents()).filter((t) =>
+        t.includes(label),
+      ).length,
+      4,
+    );
+    assert.equal(
+      /[가-힣]/.test(await p.innerText("#rateVersions")),
+      language === "ko",
+    );
+    for (const width of [320, 375, 815, 1240]) {
+      await p.setViewportSize({ width, height: 790 });
+      assert(
+        await p.evaluate(
+          () =>
+            document.documentElement.scrollWidth <= innerWidth &&
+            [
+              ...document.querySelectorAll(
+                "#rateLab,#rateVersions,#rateExtra td,#rateExtra th",
+              ),
+            ].every((el) => el.scrollWidth <= el.clientWidth + 1),
+        ),
+        language + " versions " + width,
+      );
+    }
+  }
+  await p.click("#language");
+  const rows = await p
+    .locator("#rateLab tbody tr")
+    .evaluateAll((rs) =>
+      Object.fromEntries(
+        rs.map((r) => [
+          r.dataset.policy,
+          Array.from(r.querySelectorAll("td"), (cell) =>
+            Number(cell.textContent),
+          ),
+        ]),
+      ),
+    );
+  assert.deepEqual(
+    rows,
+    Object.fromEntries(
+      Object.entries(report.policies).map(([key, r]) => [
+        key,
+        [r.checks, r.hits, r.eligible - r.hits, r.first_hit],
+      ]),
+    ),
+  );
+  assert.deepEqual(await summary(), report);
+  const noHits = rate.sample.replaceAll(",100000,", ",10000,");
+  await upload(p, "rate", noHits);
+  await p.waitForSelector("#rateSave:enabled");
+  assert(!(await p.isVisible("#rateVersions")));
+  assert((await p.textContent("#rateDelta")).includes("No verified totals"));
+  assert.deepEqual(await summary(), rate.analyze(Buffer.from(noHits)));
+  await p.click("#language");
+  for (const bad of [
+    "NOT_PUBLIC",
+    Buffer.from([255]),
+    Buffer.alloc(rate.maxBytes + 1),
+  ]) {
+    await upload(p, "rate", bad);
+    await p.waitForSelector("#rateStatus.rateError");
+    assert(await p.isDisabled("#rateSave"));
+    assert(!(await p.isVisible("#rateResults")));
+    assert.equal(await p.textContent("#rateRows"), "");
+    assert.equal(await p.textContent("#rateExtra"), "");
+    assert(!(await p.innerText("body")).includes("NOT_PUBLIC"));
+    await p.click("#rateDemo");
+    assert(await p.isEnabled("#rateSave"));
+  }
+  for (const mode of ["clear", "replace"]) {
+    await p.evaluate(() => {
+      const real = File.prototype.arrayBuffer;
+      File.prototype.arrayBuffer = function () {
+        File.prototype.arrayBuffer = real;
+        return new Promise((resolve) => {
+          window.finishRateRead = () => resolve(real.call(this));
+        });
+      };
+    });
+    await upload(p, "rate", mode === "clear" ? history : "bad");
+    await p.waitForFunction(() => !!window.finishRateRead);
+    assert(await p.isDisabled("#rateSave"));
+    assert.equal(await p.textContent("#rateRows"), "");
+    if (mode === "clear") await p.click("#rateClear");
+    else {
+      await upload(p, "rate", history);
+      await p.waitForSelector("#rateSave:enabled");
+    }
+    await p.evaluate(() => {
+      window.finishRateRead();
+      delete window.finishRateRead;
+    });
+    await p.waitForTimeout(60);
+    if (mode === "clear") {
+      assert(await p.isDisabled("#rateSave"));
+      assert.equal(await p.textContent("#rateSource"), "");
+    } else assert.deepEqual(await summary(), report);
+  }
+  await p.click("#rateClear");
+  assert.equal(await p.textContent("#rateDelta"), "");
+  assert.equal(await p.textContent("#rateMismatch"), "");
+}
+
+async function checkRevisions(p) {
+  const panels = require("../results/markup-versions.json").panels;
+  await p.click("#jumpRevision");
+  assert.equal(new URL(p.url()).hash, "#revisionStudy");
+  assert.equal(await p.inputValue("#revisionCohort"), "1");
+  assert(await p.isChecked("#revisionEnroll"));
+  const format = (n) => n.toLocaleString("en-US");
+  for (const language of ["ko", "en"]) {
+    await p.locator("html[lang=" + language + "]").waitFor();
+    for (const cohort of ["1", "2", "woo"]) {
+      const { watches, policies } = panels[cohort];
+      await p.selectOption("#revisionCohort", cohort);
+      for (const include of [true, false]) {
+        await p.setChecked("#revisionEnroll", include);
+        const initial = include ? watches : 0;
+        const baseline = policies.retry.checks + initial;
+        const saved = policies.retry.checks - policies.version.checks;
+        const missed =
+          policies.version.first_hit - policies.version_lag.first_hit;
+        const readout = await p.locator("#revisionRows tr").evaluateAll((rs) =>
+          rs.map((row) => {
+            const meter = row.querySelector("progress");
+            return [
+              row.dataset.policy,
+              meter.value,
+              meter.max,
+              row.querySelector("b").textContent,
+              row.querySelector("td:last-child").textContent,
+            ];
+          }),
+        );
+        assert.deepEqual(
+          readout,
+          ["retry", "version", "version_lag"].map((key) => {
+            const stats = policies[key];
+            return [
+              key,
+              stats.checks + initial,
+              baseline,
+              format(stats.checks + initial),
+              format(stats.first_hit) + " / " + format(stats.eligible),
+            ];
+          }),
+        );
+        assert(
+          (await p.innerText("#revisionSavings")).includes(
+            ((saved * 100) / baseline).toFixed(1) + "%",
+          ),
+        );
+        const note = await p.innerText("#revisionDelay");
+        assert(note.includes(format(saved)) && note.includes(format(missed)));
+        assert((await p.innerText("#revisionScope")).includes(format(watches)));
+        assert.equal(
+          /[가-힣]/.test(await p.innerText("#revisionStudy")),
+          language === "ko",
+        );
+        for (const width of [320, 375, 640, 641, 1240]) {
+          await p.setViewportSize({ width, height: 790 });
+          assert(
+            await p.evaluate(
+              () =>
+                document.documentElement.scrollWidth <= innerWidth &&
+                [
+                  ...document.querySelectorAll(
+                    "#revisionStudy,#revisionChart td,#revisionChart th,.revisionSummary",
+                  ),
+                ].every((el) => el.scrollWidth <= el.clientWidth + 1),
+            ),
+            [language, cohort, include, width].join(" "),
+          );
+        }
+      }
+    }
+    await p.click("#language");
+    assert.equal(await p.inputValue("#revisionCohort"), "woo");
+    assert(!(await p.isChecked("#revisionEnroll")));
+  }
+  assert(await p.isDisabled("#rateSave"));
+  const chart = await p.innerText("#revisionStudy");
+  await p.click("#rateDemo");
+  assert.equal(await p.innerText("#revisionStudy"), chart);
+  await p.click("#rateClear");
+}
+
 async function run() {
   const server = http.createServer((req, res) => {
     const pathname = new URL(req.url, "http://localhost").pathname;
@@ -363,7 +597,7 @@ async function run() {
                   document.documentElement.scrollWidth <= innerWidth &&
                   [
                     ...document.querySelectorAll(
-                      ".panel,.picker,.files,.kit,.results,#shipping,#shippingSteps li,#shipping td,#shipping th",
+                      ".panel,.picker,.files,.kit,.results,#shipping,#shippingSteps li,#shipping td,#shipping th,#rateLab,#rateLab th,#rateLab td",
                     ),
                   ].every((el) => el.scrollWidth <= el.clientWidth + 1),
               ),
@@ -385,12 +619,14 @@ async function run() {
         }
       }
       await inputs(p, samples.demo);
+      await checkRates(p);
+      await checkRevisions(p);
       assert.deepEqual(errors, []);
     }
     console.log(
       "Markup checked",
       layouts,
-      "layouts, 3 examples, both outcomes, 144 delivery scenarios, WooCommerce replay, local joins, errors, delayed reads and download bytes.",
+      "layouts, 3 examples, both outcomes, 144 delivery scenarios, WooCommerce replay, local joins, price histories, 3 revision cohorts with and without enrollment, errors, delayed reads and download bytes.",
     );
   } finally {
     await browser.close();

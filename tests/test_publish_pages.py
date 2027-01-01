@@ -67,6 +67,7 @@ class Publish(unittest.TestCase):
         self.assertIn(b"markup.ko.html", files["index.html"])
         for part in (
             "markup.js",
+            "markup-rate.js",
             "markup.css",
             "markup-trial.js",
             "downloads/offerwatch_compare.js",

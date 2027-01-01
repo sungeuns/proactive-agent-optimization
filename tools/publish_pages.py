@@ -65,6 +65,7 @@ FILES = (
     "markup.ko.html",
     "markup.css",
     "markup.js",
+    "markup-rate.js",
     "markup-trial.js",
     "downloads/offerwatch_compare.js",
     "downloads/offerwatch_rate.py",

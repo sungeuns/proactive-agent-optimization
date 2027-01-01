@@ -18,6 +18,10 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(result["watches"], 24)
         policies = result["policies"]
         self.assertEqual(policies["first"]["hits"], 10)
+        self.assertEqual(policies["registered_gap"]["hits"], 8)
+        self.assertEqual(policies["reserve"]["hits"], 12)
+        self.assertEqual(policies["reserve"]["first_hit"], 12)
+        self.assertEqual(policies["reserve"]["checks"], 22)
         self.assertEqual(policies["second"]["hits"], 12)
         self.assertEqual(policies["last_known"]["hits"], 18)
         self.assertEqual(policies["last_known"]["first_hit"], 14)

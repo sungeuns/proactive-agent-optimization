@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="markup.css" />
     <script defer src="downloads/offerwatch_compare.js"></script>
     <script defer src="markup-trial.js"></script>
+    <script defer src="markup-rate.js"></script>
     <script defer src="markup.js"></script>
   </head>
   <body>
@@ -46,12 +47,23 @@
         비교합니다. 조회 시작 시각과 판매 조건이 맞는 쌍만 따로 보면 결과가
         어떻게 달라질까요?
       </p>
-      <a
-        id="jumpShipping"
-        href="#shipping"
-        data-en="Try the WooCommerce shipping experiment ↓"
-        >WooCommerce 배송료 실험 보기 ↓</a
-      >
+      <div class="rateLinks">
+        <a
+          id="jumpShipping"
+          href="#shipping"
+          data-en="Try the WooCommerce shipping experiment ↓"
+          >WooCommerce 배송료 실험 보기 ↓</a
+        >
+        <a id="jumpRate" href="#rateLab" data-en="Try your own price history ↓"
+          >내 가격 이력으로 비교하기 ↓</a
+        >
+        <a
+          id="jumpRevision"
+          href="#revisionStudy"
+          data-en="Test a delayed update ↓"
+          >배송비 변경이 늦게 보인다면 ↓</a
+        >
+      </div>
       <noscript
         >JavaScript가 필요합니다. Enable JavaScript for this local
         comparison.</noscript
@@ -360,13 +372,150 @@
           읽었는지는 알 수 없습니다. 이 결과는 CSV 분석과 내보내는 JSON에
           포함되지 않습니다.
         </p>
+        <a href="#rateLab" data-en="Compare your own price history below ↓"
+          >내 가격 이력으로 비교하기 ↓</a
+        >
+        <a
+          href="https://github.com/sungeuns/proactive-agent-optimization/blob/main/research/markup-shipping.ko.md"
+          data-en="WooCommerce study and limitations (KO) ↗"
+          >WooCommerce 실험 방법과 한계 ↗</a
+        >
+      </section>
+      <section id="rateLab" aria-labelledby="rateTitle">
+        <div class="section-head">
+          <h2
+            id="rateTitle"
+            data-en="Can shipping data help catch more offers within budget?"
+          >
+            배송비를 알면 예산에 맞는 기회를 더 찾을까요?
+          </h2>
+          <span id="rateSource"></span>
+        </div>
         <p
           class="hint"
-          data-en="For your own histories, the offline tool compares when to use a cart check. It does not predict delivery."
+          data-en="Compare cart checks on this device with a separate price history CSV. A hit means a verified total met the budget. These counts do not measure alert delivery."
         >
-          내 가격 이력으로 장바구니 확인 시점을 비교할 수 있습니다. 이 계산은
-          알림 도착 여부를 예측하지 않습니다.
+          내 기기에서 가격 이력 CSV로 장바구니 확인 규칙을 비교합니다. 확인한
+          총액이 예산에 맞으면 포착으로 셉니다. 실제 알림 수신은 측정하지
+          않습니다.
         </p>
+        <div class="rateActions">
+          <input
+            type="file"
+            id="rateFile"
+            hidden
+            accept=".csv,text/csv"
+            aria-label="history.csv"
+          />
+          <button id="rateOpen" type="button" data-en="Choose price CSV">
+            가격 이력 CSV 선택
+          </button>
+          <button id="rateSample" type="button" data-en="Sample CSV ↓">
+            예제 CSV 받기 ↓
+          </button>
+          <button id="rateDemo" type="button" data-en="Load example">
+            예제 불러오기
+          </button>
+          <button id="rateClear" type="button" data-en="Clear history">
+            이력 비우기
+          </button>
+        </div>
+        <details id="rateHelp">
+          <summary data-en="How to prepare the CSV">
+            가격 이력 CSV 작성 방법
+          </summary>
+          <p
+            class="hint"
+            data-en="Use the sample header. Keep one anonymous watch code, one item, one region and one budget per request. Record enrollment at step 0 above budget, then one or two reads in order. Repeat the number of reads on every row."
+          >
+            예제의 첫 행을 유지하고 요청마다 익명 코드, 상품, 지역, 한도를
+            고정하세요. 한도를 넘는 등록 기록을 0번으로 두고 이후 한두 번의
+            조회를 순서대로 적습니다. 전체 조회 횟수는 매 행에 반복하세요.
+          </p>
+          <p
+            class="hint"
+            data-en="Enter whole KRW for the limit, unit price, quoted shipping and independently verified total, even on skipped checks. Only free shipping is zero. Use in-stock, consented records without coupons. UTF-8, 2 MiB and 10,000 rows maximum."
+          >
+            한도, 단가, 게시된 배송비와 독립적으로 확인한 총액을 원 단위 정수로
+            기록하세요. 건너뛴 단계도 총액이 필요합니다. 무료 배송만 0으로
+            적으세요. 동의와 재고가 유효하고 쿠폰이 없는 기록만 사용하세요.
+            UTF-8, 최대 2 MiB, 10,000행입니다.
+          </p>
+        </details>
+        <p class="hint" role="status" id="rateStatus"></p>
+        <div id="rateResults" hidden>
+          <p id="rateDelta"></p>
+          <table aria-labelledby="rateTitle" aria-describedby="rateStatus">
+            <thead>
+              <tr>
+                <th scope="col" data-en="Rule">확인 규칙</th>
+                <th scope="col" data-en="Checks">카트 확인</th>
+                <th scope="col" data-en="Hits">포착</th>
+                <th scope="col" data-en="Missed">누락</th>
+                <th scope="col" data-en="At first chance">첫 기회 포착</th>
+              </tr>
+            </thead>
+            <tbody id="rateRows"></tbody>
+            <tbody id="rateExtra" hidden></tbody>
+          </table>
+          <button
+            type="button"
+            id="rateMore"
+            aria-expanded="false"
+            aria-controls="rateExtra rateVersions"
+          ></button>
+          <details id="rateVersions" hidden>
+            <summary data-en="How the modeled versions work">
+              모의 버전 규칙은 어떻게 계산하나요?
+            </summary>
+            <p
+              class="hint"
+              data-en="Equal shipping quotes stand for the same version. These are simulated signals. The CSV contains no actual change events. The unit price must fit the budget. We check if the enrollment gap also fits or the observed version differs from enrollment."
+            >
+              게시된 배송비가 같으면 같은 버전이라고 가정합니다. 실제 변경
+              이벤트를 수집한 기록은 아닙니다. 먼저 단가가 예산 이내여야 합니다.
+              여기에 등록 당시 부대비용을 더해도 예산에 맞거나, 관측한 버전이
+              등록 시점과 다르면 카트를 확인합니다.
+            </p>
+            <p
+              class="hint"
+              data-en="Retries allow a second check after a miss. Skipping repeats suppresses a retry for the same unit price and version. The delayed rule also skips repeats but sees the previous read’s quote, starting with enrollment. Every rule stops on a hit."
+            >
+              재확인 규칙은 첫 확인에서 예산을 초과하면 한 번 더 확인할 수
+              있습니다. 중복 생략은 단가와 버전이 모두 같으면 재확인을
+              건너뜁니다. 지연 규칙도 중복을 생략하되 첫 조회에서는 등록 시점의
+              배송비를, 이후에는 직전 배송비를 봅니다. 모든 규칙은 예산에 맞는
+              총액을 확인하면 멈춥니다.
+            </p>
+          </details>
+          <p
+            class="hint"
+            data-en="The enrollment gap is the original verified total minus the unit price. Relaxing the rule uses this gap at first and the unit price alone on the second read. The current rule adds posted shipping. Each rule can check once unless it allows a retry."
+          >
+            등록 당시 부대비용은 등록 시 총액에서 단가를 뺀 값입니다. 완화
+            규칙은 처음에는 이 비용을 더하고 두 번째에는 단가만 봅니다. 현재
+            배송비 규칙은 게시된 배송비를 더합니다. 재확인 규칙을 제외하면 카트
+            확인 기회는 요청당 한 번입니다.
+          </p>
+          <p class="hint" id="rateMismatch"></p>
+          <div class="foot">
+            <button
+              type="button"
+              id="rateSave"
+              disabled
+              data-en="Save cart summary ↓"
+            >
+              카트 집계 JSON 저장 ↓
+            </button>
+            <p
+              class="hint"
+              data-en="Processed on this device. Nothing is uploaded or saved automatically. Review small counts before sharing."
+            >
+              내 기기에서 처리합니다. 업로드나 자동 저장은 없습니다. 소수 집계도
+              공유 전 확인하세요.
+            </p>
+          </div>
+        </div>
         <div class="rateLinks">
           <a
             id="rate"
@@ -376,16 +525,83 @@
             >배송료 비교 도구 받기 ↓</a
           >
           <a
-            href="https://github.com/sungeuns/proactive-agent-optimization/blob/main/pilot/markup.ko.md#shipping"
+            href="https://github.com/sungeuns/proactive-agent-optimization/blob/main/pilot/markup.ko.md#배송료와-장바구니-확인-시점"
             data-en="Price history CSV guide (KO) ↗"
             >가격 이력 CSV 안내 ↗</a
           >
-          <a
-            href="https://github.com/sungeuns/proactive-agent-optimization/blob/main/research/markup-shipping.ko.md"
-            data-en="WooCommerce study and limitations (KO) ↗"
-            >WooCommerce 실험 방법과 한계 ↗</a
-          >
         </div>
+      </section>
+      <section id="revisionStudy" aria-labelledby="revisionTitle">
+        <h2
+          id="revisionTitle"
+          data-en="What if a shipping update arrives one read late?"
+        >
+          배송비 변경을 한 번 늦게 알면 어떤 기회를 놓칠까요?
+        </h2>
+        <p
+          class="hint"
+          data-en="This replay uses published counts, independent of your CSV. Equal shipping fees stand for the same version. We model cart checks, with no actual update events or notification receipts."
+        >
+          내 CSV와 별개로 공개된 연구 집계를 다시 봅니다. 배송비가 같으면 같은
+          버전으로 가정해 카트 확인 횟수를 계산했습니다. 실제 변경 이벤트나 알림
+          수신은 관측하지 않았습니다.
+        </p>
+        <div class="controls">
+          <label>
+            <span data-en="Study group">실험 대상</span>
+            <select id="revisionCohort">
+              <option value="1" data-en="Amazon 2014 · 5% drop">
+                Amazon 2014 · 5% 인하
+              </option>
+              <option value="2" data-en="Amazon 2015 · 5% drop">
+                Amazon 2015 · 5% 인하
+              </option>
+              <option value="woo" data-en="WooCommerce · test store">
+                WooCommerce · 실험 상점
+              </option>
+            </select>
+          </label>
+          <label class="revToggle">
+            <input type="checkbox" id="revisionEnroll" checked />
+            <span data-en="Include one cart check per watch at enrollment"
+              >요청마다 등록 시 카트 확인 1회 포함</span
+            >
+          </label>
+        </div>
+        <div class="revisionSummary" role="status" aria-atomic="true">
+          <strong id="revisionSavings"></strong>
+          <span id="revisionDelay"></span>
+        </div>
+        <table
+          id="revisionChart"
+          aria-labelledby="revisionTitle"
+          aria-describedby="revisionScope"
+        >
+          <thead>
+            <tr>
+              <th scope="col" data-en="Rule">확인 규칙</th>
+              <th scope="col" data-en="Cart checks">카트 확인 횟수</th>
+              <th scope="col" data-en="First hits / eligible">
+                첫 기회 포착 / 대상
+              </th>
+            </tr>
+          </thead>
+          <tbody id="revisionRows"></tbody>
+        </table>
+        <p class="hint" id="revisionScope"></p>
+        <p
+          class="hint"
+          data-en="Each rule can check up to twice after enrollment. The baseline uses unit price alone. The other rules use version changes and skip previously failed price and version pairs. A hit counts here only at the first qualifying total."
+        >
+          등록 후 카트를 최대 두 번 확인합니다. 단가만 보는 규칙과 달리 버전
+          규칙은 변경 여부를 보고, 이미 실패한 단가와 버전 조합을 건너뜁니다.
+          예산에 처음 맞은 시점에 포착한 경우만 셉니다.
+        </p>
+        <a
+          href="https://github.com/sungeuns/proactive-agent-optimization/blob/main/research/markup-versions.ko.md"
+          data-en="Modeled shipping versions study (KO) ↗"
+          >배송비 모의 버전 실험과 한계 ↗</a
+        >
       </section>
       <section class="scope">
         <h2 data-en="Before you interpret the difference">

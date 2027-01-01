@@ -2,6 +2,8 @@
 
 ## 첫 실험과 도입 안내
 
+- [배송료 변경 표시의 효과와 지연](research/markup-versions.ko.md) · [등록 비용을 포함하면 어떻게 달라질까](docs/markup.ko.html#revisionStudy) · [내 기기에서 14개 규칙 비교](docs/markup.ko.html#rateLab) · [아마존 가격 이력](research/markup-market.ko.md) · [브라질 결제 대조 주문](research/markup-paid.ko.md)
+
 - [단가는 그대로이고 배송비만 내렸을 때](research/markup-shipping.ko.md) · [WooCommerce 실험 화면](docs/markup.ko.html#shipping) · [오프라인 가격 이력 도구](docs/downloads/offerwatch_rate.py?raw=1)
 
 - [JSON-LD만 추가한 3초 할인 실험](research/markup-trial.ko.md) · [모의 수신함 비교](docs/markup.ko.html) · [만료 알림과 시계 오차](research/markup-delivery.ko.md) · [매장·비서의 CSV 채점 가이드](pilot/markup.ko.md)
