@@ -2,6 +2,8 @@
 
 ## Start with a measured alert
 
+- [When one inbox stalls, what happens to the other 23?](research/markup-receipt.ko.md) · [Inspect sends and displays by position](docs/markup-flight.ko.html?lang=en#queue-receipt) · [When to start the next four carts](research/markup-queue.ko.md) · [Compare timings](docs/markup-flight.ko.html?lang=en#flight-queue)
+
 - [Can a late arrival reuse a price already in flight?](research/markup-flight.ko.md) · [Replay 24 watches](docs/markup-flight.ko.html?lang=en) · [Estimate reads from your own arrivals](docs/markup-flight.ko.html?lang=en#flight-arrivals) · [Display timing when everyone qualifies](docs/markup-flight.ko.html?lang=en#flight-rush)
 
 - [Which missed discounts can a fresh store read recover?](research/markup-origin.ko.md) · [Replay stale copies and intermediaries](docs/markup-origin.ko.html?lang=en) · [Compare HTTP/1.1 and HTTP/2 request costs](docs/markup-origin.ko.html?lang=en#origin-budget) · [Paired results](results/markup-origin.json)

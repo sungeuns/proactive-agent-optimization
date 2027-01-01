@@ -132,7 +132,7 @@ function storageKey({ name, method, trial }) {
   return name + "/" + (trial ?? method);
 }
 
-async function measure(ask, home, observe, page, row, run) {
+async function publicPrices(ask, home, observe, page, row) {
   const { name, method } = row;
   const [before, after] = cases[name];
   await page.evaluate(wake, storageKey(row));
@@ -206,6 +206,10 @@ async function measure(ask, home, observe, page, row, run) {
   });
   row.checks = await page.evaluate((o) => window.watch.choose(o), row.offers);
   row.cartAt = elapsed();
+  return elapsed;
+}
+async function measure(ask, home, observe, page, row, run) {
+  const elapsed = await publicPrices(ask, home, observe, page, row);
   if (row.size) {
     assert.equal(row.checks.length, 24);
     if (run === "repeat") row.checks.reverse();
@@ -278,66 +282,27 @@ async function experiment(run, rush = false) {
       ),
     ),
   );
-  const { chromium } = require("playwright");
   return shopSession((ask) =>
     gateway(async (home, observe) => {
-      const profile = mkdtempSync(path.join(tmpdir(), "ow-flight-"));
-      let browser;
-      const stored = Object.fromEntries(
-        rows.map((row) => [
-          storageKey(row),
-          JSON.stringify(enrollment(row.name)),
-        ]),
+      const browser = await restarted(
+        home,
+        rows,
+        (row) => enrollment(row.name),
+        async (page, row) => {
+          await measure(ask, home, observe, page, row, run);
+          console.error(
+            run,
+            row.name,
+            row.method,
+            row.quotes.length + 1,
+            row.carts.length,
+            row.size
+              ? [row.size, row.groups.map((g) => g.ack)]
+              : row.screens.length,
+            row.ack ?? row.done,
+          );
+        },
       );
-      try {
-        for (const enrolling of [true, false]) {
-          const context = await chromium.launchPersistentContext(profile, {
-            locale: "ko-KR",
-            viewport: { width: 1024, height: 940 },
-            args: ["--disable-gpu"],
-            serviceWorkers: "block",
-          });
-          const process = context.browser();
-          try {
-            browser ??= process.version();
-            assert.equal(browser, process.version());
-            await context.route("**/*", (r) =>
-              r.request().url() === home ? r.continue() : r.abort(),
-            );
-            const page = context.pages()[0] || (await context.newPage());
-            await page.goto(home);
-            if (enrolling)
-              await page.evaluate((all) => {
-                for (const [key, value] of Object.entries(all))
-                  localStorage.setItem(key, value);
-              }, stored);
-            assert.deepEqual(
-              await page.evaluate(() => ({ ...localStorage })),
-              stored,
-            );
-            if (!enrolling)
-              for (const row of rows) {
-                await measure(ask, home, observe, page, row, run);
-                console.error(
-                  run,
-                  row.name,
-                  row.method,
-                  row.quotes.length + 1,
-                  row.carts.length,
-                  row.size
-                    ? [row.size, row.groups.map((g) => g.ack)]
-                    : row.screens.length,
-                  row.ack ?? row.done,
-                );
-              }
-          } finally {
-            await context.close();
-            assert(!process.isConnected());
-          }
-        }
-      } finally {
-        rmSync(profile, { recursive: true, force: true });
-      }
       const stop = await ask({ op: "stop" });
       assert.deepEqual(stop, {
         orders: 0,
@@ -356,6 +321,52 @@ async function experiment(run, rush = false) {
     }),
   );
 }
+
+async function restarted(home, rows, enroll, visit) {
+  const { chromium } = require("playwright");
+  const profile = mkdtempSync(path.join(tmpdir(), "ow-flight-"));
+  let browser;
+  const stored = Object.fromEntries(
+    rows.map((row) => [storageKey(row), JSON.stringify(enroll(row))]),
+  );
+  assert.equal(Object.keys(stored).length, rows.length);
+  try {
+    for (const enrolling of [true, false]) {
+      const context = await chromium.launchPersistentContext(profile, {
+        locale: "ko-KR",
+        viewport: { width: 1024, height: 940 },
+        args: ["--disable-gpu"],
+        serviceWorkers: "block",
+      });
+      const process = context.browser();
+      try {
+        browser ??= process.version();
+        assert.equal(browser, process.version());
+        await context.route("**/*", (r) =>
+          r.request().url() === home ? r.continue() : r.abort(),
+        );
+        const page = context.pages()[0] || (await context.newPage());
+        await page.goto(home);
+        if (enrolling)
+          await page.evaluate((all) => {
+            for (const [key, value] of Object.entries(all))
+              localStorage.setItem(key, value);
+          }, stored);
+        assert.deepEqual(
+          await page.evaluate(() => ({ ...localStorage })),
+          stored,
+        );
+        if (!enrolling) for (const row of rows) await visit(page, row);
+      } finally {
+        await context.close();
+        assert(!process.isConnected());
+      }
+    }
+  } finally {
+    rmSync(profile, { recursive: true, force: true });
+  }
+  return browser;
+}
 if (require.main === module) {
   const rush = process.argv[3] === "--rush";
   assert.equal(process.argv.length, rush ? 4 : 3);
@@ -366,4 +377,12 @@ if (require.main === module) {
       process.exitCode = 1;
     });
 }
-module.exports = { reads, enrollment, schedule, workers };
+module.exports = {
+  reads,
+  enrollment,
+  schedule,
+  workers,
+  publicPrices,
+  restarted,
+  setPrice,
+};

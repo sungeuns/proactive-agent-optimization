@@ -27,7 +27,7 @@ def theme_arg(args):
     return args[0] if args else DEFAULT_THEME
 
 
-def command(line):
+def command(line, *, shared=False):
     require(0 < len(line) <= MAX_COMMAND and line.endswith(b"\n"))
     data = json.loads(line.decode("utf-8"), object_pairs_hook=unique)
     require(isinstance(data, dict) and "op" in data)
@@ -37,6 +37,8 @@ def command(line):
         require(all(type(data[k]) is int for k in ("unit", "shipping", "fee")))
         require(1 <= data["unit"] < 100000)
         require(data["shipping"] in (2500, 4000) and data["fee"] in (0, 2200))
+    elif shared and op == "shared":
+        require(set(data) == {"op", "n"} and type(data["n"]) is int and data["n"] == 4)
     elif op in ("cart", "quotes"):
         require(
             set(data) == {"op", "n"} and type(data["n"]) is int and 1 <= data["n"] <= 12
@@ -60,7 +62,10 @@ def page(ask, state, theme=DEFAULT_THEME):
 
 def cart(ask, state):
     # One clean PHP process, one empty guest cart and three WP REST requests.
-    row = ask("lead_woo", op="cart", id=PID)
+    return checked_cart(ask("lead_woo", op="cart", id=PID), state)
+
+
+def checked_cart(row, state):
     require(row["status"] == "added" and row["id"] == PID and row["sku"] == SKU)
     require(row["currency"] == "KRW" and row["decimals"] == row["tax"] == 0)
     data = {key: row[key] for key in ("sku", "unit", "shipping", "fee", "total")}
@@ -87,7 +92,7 @@ def label(versions, key, prefix):
     return versions[key]
 
 
-def serve(ask, source, output, theme=DEFAULT_THEME):
+def serve(ask, source, output, theme=DEFAULT_THEME, *, shared=None):
     require(theme in THEMES)
     if theme != DEFAULT_THEME:
         # Switch once before the first storefront request. Each page is rendered
@@ -99,7 +104,7 @@ def serve(ask, source, output, theme=DEFAULT_THEME):
     quotes = 0
     with ThreadPoolExecutor(max_workers=4) as pool:
         while True:
-            data = command(source.readline(MAX_COMMAND + 1))
+            data = command(source.readline(MAX_COMMAND + 1), shared=shared is not None)
             op = data["op"]
             if op == "stop":
                 result = ask("markup_live", op="stop")
@@ -109,6 +114,8 @@ def serve(ask, source, output, theme=DEFAULT_THEME):
                 require(
                     result == expected and all(type(v) is int for v in result.values())
                 )
+                if shared is not None and shared.batches:
+                    result["shared"] = shared.stats()
             elif op == "set":
                 state = ask("markup_live", **data)
                 require({"op": "set", **state} == data)
@@ -133,6 +140,11 @@ def serve(ask, source, output, theme=DEFAULT_THEME):
                         ]
                         result = {"quotes": [job.result() for job in jobs]}
                         quotes += len(jobs)
+                elif op == "shared":
+                    carts = shared.carts(state, pool)
+                    require(len(carts) == data["n"])
+                    result = {"first": count + 1, "carts": carts}
+                    count += len(carts)
                 else:
                     jobs = [pool.submit(cart, ask, state) for _ in range(data["n"])]
                     result = {

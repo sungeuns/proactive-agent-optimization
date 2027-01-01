@@ -76,6 +76,9 @@ class Publish(unittest.TestCase):
             "markup-flight.js",
             "markup-flight-data.js",
             "markup-flight-arrivals.js",
+            "markup-queue.css",
+            "markup-queue.js",
+            "markup-queue-data.js",
             "downloads/offerwatch_flight.js",
         ):
             self.assertIn(asset.encode(), files["markup-flight.ko.html"])

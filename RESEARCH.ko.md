@@ -2,6 +2,8 @@
 
 ## 첫 실험과 도입 안내
 
+- [한 사람의 수신이 늦어지면 나머지 23명은 어떻게 될까](research/markup-receipt.ko.md) · [발송과 표시를 순번별로 보기](docs/markup-flight.ko.html#queue-receipt) · [다음 장바구니 확인을 시작할 시점](research/markup-queue.ko.md) · [처리 시간 비교](docs/markup-flight.ko.html#flight-queue)
+
 - [먼저 읽은 가격을 나중에 온 비서가 써도 될까](research/markup-flight.ko.md) · [24개 동시 감시 재생](docs/markup-flight.ko.html) · [우리 매장의 조회 횟수 계산](docs/markup-flight.ko.html#flight-arrivals) · [전원이 대상일 때 알림 시점 비교](docs/markup-flight.ko.html#flight-rush)
 
 - [같은 가격표인데 원본을 읽으면 어떤 할인을 되찾을까](research/markup-origin.ko.md) · [사본 오류와 중간 서버 지연 재생](docs/markup-origin.ko.html) · [HTTP/1.1과 HTTP/2 요청 비용](docs/markup-origin.ko.html#origin-budget) · [매장 두 곳의 실험 기록 집계](results/markup-origin.json)
