@@ -132,6 +132,10 @@ async function main() {
         await page.locator("#tryThemes").getAttribute("href"),
         "markup-shape.ko.html?lang=" + locale + "#themes",
       );
+      assert.equal(
+        await page.locator("#tryOrigin").getAttribute("href"),
+        "markup-origin.ko.html?lang=" + locale,
+      );
       for (const key of [
         "flash",
         "sift",

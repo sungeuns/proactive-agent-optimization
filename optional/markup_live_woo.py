@@ -42,7 +42,7 @@ def command(line):
             set(data) == {"op", "n"} and type(data["n"]) is int and 1 <= data["n"] <= 12
         )
     else:
-        require(op in ("stop", "page") and len(data) == 1)
+        require(op in ("stop", "page", "quote") and len(data) == 1)
     return data
 
 
@@ -85,13 +85,19 @@ def serve(ask, source, output, theme=DEFAULT_THEME):
     state = None
     versions = {}
     count = 0
+    quotes = 0
     with ThreadPoolExecutor(max_workers=4) as pool:
         while True:
             data = command(source.readline(MAX_COMMAND + 1))
             op = data["op"]
             if op == "stop":
                 result = ask("markup_live", op="stop")
-                require(result == {"orders": 0, "cartCount": count})
+                expected = {"orders": 0, "cartCount": count}
+                if quotes:
+                    expected["quoteCount"] = quotes
+                require(
+                    result == expected and all(type(v) is int for v in result.values())
+                )
             elif op == "set":
                 state = ask("markup_live", **data)
                 require({"op": "set", **state} == data)
@@ -105,6 +111,20 @@ def serve(ask, source, output, theme=DEFAULT_THEME):
                 require(state is not None)
                 if op == "page":
                     result = page(ask, state, theme) | labels
+                elif op == "quote":
+                    require(state["fee"] == 0)
+                    result = ask("markup_live", op="quote")
+                    require(
+                        result
+                        == {
+                            "sku": SKU,
+                            "unit": state["unit"],
+                            "shipping": state["shipping"],
+                        }
+                        and type(result["unit"]) is int
+                        and type(result["shipping"]) is int
+                    )
+                    quotes += 1
                 else:
                     jobs = [pool.submit(cart, ask, state) for _ in range(data["n"])]
                     result = {

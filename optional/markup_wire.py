@@ -196,19 +196,33 @@ def traffic(records):
     )
 
 
-def trial(case, number, sequence, first, index):
+def observe(row, name, step, code, active, state, index):
+    item = product(row, name, step, code, index)
+    seen, costs = {}, {}
+    for m in active:
+        records = row["requests"][m]
+        seen[m] = read(name, step, live.offer(code), item, m, state[m], records, index)
+        costs[m] = traffic(records)
+        if not step and m in ("link", "fresh", "confirm"):
+            state[m]["link"] = row["link"]
+    return seen, costs
+
+
+def trial(
+    case, number, sequence, first, index, *, cases=CASES, reader=observe, extra=()
+):
     fields(case, ("name", "restart", "staleRejected", "phases"))
-    name = tuple(CASES)[number]
+    name = tuple(cases)[number]
     need(case["name"] == name and isinstance(case["phases"], list))
     need(case["restart"] is True and case["staleRejected"] is True)
-    scores = {m: Counter(watches=1, with_registration=1) for m in METHODS}
+    scores = {m: Counter(watches=1, with_registration=1) for m in sequence}
     state = {
         m: {"spent": 0, "done": False, "revoked": False, "link": None, "etag": None}
-        for m in METHODS
+        for m in sequence
     }
-    timings, registration, revisits = [], {}, {m: Counter() for m in METHODS}
+    timings, registration, revisits = [], {}, {m: Counter() for m in sequence}
     first_offer = None
-    for step, (code, row) in enumerate(zip(CASES[name], case["phases"], strict=True)):
+    for step, (code, row) in enumerate(zip(cases[name], case["phases"], strict=True)):
         fields(
             row,
             (
@@ -227,6 +241,7 @@ def trial(case, number, sequence, first, index):
                 "requests",
                 "seen",
                 "state",
+                *extra,
             ),
         )
         offset = (3 * number + step) % len(sequence)
@@ -234,26 +249,20 @@ def trial(case, number, sequence, first, index):
         cart = live.offer(code)
         exact(row["probe"], cart)
         exact(row["first"], first)
-        item = product(row, name, step, code, index)
-        last = step == len(CASES[name]) - 1
+        last = step == len(cases[name]) - 1
         revoked = name == "revoke" and last
         need(row["revoked"] is revoked)
-        active = () if revoked else METHODS
+        active = () if revoked else sequence
         fields(row["requests"], active)
         timing = live.clocks(row, active, step == 0, name == "expiry" and last)
         timings.append(dict(timing, cart_at_us=row["cartAt"]))
-        seen = {}
-        for m in active:
-            records = row["requests"][m]
-            seen[m] = read(name, step, cart, item, m, state[m], records, index)
-            stats = traffic(records)
+        seen, costs = reader(row, name, step, code, active, state, index)
+        for m, stats in costs.items():
             scores[m].update(stats)
             if step:
                 revisits[m].update(stats)
             else:
                 registration[m] = stats
-                if m in ("link", "fresh", "confirm"):
-                    state[m]["link"] = row["link"]
         exact(row["seen"], seen)
         checks = {
             m: cart
@@ -293,7 +302,8 @@ def trial(case, number, sequence, first, index):
     return first, scores, timings, registration, revisits
 
 
-def audit(run, data):
+def replay(run, data, *, plan, methods, cases, reader, extra=(), phase_extra=()):
+    """Share the enrollment, cart and display rules across HTTP reader trials."""
     fields(
         data,
         (
@@ -305,22 +315,32 @@ def audit(run, data):
             "cases",
             "orders",
             "cartCount",
+            *extra,
         ),
     )
     need(run in RUNS and data["run"] == run)
-    need(data["plan_sha256"] == sha256(PLAN.read_bytes()).hexdigest())
+    need(data["plan_sha256"] == sha256(plan.read_bytes()).hexdigest())
     need(
         isinstance(data["browser"], str)
         and re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", data["browser"])
     )
     exact([data["end"], data["limit"], data["orders"]], [END, LIMIT, 0])
-    need(isinstance(data["cases"], list) and len(data["cases"]) == len(CASES))
-    sequence = METHODS if run == "first" else METHODS[::-1]
+    need(isinstance(data["cases"], list) and len(data["cases"]) == len(cases))
+    sequence = methods if run == "first" else methods[::-1]
     first, index, trials, timing, registration, revisits = 1, {}, {}, {}, {}, {}
-    for i, (name, case) in enumerate(zip(CASES, data["cases"], strict=True)):
+    for i, (name, case) in enumerate(zip(cases, data["cases"], strict=True)):
         try:
             first, trials[name], timing[name], registration[name], revisits[name] = (
-                trial(case, i, sequence, first, index)
+                trial(
+                    case,
+                    i,
+                    sequence,
+                    first,
+                    index,
+                    cases=cases,
+                    reader=reader,
+                    extra=phase_extra,
+                )
             )
         except ValueError as error:
             raise ValueError(f"Invalid {run} ledger in {name}") from error
@@ -328,11 +348,39 @@ def audit(run, data):
     return trials, timing, registration, revisits
 
 
-def aggregate(audits, *, details=True):
+def audit(run, data):
+    return replay(run, data, plan=PLAN, methods=METHODS, cases=CASES, reader=observe)
+
+
+def comparisons(audits, methods, names, pairs):
+    paired = {}
+    for new, old in pairs:
+        counts = Counter(both=0, gained=0, lost=0, neither=0)
+        for trials, *_ in audits:
+            for n in names:
+                counts[
+                    live.outcome(trials[n][new]["hits"], trials[n][old]["hits"])
+                ] += 1
+        paired[f"{new}_vs_{old}"] = counts
+    totals = {
+        m: live.sum_counts(a[0][n][m] for a in audits for n in names) for m in methods
+    }
+    return {"totals": totals, "paired": paired}
+
+
+def aggregate(
+    audits,
+    *,
+    details=True,
+    methods=METHODS,
+    primary=PRIMARY,
+    controls=CONTROLS,
+    pairs=PAIRS,
+):
     def total(names, part=0):
         return {
             m: live.sum_counts(a[part][n][m] for a in audits for n in names)
-            for m in METHODS
+            for m in methods
         }
 
     def maximum(names, start=0):
@@ -344,58 +392,53 @@ def aggregate(audits, *, details=True):
         ]
         return {k: max(row[k] for row in rows) for k in rows[0]}
 
-    paired = {}
-    for new, old in PAIRS:
-        counts = Counter(both=0, gained=0, lost=0, neither=0)
-        for trials, *_ in audits:
-            for n in PRIMARY:
-                counts[
-                    live.outcome(trials[n][new]["hits"], trials[n][old]["hits"])
-                ] += 1
-        paired[f"{new}_vs_{old}"] = counts
-    probes = len(audits) * sum(map(len, CASES.values()))
-    overall = total(CASES)
+    cases = primary | controls
+    probes = len(audits) * sum(map(len, cases.values()))
+    overall = total(cases)
     checks = sum(c["with_registration"] for c in overall.values())
+    summary = comparisons(audits, methods, primary, pairs)
     result = {
-        "totals": total(PRIMARY),
-        "registration": total(PRIMARY, 2),
-        "revisits": total(PRIMARY, 3),
-        "paired": paired,
-        "max_us": maximum(CASES),
-        "max_primary_us": maximum(PRIMARY, 1),
+        "totals": summary["totals"],
+        "registration": total(primary, 2),
+        "revisits": total(primary, 3),
+        "paired": summary["paired"],
+        "max_us": maximum(cases),
+        "max_primary_us": maximum(primary, 1),
         "accounting": {
             "probes": probes,
             "agent_carts": checks,
             "all_carts": checks + probes,
             "orders": 0,
-            "restarts": len(audits) * len(CASES),
+            "restarts": len(audits) * len(cases),
             "page_reads": sum(c["gets"] for c in overall.values()),
             "response_bytes": sum(c["wire"] for c in overall.values()),
         },
     }
     if details:
-        result["cases"] = {n: total([n]) for n in PRIMARY}
-        result["controls"] = {n: total([n]) for n in CONTROLS}
+        result["cases"] = {n: total([n]) for n in primary}
+        result["controls"] = {n: total([n]) for n in controls}
     return result
 
 
-def prefixes(data):
-    """Count the first 10× response saving and whether the final cut preserves it."""
+def prefixes(
+    data, *, methods=METHODS, names=("long", "noise"), count=lambda r: r["wire"]
+):
+    """Count the first 10× saving and whether the final cut preserves it."""
     cumulative, thresholds = {}, {}
     for case in data["cases"]:
         name = case["name"]
-        if name not in ("long", "noise"):
+        if name not in names:
             continue
         curves = {}
-        for m in METHODS:
+        for m in methods:
             curves[m] = list(
                 accumulate(
-                    sum(r["wire"] for r in p["requests"][m]) for p in case["phases"]
+                    sum(count(r) for r in p["requests"][m]) for p in case["phases"]
                 )
             )
         cumulative[name] = curves
         pairs = {}
-        for method in METHODS[1:]:
+        for method in methods[1:]:
             for reference in ("full", "tag"):
                 if method == reference:
                     continue
@@ -414,7 +457,7 @@ def prefixes(data):
     return {"cumulative": cumulative, "thresholds": thresholds}
 
 
-def report():
+def summary(plan, measured, audit, aggregate, prefixes):
     raw = {run: measured(run).read_bytes() for run in RUNS}
     records = {run: parse(data) for run, data in raw.items()}
     audits = {run: audit(run, data) for run, data in records.items()}
@@ -427,7 +470,7 @@ def report():
     ]
     need(len(links) == len(set(links)))
     return {
-        "plan_sha256": sha256(PLAN.read_bytes()).hexdigest(),
+        "plan_sha256": sha256(plan.read_bytes()).hexdigest(),
         "measured_sha256": {
             run: sha256(payload).hexdigest() for run, payload in raw.items()
         },
@@ -439,6 +482,10 @@ def report():
         },
         "pooled": aggregate(list(audits.values())),
     }
+
+
+def report():
+    return summary(PLAN, measured, audit, aggregate, prefixes)
 
 
 def main():

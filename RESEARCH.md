@@ -2,6 +2,8 @@
 
 ## Start with a measured alert
 
+- [Which missed discounts can a fresh store read recover?](research/markup-origin.ko.md) · [Replay stale copies and intermediaries](docs/markup-origin.ko.html?lang=en) · [Compare HTTP/1.1 and HTTP/2 request costs](docs/markup-origin.ko.html?lang=en#origin-budget) · [Paired results](results/markup-origin.json)
+
 - [Discover a notice and measure 25 HTTP responses](research/markup-wire.ko.md) · [Replay response sizes and missed alerts](docs/markup-shape.ko.html?lang=en#wire) · [Estimate your store's traffic](docs/markup-shape.ko.html?lang=en#wire-model) · [Cumulative totals](results/markup-wire.json)
 
 - [Price and shipping cuts across four WooCommerce themes](research/markup-theme.ko.md) · [Compare OpenClaw and Hermes step by step](docs/markup-shape.ko.html?lang=en#themes) · [Matched results](results/markup-theme.json)

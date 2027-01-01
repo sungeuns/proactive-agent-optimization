@@ -183,11 +183,17 @@ function gate({ ask, out, pages, hold, step, methods = lanes }) {
   return handle;
 }
 
-async function gateway(use) {
+async function gateway(use, { measureRequests = false } = {}) {
   const prefix = "/" + randomUUID() + "/";
+  const offsets = measureRequests ? new WeakMap() : null;
   let current = null,
     failure = null;
   async function serve(req, res) {
+    // This lab uses HTTP/1.1 without pipelining. Include every prior home,
+    // gate or rejected request when finding the next start on a reused socket.
+    const socket = req.socket;
+    const before = offsets?.get(socket) ?? 0;
+    if (offsets) req.once("end", () => offsets.set(socket, socket.bytesRead));
     res.setHeader("Cache-Control", "no-store");
     res.setHeader(
       "Content-Security-Policy",
@@ -224,7 +230,22 @@ async function gateway(use) {
       assert(raw.length <= 4096);
     }
     if (active !== current) return reject();
-    if (watch) return active.handle.serve({ route, req, res });
+    if (watch) {
+      const ctx = { route, req, res };
+      if (offsets) {
+        assert.equal(req.httpVersion, "1.1");
+        assert.equal(raw, "");
+        // A bodyless GET with normal ": " header separators. Reject unknown
+        // framing or overlapping reads instead of attributing extra bytes.
+        const framed =
+          2 +
+          Buffer.byteLength("GET " + req.url + " HTTP/1.1\r\n", "latin1") +
+          req.rawHeaders.reduce((n, h) => n + h.length + 2, 0);
+        ctx.sentBytes = socket.bytesRead - before;
+        assert.equal(ctx.sentBytes, framed);
+      }
+      return active.handle.serve(ctx);
+    }
     const result = await active.handle(route, read ? null : JSON.parse(raw));
     if (active !== current) return reject();
     res.setHeader(

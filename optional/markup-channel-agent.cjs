@@ -20,7 +20,7 @@ async function runPhase({
       ? ["markdown", "text"]
       : ["css", "line", "markdown", "text"];
   const lanes = wire
-    ? ["full", "tag", "link", "fresh", "confirm"]
+    ? window.wireReader.methods
     : readers.flatMap((reader) =>
         Array.from(
           themed ? "ABFD" : shape ? "ABCDEF" : "ABC",

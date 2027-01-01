@@ -2,6 +2,8 @@
 
 ## 첫 실험과 도입 안내
 
+- [같은 가격표인데 원본을 읽으면 어떤 할인을 되찾을까](research/markup-origin.ko.md) · [사본 오류와 중간 서버 지연 재생](docs/markup-origin.ko.html) · [HTTP/1.1과 HTTP/2 요청 비용](docs/markup-origin.ko.html#origin-budget) · [매장 두 곳의 실험 기록 집계](results/markup-origin.json)
+
 - [상품 페이지에서 안내를 찾은 뒤 25번 확인한 비용](research/markup-wire.ko.md) · [응답 기록과 할인 누락](docs/markup-shape.ko.html#wire) · [우리 매장 응답량 계산](docs/markup-shape.ko.html#wire-model) · [누적 결과](results/markup-wire.json)
 
 - [네 가지 WooCommerce 테마에서 상품가와 배송료 인하 비교](research/markup-theme.ko.md) · [OpenClaw와 Hermes 실행 과정](docs/markup-shape.ko.html#themes) · [같은 조건끼리 대조한 수치](results/markup-theme.json)

@@ -66,8 +66,9 @@ function publication(listing, link, step, noise) {
     (noise ? "<!-- revision " + step + " -->" : "");
   return { body, sentence };
 }
-async function experiment(run) {
+async function experiment(run, study = null) {
   assert(["first", "repeat"].includes(run));
+  const lanes = study?.methods ?? methods;
   let link, products;
   async function phase(ask, observe, page, { step, name, preset, order }) {
     if (step === 0) {
@@ -91,7 +92,9 @@ async function experiment(run) {
         assert.equal(listing[k], configured[k]);
       products.set(preset, listing);
     }
-    const listing = products.get(preset);
+    const listing = products.get(
+      study?.productCode(name, step, preset) ?? preset,
+    );
     const { body, sentence } = publication(
       listing,
       link,
@@ -99,8 +102,7 @@ async function experiment(run) {
       name === "noise",
     );
     assert(await page.evaluate(parity, { pages: { full: body }, sentence }));
-    await page.evaluate(installWire);
-    const notice = compact(name, step, listing);
+    await page.evaluate(installWire, study?.methods ?? null);
     const {
       first,
       carts: [probe],
@@ -131,37 +133,51 @@ async function experiment(run) {
       ask,
       out,
       step,
-      methods,
+      methods: lanes,
       hold: name === "expiry" && step === 2,
       pages: () => assert.fail("Wrong product route"),
     });
-    handle.serve = ({ req, res, route }) => {
-      assert(!revoked);
-      const at = handle.elapsed();
-      const parts = route.split("/");
-      const [_, id, leaf] = parts;
-      assert(
-        parts.length === 3 &&
-          methods.includes(id) &&
-          (leaf === "product" || leaf === link),
-      );
-      const product = leaf === "product";
-      const kind = product ? "product" : "notice";
-      out.requested[id] ??= at;
-      const history = (out.requests[id] ??= []);
-      assert(
-        history.length === 0 ||
-          (history.length === 1 && history[0].kind === "notice" && product),
-      );
-      const measurement = send(
-        { req, res },
-        product ? 200 : notice.status,
-        kind,
-        product ? body : notice.body,
-        id === "tag",
-      );
-      history.push({ kind, ...measurement });
-    };
+    if (study) {
+      out.queries = {};
+      handle.serve = study.reader({
+        ask,
+        handle,
+        out,
+        body,
+        listing,
+        name,
+        step,
+      });
+    } else {
+      const notice = compact(name, step, listing);
+      handle.serve = ({ req, res, route }) => {
+        assert(!revoked);
+        const at = handle.elapsed();
+        const parts = route.split("/");
+        const [_, id, leaf] = parts;
+        assert(
+          parts.length === 3 &&
+            methods.includes(id) &&
+            (leaf === "product" || leaf === link),
+        );
+        const product = leaf === "product";
+        const kind = product ? "product" : "notice";
+        out.requested[id] ??= at;
+        const history = (out.requests[id] ??= []);
+        assert(
+          history.length === 0 ||
+            (history.length === 1 && history[0].kind === "notice" && product),
+        );
+        const measurement = send(
+          { req, res },
+          product ? 200 : notice.status,
+          kind,
+          product ? body : notice.body,
+          id === "tag",
+        );
+        history.push({ kind, ...measurement });
+      };
+    }
     const { base, value } = await observe(handle, (base) =>
       page.evaluate(runPhase, {
         base,
@@ -181,14 +197,16 @@ async function experiment(run) {
     return { base, record: { ...out, ...value } };
   }
   return shopSession((ask) =>
-    gateway((home, observe) =>
-      runStore(run, ask, home, observe, {
-        methods,
-        plans,
-        observePhase: phase,
-        planPath: "research/markup-wire-plan.ko.md",
-        key: "wire",
-      }),
+    gateway(
+      (home, observe) =>
+        runStore(run, ask, home, observe, {
+          methods: lanes,
+          plans: study?.plans ?? plans,
+          observePhase: phase,
+          planPath: study?.planPath ?? "research/markup-wire-plan.ko.md",
+          key: "wire",
+        }),
+      { measureRequests: !!study },
     ),
   );
 }
@@ -201,4 +219,4 @@ if (require.main === module) {
       process.exitCode = 1;
     });
 }
-module.exports = { compact, publication, plans, methods };
+module.exports = { compact, publication, plans, methods, experiment };

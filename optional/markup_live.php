@@ -7,6 +7,7 @@ require_once __DIR__.'/woo/patch.php';
 offerwatch_patch_guard();
 
 $live_log=getenv('OW_LAB').'/live-adds';
+$quote_log=getenv('OW_LAB').'/live-quotes';
 if ($role==='lead_woo') {
     // Count one byte per actual WooCommerce insertion, independently of the
     // outer command count. All data disappears with this private instance.
@@ -21,7 +22,9 @@ if ($role==='lead_woo') {
 if ($role==='markup_live' && $input['op']==='stop') {
     $statuses=array_merge(array_keys(wc_get_order_statuses()),['wc-checkout-draft']);
     $orders=count(wc_get_orders(['return'=>'ids','limit'=>-1,'status'=>$statuses]));
-    ow_reply(['orders'=>$orders,'cartCount'=>is_file($live_log)?filesize($live_log):0]);
+    $counts=['orders'=>$orders,'cartCount'=>is_file($live_log)?filesize($live_log):0];
+    if (is_file($quote_log)) $counts['quoteCount']=filesize($quote_log);
+    ow_reply($counts);
 }
 if ($role==='markup_live' && $input['op']==='theme') {
     $slug=$input['theme'] ?? null;
@@ -34,6 +37,32 @@ if ($role==='markup_live' && $input['op']==='theme') {
 
 require_once __DIR__.'/woo/terms_signal.php';
 $live_fee=getenv('OW_LAB').'/lead-fee.flag';
+if ($role==='markup_live' && $input['op']==='quote') {
+    // The read request carries no fixture amounts. A single physical item
+    // below this zone's free-shipping threshold always gets the flat rate.
+    $product=wc_get_product(11);
+    if ($input!==['op'=>'quote'] || is_file($live_fee) ||
+        get_woocommerce_currency()!=='KRW' || wc_get_price_decimals()!==0 ||
+        !$product || $product->get_sku()!=='LEAD-B' || !$product->is_type('simple') ||
+        $product->get_status()!=='publish' || !$product->is_in_stock() ||
+        !$product->is_purchasable() || !$product->is_on_sale() ||
+        !$product->needs_shipping() || $product->get_tax_status()!=='none' ||
+        $product->get_regular_price()!=='111000') exit(1);
+    $zones=array_values(WC_Shipping_Zones::get_shipping_zones());
+    if (count($zones)!==1) exit(1);
+    $locations=array_values($zones[0]->get_zone_locations());
+    if (count($locations)!==1 || $locations[0]->type!=='country' || $locations[0]->code!=='KR') exit(1);
+    $methods=[];
+    foreach ($zones[0]->get_shipping_methods(true) as $method) {
+        $methods[$method->id]=$method->get_instance_id();
+    }
+    $terms=ow_terms_signal();
+    $unit=$product->get_price();
+    if ($methods!==get_option('ow_methods') || $terms['minimum']!==100000 ||
+        !in_array($terms['fee'],[2500,4000],true) || !preg_match('/^[1-9][0-9]{0,4}$/D',$unit) ||
+        file_put_contents($quote_log,'.',FILE_APPEND|LOCK_EX)!==1) exit(1);
+    ow_reply(['sku'=>$product->get_sku(),'unit'=>(int)$unit,'shipping'=>$terms['fee']]);
+}
 if ($role==='markup_live' && $input['op']==='set') {
     require_once __DIR__.'/woo/fixture.php';
     $manager=get_user_by('login','lead-manager');

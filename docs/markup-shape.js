@@ -392,6 +392,7 @@
     $("check").href = $("back").href + "#check";
     $("seller").href = $("back").href + "#seller";
     $("theme-test").href = $("back").href + "#check";
+    $("origin-study").href = "./markup-origin.ko.html" + suffix;
     window.renderThemes?.(en);
     window.renderWire?.(en);
     matrix();
