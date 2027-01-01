@@ -2,6 +2,9 @@
 
 ## Start with a measured alert
 
+- [What if the relay repeats stale prices?](research/catch-renew-proof.ko.md) · [Replay six screens](docs/renew-fold.ko.html?lang=en#proof) · [Model extra checks](research/catch-renew-proof-fallback.ko.md) · [Actual WooCommerce rechecks](research/catch-renew-proof-probe.ko.md) · [Run the checker](pilot/renew-proof.ko.md)
+- [Collection times across 206 Steam batches](research/catch-renew-proof-delay.ko.md) · [Inventory and timing at Dublin bike stations](research/catch-renew-proof-data.ko.md)
+
 - [Which alerts should survive a disconnect?](research/catch-renew-fold.ko.md) · [Reconnect lab](docs/renew-fold.ko.html?lang=en) · [Hidden revisions across 102 retail issues](research/catch-renew-fold-data.ko.md) · [Compressed sizes](research/catch-renew-fold-scale.ko.md) · [Seller and agent ZIP](pilot/renew-fold.ko.md)
 
 - [Corrections after display](research/catch-renew-correct.ko.md) · [Compare six screens](docs/renew-correct.ko.html?lang=en) · [Earlier expiry at the same price](research/catch-renew-correct-data.ko.md) · [Check an active alert against a later bulletin](pilot/renew-clear.ko.md)

@@ -14,6 +14,8 @@
 
 ## Try the price alert
 
+**When should the agent check the store again?** Rechecking when store confirmations got old preserved all 8 unchanged alerts, as periodic checks did. Extra GETs fell from 198 to 37. The slowest withdrawal after a price increase took 249 ms, up from 173 ms. [Replay the screens and compare requests](docs/renew-fold.ko.html?lang=en#proof) · [Offline checker](docs/downloads/offerwatch_proof.py) · [WooCommerce study](research/catch-renew-proof-probe.ko.md)
+
 **What if a sale disappears and returns while the agent is offline?** In 12 lab scenarios the latest bulletin met the current-terms rule 12 times. When the original alert had to stay valid throughout, it passed 4 times. Replaying every revision and merging seller corrections each passed all 12. [Try 49 combinations](docs/renew-fold.ko.html?lang=en) · [Offline ZIP](docs/downloads/OfferWatch-Fold.zip?raw=1) · [Two stores and limitations](research/catch-renew-fold.ko.md)
 
 **What if the price changes after delivery?** Across six lab price increases, cancellations and stockouts, a correction list cut median time to a blank screen from 2,161.5 to 16.5 ms after publication. Counting from the start of the store command, it fell from 2,786 to 638 ms. [Replay six screens](docs/renew-correct.ko.html?lang=en) · [Seller and agent example](pilot/renew-clear.ko.md) · [Evidence and lost messages](research/catch-renew-correct.ko.md)

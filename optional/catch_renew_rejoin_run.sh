@@ -12,6 +12,12 @@ elif [ "${1-}" = correct ]; then
 elif [ "${1-}" = fold ]; then
   study=optional.catch_renew_fold_live
   shift
+elif [ "${1-}" = proof ]; then
+  study=optional.catch_renew_proof_live
+  shift
+elif [ "${1-}" = probe ]; then
+  study=optional.catch_renew_proof_probe_live
+  shift
 fi
 exec bwrap --unshare-all --die-with-parent --new-session --clearenv \
   --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/sbin /sbin \
@@ -21,6 +27,7 @@ exec bwrap --unshare-all --die-with-parent --new-session --clearenv \
   --ro-bind artifacts/woo/woocommerce.zip /lab/artifacts/woo/woocommerce.zip \
   --ro-bind tools /lab/tools \
   --ro-bind docs/downloads/offerwatch_clear.py /lab/docs/downloads/offerwatch_clear.py \
+  --ro-bind docs/downloads/offerwatch_proof.py /lab/docs/downloads/offerwatch_proof.py \
   --ro-bind optional /lab/optional --ro-bind artifacts/native-tools /lab/artifacts/native-tools \
   --dev /dev --proc /proc --tmpfs /tmp --dir /tmp/.X11-unix \
   --tmpfs /usr/share/glvnd/egl_vendor.d \

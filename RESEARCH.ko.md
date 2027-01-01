@@ -2,6 +2,9 @@
 
 ## 첫 실험과 도입 안내
 
+- [오래된 응답을 중계할 때](research/catch-renew-proof.ko.md) · [화면 재생](docs/renew-fold.ko.html#proof) · [원본 조회 모의실험](research/catch-renew-proof-fallback.ko.md) · [WooCommerce 재조회 실측](research/catch-renew-proof-probe.ko.md) · [도구 실행](pilot/renew-proof.ko.md)
+- [Steam 가격표 206판의 수집 시각](research/catch-renew-proof-delay.ko.md) · [더블린 대여소 수량과 갱신 시각](research/catch-renew-proof-data.ko.md)
+
 - [끊긴 동안 바뀐 할인 복구](research/catch-renew-fold.ko.md) · [재접속 실험실](docs/renew-fold.ko.html) · [102판의 중간 변경](research/catch-renew-fold-data.ko.md) · [압축 후 크기](research/catch-renew-fold-scale.ko.md) · [판매자와 비서용 ZIP](pilot/renew-fold.ko.md)
 
 - [이미 표시한 금액을 정정하는 실험](research/catch-renew-correct.ko.md) · [화면별 시각 재생](docs/renew-correct.ko.html) · [같은 가격에 앞당겨진 종료일](research/catch-renew-correct-data.ko.md) · [기존 알림과 새 매장 목록 비교](pilot/renew-clear.ko.md)

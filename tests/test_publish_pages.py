@@ -68,6 +68,10 @@ class Publish(unittest.TestCase):
             "renew-fold.js",
             "renew-fold.css",
             "downloads/OfferWatch-Fold.zip",
+            "renew-proof.js",
+            "renew-proof-records.js",
+            "renew-proof.css",
+            "downloads/offerwatch_proof.py",
         ):
             self.assertIn(part.encode(), files["renew-fold.ko.html"])
         self.assertTrue(files["downloads/OfferWatch-Fold.zip"].startswith(b"PK"))

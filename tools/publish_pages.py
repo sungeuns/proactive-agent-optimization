@@ -58,6 +58,10 @@ FILES = (
     "renew-fold.css",
     "renew-fold.js",
     "downloads/OfferWatch-Fold.zip",
+    "renew-proof.js",
+    "renew-proof-records.js",
+    "renew-proof.css",
+    "downloads/offerwatch_proof.py",
 )
 CONFIG = {"source": SOURCE, "build_type": "legacy"}
 
