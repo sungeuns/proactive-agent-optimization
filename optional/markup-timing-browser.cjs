@@ -15,6 +15,7 @@ const lab = "markup.ko.html",
 const assets = new Map([
   [lab, "text/html; charset=utf-8"],
   [moduleName, "text/javascript"],
+  ["downloads/offerwatch_rate.py", "text/plain"],
   ["markup-trial.js", "text/javascript"],
   ["markup.js", "text/javascript"],
   ["markup.css", "text/css"],
@@ -92,6 +93,74 @@ async function checkDelivery(p, policy) {
   await p.selectOption("#transit", "50");
   await p.selectOption("#offset", "0");
 }
+async function checkShipping(p, language) {
+  const en = language === "en";
+  const { totals, eligible, watches, example } = await p.evaluate(
+    () => window.MarkupShipping,
+  );
+  assert(await p.isVisible("#shipping"));
+  const scope = await p.textContent("#shippingScope");
+  assert(scope.includes(String(eligible)) && scope.includes(String(watches)));
+  const arms = ["A", "B", "C", "D", "retry"];
+  assert.deepEqual(
+    await p
+      .locator("#shippingRows tr")
+      .evaluateAll((rows) =>
+        rows.map((row) => [
+          row.dataset.arm,
+          ...Array.from(row.querySelectorAll("td"), (x) =>
+            Number(x.textContent.replaceAll(",", "")),
+          ),
+        ]),
+      ),
+    arms.map((arm) => {
+      const { received, shown, checks, invalid } = totals[arm];
+      return [arm, received, shown, checks, invalid];
+    }),
+  );
+  const first = example[0],
+    next = example[1];
+  assert(
+    first.unit === next.unit && first.total > 100000 && next.total <= 100000,
+  );
+  for (const arm of arms) {
+    await p.selectOption("#shippingArm", arm);
+    assert.equal(
+      await p.getAttribute("#shippingRows [aria-current]", "data-arm"),
+      arm,
+    );
+    const steps = await p.locator("#shippingSteps li").allTextContents();
+    assert.equal(steps.length, example.length);
+    for (const [i, r] of example.entries()) {
+      for (const cost of [r.unit, r.shipping, r.total])
+        assert(steps[i].includes(cost.toLocaleString("en-US")));
+    }
+    const saved = arm === "C" || arm === "D";
+    assert(
+      steps[0].includes(
+        saved
+          ? en
+            ? "Check saved"
+            : "조회 보류"
+          : en
+            ? "Cart checked"
+            : "카트 확인",
+      ),
+    );
+    assert(
+      steps[1].includes(
+        saved || arm === "retry"
+          ? en
+            ? "Qualifies"
+            : "조건 충족"
+          : en
+            ? "No cart checks left"
+            : "조회 한도 소진",
+      ),
+    );
+  }
+  await p.selectOption("#shippingArm", "B");
+}
 async function inputs(p, demo) {
   const ledger = demo.ledger.replaceAll(",Q,", ",NOT_PUBLIC,");
   await upload(p, "ledger", ledger);
@@ -102,6 +171,9 @@ async function inputs(p, demo) {
   await confirm(p, { ledger }, "files");
   assert(!(await p.isVisible("#delivery")));
   assert.equal(await p.textContent("#deliveryRows"), "");
+  assert(!(await p.isVisible("#shipping")));
+  assert.equal(await p.textContent("#shippingSteps"), "");
+  assert.equal(await p.textContent("#shippingRows"), "");
   await upload(p, "reads", demo.reads);
   await loaded(p);
   await confirm(p, { ledger, reads: demo.reads }, "files");
@@ -152,7 +224,9 @@ async function inputs(p, demo) {
   await p.evaluate(() => window.finishTestRead());
   await p.waitForTimeout(60);
   assert.equal(await p.inputValue("#example"), "visible");
+  assert(await p.isVisible("#shipping"));
   await p.click("#clear");
+  assert(!(await p.isVisible("#shipping")));
   assert(await p.isDisabled("#save"));
   assert(!(await p.isVisible("#details")));
   assert.equal(await p.innerText("#panels"), "");
@@ -206,6 +280,19 @@ async function run() {
         ...(await p.evaluate(() => window.MarkupTrial)),
       };
       assert.equal(await p.inputValue("#example"), "adaptive");
+      await p.click("#jumpShipping");
+      await p.waitForFunction(
+        () =>
+          location.hash === "#shipping" &&
+          document.querySelector("#shipping").getBoundingClientRect().top <
+            innerHeight,
+      );
+      if (root === site)
+        assert.deepEqual(
+          await download(p, "rate", "offerwatch_rate.py"),
+          fs.readFileSync(path.join(docs, "downloads/offerwatch_rate.py")),
+        );
+      assert.equal(await p.inputValue("#shippingArm"), "B");
       assert.equal(await p.getAttribute("#checker", "href"), moduleName);
       if (root === site)
         assert.deepEqual(
@@ -222,6 +309,7 @@ async function run() {
         for (const key of ["demo", "adaptive", "visible"]) {
           await p.selectOption("#example", key);
           await checkDelivery(p, key);
+          if (key === "adaptive") await checkShipping(p, language);
           const sample = samples[key],
             expected = api.audit(sample.ledger, sample.reads);
           assert.equal(
@@ -275,7 +363,7 @@ async function run() {
                   document.documentElement.scrollWidth <= innerWidth &&
                   [
                     ...document.querySelectorAll(
-                      ".panel,.picker,.files,.kit,.results",
+                      ".panel,.picker,.files,.kit,.results,#shipping,#shippingSteps li,#shipping td,#shipping th",
                     ),
                   ].every((el) => el.scrollWidth <= el.clientWidth + 1),
               ),
@@ -302,7 +390,7 @@ async function run() {
     console.log(
       "Markup checked",
       layouts,
-      "layouts, 3 examples, both outcomes, 144 delivery scenarios, local joins, errors, delayed reads and download bytes.",
+      "layouts, 3 examples, both outcomes, 144 delivery scenarios, WooCommerce replay, local joins, errors, delayed reads and download bytes.",
     );
   } finally {
     await browser.close();

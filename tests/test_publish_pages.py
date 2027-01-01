@@ -70,6 +70,7 @@ class Publish(unittest.TestCase):
             "markup.css",
             "markup-trial.js",
             "downloads/offerwatch_compare.js",
+            "downloads/offerwatch_rate.py",
         ):
             self.assertIn(part.encode(), files["markup.ko.html"])
             self.assertTrue(files[part])

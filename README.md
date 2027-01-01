@@ -27,6 +27,8 @@ Open [the offline replay](docs/lantern-latch.ko.html) in a browser and select **
 
 [Three-second A/B results](research/markup-trial.ko.md) · [Delivery delays and device clocks](research/markup-delivery.ko.md)
 
+**Which field helped in a WooCommerce replay?** With one cart check per watch, plain HTML and the default Product each caught 10 of 18 eligible alerts. Adding the current shipping charge in either format caught 18. A second chance to check the cart also caught 18, using 36 checks against 18 with the fee. The same cases ran twice. [Try the four pages](docs/markup.ko.html?lang=en#shipping) · [Test a price history](pilot/markup.ko.md#배송료와-장바구니-확인-시점) · [Study and controls](research/markup-shipping.ko.md)
+
 **What if another item goes on sale first?** In a two-product store, waiting for any sale used the last price check too soon. Matching the product and delivered price locally led to 11/12 timely alerts with an HTML table and 12/12 with JSON. One late recheck separated the formats. [Try the overlapping sales model](docs/renew-sift.ko.html?lang=en) · [Measured results](research/catch-renew-sift.ko.md) · [Agent example](pilot/renew-sift.ko.md)
 
 [Download the offline replay kit](docs/downloads/OfferWatch-Sift.zip?raw=1) and run `python3 -I -B -S OfferWatch-Sift.zip demo both` with Python 3.12 or later. The JSON output separates the public signal, the later price check and the recorded time on screen. No install or account is required.

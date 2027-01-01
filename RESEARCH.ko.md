@@ -2,6 +2,8 @@
 
 ## 첫 실험과 도입 안내
 
+- [단가는 그대로이고 배송비만 내렸을 때](research/markup-shipping.ko.md) · [WooCommerce 실험 화면](docs/markup.ko.html#shipping) · [오프라인 가격 이력 도구](docs/downloads/offerwatch_rate.py?raw=1)
+
 - [JSON-LD만 추가한 3초 할인 실험](research/markup-trial.ko.md) · [모의 수신함 비교](docs/markup.ko.html) · [만료 알림과 시계 오차](research/markup-delivery.ko.md) · [매장·비서의 CSV 채점 가이드](pilot/markup.ko.md)
 
 - [오래된 응답을 중계할 때](research/catch-renew-proof.ko.md) · [화면 재생](docs/renew-fold.ko.html#proof) · [원본 조회 모의실험](research/catch-renew-proof-fallback.ko.md) · [WooCommerce 재조회 실측](research/catch-renew-proof-probe.ko.md) · [도구 실행](pilot/renew-proof.ko.md)

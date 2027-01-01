@@ -325,8 +325,105 @@
     }
   }
   for (const id of ["arm", "transit", "offset"]) $(id).onchange = delivery;
+  function shipping() {
+    const data = window.MarkupShipping;
+    $("shipping").hidden = !demo || !data;
+    $("jumpShipping").hidden = $("shipping").hidden;
+    for (const id of [
+      "shippingRule",
+      "shippingSteps",
+      "shippingScope",
+      "shippingRows",
+    ])
+      $(id).replaceChildren();
+    if ($("shipping").hidden) return;
+    const { watches, eligible, example, totals } = data;
+    const arm = $("shippingArm").value;
+    const disclosed = arm === "C" || arm === "D";
+    const money = (n) => t(num(n) + "원", "KRW " + num(n));
+    const budget = 100000;
+    let remaining = arm === "retry" ? 2 : 1;
+    let confirmed = false;
+    $("shippingRule").textContent = disclosed
+      ? t(
+          "배송비를 미리 알아 한도를 넘으면 장바구니 확인을 아낍니다.",
+          "The agent sees the fee and saves its check if the total exceeds the limit.",
+        )
+      : arm === "retry"
+        ? t(
+            "배송비를 모릅니다. 첫 카트가 한도를 넘으면 다음 조회에서 한 번 더 확인할 수 있습니다.",
+            "The fee is unknown. If the first cart is over budget, the agent can check again.",
+          )
+        : t(
+            "배송비를 모릅니다. 단가가 한도 안이면 한 번뿐인 장바구니 확인을 씁니다.",
+            "The fee is unknown. An affordable item price triggers the only cart check.",
+          );
+    for (const [i, { unit, shipping: fee, total }] of example.entries()) {
+      const item = node("li");
+      const candidate = unit + (disclosed ? fee : 0) <= budget;
+      let decision;
+      if (confirmed)
+        decision = t("이미 확인을 마쳤습니다.", "Already confirmed.");
+      else if (!candidate)
+        decision = t("예산 초과 · 조회 보류", "Over budget · Check saved");
+      else if (!remaining)
+        decision = t("조회 한도 소진 · 확인 불가", "No cart checks left");
+      else {
+        remaining--;
+        confirmed = total <= budget;
+        decision = confirmed
+          ? t("카트 확인 · 알림 조건 충족", "Cart checked · Qualifies")
+          : t("카트 확인 · 예산 초과", "Cart checked · Over budget");
+      }
+      item.append(
+        node("b", t("조회 ", "Read ") + num(i + 1)),
+        node(
+          "span",
+          money(unit) + t(" + 배송비 ", " + shipping ") + money(fee),
+        ),
+        node("strong", money(total)),
+        node("span", decision),
+      );
+      $("shippingSteps").append(item);
+    }
+    $("shippingScope").textContent = t(
+      "방식별 전체 " +
+        num(watches) +
+        "건 중 알림 대상은 " +
+        num(eligible) +
+        "건입니다. 카트 조회와 무효 수신은 전체에서 셉니다.",
+      "Each method had " +
+        num(eligible) +
+        " eligible watches out of " +
+        num(watches) +
+        ". Cart checks and invalid receipts cover all watches.",
+    );
+    for (const [key, name] of [
+      ["A", "A · HTML"],
+      ["B", "B · JSON-LD"],
+      ["C", t("C · 배송비 필드", "C · Fee field")],
+      ["D", t("D · 배송비 문구", "D · Fee label")],
+      ["retry", t("A · 추가 조회", "A · Retry")],
+    ]) {
+      const r = totals[key],
+        row = node("tr"),
+        label = node("th", name);
+      label.scope = "row";
+      row.dataset.arm = key;
+      if (key === arm) row.setAttribute("aria-current", "true");
+      row.append(
+        label,
+        ...[r.received, r.shown, r.checks, r.invalid].map((n) =>
+          node("td", num(n)),
+        ),
+      );
+      $("shippingRows").append(row);
+    }
+  }
+  $("shippingArm").onchange = shipping;
   function render() {
     delivery();
+    shipping();
     $("example").value = demo || "";
     $("ledgerSample").disabled = $("readsSample").disabled = !demo;
     $("sourceHint").textContent =

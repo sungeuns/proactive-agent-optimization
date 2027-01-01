@@ -7,6 +7,7 @@ from textwrap import dedent, indent
 
 from .catch_markup_trial import POLICIES, files
 from .markup_delivery import report
+from .markup_shipping import report as shipping_report
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs/downloads/offerwatch_compare.js"
@@ -20,8 +21,10 @@ def trials():
         examples[policy] = {"ledger": ledger, "reads": reads}
     data = json.dumps(examples, separators=(",", ":"))
     delivery = json.dumps(report(), separators=(",", ":"))
+    shipping = json.dumps(shipping_report()["web"], separators=(",", ":"))
     return (
         f"window.MarkupTrial = {data};\nwindow.MarkupDelivery = {delivery};\n"
+        f"window.MarkupShipping = {shipping};\n"
     ).encode("ascii")
 
 

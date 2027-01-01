@@ -352,6 +352,8 @@ CHECKS = (
     (*PYTHON, "-m", "optional.catch_renew_proof_probe"),
     (*PYTHON, "-m", "optional.catch_markup_trial"),
     (*PYTHON, "-m", "optional.markup_delivery"),
+    (*PYTHON, "-m", "optional.markup_shipping"),
+    (*PYTHON, "-m", "optional.markup_shipping_policy"),
     (*PYTHON, "-m", "optional.markup_kit"),
     ("node", "tests/markup-timing.cjs"),
     (*PYTHON, "-m", "optional.catch_renew_launch"),

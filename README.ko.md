@@ -27,6 +27,8 @@
 
 [3초 A/B 결과](research/markup-trial.ko.md) · [전송 지연과 기기 시계 실험](research/markup-delivery.ko.md)
 
+**WooCommerce에서 어떤 정보가 도움이 됐을까요?** 요청마다 카트를 한 번만 확인하면 HTML과 기본 Product는 각각 18건 중 10건을 잡았습니다. 현재 배송료를 본문이나 JSON-LD에 적으면 둘 다 18건을 잡았습니다. HTML에 재확인 기회를 줘도 18건을 잡았고 카트 조회는 36회, 배송료를 표시하면 18회였습니다. 같은 실험을 두 번 재생한 합계입니다. [방식 바꿔 보기](docs/markup.ko.html#shipping) · [가격 이력 검산](pilot/markup.ko.md#배송료와-장바구니-확인-시점) · [실험과 한계](research/markup-shipping.ko.md)
+
 **다른 상품이 먼저 할인되면 어떻게 될까요?** 두 상품 실험에서 매장 전체 신호에 곧바로 반응하면 12건 중 3건을 제때 알렸습니다. 비서가 상품과 배송 포함 금액을 함께 대조하면 HTML 표에서 11건, JSON에서 12건을 알렸습니다. 한 건은 가격 재확인 응답이 늦었습니다. [직접 조건 바꾸기](docs/renew-sift.ko.html) · [실측 결과](research/catch-renew-sift.ko.md) · [비서 개발 예제](pilot/renew-sift.ko.md)
 
 [오프라인 재생 키트](docs/downloads/OfferWatch-Sift.zip?raw=1)를 받아 Python 3.12 이상에서 `python3 -I -B -S OfferWatch-Sift.zip demo both`를 실행해 보세요. 설치나 로그인 없이 공개 신호, 할인 재확인, 실제 화면에 나타난 시각을 JSON으로 비교할 수 있습니다.

@@ -2,6 +2,8 @@
 
 ## Start with a measured alert
 
+- [When the product price stays the same but shipping changes](research/markup-shipping.ko.md) · [WooCommerce playback](docs/markup.ko.html?lang=en#shipping) · [Offline checker](docs/downloads/offerwatch_rate.py?raw=1)
+
 - [What changes when the only addition is JSON-LD?](research/markup-trial.ko.md) · [Try a simulated inbox](docs/markup.ko.html?lang=en) · [Vary delay and clock error](research/markup-delivery.ko.md) · [Grade your own trials](pilot/markup.ko.md)
 
 - [What if the relay repeats stale prices?](research/catch-renew-proof.ko.md) · [Replay six screens](docs/renew-fold.ko.html?lang=en#proof) · [Model extra checks](research/catch-renew-proof-fallback.ko.md) · [Actual WooCommerce rechecks](research/catch-renew-proof-probe.ko.md) · [Run the checker](pilot/renew-proof.ko.md)

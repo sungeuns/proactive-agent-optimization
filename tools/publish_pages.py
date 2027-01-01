@@ -67,6 +67,7 @@ FILES = (
     "markup.js",
     "markup-trial.js",
     "downloads/offerwatch_compare.js",
+    "downloads/offerwatch_rate.py",
 )
 CONFIG = {"source": SOURCE, "build_type": "legacy"}
 
