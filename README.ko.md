@@ -1,13 +1,13 @@
-# Proactive Agent Optimization 실행 전략
+# OfferWatch · Proactive Agent Optimization
 
-[English](README.md) · [3초 알림 재생](docs/index.html) · [전체 연구 목록](RESEARCH.ko.md)
+[English](README.md) · [웹사이트](https://sungeuns.github.io/proactive-agent-optimization/) · [규격 0.2](https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/?lang=ko#contract) · [30개 예제 검사](https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/?lang=ko#check) · [오프라인 데모](docs/index.html) · [전체 연구 목록](RESEARCH.ko.md)
 
-**OfferWatch**는 관심을 등록한 사용자의 비서가 할인을 제때 알리도록 매장이 어떤 정보를 제공할 수 있는지 연구합니다. 기기 안에서 배송비·재고·예산과 철회를 확인합니다. 격리한 WooCommerce에서 3초 행사 12건을 재생했습니다. 같은 요청 수로 정기 조회는 HTML 2건, JSON 3건을 표시했고, 매장 변경 신호 후 다시 확인한 두 방식은 각각 12건을 표시했습니다. 실제 사용자의 열람률은 아직 측정하지 않았습니다.
+**OfferWatch**는 커머스와 개인 AI 비서가 사용자가 요청한 가격 알림을 처리하기 위한 상호운용 규격 초안입니다. 매장은 상품의 변경 번호를 알리고, 비서는 배송 포함 총액을 다시 확인합니다. 예산과 알림 동의는 비서 안에 남습니다. [Python·JavaScript 키트 받기](https://sungeuns.github.io/proactive-agent-optimization/downloads/OfferWatch-0.2.0.zip)
 
-## 할인 알림을 직접 시험해 보세요
+## 매장과 비서 연결하기
 
-- **판매자**는 [예시나 매장 CSV에서 재할인을 찾아보세요](docs/renew-roundtrip.ko.html#shop). 비서의 기록을 더하면 마감 전에 알림이 떴는지 확인할 수 있습니다.
-- **비서 개발자**는 [알림을 재생하고 실습 ZIP을 받으세요](docs/renew-roundtrip.ko.html). [로컬 실행 안내](pilot/renew-roundtrip.ko.md)를 따라 결과를 확인하세요.
+- **판매자**는 [변경 신호와 가격 조회](https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/?lang=ko#merchant)를 구현하세요. [예시나 매장 CSV에서 재할인을 찾아보세요](docs/renew-roundtrip.ko.html#shop). 비서의 기록을 더하면 마감 전에 알림이 떴는지 확인할 수 있습니다.
+- **비서 개발자**는 [승인과 중복 검사](https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/?lang=ko#agent)를 확인하세요. [알림을 재생하고 실습 ZIP을 받으세요](docs/renew-roundtrip.ko.html). [로컬 실행 안내](pilot/renew-roundtrip.ko.md)를 따라 결과를 확인하세요.
 
 <details><summary>판매자 · 다른 상품 파일로 실습하기</summary>
 
@@ -62,4 +62,4 @@ python3 -I -B artifacts/OfferWatch-Latch.zip demo
 
 기존 항목과 제목은 [전체 연구 목록](RESEARCH.ko.md)에 보존했습니다. 예전 북마크는 주소의 `README.ko.md`를 `RESEARCH.ko.md`로 바꾸고 `#` 뒤의 항목을 그대로 두면 됩니다.
 
-공개 연구용 미리보기입니다. 프로젝트 전체에 대한 재사용 라이선스는 아직 부여되지 않았습니다. 외부 자료에는 원출처의 이용 조건이 적용됩니다.
+[새 0.2 규격과 해당 키트](docs/spec/0.2/README.md)에 [Apache-2.0](docs/spec/0.2/LICENSE)을 적용합니다. 저장소 전체에 적용되는 라이선스는 없습니다. 외부 데이터는 원출처의 조건을 따릅니다.

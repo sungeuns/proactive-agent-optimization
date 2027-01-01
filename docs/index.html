@@ -10,12 +10,15 @@
     />
     <meta
       name="description"
-      content="관심 상품의 할인을 AI 비서가 제때 알려 줄 수 있을까요? WooCommerce 실험 기록을 재생하고 판매자와 비서용 키트를 받아 보세요."
+      content="OfferWatch 0.2 상호운용 규격 초안. 커머스와 개인 AI 비서를 위한 가격 변경 신호, 총액 조회, 로컬 호환성 검사와 개발 키트입니다."
     />
     <meta name="theme-color" content="#fafaf7" />
-    <title>OfferWatch — Proactive Agent Optimization</title>
+    <title>OfferWatch — Commerce alerts for personal AI agents</title>
     <link rel="icon" href="pulse.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="home.css" />
+    <link rel="alternate" type="application/json" href="offerwatch.json" />
+    <script defer src="spec/0.2/offerwatch.js"></script>
+    <script defer src="spec/0.2/fixtures.js"></script>
     <script defer src="home.js"></script>
   </head>
   <body id="home">
@@ -26,8 +29,20 @@
           ><img src="pulse.svg" alt="" width="36" height="36" />OfferWatch</a
         >
         <nav aria-label="Main">
+          <a
+            data-guide="contract"
+            href="spec/0.2/index.html#contract"
+            data-en="Specification"
+            >규격</a
+          >
+          <a
+            data-guide="check"
+            href="spec/0.2/index.html#check"
+            data-en="Playground"
+            >호환성 검사</a
+          >
           <a href="#evidence" data-en="Results">실험 결과</a
-          ><a href="#start" data-en="Get started">시작하기</a
+          ><a href="#start" data-en="Lab kits">실험 키트</a
           ><a class="lab" href="lab.html" data-en="All experiments"
             >전체 실험실</a
           >
@@ -59,17 +74,154 @@
       </div>
     </header>
     <main>
+      <section class="front" aria-labelledby="headline">
+        <div class="wrap intro-grid">
+          <div class="intro">
+            <a class="draft-link" href="spec/0.2/index.html" data-guide=""
+              ><b>OW / 0.2</b>
+              <span data-en="Proposed interoperability profile"
+                >상호운용 규격 초안</span
+              >
+              ↗</a
+            >
+            <h1 id="headline">
+              <span data-en="A shop signals.">매장이 알리면</span>
+              <em data-en="An agent verifies.">AI 비서가 확인합니다</em>
+            </h1>
+            <p
+              class="lede"
+              data-en="Send a change once. The agent checks the current price, including delivery, against a budget that stays on the device."
+            >
+              매장은 상품의 변경 사실만 보냅니다. AI 비서는 배송비를 포함한 최신
+              가격을 다시 읽고, 기기에 저장된 예산과 대조합니다.
+            </p>
+            <div class="actions">
+              <a
+                class="btn primary"
+                data-guide="merchant"
+                href="spec/0.2/index.html#merchant"
+                ><span data-en="For merchants">커머스 연동</span> →</a
+              >
+              <a
+                class="btn secondary"
+                data-guide="agent"
+                href="spec/0.2/index.html#agent"
+                ><span data-en="For agent teams">에이전트 개발</span> →</a
+              >
+            </div>
+            <p class="scope">
+              <span data-en="One variant · Delivered KRW price · One-time watch"
+                >단일 상품 옵션 · 원화 총액 · 1회 알림</span
+              >
+            </p>
+          </div>
+          <div class="exchange">
+            <div class="switches" role="group" aria-label="Examples">
+              <button
+                data-case="eligible"
+                aria-pressed="true"
+                data-en="Price drop"
+              >
+                가격 인하
+              </button>
+              <button
+                data-case="behind"
+                aria-pressed="false"
+                data-en="Stale price"
+              >
+                이전 가격
+              </button>
+              <button
+                data-case="revoked"
+                aria-pressed="false"
+                data-en="Revoked"
+              >
+                동의 철회
+              </button>
+            </div>
+            <div class="flow">
+              <div class="actor">
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                  <path
+                    d="M7 21v20h34V21M8 7h32l4 10a5 5 0 0 1-10 0 5 5 0 0 1-10 0 5 5 0 0 1-10 0 5 5 0 0 1-10 0zM14 41V28h8v13m6-13h7v6h-7zM14 17l2-10m8 10V7m10 10L32 7"
+                  />
+                </svg>
+                <strong data-en="Shop">매장</strong>
+              </div>
+              <div class="packet">
+                <div>offer.changed</div>
+                <span class="cable"><i></i></span>
+                <code id="sampleHint">Q · v2</code>
+              </div>
+              <div class="actor">
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                  <rect x="6" y="13" width="36" height="28" rx="10" />
+                  <path d="M24 13V7m-7 17v4m14-4v4M6 25H3m39 0h3M20 34h8" />
+                  <circle cx="24" cy="6" r="2.5" />
+                </svg>
+                <strong data-en="Agent">AI 비서</strong>
+              </div>
+            </div>
+            <div class="trace">
+              <div>
+                <span data-en="01 · Reader returns">01 · 현재 가격 조회</span
+                ><code id="sampleRead"></code>
+              </div>
+              <div>
+                <span data-en="02 · Private watch">02 · 기기 내 승인</span
+                ><code id="sampleLocal"></code>
+              </div>
+            </div>
+            <a
+              id="sampleResult"
+              href="spec/0.2/index.html#check"
+              data-guide="check"
+              aria-live="polite"
+              ><b id="sampleVerdict"></b
+              ><span data-en="Inspect JSON →">JSON 검사하기 →</span></a
+            >
+            <p data-en="Local example · No notifications are sent.">
+              기기에서 실행하는 예제입니다. 알림은 발송되지 않습니다.
+            </p>
+          </div>
+        </div>
+      </section>
+      <div class="resources">
+        <div class="wrap resource-links">
+          <a
+            href="spec/0.2/index.html#contract"
+            data-guide="contract"
+            data-en="Read the profile →"
+            >규격 읽기 →</a
+          >
+          <a href="spec/0.2/openapi.json">OpenAPI 3.1</a>
+          <a href="spec/0.2/hint.schema.json">Hint Schema</a>
+          <a href="spec/0.2/quote.schema.json">Quote Schema</a>
+          <a
+            href="spec/0.2/index.html#check"
+            data-guide="check"
+            data-en="Test 30 cases"
+            >30개 예제 검증</a
+          >
+          <a
+            href="downloads/OfferWatch-0.2.0.zip"
+            download
+            data-en="Developer kit ↓"
+            >개발 키트 받기 ↓</a
+          >
+        </div>
+      </div>
       <div class="wrap hero" id="demo">
         <div class="copy">
-          <div class="eyebrow"><i></i>Proactive Agent Optimization</div>
-          <h1>
+          <div class="eyebrow"><i></i>WooCommerce · 03 s</div>
+          <h2 class="demo-title">
             <span data-en="Can your AI spot">AI 비서가</span> <br /><span
               data-en="a deal "
               >할인을 </span
             ><em data-en="in time?">제때</em><br class="ko" /><span class="ko">
               알릴 수 있을까?</span
             >
-          </h1>
+          </h2>
           <p
             class="lede"
             data-en="A shopper asks for a price alert. A three-second sale starts. Replay a lab run to see when the alert appeared, shipping included."

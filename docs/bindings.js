@@ -10,10 +10,11 @@
       names.every(k => Object.hasOwn(obj, k)), "Unexpected fields");
   }
   const string = v => typeof v === "string" && !!v.trim();
-  const token = v => typeof v === "string" && /^[A-Za-z0-9_.-]{1,64}$/.test(v);
+  const token = v => typeof v === "string" && v !== "." && v !== ".." &&
+    /^[A-Za-z0-9_.-]{1,64}$/.test(v);
   const positive = v => Number.isSafeInteger(v) && v > 0;
   function checkScope(value, scope) {
-    requireValue(token(scope.merchant) && token(scope.sku) && scope.sku !== "." && scope.sku !== ".." &&
+    requireValue(token(scope.merchant) && token(scope.sku) &&
       value.merchant === scope.merchant && value.sku === scope.sku, "Unexpected merchant or variant");
     requireValue(positive(value.version), "Invalid version");
   }
@@ -22,7 +23,7 @@
   // This profile accepts a single same-origin descriptor and a fixed read path.
   function discoverOffer(origin, sku, finalURL, manifest, description) {
     const shop = new URL(origin);
-    requireValue(shop.protocol === "https:" && shop.origin === origin && token(sku) && sku !== "." && sku !== "..",
+    requireValue(shop.protocol === "https:" && shop.origin === origin && token(sku),
       "Expected a configured HTTPS origin and variant");
     requireValue(finalURL === origin + "/.well-known/poppy.json" &&
       manifest?.protocol_version === "1.0" && string(manifest.organization?.name) &&
@@ -53,9 +54,9 @@
     requireValue(event.name === "offer.changed" && token(event.eventId), "Invalid event");
     const ts = event.timestamp;
     requireValue(typeof ts === "string" &&
-      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(ts) &&
+      /^(?!0000)\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(ts) &&
       Number.isFinite(Date.parse(ts)) &&
-      new Date(ts).toISOString().slice(0,19) === ts.slice(0,19), "Invalid event time");
+      new Date(ts).toISOString() === ts.slice(0,19) + ".000Z", "Invalid event time");
     return {eventId:event.eventId, name:event.name, timestamp:ts, data:{...event.data}};
   }
 
@@ -82,7 +83,7 @@
     requireValue(part.mediaType === "application/json", "Expected JSON data");
     const reference = hint(part.data, scope, false);
     const age = now - Date.parse(reference.timestamp) / 1000;
-    requireValue(Number.isSafeInteger(now) && age >= 0 && age < 300, "Stale or future event");
+    requireValue(positive(now) && age >= 0 && age < 300, "Stale or future event");
     return reference;
   }
 
@@ -91,7 +92,7 @@
     checkScope(offer, scope);
     requireValue(offer.currency === "KRW" && positive(offer.total) &&
       typeof offer.stock === "boolean" && positive(offer.valid_until), "Invalid quote");
-    requireValue(Number.isSafeInteger(now) && now >= 0 && offer.valid_until > now,
+    requireValue(positive(now) && offer.valid_until > now,
       "Expired or unknown quote");
     return {...offer};
   }
@@ -100,7 +101,7 @@
     type:"object",properties,required:Object.keys(properties),additionalProperties:false
   });
   function makeTools({merchant, sku, read, now = () => Math.floor(Date.now()/1000)}) {
-    requireValue(token(merchant) && token(sku) && sku !== "." && sku !== ".." && typeof read === "function" &&
+    requireValue(token(merchant) && token(sku) && typeof read === "function" &&
       typeof now === "function", "Invalid page context");
     const number = {type:"integer", minimum:1, maximum:Number.MAX_SAFE_INTEGER};
     const identity = {merchant:{type:"string", const:merchant},

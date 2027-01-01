@@ -1,0 +1,283 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OfferWatch merchant and agent exchange",
+    "version": "0.2.0",
+    "description": "Proposed pao-offer-watch/0.2 profile for one KRW quote context. Agree on merchant identity, trusted reader origin, subscription, callback authentication and retry policy separately. Use positive safe integers in plain decimal notation and reject duplicate JSON keys before schema validation.",
+    "license": {
+      "name": "Apache License 2.0",
+      "identifier": "Apache-2.0"
+    }
+  },
+  "externalDocs": {
+    "description": "OfferWatch 0.2 implementation guide",
+    "url": "https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/"
+  },
+  "servers": [
+    {
+      "url": "https://shop.example",
+      "description": "Replace this placeholder with the trusted merchant origin at enrollment."
+    }
+  ],
+  "paths": {
+    "/offers/{sku}": {
+      "get": {
+        "operationId": "getOffer",
+        "summary": "Read the current delivered price for one variant",
+        "description": "Use the trusted reader even if a hint is delayed. The returned version must meet or exceed the highest authenticated revision for this watch. Retry a lagging read within the remaining deadline.",
+        "parameters": [
+          {
+            "name": "sku",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Exact case-sensitive variant agreed at enrollment.",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+              "not": {
+                "pattern": "^[.]{1,2}$|[^A-Za-z0-9_.-]"
+              }
+            },
+            "example": "Q"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current quote for the previously agreed merchant, variant and delivery conditions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferQuote"
+                },
+                "example": {
+                  "merchant": "demo",
+                  "sku": "Q",
+                  "currency": "KRW",
+                  "total": 700000,
+                  "stock": true,
+                  "version": 2,
+                  "valid_until": 1893458700
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No current KRW quote for this variant. Suppress the alert."
+          },
+          "503": {
+            "description": "The quote is temporarily unavailable. Keep the announced revision for a bounded retry."
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {
+    "offer.changed": {
+      "post": {
+        "operationId": "receiveOfferChanged",
+        "summary": "Receive a scoped change hint at the enrolled agent callback",
+        "description": "The publisher sends this request only to a previously verified callback. Authenticate the original bytes and check the scope before recording the revision. Do not return local watch state or a delivery decision.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfferChanged"
+              },
+              "example": {
+                "eventId": "evt_01",
+                "name": "offer.changed",
+                "timestamp": "2030-01-01T00:00:00Z",
+                "data": {
+                  "merchant": "demo",
+                  "sku": "Q",
+                  "version": 2
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Malformed change hint."
+          },
+          "403": {
+            "description": "Publisher or subscription could not be verified."
+          },
+          "503": {
+            "description": "Temporary failure. Apply the agreed retry policy with the same event ID and body."
+          },
+          "2XX": {
+            "description": "The receiver acknowledged the hint. Device delivery is evaluated separately."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "OfferChanged": {
+        "title": "OfferWatch 0.2 change hint",
+        "description": "A committed change requests a fresh read. The agent keeps the user’s budget, permission and watch state private.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["eventId", "name", "timestamp", "data"],
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "description": "Stable event identifier. Reuse the same ID and body for every retry.",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+            "not": {
+              "pattern": "^[.]{1,2}$|[^A-Za-z0-9_.-]"
+            }
+          },
+          "name": {
+            "type": "string",
+            "const": "offer.changed"
+          },
+          "timestamp": {
+            "type": "string",
+            "description": "Time the change occurred, in UTC to the whole second. Accept only events aged 0 to 299 seconds at evaluation. A retry keeps the original timestamp.",
+            "format": "date-time",
+            "minLength": 20,
+            "maxLength": 20,
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z$",
+            "not": {
+              "pattern": "^0000-|^[0-9]{4}-(02-3[01]|(04|06|09|11)-31)"
+            },
+            "if": {
+              "pattern": "^[0-9]{4}-02-29"
+            },
+            "then": {
+              "description": "February 29 requires a year divisible by four, excluding centuries unless divisible by 400.",
+              "pattern": "^([0-9]{2}(0[48]|[2468][048]|[13579][26])|([02468][048]|[13579][26])00)-"
+            }
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["merchant", "sku", "version"],
+            "properties": {
+              "merchant": {
+                "type": "string",
+                "description": "Case-sensitive merchant alias agreed with the agent at enrollment. Authenticate the publisher separately.",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+                "not": {
+                  "pattern": "^[.]{1,2}$|[^A-Za-z0-9_.-]"
+                }
+              },
+              "sku": {
+                "type": "string",
+                "description": "Exact case-sensitive variant agreed at enrollment.",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+                "not": {
+                  "pattern": "^[.]{1,2}$|[^A-Za-z0-9_.-]"
+                }
+              },
+              "version": {
+                "type": "integer",
+                "description": "Increasing revision for this merchant and SKU. Every change to the offer terms requires a new revision.",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        },
+        "examples": [
+          {
+            "eventId": "evt_01",
+            "name": "offer.changed",
+            "timestamp": "2030-01-01T00:00:00Z",
+            "data": {
+              "merchant": "demo",
+              "sku": "Q",
+              "version": 2
+            }
+          }
+        ]
+      },
+      "OfferQuote": {
+        "title": "OfferWatch 0.2 current quote",
+        "description": "Delivered price and availability for one unit under the agreed quote conditions. The agent must check scope, revision, expiry and local consent.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "merchant",
+          "sku",
+          "version",
+          "currency",
+          "total",
+          "stock",
+          "valid_until"
+        ],
+        "properties": {
+          "merchant": {
+            "type": "string",
+            "description": "Case-sensitive merchant alias agreed with the agent at enrollment. Authenticate the publisher separately.",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+            "not": {
+              "pattern": "^[.]{1,2}$|[^A-Za-z0-9_.-]"
+            }
+          },
+          "sku": {
+            "type": "string",
+            "description": "Exact case-sensitive variant agreed at enrollment.",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+            "not": {
+              "pattern": "^[.]{1,2}$|[^A-Za-z0-9_.-]"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "description": "Increasing revision for this merchant and SKU. Every change to the offer terms requires a new revision.",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "currency": {
+            "type": "string",
+            "const": "KRW"
+          },
+          "total": {
+            "type": "integer",
+            "description": "Final price in won including delivery, taxes and all mandatory fees.",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "stock": {
+            "type": "boolean",
+            "description": "True when one unit is available for purchase under these terms."
+          },
+          "valid_until": {
+            "type": "integer",
+            "description": "Exclusive expiry in Unix seconds. At this instant the quote has expired.",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "examples": [
+          {
+            "merchant": "demo",
+            "sku": "Q",
+            "currency": "KRW",
+            "total": 700000,
+            "stock": true,
+            "version": 2,
+            "valid_until": 1893458700
+          }
+        ]
+      }
+    }
+  }
+}

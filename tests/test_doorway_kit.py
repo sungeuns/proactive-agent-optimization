@@ -84,7 +84,6 @@ class DoorwayKit(unittest.TestCase):
                 ["examples/doorway/demo.cjs"],
                 [
                     "--test",
-                    "--test-isolation=none",
                     "tests/doorway.test.cjs",
                     "tests/doorway-budget.test.cjs",
                 ],

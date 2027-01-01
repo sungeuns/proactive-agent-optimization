@@ -299,6 +299,41 @@
   }
   $("lead").oninput = model;
 
+  let choice = "eligible";
+  function preview() {
+    const row = window.OfferWatchCases.find((item) => item.id === choice);
+    const { hint, quote, watch } = row.packet;
+    const result = window.OfferWatch.check(JSON.stringify(row.packet));
+    $("sampleHint").textContent = hint.data.sku + " · v" + hint.data.version;
+    $("sampleRead").textContent =
+      "v" + quote.version + " · " + money(quote.total);
+    $("sampleLocal").textContent = watch.active
+      ? "≤ " + money(watch.ceiling)
+      : t("철회됨", "Revoked");
+    const descriptions = {
+      candidate: t("조건 충족 · 알림 후보", "Eligible candidate"),
+      silent: t("알리지 않음", "Stay silent"),
+      retry: t("최신 가격 재확인", "Retry the read"),
+      reject: t("확인 불가", "Rejected"),
+    };
+    $("sampleVerdict").textContent = descriptions[result.decision];
+    $("sampleResult").dataset.outcome = result.decision;
+    for (const b of document.querySelectorAll("[data-case]"))
+      b.setAttribute("aria-pressed", String(b.dataset.case === choice));
+    for (const link of document.querySelectorAll("[data-guide]")) {
+      const tag = link.dataset.guide;
+      link.href =
+        "spec/0.2/index.html?lang=" +
+        (en ? "en" : "ko") +
+        (link.id === "sampleResult" ? "&case=" + choice : "") +
+        (tag ? "#" + tag : "");
+    }
+  }
+  for (const b of document.querySelectorAll("[data-case]"))
+    b.onclick = () => {
+      choice = b.dataset.case;
+      preview();
+    };
   function language() {
     model();
     document.documentElement.lang = en ? "en" : "ko";
@@ -320,6 +355,7 @@
     $("language").textContent = en ? "한국어" : "EN";
     $("language").lang = en ? "ko" : "en";
     $("language").setAttribute("aria-label", en ? "한국어" : "English");
+    preview();
     showRest();
     chart();
   }

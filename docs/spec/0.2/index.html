@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="theme-color" content="#16213c" />
+    <meta
+      name="description"
+      content="OfferWatch 0.2 developer guide. Publish a minimal offer.changed hint, read a current KRW quote and compare a private agent decision in JavaScript or Python."
+    />
+    <title>OfferWatch 0.2 · Integration guide</title>
+    <link rel="alternate" href="manifest.json" type="application/json" />
+    <link href="guide.css" rel="stylesheet" />
+    <script defer src="offerwatch.js"></script>
+    <script defer src="fixtures.js"></script>
+    <script defer src="guide.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#check" data-en="Skip to checker">검사기로 이동</a>
+    <header>
+      <div class="wrap nav">
+        <a
+          class="brand"
+          id="home"
+          href="https://sungeuns.github.io/proactive-agent-optimization/"
+          ><svg width="33" height="33" viewBox="0 0 40 40" aria-hidden="true">
+            <rect width="40" height="40" rx="11" fill="#264ddd" />
+            <path
+              d="M6 21h8l4-10 6 18 4-9h6"
+              fill="none"
+              stroke="#fff"
+              stroke-width="3"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <circle cx="31" cy="9" r="3" fill="#bcfa7f" /></svg
+          >OfferWatch</a
+        >
+        <nav aria-label="Guide">
+          <a href="#merchant" data-en="Merchant">커머스</a
+          ><a href="#agent" data-en="Agent">에이전트</a
+          ><a href="#check" data-en="Playground">호환성 검사</a
+          ><a href="#contract" data-en="Reference">규격</a>
+        </nav>
+        <button id="language" type="button" lang="en">English</button>
+      </div>
+    </header>
+    <main>
+      <section class="mast">
+        <div class="wrap">
+          <div class="flag">
+            <span>0.2</span> <b data-en="Proposed profile">규격 초안</b> ·
+            Apache-2.0
+          </div>
+          <h1 data-en="Connect a shop to a personal agent">
+            매장과 AI 비서를 연결하는 방법
+          </h1>
+          <p
+            data-en="Try a one-time price watch. A shop shares a revision, a reader returns the delivered price and the agent checks a private budget. Test the two messages without an account or a live store."
+          >
+            사용자가 한 번만 받기로 한 가격 알림을 시험합니다. 매장은 변경
+            번호를 보내고, 비서는 배송 포함 총액을 조회해 기기에 보관한 한도와
+            비교합니다. 계정과 실제 매장 없이 시작할 수 있습니다.
+          </p>
+          <div class="jump">
+            <a class="primary" href="#check" data-en="Try a message →"
+              >메시지 검사하기 →</a
+            ><a
+              id="kit"
+              href="https://sungeuns.github.io/proactive-agent-optimization/downloads/OfferWatch-0.2.0.zip"
+              download
+              data-en="Download kit · 0.2.0 ↓"
+              >개발 키트 · 0.2.0 받기 ↓</a
+            ><a href="manifest.json" data-en="File manifest ↗">파일 목록 ↗</a>
+          </div>
+        </div>
+      </section>
+      <div class="wrap">
+        <section class="chapter" id="merchant">
+          <div class="explain">
+            <div class="eyeline">
+              <i>01</i>
+              <span data-en="Merchant · Publisher">커머스 · 변경 발행</span>
+            </div>
+            <h2 data-en="Announce the revision">변경 번호를 보냅니다</h2>
+            <ol>
+              <li
+                data-en="Agree on one merchant alias, SKU and delivery context. Authenticate the subscription before sending events."
+              >
+                매장 식별자, 상품 옵션과 배송 조건을 먼저 합의합니다. 이벤트를
+                보내기 전에 구독을 인증합니다.
+              </li>
+              <li
+                data-en="After a price, stock or mandatory fee changes, update the quote first. Increase the revision for the same offer."
+              >
+                가격, 재고 또는 필수 비용이 바뀌면 현재 견적부터 갱신합니다.
+                같은 상품의 변경 번호를 올립니다.
+              </li>
+              <li
+                data-en="Send the hint to the verified subscriber. Keep the event ID and body on retry. Never include a price, a URL or a user’s budget."
+              >
+                확인된 구독자에게 변경 신호를 보냅니다. 재시도할 때 같은 ID와
+                본문을 사용합니다. 가격, 이동할 주소, 사용자 예산을 넣지
+                않습니다.
+              </li>
+            </ol>
+            <div class="links">
+              <a href="hint.schema.json">JSON Schema ↗</a
+              ><a href="openapi.json">OpenAPI 3.1 ↗</a>
+            </div>
+          </div>
+          <div class="pane">
+            <div class="code-head">
+              <span>offer.changed</span
+              ><button data-copy="hintBody" data-en="Copy JSON">
+                JSON 복사
+              </button>
+            </div>
+            <pre id="hintBody"></pre>
+            <a
+              class="code-foot"
+              href="hint.json"
+              download
+              data-en="Download hint.json ↓"
+              >hint.json 받기 ↓</a
+            >
+          </div>
+        </section>
+        <section class="chapter" id="agent">
+          <div class="explain">
+            <div class="eyeline">
+              <i>02</i>
+              <span data-en="Agent · Reader">에이전트 · 현재 조건 확인</span>
+            </div>
+            <h2 data-en="Check the current total">현재 총액을 확인합니다</h2>
+            <ol>
+              <li
+                data-en="Obtain a one-shot grant and baseline. Keep the ceiling and expiry local. Reconcile after setup or reconnect."
+              >
+                사용자에게 1회 알림을 허가받고 기준 가격을 확인합니다. 한도와
+                만료 시각은 기기에 둡니다. 등록 직후와 재연결 때 현재 상태를
+                대조합니다.
+              </li>
+              <li
+                data-en="Authenticate the hint. Persist the highest revision before reading from the agreed origin. Retry a quote behind that revision."
+              >
+                신호를 인증합니다. 받은 변경 번호 중 최댓값을 저장한 뒤 미리
+                합의한 매장에서 조회합니다. 그보다 오래된 견적이면 다시
+                확인합니다.
+              </li>
+              <li
+                data-en="Require the exact SKU, available stock and a delivered total within budget. Recheck consent, expiry, revision and deduplication before committing."
+              >
+                상품 옵션, 재고와 배송 포함 총액을 대조합니다. 기록을 확정하기
+                직전에 동의, 만료, 최신 번호와 중복 여부를 다시 확인합니다.
+              </li>
+            </ol>
+            <div class="links">
+              <a href="quote.schema.json">JSON Schema ↗</a
+              ><a href="#terminal" data-en="Run both examples ↓"
+                >두 구현 실행하기 ↓</a
+              >
+            </div>
+          </div>
+          <div class="pane">
+            <div class="code-head">
+              <span>GET /offers/Q</span
+              ><button data-copy="quoteBody" data-en="Copy JSON">
+                JSON 복사
+              </button>
+            </div>
+            <pre id="quoteBody"></pre>
+            <a
+              class="code-foot"
+              href="quote.json"
+              download
+              data-en="Download quote.json ↓"
+              >quote.json 받기 ↓</a
+            >
+          </div>
+        </section>
+        <section id="check" class="part">
+          <div class="eyeline">
+            <i>03</i> <span data-en="Local playground">로컬 호환성 검사</span>
+          </div>
+          <h2 data-en="What should the agent do?">비서는 어떻게 판단할까요?</h2>
+          <p
+            data-en="Edit a synthetic packet. Only hint and quote cross the network in a real integration. The watch and the simulated time stay local. Nothing typed here is uploaded or stored by this page."
+          >
+            예제 JSON을 수정해 보세요. 실제 연동에서 교환하는 부분은 hint와
+            quote뿐입니다. watch와 모의 시각 now는 비서 내부의 값입니다. 이
+            페이지는 입력을 전송하거나 저장하지 않습니다.
+          </p>
+          <div class="mode-picker" role="group" aria-labelledby="editorTitle">
+            <button
+              data-view="packet"
+              aria-pressed="true"
+              data-en="Full decision"
+            >
+              전체 판정
+            </button>
+            <button data-view="hint" aria-pressed="false" data-en="Hint only">
+              변경 신호
+            </button>
+            <button data-view="quote" aria-pressed="false" data-en="Quote only">
+              총액 응답
+            </button>
+          </div>
+          <div class="lab">
+            <div class="editor">
+              <div class="edit-head">
+                <label for="case" data-en="Example">예제</label
+                ><select id="case"></select
+                ><button id="restore" data-en="Reset">초기화</button>
+              </div>
+              <label
+                class="small"
+                for="packet"
+                id="editorTitle"
+                data-en="Test JSON · Synthetic data only · 16 KiB"
+                >검사용 JSON · 가상 데이터 전용 · 16 KiB</label
+              >
+              <textarea
+                spellcheck="false"
+                autocomplete="off"
+                autocapitalize="off"
+                id="packet"
+                rows="21"
+                wrap="soft"
+              ></textarea>
+            </div>
+            <div class="result">
+              <div aria-live="polite" aria-atomic="true">
+                <span class="small" data-en="LOCAL DECISION">현재 판정</span>
+                <h3 id="decision"></h3>
+                <code id="reason"></code>
+                <p id="meaning"></p>
+              </div>
+              <div class="caveat">
+                <span id="comparison"></span>
+                <p
+                  data-en="One observation with simulated trust. A candidate still needs a final check. This page sends no alerts or orders."
+                >
+                  인증을 가정한 한 시점의 판정입니다. 후보는 최종 확인을 거쳐야
+                  합니다. 여기서는 알림과 주문이 발생하지 않습니다.
+                </p>
+              </div>
+              <button id="runSuite" data-en="Run 30 decision examples">
+                전체 판정 예제 30개 검사
+              </button>
+              <output id="tally" aria-live="polite"></output>
+              <a href="cases.json" data-en="See inputs and expected results ↗"
+                >입력과 기댓값 보기 ↗</a
+              >
+            </div>
+          </div>
+        </section>
+        <section id="terminal" class="part">
+          <div class="eyeline">
+            <i>04</i> <span data-en="Integration tests">구현 비교</span>
+          </div>
+          <h2 data-en="Run an independent check">다른 구현과 맞춰 봅니다</h2>
+          <p
+            data-en="Unzip the kit and open its folder in a terminal. With Python 3.12+ and Node.js 20+, generate a case in one runtime and check it in the other. No packages or keys are needed."
+          >
+            키트를 풀고 해당 폴더에서 터미널을 엽니다. Python 3.12 이상과
+            Node.js 20 이상이 있으면 한쪽에서 만든 예제를 다른 쪽에서 검사할 수
+            있습니다. 추가 패키지나 키는 필요 없습니다.
+          </p>
+          <div class="pane commands">
+            <div class="code-head">
+              <span>Python → JavaScript</span
+              ><button data-copy="commands" data-en="Copy">복사</button>
+            </div>
+            <pre id="commands">
+python3 offerwatch.py --example | node offerwatch.js
+python3 check_suite.py node offerwatch.js
+python3 check_suite.py python3 offerwatch.py</pre>
+          </div>
+          <p
+            data-en="Expect candidate / eligible, then two reports of 30 passes. Substitute your trusted adapter for node offerwatch.js to compare the same observations. Read a packet from stdin, emit just one JSON result on stdout and exit 1 for reject or 0 otherwise."
+          >
+            첫 명령은 candidate / eligible, 나머지는 각각 30건 통과가
+            예상됩니다. 둘째 명령의 node offerwatch.js를 신뢰하는 자체
+            프로그램으로 바꾸면 같은 입력으로 대조합니다. 표준 입력에서 한 건을
+            읽고 표준 출력에 JSON 결과 하나를 씁니다. reject면 1, 나머지는 0으로
+            종료합니다.
+          </p>
+          <div class="links">
+            <a href="offerwatch.py" download>Python ↓</a
+            ><a href="offerwatch.js" download>JavaScript ↓</a
+            ><a href="check_suite.py" download data-en="Comparator ↓"
+              >비교 도구 ↓</a
+            ><a href="example.json" download data-en="Sample packet ↓"
+              >검사용 예제 ↓</a
+            >
+          </div>
+        </section>
+        <section class="part" id="loopback">
+          <div class="eyeline">HTTP · LOOPBACK</div>
+          <h2 data-en="Try a signed callback">서명된 알림을 주고받아 보세요</h2>
+          <p
+            data-en="To test the transport too, run these commands from the full repository with Python and Node. A local shop accepts two watches, one is revoked, and an update triggers one verification read. The second command checks the actual message and quote in JavaScript. The demo records a local inbox entry. No external shop or phone is contacted."
+          >
+            전송도 시험하려면 전체 저장소 폴더에서 Python과 Node로 아래 명령을
+            실행하세요. 로컬 매장에 감시 두 개를 등록하고 한 건을 철회합니다.
+            변경 뒤 한 번 다시 조회하고, 두 번째 명령으로 실제 신호와 응답을
+            JavaScript에서 대조합니다. 로컬 수신함에만 기록하며 외부 매장과
+            휴대전화에는 연결하지 않습니다.
+          </p>
+          <div class="pane commands">
+            <div class="code-head">
+              <span>Repository · Python + Node</span
+              ><button data-copy="demoCommands" data-en="Copy commands">
+                명령 복사
+              </button>
+            </div>
+            <pre id="demoCommands">
+python3 -B -S -m pao.demo
+python3 -B -S -m unittest tests.test_interop</pre>
+          </div>
+          <div class="links">
+            <a
+              href="https://github.com/sungeuns/proactive-agent-optimization"
+              data-en="Full repository ↗"
+              >전체 저장소 ↗</a
+            >
+            <a
+              href="https://github.com/sungeuns/proactive-agent-optimization/blob/main/pilot/subscribe.ko.md"
+              data-en="WebSub lab (Korean) ↗"
+              >WebSub 구독 실습 ↗</a
+            >
+            <a
+              href="https://github.com/sungeuns/proactive-agent-optimization/blob/main/pilot/nativewatch.ko.md"
+              data-en="WooCommerce lab (Korean) ↗"
+              >WooCommerce 연동 실습 ↗</a
+            >
+          </div>
+        </section>
+        <section id="contract" class="part">
+          <div class="eyeline">
+            <i>05</i>
+            <span data-en="Reference and governance">규격과 변경 절차</span>
+          </div>
+          <h2 data-en="One agreed version per binding">
+            연동 전에 규격을 합의합니다
+          </h2>
+          <p
+            data-en="Agree on pao-offer-watch/0.2 during setup. The kit release is 0.2.0. In the example, version 2 belongs to the offer. This is a proposed profile. It does not imply MCP certification or provide a hosted endpoint."
+          >
+            연동할 때 pao-offer-watch/0.2를 명시합니다. 키트 배포판은
+            0.2.0입니다. 예제의 version 2는 상품의 변경 번호입니다. 제안 단계인
+            이 규격은 MCP 인증이나 호스팅된 수신 서비스를 제공하지 않습니다.
+          </p>
+          <dl>
+            <div>
+              <dt data-en="Required price scope">가격 범위</dt>
+              <dd
+                data-en="One variant, one unit, one delivery context. KRW totals include tax, shipping and all mandatory fees. Withhold a quote with unknown charges."
+              >
+                상품 옵션 한 종류, 한 개, 동일한 배송 조건입니다. 원화 총액에
+                세금, 배송료와 필수 비용을 모두 포함합니다. 비용이 불확실하면
+                견적을 보류합니다.
+              </dd>
+            </div>
+            <div>
+              <dt data-en="Parsing and time">형식과 시각</dt>
+              <dd
+                data-en="Closed objects, no duplicate keys. Use positive safe integers. Hints use UTC whole seconds and must be younger than 300 seconds. Quote and grant expiries are exclusive Unix seconds."
+              >
+                정해진 필드만 허용하며 중복 키를 거부합니다. 수치는 안전한
+                범위의 양의 정수입니다. 변경 시각은 초 단위 UTC이고 신호는 300초
+                미만만 유효합니다. 견적과 승인 만료는 Unix 초이며 만료 시각부터
+                무효입니다.
+              </dd>
+            </div>
+            <div>
+              <dt data-en="Production boundary">운영 전 확인</dt>
+              <dd
+                data-en="Provision authenticated callbacks, durable revision storage and a recovery read. Test revocation at the final display. Measure receipts and user attention separately."
+              >
+                인증된 수신 주소, 변경 번호의 영구 저장과 연결 복구 후 재조회를
+                준비합니다. 표시 직전 철회도 시험합니다. 실제 수신과 사용자의
+                열람 여부는 따로 측정합니다.
+              </dd>
+            </div>
+            <div>
+              <dt data-en="Change process">변경 절차</dt>
+              <dd
+                data-en="Propose a change with a synthetic passing and failing case. Breaking changes need a new identifier and URL. Only the materials in this version folder and kit carry Apache-2.0."
+              >
+                정상 사례와 실패 사례를 가상 데이터로 만들어 변경을 제안합니다.
+                호환성을 깨는 변경은 새 식별자와 주소를 사용합니다. 이 버전
+                폴더와 키트에만 Apache-2.0을 적용합니다.
+              </dd>
+            </div>
+          </dl>
+          <div class="links">
+            <a
+              id="normative"
+              href="https://github.com/sungeuns/proactive-agent-optimization/blob/main/docs/spec/0.2/PROFILE.md"
+              data-en="Full specification ↗"
+              >전체 규격 원문 ↗</a
+            ><a href="PROFILE.md" download data-en="Offline spec ↓"
+              >규격 다운로드 ↓</a
+            ><a
+              href="https://github.com/sungeuns/proactive-agent-optimization/blob/main/PROFILE.md"
+              data-en="Lifecycle suite ↗"
+              >연속 상태 검사 ↗</a
+            ><a href="LICENSE">Apache-2.0</a
+            ><a
+              href="https://github.com/sungeuns/proactive-agent-optimization/issues/new?template=interoperability.md"
+              data-en="Report a difference ↗"
+              >호환성 문제 제보 ↗</a
+            >
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap">
+        <span>OfferWatch · pao-offer-watch/0.2</span
+        ><a href="https://github.com/sungeuns/proactive-agent-optimization"
+          >GitHub ↗</a
+        >
+      </div>
+    </footer>
+  </body>
+</html>

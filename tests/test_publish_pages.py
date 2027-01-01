@@ -60,6 +60,12 @@ class Publish(unittest.TestCase):
     def test_real_archives_offline(self):
         files = p.documents()
         self.assertEqual(tuple(files), p.FILES)
+        self.assertIn(b"offerwatch.json", files["index.html"])
+        self.assertIn(b"spec/0.2/index.html#merchant", files["index.html"])
+        self.assertIn(b"spec/0.2/index.html#agent", files["index.html"])
+        self.assertIn(b"spec/0.2/index.html#check", files["index.html"])
+        for key in p.offerwatch_profile.PAGES:
+            self.assertTrue(files[key])
         self.assertIn(b"caret.svg", files["home.css"])
         self.assertIn(b"renew-margin.ko.html", files["index.html"])
         self.assertIn(b"renew-correct.ko.html", files["index.html"])

@@ -6,6 +6,33 @@ permissions:
   contents: read
 
 jobs:
+  profile:
+    name: OfferWatch 0.2 kit (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: "3.12"
+            node: "20"
+          - python: "3.14"
+            node: "24"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: python3 -B -S -m tools.offerwatch_profile
+      - run: python3 -B -S -m unittest tests.test_offerwatch_schema tests.test_offerwatch_packet tests.test_offerwatch_profile tests.test_interop tests.test_home_page tests.test_publish_pages tests.test_docs
+      - run: node tests/offerwatch-packet.cjs
+      - run: python3 -B -S docs/spec/0.2/check_suite.py node docs/spec/0.2/offerwatch.js
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 100
@@ -14,7 +41,8 @@ jobs:
       matrix:
         include:
           - python: "3.12"
-            node: "20"
+            # The historical experiment suite imports node:sqlite.
+            node: "22"
           - python: "3.14"
             node: "24"
     steps:

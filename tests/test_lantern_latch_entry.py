@@ -43,7 +43,17 @@ class LatchEntry(unittest.TestCase):
                     "docs/lantern-latch-feed.ko.html",
                     "research/lantern-latch-feed.ko.md",
                 }
-                self.assertFalse(first_steps.difference(links[:10]))
+                site = "https://sungeuns.github.io/proactive-agent-optimization/"
+                lang = "en" if name == paths.EN else "ko"
+                profile = site + "spec/0.2/?lang=" + lang
+                guides = {
+                    site + ("?lang=en" if lang == "en" else ""),
+                    site + "downloads/OfferWatch-0.2.0.zip",
+                    *(profile + "#" + section for section in ("merchant", "agent", "check", "contract")),
+                }
+                self.assertFalse(guides.difference(links[:11]))
+                offline = [link for link in links if link not in guides]
+                self.assertFalse(first_steps.difference(offline[:10]))
                 self.assertLessEqual(len(body.splitlines()), 65)
                 before_demo = body.partition(b"```sh")[0]
                 self.assertIn(b"Linux", before_demo)

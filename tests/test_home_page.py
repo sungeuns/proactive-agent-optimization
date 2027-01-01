@@ -42,19 +42,38 @@ class Homepage(unittest.TestCase):
         js = (PUBLIC / "home.js").read_text()
         flash = saved("flash")
         series = flash["pooled"]
-        pairs = [
-            (series[key]["shown"], series[key]["trials"])
-            for key in ("fixed_html", "fixed_json", "wake_html", "wake_json")
-        ]
+        columns = {
+            "flash": ("fixed_html", "fixed_json", "wake_html", "wake_json"),
+            "sift": ("fixed", "any", "id", "html", "json"),
+            "margin": ("html", "json", "seller", "expires", "time", "guard", "strict"),
+            "rejoin": ("direct", "tail", "history", "latest", "dated"),
+        }
+        expected = {}
+        for study, keys in columns.items():
+            pooled = saved(study)["pooled"]
+            expected[study] = [(pooled[k]["shown"], pooled[k]["trials"]) for k in keys]
         original = saved("launch")
-        pairs += [
+        expected["scheduled"] = [
             (original["correct"][key], original["valid"])
             for key in ("fixed30", "html30", "json30")
         ]
-        chart = re.findall(
-            r"· (?:HTML|JSON)\x22,\s*(\d+),\s*(\d+),\s*(?:true|false)", js
+        corrections = saved("correct")
+        expected["correct"] = [
+            (corrections["totals"][key]["timely_and_retained"], len(corrections["rows"]))
+            for key in ("fixed", "any", "sku", "total", "full", "delta")
+        ]
+        # Several independent studies share the same HTML/JSON labels.
+        study_body = js.split("function study() {", 1)[1].split("function chart()", 1)[0]
+        blocks = re.split(r'if \(topic === "(\w+)"\)', study_body)
+        charts = dict(zip(blocks[1::2], blocks[2::2], strict=True))
+        charts["scheduled"], charts["rejoin"] = charts["scheduled"].split(
+            "\n    return {", 1
         )
-        self.assertEqual([(int(x), int(n)) for x, n in chart], pairs)
+        self.assertEqual(set(charts), set(expected))
+        for topic, block in charts.items():
+            with self.subTest(topic=topic):
+                points = re.findall(r",\s*(\d+),\s*(\d+),\s*(?:true|false)\s*\]", block)
+                self.assertEqual([(int(x), int(n)) for x, n in points], expected[topic])
         self.assertEqual({p["gets"] for p in series.values()}, {36})
         self.assertEqual(sum(p["trials"] for p in flash["controls"].values()), 20)
         self.assertEqual(sum(p["shown"] for p in flash["controls"].values()), 0)

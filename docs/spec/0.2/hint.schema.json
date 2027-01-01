@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/hint.schema.json",
+  "title": "OfferWatch 0.2 change hint",
+  "description": "A committed change requests a fresh read. The agent keeps the user’s budget, permission and watch state private.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId", "name", "timestamp", "data"],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "description": "Stable event identifier. Reuse the same ID and body for every retry.",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+      "not": {
+        "pattern": "^[.]{1,2}$|[^A-Za-z0-9_.-]"
+      }
+    },
+    "name": {
+      "type": "string",
+      "const": "offer.changed"
+    },
+    "timestamp": {
+      "type": "string",
+      "description": "Time the change occurred, in UTC to the whole second. Accept only events aged 0 to 299 seconds at evaluation. A retry keeps the original timestamp.",
+      "format": "date-time",
+      "minLength": 20,
+      "maxLength": 20,
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z$",
+      "not": {
+        "pattern": "^0000-|^[0-9]{4}-(02-3[01]|(04|06|09|11)-31)"
+      },
+      "if": {
+        "pattern": "^[0-9]{4}-02-29"
+      },
+      "then": {
+        "description": "February 29 requires a year divisible by four, excluding centuries unless divisible by 400.",
+        "pattern": "^([0-9]{2}(0[48]|[2468][048]|[13579][26])|([02468][048]|[13579][26])00)-"
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["merchant", "sku", "version"],
+      "properties": {
+        "merchant": {
+          "type": "string",
+          "description": "Case-sensitive merchant alias agreed with the agent at enrollment. Authenticate the publisher separately.",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+          "not": {
+            "pattern": "^[.]{1,2}$|[^A-Za-z0-9_.-]"
+          }
+        },
+        "sku": {
+          "type": "string",
+          "description": "Exact case-sensitive variant agreed at enrollment.",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+          "not": {
+            "pattern": "^[.]{1,2}$|[^A-Za-z0-9_.-]"
+          }
+        },
+        "version": {
+          "type": "integer",
+          "description": "Increasing revision for this merchant and SKU. Every change to the offer terms requires a new revision.",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "eventId": "evt_01",
+      "name": "offer.changed",
+      "timestamp": "2030-01-01T00:00:00Z",
+      "data": {
+        "merchant": "demo",
+        "sku": "Q",
+        "version": 2
+      }
+    }
+  ]
+}

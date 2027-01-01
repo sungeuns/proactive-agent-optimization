@@ -1,13 +1,13 @@
-# Proactive Agent Optimization
+# OfferWatch · Proactive Agent Optimization
 
-[한국어](README.ko.md) · [Interactive demo](docs/index.html) · [Research index](RESEARCH.md)
+[한국어](README.ko.md) · [Website](https://sungeuns.github.io/proactive-agent-optimization/?lang=en) · [Profile 0.2](https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/?lang=en#contract) · [Try 30 examples](https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/?lang=en#check) · [Offline demo](docs/index.html) · [Research index](RESEARCH.md)
 
-**OfferWatch** tests how shops can help a personal agent deliver a requested alert before a sale expires. In 12 three-second WooCommerce trials, periodic checks caught 2 offers with HTML and 3 with JSON. Waiting for a store change and checking again caught 12 with either format for the same number of requests. We measured a lab screen. Human attention remains untested.
+**OfferWatch** is a proposed interoperability profile for price alerts a shopper requests. A merchant signals a change. A personal agent checks the delivered total against a private, one-time watch. The budget and consent stay with the agent. [Get the Python and JavaScript kit](https://sungeuns.github.io/proactive-agent-optimization/downloads/OfferWatch-0.2.0.zip)
 
-## Try the price alert
+## Connect a shop and an agent
 
-- **Sellers** can [find repeat discounts in the sample or a store CSV](docs/renew-roundtrip.ko.html#shop). Add an agent log to check when the alert appeared.
-- **Agent developers** can [replay the alert and get the ZIP](docs/renew-roundtrip.ko.html). Follow the [local run guide](pilot/renew-roundtrip.ko.md) to check the result.
+- **Merchant teams** can [publish a hint and serve a quote](https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/?lang=en#merchant) or [find repeat discounts in the sample or a store CSV](docs/renew-roundtrip.ko.html#shop). Add an agent log to check when the alert appeared.
+- **Agent developers** can [verify a private watch](https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/?lang=en#agent) or [replay the alert and get the ZIP](docs/renew-roundtrip.ko.html). Follow the [local run guide](pilot/renew-roundtrip.ko.md) to check the result.
 
 <details><summary>Sellers · Try other product files</summary>
 
@@ -62,4 +62,4 @@ python3 -I -B artifacts/OfferWatch-Latch.zip demo
 
 Earlier section links now live in the [full research index](RESEARCH.md). For an older bookmark, keep its fragment and replace `README.md` with `RESEARCH.md`.
 
-Public research preview. No project-wide reuse license has been granted. Source dataset terms apply separately.
+The [portable 0.2 profile and kit](docs/spec/0.2/README.md) are available under [Apache-2.0](docs/spec/0.2/LICENSE). There is no project-wide license. Third-party data retains its own terms.

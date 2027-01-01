@@ -67,6 +67,24 @@ test("A2A sender identity comes from the host and must match configured scope",(
   assert.throws(()=>api.fromA2A(relay(),{...scope,merchant:"other"},scope.peer,now));
 });
 
+test("A2A and quote adapters reject dot segments even when the scope matches",()=>{
+  for (const bad of [".",".."]) {
+    assert.throws(()=>api.toA2A({...event,eventId:bad},scope,"msg"));
+    const packet = relay();
+    packet.params.message.parts[0].data.eventId=bad;
+    assert.throws(()=>receive(packet));
+    for (const field of ["merchant","sku"]) {
+      const configured={...scope,[field]:bad};
+      const changed={...event,data:{...event.data,[field]:bad}};
+      assert.throws(()=>api.toA2A(changed,configured,"msg"));
+      assert.throws(()=>api.checkOffer({...offer,[field]:bad},configured,now));
+      assert.throws(()=>api.makeTools({...options,[field]:bad}));
+    }
+  }
+  const dotted={...event,eventId:"..1"};
+  assert.deepEqual(receive(api.toA2A(dotted,scope,"msg")),dotted);
+});
+
 test("A2A rejects alternate roles, calls, instructions and conflicting parts",()=>{
   for(const mutate of [
     r=>r.id="different", r=>r.method="CreateTaskPushNotificationConfig",
@@ -86,9 +104,17 @@ test("A2A enforces the Python lab's 300 second freshness boundary",()=>{
   for (const time of [now-1,now+300,NaN,Infinity]) {
     assert.throws(()=>api.fromA2A(relay(),scope,scope.peer,time));
   }
-  for(const timestamp of ["2026-02-30T00:00:00Z","2026-12-25","2026-12-25T20:30:00+09:00"]) {
+  for(const timestamp of ["2026-02-30T00:00:00Z","2026-12-25","2026-12-25T20:30:00+09:00",
+    "0000-01-01T00:00:00Z","2026-12-25T24:00:00Z","2026-12-25T11:30:00.000Z",
+    "2026-12-25t11:30:00Z","2026-12-25T11:30:00z","2026-12-25T11:30:60Z"]) {
     assert.throws(()=>api.toA2A({...event,timestamp},scope,"msg"));
   }
+  const leap={...event,timestamp:"2028-02-29T23:59:59Z"};
+  assert.deepEqual(api.fromA2A(api.toA2A(leap,scope,"msg"),scope,scope.peer,
+    Date.parse(leap.timestamp)/1000),leap);
+  const epoch=api.toA2A({...event,timestamp:"1970-01-01T00:00:00Z"},scope,"msg");
+  assert.throws(()=>api.fromA2A(epoch,scope,scope.peer,0));
+  assert.throws(()=>api.checkOffer(offer,scope,0));
 });
 
 test("WebMCP returns a quote and a proposal without activating a watch",async()=>{

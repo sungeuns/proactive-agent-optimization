@@ -80,9 +80,19 @@ def check_event(event, now):
     require(
         type(event) is dict and set(event) == {"eventId", "name", "timestamp", "data"}
     )
-    require(event["name"] == EVENT and token(event["eventId"]))
+    require(
+        event["name"] == EVENT
+        and token(event["eventId"])
+        and event["eventId"] not in (".", "..")
+    )
     stamp = event["timestamp"]
-    require(isinstance(stamp, str) and len(stamp) == 20)
+    # strptime by itself accepts lowercase separators and non-ASCII digits.
+    require(
+        isinstance(stamp, str)
+        and re.fullmatch(
+            r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", stamp
+        )
+    )
     occurred = int(
         datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ")
         .replace(tzinfo=timezone.utc)

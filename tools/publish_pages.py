@@ -12,6 +12,11 @@ from io import BytesIO
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
+if __package__:
+    from . import offerwatch_profile
+else:
+    import offerwatch_profile
+
 ROOT = Path(__file__).resolve().parents[1]
 OWNER = "sungeuns"
 NAME = "proactive-agent-optimization"
@@ -37,6 +42,7 @@ FILES = (
     "home.css",
     "caret.svg",
     "home.js",
+    "bindings.js",
     "headset.svg",
     "pulse.svg",
     "downloads/guide.ko.md",
@@ -97,6 +103,7 @@ FILES = (
     "markup-trial.js",
     "downloads/offerwatch_compare.js",
     "downloads/offerwatch_rate.py",
+    *offerwatch_profile.PAGES,
 )
 CONFIG = {"source": SOURCE, "build_type": "legacy"}
 
@@ -222,6 +229,7 @@ def check_origin():
 
 def documents():
     folder = ROOT / "docs"
+    offerwatch_profile.verify(folder)
     require(not (folder / "CNAME").exists(), "Custom domain detected.")
     for rel in (*FILES, ".nojekyll"):
         path = folder / rel
@@ -429,7 +437,7 @@ def publish(sha, files):
         # Only the Pages endpoint is writable. No repository, visibility or Git writes.
         verify_site(api(PAGES, CONFIG))
     wait_for_site(sha, files)
-    print(f"Verified {SITE} at {sha} including lab and both downloads.")
+    print(f"Verified {SITE} at {sha} including the 0.2 kit and {len(files)} files.")
 
 
 def main(args=None):
