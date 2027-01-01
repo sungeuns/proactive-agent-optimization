@@ -33,14 +33,14 @@ def raw(group):
     return json.loads(blob)
 
 
-def seller(row):
+def seller(row, schedule=live.schedule):
     """Derive sale and stock rows from the controls, not from subscriber decisions."""
     case, phase, base = (row[k] for k in ("case", "phase", "base"))
     initial, *later = row["saves"]
     need(initial[0][0] < row["stopped"] < base * 1000)
     need(initial[1]["items"] == [])
     state = {}
-    plan = live.schedule(case, phase, base)
+    plan = schedule(case, phase, base)
     previous = row["stopped"]
     for (due, planned), (a, b, change), (cost, page) in zip(
         plan, row["changes"], later, strict=True
@@ -168,12 +168,13 @@ def connection(row, kind, pages):
     return size, log["closed"] - log["enter"]
 
 
-def lane(row, kind, index, pages, positive):
+def lane(row, kind, index, pages, positive, check_stream=connection):
     startup(row, kind)
-    events, opened = connection(row, kind, pages)
+    events, opened = check_stream(row, kind, pages)
     log = row["logs"][kind]
     base = row["base"] * 1000
     start = base + row["phase"] * 1000
+    target = start
     end = start + 4000
     found = None
     for sent, got, n, at, rows, decision in log["reads"]:
@@ -195,14 +196,13 @@ def lane(row, kind, index, pages, positive):
             and got < product.end * 1000 - 550
             and row["case"] != "withdraw"
         ):
-            need(
-                product.total == 100000
-                and product.start * 1000 == start
-                and product.end * 1000 == end
-            )
-            # A second periodic check may see the same sale; the first decision consumed consent.
+            need(product.total == 100000 and product.end == product.start + 4)
+            # The first eligible check consumes consent, even if a later
+            # periodic check would have found another sale at the same price.
             if found is None:
                 found = decision
+                start, end = product.start * 1000, product.end * 1000
+                need(start == target or (kind == "direct" and start < target))
             else:
                 need(log["notice"][0] <= sent)
     best, late = continuous(row["frames"], index, "exact", start, end)
@@ -219,8 +219,8 @@ def lane(row, kind, index, pages, positive):
             and notice[1:] == [10, "CL-01", 100000, end // 1000, True]
         )
         need(not best or best[0] >= found)
-    return {
-        "shown": bool(best and best[1] - best[0] >= 300),
+    result = {
+        "shown": bool(start == target and best and best[1] - best[0] >= 300),
         "visible_after_resume_ms": [t - base for t in best],
         "boot_ms": log["boot"] - base,
         "trigger": log.get("trigger"),
@@ -230,9 +230,22 @@ def lane(row, kind, index, pages, positive):
         "body_bytes": events + sum(v[2] for v in log["reads"]),
         "unknown": sum(f[index] == "unknown" for f in row["frames"]),
     }
+    if start < target:
+        # Report even the old alert's pixels. A price correction can
+        # invalidate the old amount before its scheduled expiry.
+        change, published = row["changes"][1][0], row["saves"][2][0][0]
+        for name, cutoff in (("before_edit", change), ("before_publish", published)):
+            earlier, _ = continuous(
+                row["frames"], index, "exact", start, min(end, cutoff)
+            )
+            result[name] = bool(earlier and earlier[1] - earlier[0] >= 300)
+        result["stale_pixels"] = sum(
+            f[0] >= published and f[index] == "exact" for f in row["frames"]
+        )
+    return result
 
 
-def audit(group, data):
+def audit(group, data, study=live, check_stream=connection):
     pixels(data)
     need(
         data["versions"]["wordpress"] == "7.2"
@@ -247,10 +260,14 @@ def audit(group, data):
             and headers == ["accept-encoding", "cache-control", "connection", "host"]
         )
         paths[path] += 1
-    need(paths == {api.CATALOG: 5 * n, api.BULLETIN: 6 * n})
-    need([(r["case"], r["phase"]) for r in data["rows"]] == live.GROUPS[group])
+    kinds = study.lanes(group)
+    streams = [k for k in kinds if k not in ("direct", "paced")]
+    count = len(kinds)
+    need(
+        paths == {api.CATALOG: count * n, api.BULLETIN: (2 * count - len(streams)) * n}
+    )
+    need([(r["case"], r["phase"]) for r in data["rows"]] == study.GROUPS[group])
     result = []
-    kinds = live.lanes(group)
     for row in data["rows"]:
         need(list(row["initial"]) == list(row["logs"]) == list(kinds))
         need(
@@ -261,25 +278,25 @@ def audit(group, data):
                     for log in logs.values()
                 }
             )
-            == 10
+            == 2 * count
         )
         need(
             Counter(c[1] for c in row["connections"])
-            == Counter(["init"] * 5 + list(kinds[1:]))
+            == Counter(["init"] * count + streams)
         )
         need(all(c[2:] == [None, 1] for c in row["connections"] if c[1] == "init"))
         frames = row["frames"]
         need(
-            all(len(f) == 6 for f in frames)
+            all(len(f) == count + 1 for f in frames)
             and all(a[0] < b[0] for a, b in pairwise(frames))
         )
         need(
             frames[0][0] < row["base"] * 1000
             and frames[-1][0] > (row["base"] + 6) * 1000
         )
-        snapshots = seller(row)
+        snapshots = seller(row, study.schedule)
         outcomes = {
-            k: lane(row, k, i, snapshots, group != "controls")
+            k: lane(row, k, i, snapshots, group != "controls", check_stream)
             for i, k in enumerate(kinds, 1)
         }
         result.append({"case": row["case"], "phase": row["phase"], "results": outcomes})

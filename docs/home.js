@@ -123,8 +123,32 @@
     }
     tick(zero);
   }
-  const studies = ["flash", "sift", "rejoin", "scheduled"];
+  const studies = ["flash", "sift", "rejoin", "margin", "scheduled"];
   function study() {
+    if (topic === "margin")
+      return {
+        title: t(
+          "신호를 읽었을 때 350ms만 남았다면?",
+          "What if only 350 ms remain?",
+        ),
+        body: t(
+          "할인 신호를 받아 두고 뒤늦게 처리했습니다. 마감까지 550ms 넘게 남은 경우에만 가격을 다시 확인하자 HTML 표와 JSON에서 같은 결과가 나왔습니다. 2초를 요구하면 한 번뿐인 할인도 놓쳤습니다.",
+          "We queued the first sale update. Checking the price only if more than 550 ms remained worked equally well with an HTML table and JSON. Requiring two seconds lost sales with no second chance.",
+        ),
+        note: t(
+          "12건 중 10건은 같은 가격의 재할인을 넣었습니다. 550ms는 이 실험의 최종 가격 확인 기준입니다. 실제 유통사 공지를 한 판 늦게 읽는 모형에서는 마감 정보로 조회만 줄었습니다.",
+          "Ten of 12 trials included a second sale at the same price. Our final price check required 550 ms to spare. In a separate retail replay with a one-issue delay, expiry information only saved checks.",
+        ),
+        rows: [
+          [t("상품 + 총액", "Item + total") + " · HTML", 2, 12, false],
+          [t("상품 + 총액", "Item + total") + " · JSON", 2, 12, false],
+          [t("매장이 만료 제외", "Filter at source"), 4, 12, false],
+          [t("비서가 만료 제외", "Filter when read"), 8, 12, false],
+          ["550 ms · HTML", 12, 12, true],
+          ["550 ms · JSON", 12, 12, true],
+          ["2 s · JSON", 10, 12, false],
+        ],
+      };
     if (topic === "sift")
       return {
         title: t(
@@ -256,6 +280,7 @@
     for (const el of document.querySelectorAll(".lab"))
       el.href = "lab.html?lang=" + (en ? "en" : "ko");
     $("trySift").href = "renew-sift.ko.html?lang=" + (en ? "en" : "ko");
+    $("tryMargin").href = "renew-margin.ko.html?lang=" + (en ? "en" : "ko");
     $("language").textContent = en ? "한국어" : "EN";
     $("language").lang = en ? "ko" : "en";
     $("language").setAttribute("aria-label", en ? "한국어" : "English");

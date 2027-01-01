@@ -45,6 +45,10 @@ FILES = (
     "renew-sift.css",
     "downloads/OfferWatch-Sift.zip",
     "downloads/offerwatch-sift-skill.zip",
+    "renew-margin.ko.html",
+    "renew-margin.js",
+    "renew-margin.css",
+    "downloads/offerwatch_margin.py",
 )
 CONFIG = {"source": SOURCE, "build_type": "legacy"}
 

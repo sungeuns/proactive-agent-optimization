@@ -10,6 +10,8 @@
 
 [OpenClaw 스킬과 격리 실습](pilot/renew-sift-skill.ko.md) · [비서가 다시 켜지면 알림이 올까요?](research/catch-renew-rejoin.ko.md)
 
+**할인이 끝나기 350ms 전에 신호를 읽었다면?** 같은 가격에 다시 할인하는 상황을 12건 중 10건 넣었습니다. 첫 신호에 바로 반응하면 HTML 표와 JSON이 각각 2건, 마감까지 550ms 넘게 남은 신호를 고르면 각각 12건을 제때 표시했습니다. [실제 유통사 공지 102판](research/catch-renew-margin-data.ko.md)을 한 판 늦게 읽는 모형에서는 적중 수가 같았고 조회를 734회 아꼈습니다. [처리 지연 바꾸기](docs/renew-margin.ko.html) · [내 상품 페이지 검사](pilot/renew-margin.ko.md) · [실험 조건과 한계](research/catch-renew-margin.ko.md)
+
 ## 할인 알림을 직접 시험해 보세요
 
 - **판매자**는 [예시나 매장 CSV에서 재할인을 찾아보세요](docs/renew-roundtrip.ko.html#shop). 비서의 기록을 더하면 마감 전에 알림이 떴는지 확인할 수 있습니다.

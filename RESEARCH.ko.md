@@ -2,6 +2,8 @@
 
 ## 첫 실험과 도입 안내
 
+- [마감 직전의 가격 확인](research/catch-renew-margin.ko.md) · [공개 판촉 자료 102판 재생](research/catch-renew-margin-data.ko.md) · [대기 시간 바꾸기](docs/renew-margin.ko.html) · [WooCommerce 페이지 검사](pilot/renew-margin.ko.md)
+
 - [재시작 후 만료 확인](research/catch-renew-rejoin.ko.md) · [복귀 시점 1,920개](research/catch-renew-rejoin-timing.ko.md) · [오프라인 스킬](pilot/renew-sift-skill.ko.md)
 
 - [겹친 할인 비교](docs/renew-sift.ko.html) · [상품 두 개와 관심 기록 100개](research/catch-renew-sift.ko.md) · [가격 이력 88개](research/catch-renew-sift-data.ko.md) · [로컬 실습](pilot/renew-sift.ko.md)

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="theme-color" content="#fafaf7" />
+    <title>마감 1초 전, 지금 확인할까요? — OfferWatch</title>
+    <link rel="icon" href="pulse.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="renew-sift.css" />
+    <link rel="stylesheet" href="renew-margin.css" />
+    <script defer src="renew-margin.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" id="home" href="./index.html"
+          ><img src="pulse.svg" alt="" width="33" height="33" />OfferWatch</a
+        >
+        <button id="language" lang="en" aria-label="English">EN</button>
+        <a class="back" id="lab" href="./index.html#evidence"
+          >← <span data-en="Results">실험 결과</span></a
+        >
+      </div>
+    </header>
+    <main class="wrap">
+      <p class="kicker" data-en="Timing model · Simulated offers">
+        가상 할인 시뮬레이션
+      </p>
+      <h1>
+        <span data-en="One second left.">마감 1초 전,</span>
+        <em data-en="Check now?">지금 확인할까요?</em>
+      </h1>
+      <p
+        class="intro"
+        data-en="Your agent reconnects just before sale A ends. It can check the current price once. Can it save that check for sale B without missing a valid deal?"
+      >
+        비서가 다시 연결됐을 때 첫 할인 A는 1초 뒤에 끝납니다. 딱 한 번 남은
+        가격 확인을 다음 할인 B까지 아껴도 될까요?
+      </p>
+      <noscript
+        >JavaScript를 켜 주세요. Enable JavaScript for the simulation.</noscript
+      >
+      <div class="scenarios" role="group" aria-label="상황 선택" id="scenarios">
+        <button data-case="queue" data-en="Slow delivery">늦게 도착</button>
+        <button data-case="store" data-en="Expired at store">
+          발송 전 만료
+        </button>
+        <button data-case="slow" data-en="Slow recheck">느린 가격 확인</button>
+        <button data-case="single" data-en="No second sale">
+          한 번뿐인 할인
+        </button>
+      </div>
+      <div class="board">
+        <section class="controls">
+          <div class="product">
+            <img src="headset.svg" alt="" />
+            <div>
+              <span data-en="Watching">관심 상품</span>
+              <h2>CL-01</h2>
+              <span data-en="Limit ₩100,000">한도 100,000원</span>
+            </div>
+          </div>
+          <div class="options">
+            <div class="section-head">
+              <h2 data-en="Timing (ms)">시간 설정 (ms)</h2>
+              <button id="reset" data-en="Reset">초기화</button>
+            </div>
+            <div id="sliders"></div>
+            <label class="choice"
+              ><input id="second" type="checkbox" checked /><span
+                data-en="Sale B starts 2s after reconnect"
+                >복귀 2초 뒤 할인 B 시작</span
+              ></label
+            >
+            <details id="constraints">
+              <summary data-en="Change the final check">
+                최종 확인 조건 바꾸기
+              </summary>
+              <label class="choice"
+                ><input type="checkbox" id="over" /><span
+                  data-en="₩1 over budget"
+                  >금액이 한도보다 1원 높음</span
+                ></label
+              >
+              <label class="choice"
+                ><input type="checkbox" id="sold" /><span data-en="Out of stock"
+                  >품절됨</span
+                ></label
+              >
+              <label class="choice"
+                ><input type="checkbox" id="withdraw" /><span
+                  data-en="Permission withdrawn"
+                  >알림 동의 철회</span
+                ></label
+              >
+            </details>
+          </div>
+        </section>
+        <section class="compare">
+          <div class="section-head">
+            <h2 data-en="Time left in sale A">할인 A에 남은 시간</h2>
+            <span class="unit" data-en="Milliseconds">밀리초</span>
+          </div>
+          <div class="readings">
+            <div>
+              <span data-en="At send">매장 발송 시점</span
+              ><strong id="at-send"></strong>
+            </div>
+            <div>
+              <span data-en="At receipt">비서 처리 시점</span
+              ><strong id="at-hint"></strong>
+            </div>
+            <div>
+              <span data-en="After recheck">가격 확인 시점</span
+              ><strong id="at-check"></strong>
+            </div>
+          </div>
+          <p class="caption" id="minimum"></p>
+          <h2 data-en="Where did the one check go?">
+            어디에 확인 기회를 썼나요?
+          </h2>
+          <p class="legend">
+            <span data-en="Sale window">할인 기간</span
+            ><span data-en="Hint">신호 처리</span
+            ><span data-en="Recheck">가격 확인</span
+            ><span data-en="300ms visible">300ms 표시</span>
+          </p>
+          <div class="tracks" aria-hidden="true"><div id="scale"></div></div>
+          <ol id="decisions"></ol>
+          <p role="status" id="insight"></p>
+        </section>
+      </div>
+      <section class="notes">
+        <h2 data-en="What changes the outcome?">결과를 바꾸는 조건</h2>
+        <p
+          data-en="Sale A ends 1s after reconnect. If enabled, sale B runs from 2s to 6s. Both advertise CL-01 at ₩100,000 with shipping. Each sale starts with the same send delay and queue delay, timed from reconnect for A and from the start for B. The clocks agree."
+        >
+          A는 복귀 1초 뒤 끝납니다. B를 켜면 복귀 2초 뒤 시작해 6초에 끝납니다.
+          두 할인 모두 CL-01의 합계를 배송 포함 100,000원으로 알립니다. A는
+          복귀부터, B는 시작부터 발송 대기와 처리 대기를 동일하게 적용합니다. 두
+          시계는 일치한다고 가정합니다.
+        </p>
+        <p
+          data-en="Price only always accepts the first hint. The store filter drops hints that have expired by send time. With an end time in HTML or JSON, the device accepts a hint only if more than its threshold remains at processing. Each agent checks the latest offer once on its first accepted hint. If none qualify it makes no request."
+        >
+          가격만 알면 첫 신호를 고릅니다. 매장이 거르면 발송 시점에 끝난 행사만
+          제외합니다. HTML이나 JSON에 마감 시각이 있으면 기기는 처리 시점의 남은
+          시간이 기준을 넘어야 신호를 고릅니다. 각 비서는 처음 고른 신호에만
+          최신 가격을 한 번 확인합니다. 모두 건너뛰면 조회하지 않습니다.
+        </p>
+        <p
+          data-en="All four agents require an active, in-stock offer within budget, permission, and more than 550ms left when the quote arrives. A late check of A may see B. A success requires 300ms of uninterrupted display within the sale after the screen delay. This model stays in the browser. It sends no alerts and measures no real screen."
+        >
+          네 비서 모두 가격 응답 시점에 진행 중인 할인, 재고, 한도, 동의와
+          550ms를 초과하는 잔여 시간을 확인합니다. A 때문에 늦게 조회하면 B를 볼
+          수도 있습니다. 화면이 뜨기까지 걸리는 시간 뒤에 300ms 연속으로 할인
+          안에 표시해야 성공입니다. 이 모형은 브라우저에서만 작동합니다. 알림
+          발송과 실제 화면 측정은 하지 않습니다.
+        </p>
+      </section>
+      <section class="kit">
+        <div>
+          <p class="kicker" data-en="For sellers">판매자용</p>
+          <h2 data-en="Check a saved product page">저장한 상품 페이지 확인</h2>
+          <p
+            data-en="Try the offline example, then inspect the end time in a saved WooCommerce offer."
+          >
+            오프라인 예시를 실행한 뒤 WooCommerce 상품 페이지에 적힌 마감 시각을
+            확인해 보세요.
+          </p>
+          <a
+            id="download"
+            download="offerwatch_margin.py"
+            href="./downloads/offerwatch_margin.py"
+            data-en="Download Python checker ↓"
+            >Python 검사 도구 받기 ↓</a
+          >
+        </div>
+        <div>
+          <code dir="ltr">python3 -I -B -S offerwatch_margin.py --demo</code>
+          <p
+            data-en="If the source opens in your browser, save it as offerwatch_margin.py. Use Python 3.11 or later."
+          >
+            코드가 보이면 offerwatch_margin.py로 저장하세요. Python 3.11 이상이
+            필요합니다.
+          </p>
+          <p
+            data-en="Use your threshold on a local copy. Replace CL-01, the processing time and product.html. The example starts at 03:00 UTC. This checks time only. Verify stock and the latest delivered price separately."
+          >
+            내 신호 기준으로 검사하려면 아래 예시에서 CL-01, 처리 시각과
+            product.html을 바꾸세요. 예시의 복귀 시각은 한국 시간 정오입니다.
+            시간만 판정하므로 재고와 배송 포함 최신 가격은 따로 확인하세요.
+          </p>
+          <code dir="ltr" id="checkPage"></code>
+          <div class="resources">
+            <a
+              href="https://github.com/sungeuns/proactive-agent-optimization/blob/main/pilot/renew-margin.ko.md"
+              data-en="Usage guide (Korean) ↗"
+              >사용법 ↗</a
+            >
+            <a
+              href="https://github.com/sungeuns/proactive-agent-optimization/blob/main/research/catch-renew-margin.ko.md"
+              data-en="WooCommerce measurements (Korean) ↗"
+              >WooCommerce 실측 보고서 ↗</a
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

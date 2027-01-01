@@ -118,7 +118,7 @@ def matches(kind, content, seq, local, now):
 
 
 @contextmanager
-def service():
+def service(study):
     class Stream(BaseHTTPRequestHandler):
         def log_message(self, *_):
             pass
@@ -135,7 +135,7 @@ def service():
             assert keys == expected
             history = saves()
             head = len(history)
-            initial = [1] if kind == "init" else selections(kind, cursor, head)
+            initial = [1] if kind == "init" else study.selections(kind, cursor, head)
             opened = ms()
             self.server.trace.append([opened, kind, cursor, head])
             self.send_response(200)
@@ -143,15 +143,18 @@ def service():
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             for seq in initial:
-                self.wfile.write(frame(kind, seq, history[seq - 1][1], opened))
+                self.wfile.write(study.frame(kind, seq, history[seq - 1][1], opened))
             if kind != "init":
                 while time.time() < self.server.until:
                     for _, page in saves()[head:]:
                         head += 1
-                        self.wfile.write(frame(kind, head, page))
+                        self.wfile.write(study.frame(kind, head, page))
                     time.sleep(0.02)
 
-    with ThreadingHTTPServer(("127.0.0.1", 0), Stream) as s:
+    class Server(ThreadingHTTPServer):
+        request_queue_size = 16
+
+    with Server(("127.0.0.1", 0), Stream) as s:
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         ctx.load_cert_chain(tls.CERT, tls.KEY)
         s.socket = ctx.wrap_socket(s.socket, server_side=True)
@@ -165,11 +168,11 @@ def service():
             th.join()
 
 
-def agent():
+def agent(study):
     assert tls.private() and os.environ["DBUS_SESSION_BUS_ADDRESS"].startswith(
         "unix:path=/tmp/offer-screen-"
     )
-    kind, home, store, port, base = json.load(sys.stdin)
+    kind, home, store, port, base, (open_delay, hold) = json.load(sys.stdin)
     log = {"pid": os.getpid(), "boot": ms(), "reads": []}
     with api.dbops.state(Path(home), tls.SITE) as db:
 
@@ -216,6 +219,8 @@ def agent():
             wait(base + (3 if kind == "paced" else 4))
             confirm()
         else:
+            if open_delay:
+                wait(base + open_delay / 1000)
             conn = HTTPSConnection(
                 tls.HOST,
                 timeout=12,
@@ -240,12 +245,16 @@ def agent():
                     assert seq > cursor
                     if log["events"] or kind in ("init", "history"):
                         assert seq == cursor + 1
+                    if (hold or open_delay) and not log["events"]:
+                        log["received"] = ms()
+                        if hold:
+                            wait(base + hold / 1000)
                     now = ms()
                     table = {
                         w["id"]: (w["sku"], w["cap"])
                         for w in api.dbops.pending(db, now / 1000)
                     }
-                    hit = matches(kind, message, seq, table, now)
+                    hit = study.matches(kind, message, seq, table, now)
                     log["events"].append([now, message.decode(), hit])
                     if hit and "trigger" not in log:
                         assert kind != "init"
@@ -293,7 +302,11 @@ def schedule(case, phase, base):
         )
 
 
-def trial(case, phase, call, site, screens, home, server):
+def delays(case, kind):
+    return 0, 0
+
+
+def trial(case, phase, call, site, screens, home, server, study):
     call(action="terms", ids=[10, 11], sale=None, stock=7)
     LOG.write_bytes(b"")
     call(action="terms", id=11, stock=6)
@@ -307,9 +320,10 @@ def trial(case, phase, call, site, screens, home, server):
             site["port"],
             server.server_port,
             base,
+            study.delays(case, k) if base else (0, 0),
         ]
         proc = subprocess.run(
-            [sys.executable, "-B", "-m", __spec__.name, "agent"],
+            [sys.executable, "-B", "-m", study.__spec__.name, "agent"],
             input=json.dumps(args),
             cwd="/lab",
             env={**screens[k].env, "PYTHONPATH": "/lab"},
@@ -322,20 +336,20 @@ def trial(case, phase, call, site, screens, home, server):
             raise ValueError(proc.stderr[-1200:])
         return json.loads(proc.stdout)
 
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=len(screens) + 1) as pool:
         initial = dict(zip(screens, pool.map(execute, screens), strict=True))
         stopped = ms()
         if case == "withdraw":
             for k in screens:
                 with api.dbops.state(home / k, tls.SITE) as db:
                     assert api.dbops.remove(db, 10) == 1
-        first = min(when for when, _ in schedule(case, phase, 0))
+        first = min(when for when, _ in study.schedule(case, phase, 0))
         base = int(time.time() + max(0, -first) + 1.2)
         server.until = base + 6
         changes = []
 
         def change():
-            for when, terms in schedule(case, phase, base):
+            for when, terms in study.schedule(case, phase, base):
                 wait(when)
                 before = ms()
                 call(action="terms", **terms)
@@ -372,32 +386,32 @@ def trial(case, phase, call, site, screens, home, server):
     }
 
 
-def main():
+def main(study):
     assert tls.private()
     group = sys.argv[1]
     if group == "agent":
-        return agent()
+        return agent(study)
     with (
         patch.object(web, "setup", setup),
         web.store() as (call, site, audit),
-        service() as server,
+        service(study) as server,
         ExitStack() as stack,
     ):
         assert site["ids"] == [10, 11]
-        screens = {k: stack.enter_context(nd.desktop()) for k in lanes(group)}
+        screens = {k: stack.enter_context(nd.desktop()) for k in study.lanes(group)}
         templates = [calibrate(s) for s in screens.values()]
         assert all(t == templates[0] for t in templates)
         rows = []
-        for case, phase in GROUPS[group]:
+        for case, phase in study.GROUPS[group]:
             with tempfile.TemporaryDirectory() as folder:
                 rows.append(
-                    trial(case, phase, call, site, screens, Path(folder), server)
+                    trial(case, phase, call, site, screens, Path(folder), server, study)
                 )
         print(
             json.dumps(
                 {
                     "templates": templates[0],
-                    "pixels": screens[lanes(group)[0]].templates,
+                    "pixels": screens[study.lanes(group)[0]].templates,
                     "versions": call("versions"),
                     "audit": audit,
                     "rows": rows,
@@ -408,4 +422,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.modules[__name__])

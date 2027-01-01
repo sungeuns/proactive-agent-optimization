@@ -10,6 +10,8 @@
 
 [OpenClaw skill and isolated test](pilot/renew-sift-skill.ko.md) · [What happens after an agent restart?](research/catch-renew-rejoin.ko.md)
 
+**What if the agent reads an offer with only 350 ms left?** In 12 queued trials, including 10 deliberate repeat sales, an HTML table and JSON both produced 2 timely alerts on price alone and 12 with a 550 ms expiry check. In a [replay of 102 retail issues](research/catch-renew-margin-data.ko.md) with a one-issue delay, expiry information saved 734 checks with no additional matches. [Change the delay](docs/renew-margin.ko.html?lang=en) · [Check a saved product page](pilot/renew-margin.ko.md) · [Evidence and limits](research/catch-renew-margin.ko.md)
+
 ## Try the price alert
 
 - **Sellers** can [find repeat discounts in the sample or a store CSV](docs/renew-roundtrip.ko.html#shop). Add an agent log to check when the alert appeared.
