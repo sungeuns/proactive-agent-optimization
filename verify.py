@@ -330,6 +330,8 @@ CHECKS = (
     (*PYTHON, "-m", "optional.catch_renew_lookup"),
     (*PYTHON, "-m", "optional.catch_renew_lookup_kit"),
     (*PYTHON, "-m", "optional.catch_renew_flash"),
+    (*PYTHON, "-m", "optional.catch_renew_sift"),
+    (*PYTHON, "-m", "optional.catch_renew_sift_data"),
     (*PYTHON, "-m", "optional.catch_renew_launch"),
     (*PYTHON, "-m", "optional.catch_renew_launch_history"),
     (*PYTHON, "-m", "optional.catch_renew_launch_host"),

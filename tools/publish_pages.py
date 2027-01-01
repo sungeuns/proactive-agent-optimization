@@ -40,6 +40,9 @@ FILES = (
     "headset.svg",
     "pulse.svg",
     "downloads/guide.ko.md",
+    "renew-sift.ko.html",
+    "renew-sift.js",
+    "renew-sift.css",
 )
 CONFIG = {"source": SOURCE, "build_type": "legacy"}
 
@@ -174,7 +177,7 @@ def documents():
         )
     files = {s: (folder / s).read_bytes() for s in FILES}
     require(all(files.values()), "Empty Pages file.")
-    for rel in FILES[:2]:
+    for rel in (path for path in FILES if path.endswith(".html")):
         require(
             b"<html" in files[rel].lower() and b"connect-src 'none'" in files[rel],
             f"Check docs/{rel}.",

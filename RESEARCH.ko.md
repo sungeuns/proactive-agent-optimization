@@ -2,6 +2,8 @@
 
 ## 첫 실험과 도입 안내
 
+- [겹친 할인 비교](docs/renew-sift.ko.html) · [상품 두 개와 관심 기록 100개](research/catch-renew-sift.ko.md) · [가격 이력 88개](research/catch-renew-sift-data.ko.md) · [로컬 실습](pilot/renew-sift.ko.md)
+
 - [결과를 재생하는 홈페이지](docs/index.html#demo) · [기존 실험실](docs/lab.html) · [상품 한 개로 연결하기](pilot/renew-launch.ko.md)
 - [예고 없는 3초 행사](research/catch-renew-flash.ko.md) · [판정 집계](results/catch-renew-flash.json) · [설치와 예약 시각](research/catch-renew-launch.ko.md) · [관측 지문](results/catch-renew-launch.json)
 - [판매자 설정 검증](research/catch-renew-launch-setup.ko.md) · [OpenClaw 연동](research/catch-renew-launch-host.ko.md) · [상품 선정](research/catch-renew-launch-history.ko.md) · [예고 시점 모형](research/catch-renew-launch-timing.ko.md)

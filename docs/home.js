@@ -102,7 +102,11 @@
     $("discount").hidden = false;
     function tick(now) {
       const ms = Math.min(3000, Math.max(0, now - zero));
-      $("timer").textContent = label(3000 - ms).padStart(5, "0");
+      // Reserve 00.00 for a finished replay, even just before the last frame.
+      $("timer").textContent = label(Math.ceil((3000 - ms) / 10) * 10).padStart(
+        5,
+        "0",
+      );
       $("progress").style.width = progress(ms);
       $("notice").classList.toggle(
         "away",
@@ -120,40 +124,60 @@
     tick(zero);
   }
   function chart() {
-    const flash = topic === "flash";
-    for (const id of ["flash", "scheduled"])
+    const flash = topic === "flash",
+      sift = topic === "sift";
+    for (const id of ["flash", "sift", "scheduled"])
       $(id).setAttribute("aria-pressed", String(id === topic));
-    $("source").href = root + (flash ? "flash" : "launch") + ".ko.md";
-    $("finding").textContent = flash
+    $("source").href =
+      root + (topic === "scheduled" ? "launch" : topic) + ".ko.md";
+    $("finding").textContent = sift
       ? t(
-          "매장 변경 신호로 12건을 모두 포착했습니다",
-          "Recheck when the store changes",
+          "다른 할인에 마지막 조회를 쓰지 않으려면?",
+          "Which offer deserves the last check?",
         )
-      : t(
-          "예약 시각을 알면 그때 다시 확인할 수 있습니다",
-          "A start time tells the agent when to return",
-        );
-    $("findingText").textContent = flash
+      : flash
+        ? t(
+            "매장 변경 신호로 12건을 모두 포착했습니다",
+            "Recheck when the store changes",
+          )
+        : t(
+            "예약 시각을 알면 그때 다시 확인할 수 있습니다",
+            "A start time tells the agent when to return",
+          );
+    $("findingText").textContent = sift
       ? t(
-          "3초짜리 행사 12건을 비교했습니다. 행사당 등록 1회와 관찰 2회로 요청을 맞추고, 매장 변경 신호가 오면 가격과 재고를 다시 읽었습니다. 두 형식 모두 12건을 제때 알렸습니다.",
-          "Across 12 three-second offers, each agent used three requests. After registration, the agent waited for a change and then checked the price and stock. Both formats caught all 12 with a signal.",
+          "두 상품이 있는 매장에서 3초 행사 12건을 비교했습니다. 비서는 공개 신호를 듣고 한 번만 가격을 다시 확인합니다. 상품과 배송 포함 금액을 함께 보면 다른 상품과 1원 초과 할인을 지나칠 수 있습니다.",
+          "In 12 three-second trials with two products, each listening agent could recheck the store once. Matching the product and delivered price locally let it skip unrelated and over-budget sales.",
         )
-      : t(
-          "30초마다 확인하는 비서에 다음 시작 시각을 알려 줬습니다. 같은 시각을 담은 HTML 표와 JSON이 8건 중 같은 6건을 알렸습니다. 확인 사이에 시작해 끝난 할인은 놓쳤습니다.",
-          "At 30-second intervals, a start time helped both the HTML table and JSON catch the same six out of eight sales. Sales that came and went between checks were missed.",
-        );
-    const rows = flash
+      : flash
+        ? t(
+            "3초짜리 행사 12건을 비교했습니다. 행사당 등록 1회와 관찰 2회로 요청을 맞추고, 매장 변경 신호가 오면 가격과 재고를 다시 읽었습니다. 두 형식 모두 12건을 제때 알렸습니다.",
+            "Across 12 three-second offers, each agent used three requests. After registration, the agent waited for a change and then checked the price and stock. Both formats caught all 12 with a signal.",
+          )
+        : t(
+            "30초마다 확인하는 비서에 다음 시작 시각을 알려 줬습니다. 같은 시각을 담은 HTML 표와 JSON이 8건 중 같은 6건을 알렸습니다. 확인 사이에 시작해 끝난 할인은 놓쳤습니다.",
+            "At 30-second intervals, a start time helped both the HTML table and JSON catch the same six out of eight sales. Sales that came and went between checks were missed.",
+          );
+    const rows = sift
       ? [
-          [t("정기 조회", "Periodic") + " · HTML", 2, 12, false],
-          [t("정기 조회", "Periodic") + " · JSON", 3, 12, false],
-          [t("변경 신호", "Signal") + " · HTML", 12, 12, true],
-          [t("변경 신호", "Signal") + " · JSON", 12, 12, true],
+          [t("정기 조회 2회", "Two periodic checks"), 4, 12, false],
+          [t("매장 전체 신호", "Any sale"), 3, 12, false],
+          [t("상품 번호", "Product ID"), 7, 12, false],
+          [t("상품 + 총액", "Item + total") + " · HTML", 11, 12, true],
+          [t("상품 + 총액", "Item + total") + " · JSON", 12, 12, true],
         ]
-      : [
-          [t("정기 조회만", "Interval only") + " · JSON", 0, 8, false],
-          [t("예고 시각", "Start time") + " · HTML", 6, 8, true],
-          [t("예고 시각", "Start time") + " · JSON", 6, 8, true],
-        ];
+      : flash
+        ? [
+            [t("정기 조회", "Periodic") + " · HTML", 2, 12, false],
+            [t("정기 조회", "Periodic") + " · JSON", 3, 12, false],
+            [t("변경 신호", "Signal") + " · HTML", 12, 12, true],
+            [t("변경 신호", "Signal") + " · JSON", 12, 12, true],
+          ]
+        : [
+            [t("정기 조회만", "Interval only") + " · JSON", 0, 8, false],
+            [t("예고 시각", "Start time") + " · HTML", 6, 8, true],
+            [t("예고 시각", "Start time") + " · JSON", 6, 8, true],
+          ];
     $("bars").replaceChildren();
     for (const [name, count, all, signal] of rows) {
       const title = document.createElement("div");
@@ -169,15 +193,20 @@
       if (signal) bar.className = "announced";
       $("bars").append(title, bar);
     }
-    $("caveat").textContent = flash
+    $("caveat").textContent = sift
       ? t(
-          "오알림 0/20건 · 대기 연결 중앙값 5.24초. 무관한 변경에 먼저 반응하면 할인을 놓칠 수 있습니다. 정기 조회의 한 건 차이로 형식의 우열을 판단할 수 없습니다.",
-          "0/20 false alerts. Median wait 5.24s. Unrelated changes can use the check too early. A one-case gap cannot establish a format advantage.",
+          "두 형식에 같은 상품과 총액을 실었습니다. 재입고 한 건은 같은 신호 뒤 가격 응답이 늦어 차이가 났습니다. 한 건 차이로 형식의 우열을 판단할 수 없습니다.",
+          "Both formats carried the same offers. One restock recheck returned too late. This one-case gap cannot establish a format advantage.",
         )
-      : t(
-          "오알림 0/50건 · HTML 표는 동일한 공개 정보를 변환해 만들었습니다. 위의 상품 페이지 시험과 조건이 다릅니다.",
-          "0/50 false alerts. This table was built from the same public data. It differs from the storefront HTML in the other test.",
-        );
+      : flash
+        ? t(
+            "오알림 0/20건 · 대기 연결 중앙값 5.24초. 무관한 변경에 먼저 반응하면 할인을 놓칠 수 있습니다. 정기 조회의 한 건 차이로 형식의 우열을 판단할 수 없습니다.",
+            "0/20 false alerts. Median wait 5.24s. Unrelated changes can use the check too early. A one-case gap cannot establish a format advantage.",
+          )
+        : t(
+            "오알림 0/50건 · HTML 표는 동일한 공개 정보를 변환해 만들었습니다. 위의 상품 페이지 시험과 조건이 다릅니다.",
+            "0/50 false alerts. This table was built from the same public data. It differs from the storefront HTML in the other test.",
+          );
   }
   function model() {
     const sec = Number($("lead").value),
@@ -199,6 +228,7 @@
       node.textContent = en ? english : ko;
     for (const el of document.querySelectorAll(".lab"))
       el.href = "lab.html?lang=" + (en ? "en" : "ko");
+    $("trySift").href = "renew-sift.ko.html?lang=" + (en ? "en" : "ko");
     $("language").textContent = en ? "한국어" : "EN";
     $("language").lang = en ? "ko" : "en";
     $("language").setAttribute("aria-label", en ? "한국어" : "English");
@@ -211,7 +241,7 @@
   };
   $("scenario").onchange = showRest;
   $("play").onclick = start;
-  for (const key of ["flash", "scheduled"])
+  for (const key of ["flash", "sift", "scheduled"])
     $(key).onclick = () => {
       topic = key;
       chart();

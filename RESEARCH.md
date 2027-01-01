@@ -2,6 +2,8 @@
 
 ## Start with a measured alert
 
+- [Overlapping sales model](docs/renew-sift.ko.html?lang=en) · [Two products and 100 local watches](research/catch-renew-sift.ko.md) · [88 price snapshots](research/catch-renew-sift-data.ko.md) · [Replay code](pilot/renew-sift.ko.md)
+
 - [Replay the experiment](docs/index.html#demo) · [All demos](docs/lab.html) · [Connect one product](pilot/renew-launch.ko.md)
 - [Sudden sales](research/catch-renew-flash.ko.md) · [Screen counts](results/catch-renew-flash.json) · [Launchpad and scheduled checks](research/catch-renew-launch.ko.md) · [Timing traces](results/catch-renew-launch.json)
 - [Store permissions](research/catch-renew-launch-setup.ko.md) · [OpenClaw](research/catch-renew-launch-host.ko.md) · [Which products to start with](research/catch-renew-launch-history.ko.md) · [How much notice to give](research/catch-renew-launch-timing.ko.md)
