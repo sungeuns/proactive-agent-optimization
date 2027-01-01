@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EXNYBCMoo/sY1Iv6Vb8UAuLTJgq8JfKGlCLoukaBLsk='; style-src 'sha256-215+N8VQJlnneaa7IOAZ2xDdAyJFqMg3kAns+GFAIjI='; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>요청을 100분의 1로 줄일 수 있을까요? · OfferWatch</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#102e37;--dim:#4a646a;--line:#cfdfda;--teal:#006553;--pale:#e6f5ed;--brown:#8b3c0d;--sand:#fff0dc;--public:#087967;--common:#5163a7;--extra:#be581b}
+body{margin:0;color:var(--ink);background:#f3f6f2;font:16px/1.56 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+main{max-width:1130px;margin:auto;padding:0 clamp(14px,4vw,42px) 36px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.33;letter-spacing:-.04em}
+h1{font-size:clamp(28px,4.5vw,45px);margin:25px 0 8px}h2{font-size:21px}h3{font-size:16px}
+p{max-width:75ch}.note,footer{color:var(--dim);font-size:14px}.note{margin-top:7px}
+.row,.choices,.legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.row{justify-content:space-between}
+header{padding:16px 0;border-bottom:1px solid #bfd2ca;color:var(--dim);font-size:14px}
+header b{font-size:18px;color:var(--teal)}
+button,input{font:inherit;min-height:42px;min-width:0;padding:7px 10px;border:1px solid #8eaaa5;border-radius:9px;background:white;color:var(--ink)}
+button,summary{cursor:pointer}
+button{font-size:14px;font-weight:660}
+button:hover{border-color:var(--teal);background:var(--pale)}
+button:disabled{opacity:.55;cursor:default}
+button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+button.minor{padding:5px 9px;color:var(--teal);border:0;background:none}
+input{display:block;width:100%;margin-top:4px;font-size:16px;font-weight:520}
+label{display:block;font-size:14px;font-weight:640;min-width:0}
+:focus-visible{outline:3px solid #da7218;outline-offset:3px}
+.choices{margin:20px 0}
+.grid{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);align-items:start;gap:18px}
+.panel,.hero,#error{padding:clamp(15px,2.2vw,25px);border-radius:18px;min-width:0}
+.panel{background:white;border:1px solid var(--line)}
+#editor{grid-column:1;grid-row:1}
+#summary{grid-column:2;grid-row:1;min-width:0}
+.section{padding-top:19px;margin-top:19px;border-top:1px solid var(--line)}
+.section .pair{margin-top:12px}
+.batch{margin-top:15px}
+.check{display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:12px;color:var(--teal)}
+.check input{width:19px;height:19px;min-height:0;margin:0;accent-color:var(--teal)}
+#counts label{margin-top:10px}
+.group{margin:15px 0;padding:12px;background:#f0f5f2;border:1px solid #dbe6e1;border-radius:13px}
+.pair,.bucket,.limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.group .pair{border-bottom:1px solid var(--line);padding-bottom:14px}
+.bucket{grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:end;margin:12px 0}
+.group h3,.step{color:var(--teal)}.step{font-size:15px;margin-right:8px}
+.hero{background:#103b3e;color:#fff}
+.hero .row{font-size:14px}.hero b{font-size:clamp(35px,5vw,51px);line-height:1.25;letter-spacing:-.04em}
+.hero p{font-size:15px;color:#dcf0e9;margin-top:6px}
+#flag{padding:4px 11px;border-radius:20px;font-weight:730;background:#bcf2d4;color:#0c4c3d}
+#flag.low,#error,.miss{color:var(--brown);background:var(--sand)}
+#error{border:1px solid #eebd83;font-weight:650}
+.detail{margin-top:14px}
+.legend{margin:10px 0 17px;color:var(--dim);font-size:14px;gap:6px 16px}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--public);margin-right:5px}
+.legend span:nth-child(2):before{background:var(--common)}.legend span:last-child:before{background:var(--extra)}
+.bar{display:block;width:100%;height:14px;border-radius:4px;background:#eef2ef;margin:5px 0 15px}
+.bar rect{fill:var(--public)}.bar rect:nth-child(2){fill:var(--common)}.bar rect:last-child{fill:var(--extra)}
+.detail .row{font-size:15px}
+#components{font-size:15px}
+.limits{margin-top:14px}
+.card{padding:14px;border-radius:12px;background:var(--pale);color:var(--teal)}
+.card.miss{background:var(--sand);color:var(--brown)}
+.card strong{display:block;line-height:1.35;font-size:18px;letter-spacing:-.03em}
+.card p{font-size:14px;margin-top:9px}
+#tip{font-size:15px;border-left:3px solid #85b6a2;padding-left:12px;margin-top:14px}
+details{margin-top:16px}summary{color:var(--teal);font-weight:640;font-size:15px}
+pre{white-space:pre-wrap;word-break:break-all;font-size:13px;padding:12px;border-radius:9px;color:white;background:#17363d;user-select:all}
+footer{margin-top:20px}#inline{display:none}.skip{display:none;color:var(--teal);font-size:14px;font-weight:640;margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:765px){
+ .grid{display:flex;flex-direction:column;align-items:stretch;gap:14px}
+ #summary{order:-1}#inline{display:block;position:sticky;bottom:6px;margin-top:14px;background:var(--ink);color:white;border-radius:10px;font-weight:650;font-size:14px;padding:10px 12px}#inline.invalid{color:var(--brown);background:var(--sand);border:1px solid #eebd83}.skip{display:inline-block}header{gap:5px}
+ .choices{margin:16px 0;gap:7px}.choices button{font-size:13px;padding-inline:9px}
+ h1{margin-top:20px}h2{font-size:20px}.card{padding:11px}.card strong{font-size:16px}
+ .group{padding:10px}.bucket,.pair,.limits{gap:8px}
+}
+@media(max-width:370px){.bucket label{font-size:13px}.bucket button.minor{padding-inline:5px}}
+</style></head>
+<body>
+<main>
+<header class="row"><b>OfferWatch　/　조회 비용 실습</b><span>오프라인 · 집계 숫자만 입력</span></header>
+<h1>요청을 100분의 1로 줄일 수 있을까요?</h1>
+<p>같은 시각에 확인하는 공개 가격을 함께 읽으면 얼마나 절약할까요? 각자 이미 묶어서 읽는 에이전트와 비교합니다.</p>
+<nav class="choices" aria-label="가상 사례">
+<button id="dense">한 상품에 집중</button><button id="private">개인 확인 증가</button>
+<button id="split">100개 조건으로 분산</button><button id="mixed">공유 시 요청 증가</button>
+</nav>
+<noscript>계산하려면 자바스크립트가 필요합니다.</noscript>
+<div class="grid">
+<section id="editor" class="panel" aria-label="집계 입력">
+<h2><span class="step">01</span>함께 읽을 수 있는 범위</h2>
+<p class="note">매장·지역·통화·언어·버전·조회 시각이 같아야 합니다. 같은 옵션의 공개 가격만 공유하고 개인 견적은 별도로 확인합니다.</p>
+<label class="check"><input type="checkbox" id="aggregate">이미 집계한 공개 조회 수 입력</label>
+<div id="counts" hidden>
+<label>기간 내 감시한 옵션 수 합계<input id="watches" inputmode="numeric" autocomplete="off"></label>
+<div class="pair">
+<label>기존 공개 조회<input id="direct_public" inputmode="numeric" autocomplete="off"></label>
+<label>공동 공개 조회<input id="shared_public" inputmode="numeric" autocomplete="off"></label>
+</div>
+<p class="note">같은 기간, 같은 감시를 비교하세요. 등록과 재시도를 뺀 각 방식의 최선 묶음 조회 수입니다. 이 세 칸은 최대 100억까지입니다. 체크를 해제하면 구성별 계산값으로 돌아갑니다.</p>
+</div>
+<div id="distribution">
+<label class="batch">한 요청에 담을 수 있는 옵션 수<input id="batch" inputmode="numeric" autocomplete="off"></label>
+<p class="note">상품별 조회만 지원하면 1입니다. 같은 구성의 그룹이 여러 시각이나 지역에 반복되면 반복 수에 합산하세요.</p>
+<div id="groups"></div>
+<button id="add">＋ 다른 구성 추가</button>
+<p class="note">고유 옵션은 그룹 안에서 중복을 뺀 개수입니다. 한 에이전트의 옵션을 중복해서 세지 마세요.</p>
+</div>
+<div class="section">
+<h2><span class="step">02</span>같은 기간의 요청 합계</h2>
+<div class="pair">
+<label>등록·초기 조회<input id="setup" inputmode="numeric" autocomplete="off"></label>
+<label>개인 견적 확인<input id="privateCalls" inputmode="numeric" autocomplete="off"></label>
+<label>공통 재시도<input id="retry" inputmode="numeric" autocomplete="off"></label>
+<label>공유 시 추가 요청<input id="extra" inputmode="numeric" autocomplete="off"></label>
+</div>
+<p class="note">등록·개인 확인·재시도는 양쪽에 더합니다. 공유에만 드는 전달·연결·재시도를 마지막 칸에 넣으세요. 각 호출을 한 번으로 셉니다.</p>
+</div>
+<a id="inline" href="#summary"></a>
+</section>
+<section id="summary" aria-label="비교 결과">
+<div id="error" role="alert" hidden></div>
+<div id="result">
+<div class="hero" role="status">
+<div class="row"><span id="source"></span><span id="flag"></span></div>
+<b id="ratio"></b>
+<p id="saving"></p>
+</div>
+<a class="skip" href="#editor">집계값 바꾸기 ↓</a>
+<div class="panel detail">
+<h2>전체 요청 수 비교</h2>
+<div class="legend"><span>공개 묶음</span><span>공통 요청</span><span>공유 시 추가</span></div>
+<div id="bars"></div>
+<p id="components"></p>
+<p id="bound" class="note"></p>
+<div class="section">
+<h2>어디서 목표가 깨질까요?</h2>
+<div class="limits" id="limits"></div>
+<p id="tip"></p>
+<p class="note">개인 확인 상한은 다른 값이 같을 때 목표를 만족하는 최대 호출 수입니다. 필수 확인을 생략하지 마세요. 배수는 소수점 두 자리 아래를 버리고 판정은 원래 합계로 합니다.</p>
+</div>
+<details><summary>계산 기준과 가정</summary>
+<p class="note">에이전트별로 옵션 수를 묶음 한도로 나눠 올림하면 기존 요청 수입니다. 공동 조회는 같은 그룹의 고유 옵션 수를 나눠 올림합니다. 임의의 옵션을 한도까지 묶을 수 있고 같은 시점의 모든 요청을 모을 수 있다고 가정합니다.</p>
+<p class="note">양쪽에 등록·개인 확인·재시도를 합산하고 공동 조회에만 추가 요청을 더합니다. 기존 합계를 공동 조회 합계로 나눈 값이 배수입니다. 공동 조회의 추가 요청이 0인 경우도 따로 표시합니다. 이미 여러 에이전트가 캐시를 공유한다면 그 캐시를 한 단위로 집계하세요.</p>
+</details>
+<details id="raw"><summary>입력과 결과 보기 · JSON</summary>
+<h3>입력</h3><pre tabindex="0" id="request"></pre>
+<h3>비교 결과</h3><pre tabindex="0" id="out"></pre>
+</details>
+</div></div>
+</section>
+</div>
+<footer>모든 사례는 가정입니다. 요청 한 번의 처리량·요금·실제 알림 도달률은 측정하지 않습니다. 별도 안내가 없는 칸은 쉼표 없는 9자리 이내 정수로 입력하세요. 앱은 입력을 전송하거나 저장하지 않습니다.</footer>
+</main>
+<template id="groupTemplate">
+<section class="group">
+<div class="row"><h3></h3><button class="minor delete">구성 삭제</button></div>
+<div class="pair">
+<label>그룹 반복 수<input class="copies" inputmode="numeric" autocomplete="off"></label>
+<label>고유 옵션 수<input class="distinct" inputmode="numeric" autocomplete="off"></label>
+</div>
+<div class="buckets"></div>
+<button class="more">＋ 같은 그룹에 인원 추가</button>
+</section>
+</template>
+<template id="bucketTemplate">
+<div class="bucket">
+<label>에이전트 수<input class="count" inputmode="numeric" autocomplete="off"></label>
+<label>각자 볼 옵션 수<input class="items" inputmode="numeric" autocomplete="off"></label>
+<button class="minor remove">삭제</button>
+</div>
+</template>
+<script>
+"use strict";
+const scenarios={"dense":{"batch":20,"groups":[{"copies":200,"distinct":1,"agents":[{"count":1000,"items":1}]}],"setup":1000,"private":500,"retry":50,"extra":250},"private":{"batch":20,"groups":[{"copies":200,"distinct":1,"agents":[{"count":1000,"items":1}]}],"setup":1000,"private":25000,"retry":50,"extra":250},"split":{"batch":20,"groups":[{"copies":20000,"distinct":1,"agents":[{"count":10,"items":1}]}],"setup":1000,"private":500,"retry":50,"extra":250},"mixed":{"batch":8,"groups":[{"copies":10,"distinct":25,"agents":[{"count":4,"items":2},{"count":20,"items":1}]},{"copies":6,"distinct":18,"agents":[{"count":1,"items":16},{"count":5,"items":4}]}],"setup":50,"private":8,"retry":0,"extra":240}};
+const $=id=>document.getElementById(id);
+const all=(root,selector)=>Array.from(root.querySelectorAll(selector));
+const text=(id,v)=>{$(id).textContent=v;};
+const n=v=>v.toLocaleString("ko-KR");
+const factor=(a,b)=>{
+ const cents=Math.floor(100*a/b);
+ return cents===0?"<0.01":(cents/100).toFixed(2);
+};
+const times=(a,b)=>{const x=factor(a,b);return x==="<0.01"?"0.01배 미만":Number(x).toLocaleString("ko-KR",{minimumFractionDigits:2,maximumFractionDigits:2})+"배";};
+const keys={batch:"batch",setup:"setup",private:"privateCalls",retry:"retry",extra:"extra"};
+let selected;
+function check(ok,msg){if(!ok)throw Error(msg);}
+function number(input,min=1){
+ const v=input.value;
+ check(/^[0-9]{1,9}$/.test(v)&&Number(v)>=min,min===0?"요청 합계는 0 이상의 정수를 9자리 이내로 입력하세요.":"묶음·구성 값은 1 이상의 정수를 9자리 이내로 입력하세요.");
+ return Number(v);
+}
+const counts=["watches","direct_public","shared_public"];
+function collect(){
+ const data={};
+ for(const [name,id] of Object.entries(keys))if(name!=="batch")data[name]=number($(id),0);
+ if($("aggregate").checked){
+  let cap=10000000000;
+  for(const key of counts){
+   const value=$(key).value;
+   check(/^[0-9]{1,11}$/.test(value)&&Number(value)>=1&&Number(value)<=cap,"100억 ≥ 감시 수 ≥ 기존 공개 조회 ≥ 공동 공개 조회 ≥ 1 순서로 정수를 입력하세요.");
+   data[key]=cap=Number(value);
+  }
+  return data;
+ }
+ data.batch=number($("batch"));
+ data.groups=all($("groups"),".group").map(group=>({
+  copies:number(group.querySelector(".copies")),
+  distinct:number(group.querySelector(".distinct")),
+  agents:all(group,".bucket").map(b=>({count:number(b.querySelector(".count")),items:number(b.querySelector(".items"))}))
+ }));
+ return data;
+}
+function compare(data){
+ let watches=data.watches??0,direct=data.direct_public??0,shared=data.shared_public??0;
+ for(const [i,g] of (data.groups??[]).entries()){
+  let sample=0;
+  for(const a of g.agents){
+   check(a.items<=g.distinct,"구성 "+(i+1)+"에서 한 사람이 볼 옵션 수가 고유 옵션 수보다 많습니다.");
+   sample+=a.count*a.items;
+   check(sample*g.copies+watches<=10000000000,"반복을 포함해 감시한 옵션 수의 합계는 100억까지입니다.");
+   direct+=g.copies*a.count*Math.ceil(a.items/data.batch);
+  }
+  check(g.distinct<=sample,"구성 "+(i+1)+"에서 고유 옵션 수가 전체 감시 수보다 많습니다.");
+  watches+=g.copies*sample;
+  shared+=g.copies*Math.ceil(g.distinct/data.batch);
+ }
+ const common=data.setup+data.private+data.retry;
+ const baseline=direct+common,ideal=shared+common,proposed=ideal+data.extra;
+ const targets={};
+ for(const k of [10,100]){
+  const limit=Math.floor((baseline-data.private-k*(proposed-data.private))/(k-1));
+  targets[k]={met:baseline>=k*proposed,extra_margin:Math.floor(baseline/k)-proposed,max_private:limit<0?null:limit};
+ }
+ return {watches,direct_public:direct,shared_public:shared,common,baseline,ideal,proposed,saved:baseline-proposed,factor:{public:factor(direct,shared),ideal:factor(baseline,ideal),overall:factor(baseline,proposed)},targets};
+}
+function bar(label,pub,common,extra,scale){
+ const line=document.createElement("div");
+ line.className="row";
+ const name=document.createElement("span"),value=document.createElement("strong");
+ name.textContent=label;value.textContent=n(pub+common+extra)+"회";
+ line.append(name,value);
+ const ns="http://www.w3.org/2000/svg";
+ const svg=document.createElementNS(ns,"svg");
+ svg.setAttribute("class","bar");svg.setAttribute("aria-hidden","true");
+ let x=0;
+ for(const part of [pub,common,extra]){
+  const rect=document.createElementNS(ns,"rect");
+  rect.setAttribute("x",x*100/scale+"%");
+  rect.setAttribute("width",100*part/scale+"%");
+  rect.setAttribute("height","100%");svg.append(rect);x+=part;
+ }
+ $("bars").append(line,svg);
+}
+function report(d,o){
+ text("inline",times(o.baseline,o.proposed)+" · 결과 확인 ↑");$("inline").className="";
+ text("source",(selected?"가상 사례":"입력값")+" · 기존 ÷ 공동 조회");
+ text("ratio",times(o.baseline,o.proposed));
+ text("saving","감시 "+n(o.watches)+"건 · 요청 "+n(Math.abs(o.saved))+"회 "+(o.saved<0?"증가":o.saved>0?"절감":"차이"));
+ const good=o.targets[10].met;
+ $("flag").className=good?"":"low";
+ text("flag",o.targets[100].met?"100배 달성":good?"10배 달성":o.saved<0?"요청 증가":o.saved===0?"동일":"10배 미만");
+ const scale=Math.max(o.baseline,o.proposed);
+ bar("기존 · 에이전트별 묶음",o.direct_public,o.common,0,scale);
+ bar("공동 · 추가 요청 0회",o.shared_public,o.common,0,scale);
+ bar("공동 · 추가 요청 포함",o.shared_public,o.common,d.extra,scale);
+ text("components","공개 조회 "+n(o.direct_public)+"회 → "+n(o.shared_public)+"회 · 공통 "+n(o.common)+"회 · 추가 "+n(d.extra)+"회");
+ text("bound","공개 조회만 보면 "+times(o.direct_public,o.shared_public)+", 공통 요청도 포함하면 추가 요청이 없어도 최대 "+times(o.baseline,o.ideal)+"입니다.");
+ for(const k of [10,100]){
+  const t=o.targets[k],card=document.createElement("div");
+  card.className="card"+(t.met?"":" miss");
+  const title=document.createElement("strong"),limit=document.createElement("p"),slack=document.createElement("p");
+  title.textContent=k+"배 "+(t.met?"달성":"미달");
+  limit.textContent=t.max_private===null?"개인 확인 0회도 미달":"개인 확인 상한 "+n(t.max_private)+"회";
+  slack.textContent=t.met?"추가 요청 여유 "+n(t.extra_margin)+"회":"공동 합계에서 "+n(-t.extra_margin)+"회 초과";
+  card.append(title,limit,slack);$("limits").append(card);
+ }
+ const t=o.targets[100];
+ text("tip",t.met?"공유에만 드는 요청이 지금보다 "+n(t.extra_margin+1)+"회 늘면 100배 아래로 떨어집니다. 매장과 중계기 간 전달도 세어 보세요.":
+ o.baseline<100*o.ideal?"전달 비용을 모두 빼도 100배에 못 미칩니다. 실제로 동시에 확인한 상품이 얼마나 겹치는지 점검하세요.":
+ "다른 값이 같다면 공유에만 드는 요청을 "+n(-t.extra_margin)+"회 줄여야 100배에 도달합니다.");
+ text("request",JSON.stringify(d,null,2));text("out",JSON.stringify(o,null,2));
+}
+function render(){
+ $("distribution").hidden=$("aggregate").checked;
+ $("counts").hidden=!$("aggregate").checked;
+ const groups=all($("groups"),".group");
+ $("add").disabled=groups.length>=100;
+ groups.forEach((g,i)=>{
+  g.querySelector("h3").textContent="구성 "+(i+1);
+  g.querySelector(".delete").disabled=groups.length===1;
+  const buckets=all(g,".bucket");
+  g.querySelector(".more").disabled=buckets.length>=100;
+  for(const b of buckets)b.querySelector(".remove").disabled=buckets.length===1;
+ });
+ for(const id of Object.keys(scenarios))$(id).setAttribute("aria-pressed",String(id===selected));
+ $("result").hidden=true;$("error").hidden=true;
+ for(const id of ["out","request","ratio","saving","bars","limits","components","bound","source","flag","tip","error"])text(id,"");
+ try{const d=collect(),o=compare(d);report(d,o);$("result").hidden=false;
+  if(d.groups)for(const id of counts)$(id).value=o[id];
+ }
+ catch(err){if(!$("aggregate").checked)for(const id of counts)$(id).value="";text("inline",err.message);$("inline").className="invalid";text("error",err.message);$("error").hidden=false;}
+}
+function edit(){selected=null;render();}
+function bucket(g,row={count:1,items:1}){
+ const b=$("bucketTemplate").content.firstElementChild.cloneNode(true);
+ b.querySelector(".count").value=row.count;
+ b.querySelector(".items").value=row.items;
+ b.querySelector(".remove").onclick=()=>{b.remove();edit();};
+ g.querySelector(".buckets").append(b);return b;
+}
+function group(row={copies:1,distinct:1,agents:[{count:1,items:1}]}){
+ const g=$("groupTemplate").content.firstElementChild.cloneNode(true);
+ g.querySelector(".copies").value=row.copies;
+ g.querySelector(".distinct").value=row.distinct;
+ for(const a of row.agents)bucket(g,a);
+ g.querySelector(".delete").onclick=()=>{g.remove();edit();};
+ g.querySelector(".more").onclick=()=>{bucket(g).querySelector(".count").focus();edit();};
+ $("groups").append(g);return g;
+}
+function preset(id){
+ selected=id;
+ $("aggregate").checked=false;
+ const data=scenarios[id];$("groups").replaceChildren();
+ for(const entry of data.groups)group(entry);
+ for(const [name,key] of Object.entries(keys))$(key).value=data[name];
+ render();
+}
+$("add").onclick=()=>{group().querySelector(".copies").focus();edit();};
+$("editor").addEventListener("input",edit);
+for(const id of Object.keys(scenarios))$(id).onclick=()=>preset(id);
+preset("dense");
+</script></body></html>

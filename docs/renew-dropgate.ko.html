@@ -1,0 +1,1735 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none';connect-src 'none'"
+    />
+    <title>DropGate · 할인이 바뀐 뒤에도 화면이 맞을까?</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: light;
+        --ink: #192438;
+        --quiet: #52617a;
+        --canvas: #f5f6f9;
+        --line: #dbe0eb;
+        --accent: #5143c6;
+        --tint: #efedff;
+        --green: #006d56;
+        --mint: #d7f6e7;
+        --brick: #a53524;
+        --blush: #ffe6dc;
+        --neutral: #53647c;
+        --fog: #e9edf4;
+        --yellow: #ffe59d;
+      }
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--ink);
+        font:
+          15px/1.55 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        width: min(1090px, 94%);
+        margin-inline: auto;
+        padding: 0 0 35px;
+      }
+      p,
+      h1,
+      h2,
+      h3,
+      dl,
+      dd,
+      figure {
+        margin: 0;
+      }
+      p,
+      footer,
+      small {
+        font-size: 14px;
+        color: var(--quiet);
+      }
+      h1 {
+        font-size: clamp(28px, 3.3vw, 43px);
+        letter-spacing: -0.055em;
+        line-height: 1.24;
+      }
+      h2 {
+        font-size: 21px;
+        letter-spacing: -0.044em;
+        line-height: 1.35;
+      }
+      h3 {
+        font-size: 17px;
+        letter-spacing: -0.035em;
+      }
+      header,
+      .brand,
+      .line,
+      .toolbar,
+      .keys,
+      .title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      header,
+      .line {
+        justify-content: space-between;
+      }
+      header {
+        padding: 16px 0;
+        font-size: 13px;
+        color: var(--quiet);
+      }
+      .brand {
+        font-size: 18px;
+        letter-spacing: -0.04em;
+        font-weight: 760;
+        color: var(--ink);
+      }
+      .brand span {
+        font-weight: 600;
+        color: var(--accent);
+      }
+      .brand svg {
+        width: 32px;
+        height: 32px;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: 20px;
+        color: white;
+        isolation: isolate;
+        background: #202343;
+        border-radius: 20px;
+        padding: 25px 28px;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: radial-gradient(
+          ellipse at right top,
+          #544aae,
+          transparent 72%
+        );
+      }
+      .hero p {
+        margin-top: 9px;
+        color: #e0e4fa;
+        max-width: 52ch;
+      }
+      .hero h1 span {
+        color: var(--yellow);
+      }
+      .chip {
+        display: inline-block;
+        background: #ffffff1d;
+        border-radius: 7px;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 650;
+        padding: 3px 8px;
+        margin-bottom: 8px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      section,
+      article {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 19px 21px;
+        min-width: 0;
+        margin-top: 14px;
+      }
+      .overline {
+        font-size: 13px;
+        letter-spacing: 0.01em;
+        font-weight: 720;
+        color: var(--accent);
+      }
+      .sub {
+        margin: 5px 0 12px;
+      }
+      button,
+      select,
+      summary {
+        cursor: pointer;
+        font: inherit;
+        letter-spacing: -0.024em;
+        font-weight: 650;
+        min-height: 43px;
+        font-size: 14px;
+        color: var(--ink);
+      }
+      button,
+      select {
+        background: #fff;
+        padding: 7px 11px;
+        border-radius: 10px;
+        border: 1px solid #c4cde0;
+        min-width: 0;
+        max-width: 100%;
+      }
+      summary {
+        color: var(--accent);
+        padding: 10px 0;
+      }
+      button:hover:not(:disabled),
+      select:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      button:disabled {
+        opacity: 0.52;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 3px solid #b5680c;
+        outline-offset: 2px;
+        position: relative;
+        z-index: 1;
+      }
+      button[aria-pressed="true"] {
+        background: var(--tint);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .keys {
+        font-size: 13px;
+        color: var(--quiet);
+        gap: 6px 14px;
+      }
+      .keys span {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .keys span::before {
+        content: "";
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        background: var(--color);
+      }
+      .exact {
+        --color: #16896f;
+        --fg: var(--green);
+        --bg: var(--mint);
+      }
+      .wrong {
+        --color: #dc5035;
+        --fg: var(--brick);
+        --bg: var(--blush);
+      }
+      .hidden {
+        --color: #9daabe;
+        --fg: var(--neutral);
+        --bg: var(--fog);
+      }
+      .empty {
+        --color: #e9edf3;
+        --fg: var(--quiet);
+        --bg: var(--canvas);
+      }
+      footer {
+        margin-top: 14px;
+      }
+      footer p + p {
+        margin-top: 6px;
+      }
+
+      .heroStats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .heroStats div {
+        padding: 12px 10px;
+        background: #ffffff16;
+        border: 1px solid #ffffff2b;
+        border-radius: 13px;
+      }
+      .heroStats div:nth-child(2) {
+        background: #ffffffe8;
+        color: var(--ink);
+      }
+      .heroStats b,
+      .heroStats strong,
+      .heroStats span {
+        display: block;
+      }
+      .heroStats b {
+        font-size: 14px;
+      }
+      .heroStats strong {
+        font-size: clamp(19px, 2vw, 25px);
+        letter-spacing: -0.04em;
+      }
+      .heroStats span {
+        font-size: 12px;
+        display: block;
+      }
+      .heroStats small {
+        display: block;
+        margin-top: 6px;
+        font-size: 12px;
+        color: inherit;
+      }
+      .details {
+        display: grid;
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+        gap: 14px;
+      }
+      .summaryRow {
+        display: grid;
+        grid-template-columns: 1.33fr 1fr 0.95fr 0.95fr 0.65fr;
+        align-items: center;
+        gap: 7px;
+        text-align: right;
+        font-size: 14px;
+        padding: 6px 9px;
+        width: 100%;
+        border-radius: 7px;
+        line-height: 1.35;
+        font-weight: 620;
+      }
+      .summaryRow + .summaryRow {
+        margin-top: 3px;
+      }
+      .summaryRow:first-child {
+        margin-top: 0;
+      }
+      .summaryRow.top {
+        font-size: 13px;
+        font-weight: 650;
+        color: var(--quiet);
+        padding-top: 0;
+      }
+      .summaryRow span:first-child {
+        text-align: left;
+      }
+      .summaryRow span:not(:first-child) {
+        white-space: nowrap;
+      }
+      .summaryRow .ratio {
+        color: var(--green);
+      }
+      .summaryRow .bad {
+        color: var(--brick);
+        font-weight: 770;
+      }
+      .summaryRow i {
+        margin-top: 4px;
+        display: block;
+        height: 4px;
+        border-radius: 5px;
+        position: relative;
+        background: #e3e8ef;
+        overflow: hidden;
+      }
+      .summaryRow i b {
+        display: block;
+        height: 100%;
+        border-radius: 4px;
+        background: #11886c;
+      }
+      .summaryRow .bad i b {
+        background: #d44835;
+      }
+      .caption {
+        margin-top: 9px;
+        font-size: 13px;
+      }
+      .readout {
+        background: var(--canvas);
+        padding: 12px;
+        margin-top: 12px;
+        border-radius: 12px;
+      }
+      .readout p {
+        margin-top: 4px;
+      }
+      #explain {
+        font-size: 14px;
+      }
+      .filter {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+        margin: 11px 0;
+      }
+      .filter select {
+        width: 100%;
+      }
+      #truth {
+        font-weight: 730;
+        color: var(--ink);
+      }
+      #context {
+        margin-top: 3px;
+        font-size: 13px;
+      }
+      .meter {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 5px;
+        color: var(--quiet);
+        font-size: 13px;
+        margin: 10px 0 6px;
+      }
+      .keys {
+        margin: 8px 0 10px;
+      }
+      .keys span:nth-child(5)::before,
+      .unknown {
+        --bg: repeating-linear-gradient(
+          135deg,
+          #fff 0px,
+          #fff 3px,
+          #c6cddd 4px,
+          #c6cddd 6px
+        );
+        --color: var(--bg);
+        --fg: var(--quiet);
+      }
+      .lane {
+        display: grid;
+        grid-template-columns: 106px 1fr 78px;
+        align-items: center;
+        gap: 7px;
+        font-size: 13px;
+        line-height: 1.35;
+        padding: 4px 6px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        min-height: 34px;
+      }
+      .lane.active {
+        border-color: #cdc5fe;
+        background: #f1efff;
+      }
+      .lane .name {
+        font-weight: 690;
+      }
+      .lane .status {
+        font-size: 12px;
+        font-weight: 700;
+        text-align: center;
+        color: var(--fg);
+        background: var(--bg);
+        padding: 3px;
+        border-radius: 5px;
+        white-space: nowrap;
+      }
+      .track {
+        position: relative;
+        display: flex;
+        height: 16px;
+        background: #f2f4f7;
+        border-radius: 4px;
+      }
+      .track i {
+        position: absolute;
+        inset-block: 0;
+        background: var(--color);
+      }
+      .track i:first-child {
+        border-top-left-radius: 4px;
+        border-bottom-left-radius: 4px;
+      }
+      .track i:last-child {
+        border-top-right-radius: 4px;
+        border-bottom-right-radius: 4px;
+      }
+      .track::after {
+        position: absolute;
+        content: "";
+        left: var(--caret);
+        top: -4px;
+        width: 2px;
+        height: 24px;
+        background: var(--ink);
+        box-shadow: 0 0 0 1px #ffffffbf;
+      }
+      #time {
+        display: block;
+        width: 100%;
+        margin: 0;
+        height: 32px;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+      .scrub {
+        margin-top: 8px;
+        display: grid;
+        grid-template-columns: 106px 1fr 78px;
+        gap: 7px;
+        align-items: center;
+        font-size: 13px;
+        padding: 0 6px;
+      }
+      .scrub output {
+        text-align: right;
+        font-weight: 720;
+      }
+      #clockReadout {
+        font-size: 14px;
+        margin-top: 8px;
+      }
+      #traceText {
+        font-size: 13px;
+        margin-top: 5px;
+      }
+      #shortcuts {
+        margin-top: 10px;
+      }
+      #shortcuts button {
+        padding: 5px 9px;
+        min-height: 38px;
+        font-size: 13px;
+      }
+      .endnotes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      .endnotes p {
+        margin-top: 5px;
+      }
+      @media (max-width: 985px) {
+        main {
+          width: 96%;
+        }
+        section,
+        article {
+          padding: 16px;
+        }
+        .summaryRow {
+          font-size: 13px;
+          gap: 5px;
+          padding-inline: 7px;
+        }
+        .summaryRow.top {
+          font-size: 12px;
+        }
+        .hero {
+          padding: 20px;
+          gap: 12px;
+          grid-template-columns: 0.9fr 1.1fr;
+        }
+        .details {
+          gap: 10px;
+        }
+        .lane,
+        .scrub {
+          grid-template-columns: 96px 1fr 71px;
+          padding-inline: 4px;
+          gap: 5px;
+          font-size: 12px;
+        }
+      }
+      @media (max-width: 835px) {
+        main {
+          width: min(680px, 94%);
+        }
+        .hero,
+        .details {
+          grid-template-columns: 1fr;
+        }
+        .details {
+          gap: 0;
+        }
+        .heroStats b {
+          font-size: 14px;
+        }
+        .heroStats strong {
+          font-size: 22px;
+        }
+        .hero h1 br {
+          display: none;
+        }
+        .summaryRow {
+          font-size: 14px;
+        }
+        .lane,
+        .scrub {
+          grid-template-columns: 106px 1fr 80px;
+          font-size: 14px;
+        }
+      }
+      @media (max-width: 550px) {
+        main {
+          width: calc(100% - 22px);
+        }
+        .brand {
+          font-size: 16px;
+        }
+        .brand svg {
+          width: 25px;
+          height: 25px;
+        }
+        .brand,
+        header {
+          gap: 6px;
+        }
+        header {
+          font-size: 12px;
+          padding: 12px 0;
+        }
+        section,
+        article {
+          padding: 13px;
+          border-radius: 14px;
+        }
+        .hero {
+          padding: 16px;
+          border-radius: 15px;
+        }
+        .heroStats {
+          gap: 5px;
+        }
+        .heroStats div {
+          padding: 9px 6px;
+        }
+        .heroStats strong {
+          font-size: clamp(16px, 4.4vw, 21px);
+        }
+        .heroStats b {
+          font-size: 12px;
+        }
+        .heroStats span,
+        .heroStats small {
+          font-size: 11px;
+        }
+        .summaryRow {
+          font-size: 12px;
+          gap: 4px;
+          grid-template-columns: 1.3fr 0.96fr 0.9fr 0.9fr 0.62fr;
+          padding: 6px 4px;
+        }
+        .summaryRow.top {
+          font-size: 11px;
+        }
+        .endnotes {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+        .filter select {
+          font-size: 13px;
+          padding: 6px;
+        }
+        .filter {
+          gap: 5px;
+        }
+        .lane,
+        .scrub {
+          grid-template-columns: 84px 1fr 71px;
+          gap: 4px;
+          font-size: 12px;
+          padding-inline: 3px;
+        }
+        .lane .status {
+          font-size: 11px;
+        }
+        .keys {
+          font-size: 12px;
+          gap: 5px 10px;
+        }
+        .readout {
+          padding: 10px;
+        }
+        h2 {
+          font-size: 19px;
+        }
+      }
+      @media (max-width: 390px) {
+        .summaryRow {
+          grid-template-columns:
+            minmax(62px, 1.35fr) minmax(45px, 0.99fr)
+            minmax(42px, 1fr) minmax(42px, 1fr) minmax(28px, 0.63fr);
+          font-size: 11.5px;
+          gap: 3px;
+        }
+        .hero h1 {
+          font-size: 25px;
+        }
+        .hero h1 br {
+          display: block;
+        }
+        .heroStats div {
+          padding: 9px 5px;
+        }
+        .heroStats strong {
+          font-size: 15px;
+        }
+        .heroStats b,
+        .heroStats span,
+        .heroStats small {
+          font-size: 11px;
+        }
+        .heroStats span {
+          max-width: 60px;
+        }
+      }
+
+      #guards {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+      #guards > div {
+        padding: 13px 15px;
+        border-radius: 12px;
+        background: var(--canvas);
+      }
+      #guards h3 {
+        color: var(--accent);
+        font-size: 16px;
+        margin-bottom: 5px;
+      }
+      #guards dl {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 3px 9px;
+        font-size: 14px;
+      }
+      #guards dd {
+        text-align: right;
+        font-weight: 670;
+      }
+      #guards dt {
+        color: var(--quiet);
+      }
+      @media (max-width: 835px) {
+        #guards {
+          gap: 7px;
+        }
+        #guards > div {
+          padding: 11px;
+        }
+        #guards dl {
+          font-size: 12px;
+        }
+      }
+      @media (max-width: 665px) {
+        #guards {
+          grid-template-columns: 1fr;
+        }
+        #guards dl {
+          font-size: 14px;
+        }
+      }
+      .rescueBody {
+        display: grid;
+        grid-template-columns: minmax(0, 1.58fr) minmax(0, 1fr);
+        gap: 19px;
+        align-items: start;
+        margin-top: 12px;
+      }
+      .rescueBody aside {
+        background: var(--canvas);
+        padding: 15px;
+        border-radius: 12px;
+      }
+      .rescueBody aside p + h3 {
+        margin-top: 12px;
+      }
+      .rescueBody aside p {
+        margin-top: 4px;
+      }
+      .rescueRow {
+        display: grid;
+        grid-template-columns: 1.62fr 0.7fr 0.65fr 0.65fr 0.8fr 0.85fr;
+        gap: 5px;
+        font-size: 14px;
+        align-items: center;
+        padding: 5px 8px;
+        min-height: 33px;
+        text-align: right;
+      }
+      .rescueRow .kind {
+        text-align: left;
+      }
+      .rescueRow b {
+        font-weight: 720;
+        color: var(--green);
+      }
+      .rescueRow em {
+        color: var(--brick);
+        font-style: normal;
+        font-weight: 670;
+      }
+      .rescueRow span:not(:first-child),
+      .rescueRow em,
+      .rescueRow b {
+        white-space: nowrap;
+      }
+      .rescueRow.cols {
+        font-size: 13px;
+        font-weight: 670;
+        color: var(--quiet);
+      }
+      .rescueGroup {
+        padding: 4px 8px;
+        border-radius: 5px;
+        background: var(--fog);
+        font-size: 13px;
+        color: var(--quiet);
+        font-weight: 680;
+      }
+      .rescueRow.highlight {
+        background: var(--tint);
+        border-radius: 6px;
+      }
+      .rescueRow.highlight .kind {
+        font-weight: 740;
+        color: var(--accent);
+      }
+      .rescueRow + .rescueGroup {
+        margin-top: 5px;
+      }
+      @media (max-width: 875px) {
+        .rescueBody {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+      }
+      @media (max-width: 530px) {
+        .rescueRow,
+        .rescueRow.cols {
+          grid-template-columns: 1fr 36px 32px 34px 47px 47px;
+          gap: 3px;
+          font-size: 12px;
+          padding: 5px 4px;
+        }
+        .rescueBody aside {
+          padding: 12px;
+        }
+      }
+      @media (max-width: 370px) {
+        .rescueRow,
+        .rescueRow.cols {
+          grid-template-columns: 1fr 26px 26px 26px 41px 40px;
+          gap: 3px;
+          font-size: 11px;
+          padding: 4px 2px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="#5143c6" />
+            <path
+              d="M7 24V11c0-3 2-5 5-5h9m3 4v14h-5V12h-7v12"
+              fill="none"
+              stroke="white"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="24" cy="7" r="3" fill="#ffe59d" /></svg
+          >OfferWatch <span>DropGate</span>
+        </div>
+        <span>격리 매장 · 화면 기록</span>
+      </header>
+
+      <div class="hero">
+        <div>
+          <h1>
+            할인이 바뀐 뒤에도<br />
+            <span>화면이 맞았을까?</span>
+          </h1>
+          <p>
+            품절·수수료·가격 변화를 겪은 비서 화면을 비교합니다. 정확한 금액이
+            보인 비율과 잘못된 금액이 남은 시간을 함께 보세요.
+          </p>
+        </div>
+        <div id="featured" class="heroStats"></div>
+      </div>
+      <div class="details">
+        <section aria-labelledby="totals">
+          <div class="overline">01 · 전체 기록</div>
+          <h2 id="totals">얼마나 정확하게 보여 줬나</h2>
+          <p id="scope" class="sub"></p>
+          <div class="summaryRow top">
+            <span>방식 선택</span><span>정확</span><span>오표시</span
+            ><span>가림</span><span>검산</span>
+          </div>
+          <div id="results"></div>
+          <p class="caption">
+            오표시와 가림은 밀리초(ms), 검산은 요청 횟수입니다. 가림은 구매
+            조건이 맞는데 비어 있던 시간만 셉니다.
+          </p>
+          <div class="readout" aria-live="polite">
+            <h3 id="chosen"></h3>
+            <p id="explain"></p>
+            <p id="breakdown"></p>
+          </div>
+        </section>
+        <section aria-labelledby="explorer">
+          <div class="overline">02 · 장면별 재생</div>
+          <h2 id="explorer">바뀐 시점의 화면을 나란히 보기</h2>
+          <div class="filter">
+            <select id="scene" aria-label="변경 장면"></select
+            ><select id="stage" aria-label="시점"></select
+            ><select id="shop" aria-label="매장"></select
+            ><select id="lead" aria-label="쓰기 전 대기"></select>
+          </div>
+          <p id="truth"></p>
+          <p id="context"></p>
+          <div class="keys" id="legend"></div>
+          <div class="meter">
+            <span>방식</span><span id="extent"></span><span>화면 판독</span>
+          </div>
+          <div id="lanes"></div>
+          <div class="scrub">
+            <label for="time">시점 이동</label
+            ><input id="time" type="range" min="0" step="1" value="0" /><output
+              id="position"
+              for="time"
+            ></output>
+          </div>
+          <div class="readout">
+            <h3 id="clockReadout"></h3>
+            <p id="traceText"></p>
+          </div>
+          <div class="toolbar" id="shortcuts">
+            <button id="edge">한도 일치</button
+            ><button id="penny">1원 초과</button
+            ><button id="silence">신호 누락</button
+            ><button id="noop">그대로 저장</button>
+          </div>
+        </section>
+      </div>
+      <section aria-labelledby="guardTitle" class="guard">
+        <h2 id="guardTitle">변경 전 기다린 시간도 비용입니다</h2>
+        <p class="sub">
+          판매자가 쓰기 직전에 가리라는 신호를 보낸 후 기다린 시간별로
+          비교합니다. 표시를 일찍 거두면 아직 유효한 가격까지 가려질 수
+          있습니다.
+        </p>
+        <div id="guards"></div>
+        <p class="caption">
+          가림은 변경 직전 구간을 포함합니다. 실제 쓰기 시작 전까지 기존 가격은
+          유효합니다. ‘전후 신호 지연’에서는 중지와 저장 완료 신호를 각각 75ms
+          더 늦게 적용했습니다.
+        </p>
+      </section>
+      <article class="endnotes">
+        <div>
+          <h3>판매자가 미리 알릴 조건</h3>
+          <p id="seller"></p>
+        </div>
+        <div>
+          <h3>비서가 빈 화면을 복구할 때</h3>
+          <p id="agent"></p>
+        </div>
+      </article>
+      <section aria-labelledby="rescueTitle">
+        <div class="overline">후속 시험 · 새 격리 매장 두 곳</div>
+        <h2 id="rescueTitle">저장 완료 신호가 늦을 때만 확인하면 어떨까?</h2>
+        <p class="sub" id="rescueScope"></p>
+        <div class="rescueBody">
+          <div>
+            <div class="rescueRow cols">
+              <span class="kind">복구 방식</span><span>조회</span
+              ><span>검산</span><span>합계</span><span>정확</span
+              ><span>오표시</span>
+            </div>
+            <div id="recoveries"></div>
+            <p class="caption">
+              조회는 최신 판을 따로 물은 횟수입니다. 합계는 조회와 카트 검산을
+              더한 요청 수로, 한 번의 처리 비용은 다를 수 있습니다. 오표시
+              단위는 ms입니다.
+            </p>
+          </div>
+          <aside>
+            <h3>변경 예고를 받았다면</h3>
+            <p id="received"></p>
+            <h3>예고도 놓쳤다면</h3>
+            <p id="blind"></p>
+          </aside>
+        </div>
+        <details>
+          <summary>언제 다시 묻나요?</summary>
+          <p>
+            고정 방식은 예고를 받은 뒤 40ms 또는 120ms, 권장 방식은 판매자의
+            쓰기 전 대기 시간에 25ms를 더한 뒤까지 완료 신호가 없을 때만
+            묻습니다. 여전히 변경 중이면 20·40·80ms 뒤 최대 세 번 더 확인합니다.
+            시간만 지났다고 이전 금액을 복원하지 않습니다.
+          </p>
+          <p>
+            200ms 정기 조회는 예고와 관계없이 중계기에서 최신 상태를 확인합니다.
+            중계기에도 변경이 반영되지 않았다면 이 방법으로도 확인할 수
+            없습니다. 모든 방식의 기본 카트 갱신 주기는 1초입니다.
+          </p>
+        </details>
+      </section>
+      <section aria-labelledby="repeatTitle">
+        <div class="overline">세 번째 시험 · 별도 기록</div>
+        <h2 id="repeatTitle">
+          판매자가 한 번 더 보내면 정기 조회를 줄일 수 있을까?
+        </h2>
+        <p class="sub" id="repeatScope"></p>
+        <div class="rescueBody">
+          <div>
+            <div class="rescueRow cols">
+              <span class="kind">전달 방식</span><span>조회</span
+              ><span>검산</span><span>합계</span><span>정확</span
+              ><span>오표시</span>
+            </div>
+            <div id="repeats"></div>
+            <p class="caption">
+              합계는 상태 조회와 카트 검산 요청 수입니다. 별도 전송한 신호는
+              제외합니다. 오표시는 밀리초(ms)입니다.
+            </p>
+          </div>
+          <aside>
+            <h3>재전송이 도착하면</h3>
+            <p id="echoResult"></p>
+            <h3>재전송도 놓치면</h3>
+            <p id="outageResult"></p>
+          </aside>
+        </div>
+        <details>
+          <summary>판매자가 추가로 보낸 양은 얼마인가요?</summary>
+          <p id="repeatSize"></p>
+          <p>
+            한 전경 탭에 도착한 같은 이벤트에서 전체 정보를 읽거나 판 번호·변경
+            중 여부만 골라 썼습니다. 짧은 형식의 크기는 해당 필드만 다시
+            직렬화한 값입니다. 최신 상태를 다시 묻는 요청·응답과 연결 비용은
+            포함하지 않았습니다.
+          </p>
+        </details>
+        <p class="caption">
+          48개 판에서 놓치는 신호의 종류를 지정한 시험입니다. 이때도 상태 조회와
+          카트 확인은 가능했습니다. 실제 통신망 전체가 끊긴 상황의 복구 효과는
+          확인하지 않았습니다.
+        </p>
+      </section>
+      <footer>
+        <details>
+          <summary>무엇을 측정했고 어떤 시간은 뺐나요?</summary>
+          <p>
+            비회원이 WooCommerce 가상상품 OW-D 한 개를 보는 실험입니다. 정상가는
+            120,000원, 한도는 110,000원입니다. 판매자가 수수료를 추가하면 상품
+            가격에 합산합니다. 별도 배송·세금·쿠폰은 없습니다. 재고가 있고
+            합계가 한도 이내일 때만 구매 조건이 맞습니다.
+          </p>
+          <p id="account"></p>
+          <p>
+            ‘정확’은 구매 조건을 충족하는 관측 시간 중 정확한 합계가 보인
+            비율입니다. 그때 아무것도 보이지 않으면 ‘가림’, 다른 합계가 보이면
+            ‘오표시’입니다. 품절이나 예산 초과 중 보이는 금액도 전부
+            오표시입니다. 이때 빈 화면은 적절하지만 정확한 표시 점수에 더하지
+            않습니다. 초록 막대는 100% 기준, 붉은 막대는 전체 방식 중 가장 긴
+            오표시 시간 기준입니다.
+          </p>
+          <p id="overhead"></p>
+          <p>
+            실제 카트로 검산한 금액을 Chromium 전경 탭에서 화면을 갱신할 때마다
+            읽었습니다. 사용자의 열람, 픽셀 전환, 주문·재고 확보를 확인한 자료는
+            아닙니다. 같은 매장에서 반복한 시험 장면의 비중과 지연은 실제 영업
+            환경과 다를 수 있습니다.
+          </p>
+        </details>
+        <p>
+          내장 기록을 오프라인으로 재생합니다. 매장 조회나 알림 발송은 없습니다.
+        </p>
+      </footer>
+    </main>
+    <!-- prettier-ignore -->
+    <script type="application/json" id="record">{"sha":"9d9ba1f7d884885ab3d6e0439547145a49d277b44e75179248fd31490a680a32","modes":["price","stock","fast","after","early","pause","lag","loss","gap","repair"],"cap":110000,"runs":[{"shop":1,"stop":57695,"carts":629,"heads":289,"omitted":[1,7,11,15,19,22,26,29,33,37,42,47,50,54,59,63,65,71,73,78,82,86,89,93],"states":[{"version":0,"price":120000,"stock":1,"fee":0,"begin":-582,"end":-574},{"scene":"cheaper","stage":"start","lead":15,"version":1,"price":105000,"stock":1,"fee":0,"begin":0,"end":11},{"scene":"cheaper","stage":"change","lead":15,"version":2,"price":100000,"stock":1,"fee":0,"begin":633,"end":649},{"scene":"cheaper","stage":"recover","lead":15,"version":3,"price":105000,"stock":1,"fee":0,"begin":1383,"end":1396},{"scene":"cheaper","stage":"close","lead":15,"version":4,"price":120000,"stock":1,"fee":0,"begin":1992,"end":2008},{"scene":"unchanged","stage":"start","lead":75,"version":5,"price":105000,"stock":1,"fee":0,"begin":2444,"end":2454},{"scene":"unchanged","stage":"change","lead":75,"version":6,"price":105000,"stock":1,"fee":0,"begin":3124,"end":3131},{"scene":"unchanged","stage":"recover","lead":75,"version":7,"price":105000,"stock":1,"fee":0,"begin":3918,"end":3923},{"scene":"unchanged","stage":"close","lead":75,"version":8,"price":120000,"stock":1,"fee":0,"begin":4542,"end":4576},{"scene":"raise","stage":"start","lead":75,"version":9,"price":105000,"stock":1,"fee":0,"begin":5020,"end":5051},{"scene":"raise","stage":"change","lead":75,"version":10,"price":120000,"stock":1,"fee":0,"begin":5709,"end":5751},{"scene":"raise","stage":"recover","lead":75,"version":11,"price":105000,"stock":1,"fee":0,"begin":6553,"end":6607},{"scene":"raise","stage":"close","lead":75,"version":12,"price":120000,"stock":1,"fee":0,"begin":7279,"end":7321},{"scene":"feeHigh","stage":"start","lead":75,"version":13,"price":105000,"stock":1,"fee":0,"begin":7780,"end":7821},{"scene":"feeHigh","stage":"change","lead":75,"version":14,"price":105000,"stock":1,"fee":5001,"begin":8499,"end":8508},{"scene":"feeHigh","stage":"recover","lead":75,"version":15,"price":105000,"stock":1,"fee":0,"begin":9368,"end":9374},{"scene":"feeHigh","stage":"close","lead":75,"version":16,"price":120000,"stock":1,"fee":0,"begin":10049,"end":10086},{"scene":"sold","stage":"start","lead":75,"version":17,"price":105000,"stock":1,"fee":0,"begin":10545,"end":10566},{"scene":"sold","stage":"change","lead":75,"version":18,"price":105000,"stock":0,"fee":0,"begin":11219,"end":11242},{"scene":"sold","stage":"recover","lead":75,"version":19,"price":105000,"stock":1,"fee":0,"begin":12041,"end":12101},{"scene":"sold","stage":"close","lead":75,"version":20,"price":120000,"stock":1,"fee":0,"begin":12737,"end":12762},{"scene":"sold","stage":"start","lead":40,"version":21,"price":105000,"stock":1,"fee":0,"begin":13189,"end":13203},{"scene":"sold","stage":"change","lead":40,"version":22,"price":105000,"stock":0,"fee":0,"begin":13819,"end":13839},{"scene":"sold","stage":"recover","lead":40,"version":23,"price":105000,"stock":1,"fee":0,"begin":14593,"end":14610},{"scene":"sold","stage":"close","lead":40,"version":24,"price":120000,"stock":1,"fee":0,"begin":15241,"end":15254},{"scene":"waive","stage":"start","lead":40,"version":25,"price":105000,"stock":1,"fee":6000,"begin":15645,"end":15656},{"scene":"waive","stage":"change","lead":40,"version":26,"price":105000,"stock":1,"fee":0,"begin":16236,"end":16240},{"scene":"waive","stage":"recover","lead":40,"version":27,"price":105000,"stock":1,"fee":0,"begin":16984,"end":16988},{"scene":"waive","stage":"close","lead":40,"version":28,"price":120000,"stock":1,"fee":0,"begin":17602,"end":17615},{"scene":"feeHigh","stage":"start","lead":15,"version":29,"price":105000,"stock":1,"fee":0,"begin":17993,"end":18003},{"scene":"feeHigh","stage":"change","lead":15,"version":30,"price":105000,"stock":1,"fee":5001,"begin":18582,"end":18587},{"scene":"feeHigh","stage":"recover","lead":15,"version":31,"price":105000,"stock":1,"fee":0,"begin":19312,"end":19317},{"scene":"feeHigh","stage":"close","lead":15,"version":32,"price":120000,"stock":1,"fee":0,"begin":19890,"end":19900},{"scene":"feeEdge","stage":"start","lead":15,"version":33,"price":105000,"stock":1,"fee":0,"begin":20275,"end":20285},{"scene":"feeEdge","stage":"change","lead":15,"version":34,"price":105000,"stock":1,"fee":5000,"begin":20853,"end":20858},{"scene":"feeEdge","stage":"recover","lead":15,"version":35,"price":105000,"stock":1,"fee":0,"begin":21584,"end":21588},{"scene":"feeEdge","stage":"close","lead":15,"version":36,"price":120000,"stock":1,"fee":0,"begin":22173,"end":22185},{"scene":"unchanged","stage":"start","lead":15,"version":37,"price":105000,"stock":1,"fee":0,"begin":22543,"end":22556},{"scene":"unchanged","stage":"change","lead":15,"version":38,"price":105000,"stock":1,"fee":0,"begin":23110,"end":23115},{"scene":"unchanged","stage":"recover","lead":15,"version":39,"price":105000,"stock":1,"fee":0,"begin":23809,"end":23813},{"scene":"unchanged","stage":"close","lead":15,"version":40,"price":120000,"stock":1,"fee":0,"begin":24387,"end":24400},{"scene":"feeHigh","stage":"start","lead":40,"version":41,"price":105000,"stock":1,"fee":0,"begin":24794,"end":24805},{"scene":"feeHigh","stage":"change","lead":40,"version":42,"price":105000,"stock":1,"fee":5001,"begin":25410,"end":25415},{"scene":"feeHigh","stage":"recover","lead":40,"version":43,"price":105000,"stock":1,"fee":0,"begin":26157,"end":26162},{"scene":"feeHigh","stage":"close","lead":40,"version":44,"price":120000,"stock":1,"fee":0,"begin":26776,"end":26789},{"scene":"feeEdge","stage":"start","lead":75,"version":45,"price":105000,"stock":1,"fee":0,"begin":27298,"end":27314},{"scene":"feeEdge","stage":"change","lead":75,"version":46,"price":105000,"stock":1,"fee":5000,"begin":27939,"end":27944},{"scene":"feeEdge","stage":"recover","lead":75,"version":47,"price":105000,"stock":1,"fee":0,"begin":28700,"end":28704},{"scene":"feeEdge","stage":"close","lead":75,"version":48,"price":120000,"stock":1,"fee":0,"begin":29320,"end":29332},{"scene":"unchanged","stage":"start","lead":40,"version":49,"price":105000,"stock":1,"fee":0,"begin":29702,"end":29713},{"scene":"unchanged","stage":"change","lead":40,"version":50,"price":105000,"stock":1,"fee":0,"begin":30290,"end":30295},{"scene":"unchanged","stage":"recover","lead":40,"version":51,"price":105000,"stock":1,"fee":0,"begin":31019,"end":31024},{"scene":"unchanged","stage":"close","lead":40,"version":52,"price":120000,"stock":1,"fee":0,"begin":31604,"end":31615},{"scene":"cheaper","stage":"start","lead":40,"version":53,"price":105000,"stock":1,"fee":0,"begin":31990,"end":32000},{"scene":"cheaper","stage":"change","lead":40,"version":54,"price":100000,"stock":1,"fee":0,"begin":32579,"end":32592},{"scene":"cheaper","stage":"recover","lead":40,"version":55,"price":105000,"stock":1,"fee":0,"begin":33337,"end":33350},{"scene":"cheaper","stage":"close","lead":40,"version":56,"price":120000,"stock":1,"fee":0,"begin":33955,"end":33968},{"scene":"restock","stage":"start","lead":75,"version":57,"price":105000,"stock":0,"fee":0,"begin":34386,"end":34405},{"scene":"restock","stage":"change","lead":75,"version":58,"price":105000,"stock":1,"fee":0,"begin":35056,"end":35072},{"scene":"restock","stage":"recover","lead":75,"version":59,"price":105000,"stock":1,"fee":0,"begin":35851,"end":35856},{"scene":"restock","stage":"close","lead":75,"version":60,"price":120000,"stock":1,"fee":0,"begin":36570,"end":36583},{"scene":"cheaper","stage":"start","lead":75,"version":61,"price":105000,"stock":1,"fee":0,"begin":37006,"end":37019},{"scene":"cheaper","stage":"change","lead":75,"version":62,"price":100000,"stock":1,"fee":0,"begin":37646,"end":37660},{"scene":"cheaper","stage":"recover","lead":75,"version":63,"price":105000,"stock":1,"fee":0,"begin":38432,"end":38446},{"scene":"cheaper","stage":"close","lead":75,"version":64,"price":120000,"stock":1,"fee":0,"begin":39078,"end":39091},{"scene":"restock","stage":"start","lead":15,"version":65,"price":105000,"stock":0,"fee":0,"begin":39454,"end":39472},{"scene":"restock","stage":"change","lead":15,"version":66,"price":105000,"stock":1,"fee":0,"begin":40096,"end":40114},{"scene":"restock","stage":"recover","lead":15,"version":67,"price":105000,"stock":1,"fee":0,"begin":40818,"end":40823},{"scene":"restock","stage":"close","lead":15,"version":68,"price":120000,"stock":1,"fee":0,"begin":41387,"end":41397},{"scene":"waive","stage":"start","lead":75,"version":69,"price":105000,"stock":1,"fee":6000,"begin":41805,"end":41817},{"scene":"waive","stage":"change","lead":75,"version":70,"price":105000,"stock":1,"fee":0,"begin":42438,"end":42443},{"scene":"waive","stage":"recover","lead":75,"version":71,"price":105000,"stock":1,"fee":0,"begin":43205,"end":43210},{"scene":"waive","stage":"close","lead":75,"version":72,"price":120000,"stock":1,"fee":0,"begin":43833,"end":43844},{"scene":"sold","stage":"start","lead":15,"version":73,"price":105000,"stock":1,"fee":0,"begin":44193,"end":44204},{"scene":"sold","stage":"change","lead":15,"version":74,"price":105000,"stock":0,"fee":0,"begin":44757,"end":44770},{"scene":"sold","stage":"recover","lead":15,"version":75,"price":105000,"stock":1,"fee":0,"begin":45468,"end":45484},{"scene":"sold","stage":"close","lead":15,"version":76,"price":120000,"stock":1,"fee":0,"begin":46042,"end":46053},{"scene":"raise","stage":"start","lead":40,"version":77,"price":105000,"stock":1,"fee":0,"begin":46427,"end":46438},{"scene":"raise","stage":"change","lead":40,"version":78,"price":120000,"stock":1,"fee":0,"begin":47019,"end":47030},{"scene":"raise","stage":"recover","lead":40,"version":79,"price":105000,"stock":1,"fee":0,"begin":47753,"end":47766},{"scene":"raise","stage":"close","lead":40,"version":80,"price":120000,"stock":1,"fee":0,"begin":48354,"end":48365},{"scene":"feeEdge","stage":"start","lead":40,"version":81,"price":105000,"stock":1,"fee":0,"begin":48734,"end":48745},{"scene":"feeEdge","stage":"change","lead":40,"version":82,"price":105000,"stock":1,"fee":5000,"begin":49329,"end":49333},{"scene":"feeEdge","stage":"recover","lead":40,"version":83,"price":105000,"stock":1,"fee":0,"begin":50073,"end":50078},{"scene":"feeEdge","stage":"close","lead":40,"version":84,"price":120000,"stock":1,"fee":0,"begin":50701,"end":50714},{"scene":"restock","stage":"start","lead":40,"version":85,"price":105000,"stock":0,"fee":0,"begin":51101,"end":51120},{"scene":"restock","stage":"change","lead":40,"version":86,"price":105000,"stock":1,"fee":0,"begin":51712,"end":51735},{"scene":"restock","stage":"recover","lead":40,"version":87,"price":105000,"stock":1,"fee":0,"begin":52466,"end":52470},{"scene":"restock","stage":"close","lead":40,"version":88,"price":120000,"stock":1,"fee":0,"begin":53071,"end":53083},{"scene":"waive","stage":"start","lead":15,"version":89,"price":105000,"stock":1,"fee":6000,"begin":53443,"end":53455},{"scene":"waive","stage":"change","lead":15,"version":90,"price":105000,"stock":1,"fee":0,"begin":54009,"end":54014},{"scene":"waive","stage":"recover","lead":15,"version":91,"price":105000,"stock":1,"fee":0,"begin":54718,"end":54723},{"scene":"waive","stage":"close","lead":15,"version":92,"price":120000,"stock":1,"fee":0,"begin":55296,"end":55307},{"scene":"raise","stage":"start","lead":15,"version":93,"price":105000,"stock":1,"fee":0,"begin":55659,"end":55669},{"scene":"raise","stage":"change","lead":15,"version":94,"price":120000,"stock":1,"fee":0,"begin":56221,"end":56232},{"scene":"raise","stage":"recover","lead":15,"version":95,"price":105000,"stock":1,"fee":0,"begin":56931,"end":56941},{"scene":"raise","stage":"close","lead":15,"version":96,"price":120000,"stock":1,"fee":0,"begin":57500,"end":57511}],"checks":["price","stock","fast","after","early","pause","lag","fast","fast","repair","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","fast","lag","price","stock","fast","after","early","pause","lag","loss","gap","repair","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","price","stock","fast","after","pause","lag","loss","gap","repair","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","price","stock","fast","after","early","pause","lag","loss","gap","repair","fast","fast","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast","price","stock","fast","after","pause","lag","loss","gap","repair","fast","after","early","pause","fast","lag","repair","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","lag","fast","price","stock","fast","after","early","pause","lag","repair","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast","fast","after","early","pause","loss","gap","repair","lag","fast","fast","price","stock","fast","after","early","pause","lag","loss","gap","repair","fast","fast","fast","fast","fast","after","early","pause","fast","repair","lag","fast","fast","fast","price","stock","fast","after","pause","lag","loss","repair","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","fast","lag","fast","price","stock","fast","after","early","pause","lag","loss","gap","repair","fast","fast","fast","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","price","fast","after","pause","lag","loss","gap","repair","fast","fast","fast","stock","after","early","pause","lag","fast","repair","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","fast","price","stock","fast","after","lag","loss","after","early","pause","fast","lag","fast","repair","fast","fast","fast","fast","fast","fast","stock","after","early","pause","loss","gap","repair","lag","fast","price","stock","fast","after","early","pause","lag","loss","gap","repair","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","fast","lag","price","stock","fast","after","early","pause","lag","loss","gap","repair","fast","fast","fast","fast","after","early","pause","fast","lag","fast","repair","fast","fast","fast","price","stock","fast","after","pause","lag","loss","repair","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","fast","repair","lag","fast","fast","fast","fast","fast","after","early","pause","loss","gap","repair","fast","lag","fast","price","stock","fast","after","early","pause","lag","loss","gap","repair","fast","fast","fast","fast","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","price","stock","fast","after","pause","lag","loss","gap","repair","price","stock","fast","after","early","pause","fast","lag","fast","repair","fast","fast","fast","price","stock","fast","after","pause","lag","repair","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast","fast","after","early","pause","loss","gap","repair","fast","lag","fast","price","stock","fast","after","early","pause","lag","loss","gap","repair","fast","fast","fast","price","stock","fast","after","early","pause","fast","repair","lag","fast","price","stock","fast","after","early","pause","lag","repair","fast","fast","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","fast","fast","price","stock","fast","after","lag","loss","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","fast","fast","after","early","pause","lag","fast","fast","repair","fast","price","stock","fast","after","early","pause","lag","loss","repair","fast","fast","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","price","stock","fast","after","pause","lag","loss","gap","repair","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast","fast","fast","after","early","pause","lag","price","stock","fast","after","early","pause","lag","loss","repair","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","lag","price","stock","fast","after","early","pause","lag","loss","gap","repair","fast","fast","fast","fast","after","early","pause","fast","lag","fast","repair","fast","fast","fast","price","stock","fast","after","early","pause","lag","loss","repair","fast","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","fast","repair","lag","fast","price","stock","fast","after","early","pause","lag","loss","repair","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","price","stock","fast","after","pause","lag","loss","gap","repair","fast","price","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","price","fast","after","pause","lag","loss","gap","repair","fast","fast","stock","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast","fast","price","stock","fast","after","lag","loss","after","early","pause","fast","lag","fast","repair","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","fast","lag","price","stock","fast","after","early","pause","lag","loss","gap","repair","fast","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","fast","lag","fast","repair","fast","price","stock","fast","after","early","pause","lag","loss","repair","fast","fast","price","fast","after","early","pause","fast","lag","fast","repair","fast","price","fast","after","early","pause","lag","repair","fast","fast","fast","stock","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","fast","fast","price","stock","fast","after","lag","loss","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","fast","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","price","stock","fast","after","early","pause","lag","loss","gap","repair","fast","fast","fast","fast","after","early","pause","lag","fast","fast","repair","fast","fast","fast","price","stock","fast","after","lag","loss","price","stock","fast","after","early","pause","fast","repair","lag","fast","fast","fast","fast","fast","after","early","pause","loss","gap","repair","price","fast","after","early","pause","lag","loss","gap","repair","lag","fast","fast","fast","fast","fast","fast","stock","after","early","pause","loss","gap","repair","fast","lag","fast","fast","price","stock","fast","after","early","pause","lag","loss","gap","repair","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","price","stock","fast","after","early","pause","lag","loss","gap","repair","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","price","stock","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","price","stock","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","fast","after","early","pause","fast","repair","lag","fast","fast","fast","price","stock","fast","after","early","pause","lag","loss","repair","fast","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast","fast","price","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","fast","fast","stock","after","early","pause","price","stock","fast","after","early","pause","loss","lag","repair","fast","fast","fast","fast","fast","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","price","stock","fast","after","early","pause","lag","loss","gap","repair","fast","fast","price","stock","fast","after","early","pause","fast","lag","fast","repair","fast","price","stock","fast","after","early","pause","lag","repair","fast","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","fast","fast","fast","after","early","pause","loss","gap","repair","lag","price","stock","fast","after","early","pause","lag","loss","gap","repair","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","fast","lag","price","stock","fast","after","early","pause","lag","repair","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast"],"views":[[null,null,null,null,null,null,null,null,null,null],[105000,105000,105000,105000,105000,105000,null,null,null,null],[105000,105000,105000,105000,105000,105000,105000,null,null,null],[105000,105000,105000,105000,105000,105000,105000,null,null,105000],[105000,105000,105000,105000,null,105000,105000,null,null,105000],[105000,105000,105000,105000,null,null,105000,null,null,null],[null,null,null,null,null,null,105000,null,null,null],[100000,100000,100000,null,null,null,105000,null,null,null],[100000,100000,100000,100000,100000,100000,null,null,null,null],[100000,100000,100000,100000,100000,100000,null,100000,100000,100000],[100000,100000,100000,100000,100000,100000,100000,100000,100000,100000],[100000,100000,100000,100000,null,100000,100000,100000,100000,100000],[100000,100000,100000,100000,null,null,100000,100000,null,null],[null,null,null,null,null,null,100000,null,null,null],[105000,105000,null,105000,105000,105000,100000,null,null,null],[105000,105000,105000,105000,105000,105000,null,105000,105000,105000],[105000,105000,105000,105000,105000,105000,105000,105000,105000,105000],[105000,105000,105000,105000,null,105000,105000,105000,105000,105000],[105000,105000,105000,105000,null,null,105000,105000,null,null],[105000,105000,null,105000,null,null,null,105000,null,null],[105000,105000,null,null,null,null,null,null,null,null],[105000,105000,null,105000,105000,105000,null,105000,105000,105000],[105000,105000,105000,105000,null,null,null,105000,null,null],[105000,105000,null,null,null,null,null,105000,null,null],[105000,105000,null,105000,105000,105000,null,105000,null,null],[105000,105000,105000,105000,105000,105000,105000,105000,null,105000],[105000,105000,105000,105000,null,105000,105000,105000,null,105000],[105000,105000,105000,105000,null,null,null,null,null,null],[105000,105000,105000,null,null,null,null,null,null,null],[null,null,105000,105000,105000,105000,null,null,null,null],[null,null,105000,105000,105000,105000,null,null,null,105000],[null,null,105000,105000,105000,105000,105000,null,null,105000],[null,null,105000,105000,null,105000,105000,null,null,105000],[105000,null,105000,105000,null,105000,105000,null,null,105000],[105000,105000,null,105000,105000,105000,null,null,null,null],[105000,null,null,null,null,null,null,null,null,null],[null,null,105000,null,null,null,null,null,null,null],[null,105000,105000,105000,105000,105000,null,null,null,null],[null,105000,105000,105000,105000,105000,105000,null,null,105000],[null,105000,105000,105000,null,105000,105000,null,null,105000],[null,105000,105000,105000,null,null,105000,null,null,null],[null,105000,105000,105000,null,null,null,null,null,null],[null,105000,105000,105000,105000,105000,null,105000,105000,105000],[null,105000,105000,105000,105000,105000,105000,105000,105000,105000],[null,null,null,105000,105000,105000,null,null,null,null],[null,null,105000,105000,105000,105000,105000,null,null,null],[105000,105000,105000,null,null,null,105000,null,null,null],[105000,105000,105000,105000,105000,105000,null,null,null,105000],[105000,105000,null,null,null,null,105000,null,null,null],[null,null,null,105000,105000,105000,null,105000,105000,105000],[null,null,105000,105000,105000,105000,105000,105000,105000,105000],[null,null,105000,105000,null,105000,105000,105000,105000,105000],[105000,105000,105000,110000,110000,110000,105000,110000,110000,110000],[105000,105000,105000,110000,110000,110000,null,110000,110000,110000],[105000,105000,110000,110000,110000,110000,null,110000,110000,110000],[105000,105000,110000,110000,110000,110000,110000,110000,110000,110000],[105000,105000,110000,110000,null,110000,110000,110000,110000,110000],[105000,105000,110000,110000,null,null,110000,110000,null,null],[105000,105000,110000,null,null,null,110000,null,null,null],[105000,105000,110000,105000,105000,105000,110000,105000,105000,105000],[105000,105000,105000,105000,105000,105000,110000,105000,105000,105000],[105000,105000,null,null,null,null,105000,105000,null,null],[null,null,null,null,null,null,null,105000,null,null],[null,null,105000,105000,105000,105000,null,105000,105000,105000],[null,null,105000,105000,null,null,105000,105000,null,null],[105000,105000,110000,110000,null,null,null,110000,null,null],[105000,105000,110000,null,null,null,null,110000,null,null],[105000,105000,105000,105000,105000,105000,null,110000,null,null],[105000,105000,105000,105000,105000,105000,105000,110000,null,null],[105000,105000,105000,null,null,null,105000,105000,null,null],[105000,105000,105000,105000,105000,105000,105000,105000,null,null],[105000,105000,105000,105000,105000,105000,null,105000,null,null],[null,null,null,null,null,null,105000,105000,null,null],[100000,100000,null,100000,100000,100000,null,105000,null,null],[100000,100000,100000,100000,100000,100000,null,105000,null,100000],[100000,100000,100000,100000,100000,100000,100000,105000,null,100000],[100000,100000,100000,100000,100000,100000,100000,100000,null,100000],[100000,100000,100000,100000,null,100000,100000,100000,null,100000],[null,105000,null,105000,105000,105000,null,105000,105000,null],[null,105000,null,105000,105000,105000,null,105000,105000,105000],[null,105000,105000,105000,null,105000,105000,105000,105000,105000],[null,105000,105000,105000,null,null,105000,105000,null,null],[105000,105000,105000,null,null,null,null,105000,null,null],[100000,100000,100000,100000,null,null,null,100000,null,null],[null,null,null,null,null,null,null,100000,null,null],[105000,105000,105000,105000,105000,105000,null,100000,null,null],[105000,105000,105000,105000,105000,105000,105000,100000,null,null],[105000,105000,105000,105000,105000,105000,105000,100000,null,105000],[105000,105000,105000,105000,null,105000,105000,100000,null,105000],[null,105000,105000,105000,105000,105000,null,105000,105000,null],[105000,null,105000,null,null,null,105000,null,null,null],[105000,null,105000,null,null,null,null,null,null,null],[105000,105000,null,105000,null,null,105000,105000,null,null],[105000,105000,105000,110000,110000,110000,null,105000,null,null],[105000,105000,110000,110000,110000,110000,110000,105000,null,110000],[110000,110000,110000,110000,110000,110000,110000,105000,null,110000],[110000,110000,110000,110000,110000,110000,110000,110000,null,110000],[110000,110000,110000,110000,null,110000,110000,110000,null,110000],[110000,110000,110000,110000,null,null,110000,110000,null,null],[110000,110000,110000,null,null,null,110000,null,null,null],[110000,110000,110000,105000,105000,105000,null,105000,105000,105000],[110000,110000,105000,105000,105000,105000,null,105000,105000,105000],[110000,110000,105000,105000,105000,105000,105000,105000,105000,105000],[110000,110000,105000,105000,null,105000,105000,105000,105000,105000],[110000,110000,105000,105000,null,null,105000,105000,null,null],[null,105000,null,105000,105000,105000,null,null,null,null],[null,null,null,105000,105000,105000,105000,105000,105000,105000],[105000,105000,null,105000,null,null,105000,null,null,null]],"samples":[[-115,0],[-107,0],[-92,0],[-75,0],[-58,0],[-42,0],[-25,0],[-8,0],[8,0],[25,0],[42,0],[73,1],[75,1],[92,1],[109,1],[125,2],[142,2],[159,2],[177,2],[193,2],[210,2],[226,2],[243,2],[260,2],[276,3],[292,3],[309,3],[325,3],[342,3],[359,3],[376,3],[393,3],[410,4],[427,4],[442,4],[458,4],[475,4],[492,4],[508,4],[525,4],[542,4],[558,4],[575,4],[592,4],[608,4],[625,5],[642,5],[658,5],[675,6],[693,7],[709,8],[726,9],[742,9],[759,9],[775,10],[792,10],[808,10],[825,10],[842,10],[858,10],[875,10],[892,10],[908,10],[925,10],[942,10],[958,10],[975,10],[992,10],[1008,10],[1025,10],[1042,10],[1059,10],[1075,10],[1092,10],[1109,10],[1125,10],[1142,10],[1158,10],[1175,10],[1192,11],[1208,11],[1225,11],[1242,11],[1258,11],[1275,11],[1292,11],[1308,11],[1325,11],[1342,11],[1358,11],[1375,12],[1392,12],[1408,12],[1425,13],[1442,14],[1459,15],[1475,15],[1492,15],[1509,16],[1525,16],[1542,16],[1558,16],[1575,16],[1592,16],[1608,16],[1625,16],[1642,16],[1658,16],[1675,16],[1692,16],[1708,16],[1725,16],[1742,16],[1758,16],[1775,16],[1792,17],[1808,17],[1825,17],[1842,17],[1858,17],[1875,17],[1892,17],[1908,17],[1925,17],[1942,17],[1958,17],[1975,17],[1992,18],[2008,18],[2027,6],[2042,6],[2058,0],[2075,0],[2091,0],[2108,0],[2125,0],[2141,0],[2158,0],[2175,0],[2191,0],[2208,0],[2225,0],[2242,0],[2258,0],[2275,0],[2292,0],[2308,0],[2325,0],[2342,0],[2358,0],[2375,0],[2392,0],[2408,0],[2425,0],[2441,0],[2458,0],[2475,0],[2492,1],[2509,15],[2525,15],[2542,15],[2558,16],[2575,16],[2592,16],[2608,16],[2625,16],[2642,16],[2658,16],[2675,16],[2692,16],[2708,16],[2725,16],[2742,16],[2758,16],[2775,16],[2792,16],[2808,16],[2825,16],[2842,17],[2859,17],[2875,17],[2892,17],[2908,17],[2925,17],[2942,17],[2958,17],[2975,17],[2992,17],[3008,17],[3025,17],[3042,17],[3059,18],[3075,18],[3092,18],[3108,18],[3125,18],[3142,19],[3158,20],[3176,21],[3192,21],[3208,21],[3225,21],[3242,16],[3258,16],[3275,16],[3292,16],[3308,16],[3325,16],[3342,16],[3358,16],[3375,16],[3392,16],[3408,16],[3425,16],[3442,16],[3458,16],[3475,16],[3492,16],[3508,16],[3525,16],[3542,16],[3558,16],[3575,16],[3592,16],[3609,16],[3625,16],[3642,16],[3658,16],[3675,17],[3692,17],[3708,17],[3725,17],[3742,17],[3758,17],[3775,17],[3792,17],[3808,17],[3825,17],[3842,17],[3858,18],[3875,18],[3892,18],[3908,18],[3925,22],[3942,23],[3958,24],[3975,24],[3992,24],[4008,24],[4025,24],[4042,25],[4058,25],[4075,25],[4092,25],[4108,25],[4125,25],[4142,25],[4158,25],[4175,25],[4192,25],[4208,25],[4225,25],[4242,25],[4258,25],[4275,25],[4292,25],[4308,25],[4325,26],[4342,26],[4358,26],[4375,26],[4391,26],[4408,26],[4425,26],[4442,26],[4458,26],[4475,18],[4492,18],[4508,18],[4525,18],[4542,18],[4559,22],[4575,22],[4593,0],[4608,0],[4625,0],[4642,0],[4658,0],[4675,0],[4692,0],[4708,0],[4725,0],[4742,0],[4758,0],[4775,0],[4792,0],[4808,0],[4825,0],[4841,0],[4858,0],[4875,0],[4891,0],[4908,0],[4925,0],[4942,0],[4958,0],[4975,0],[4991,0],[5008,0],[5025,0],[5042,0],[5058,0],[5075,0],[5092,1],[5108,15],[5125,15],[5141,15],[5158,15],[5175,16],[5192,16],[5209,16],[5226,16],[5243,16],[5259,16],[5276,16],[5292,16],[5309,16],[5326,16],[5342,16],[5359,16],[5375,16],[5392,16],[5409,16],[5426,16],[5442,16],[5459,17],[5475,17],[5492,17],[5508,17],[5525,17],[5541,17],[5558,17],[5575,17],[5592,17],[5608,17],[5625,17],[5642,18],[5658,18],[5675,18],[5692,18],[5708,18],[5726,22],[5742,22],[5759,19],[5775,19],[5792,0],[5808,0],[5825,0],[5841,0],[5858,0],[5875,0],[5891,0],[5908,0],[5925,0],[5942,0],[5958,0],[5975,0],[5992,0],[6008,0],[6026,0],[6042,0],[6059,0],[6075,0],[6092,0],[6108,0],[6125,0],[6142,0],[6158,0],[6175,0],[6192,0],[6208,0],[6225,0],[6242,0],[6258,0],[6275,0],[6292,0],[6308,0],[6325,0],[6341,0],[6358,0],[6375,0],[6391,0],[6408,0],[6425,0],[6441,0],[6458,0],[6475,0],[6491,0],[6508,0],[6525,0],[6541,0],[6558,0],[6575,0],[6592,0],[6609,0],[6625,0],[6641,0],[6659,1],[6675,1],[6691,1],[6708,1],[6726,1],[6742,1],[6759,2],[6775,2],[6792,2],[6809,2],[6826,2],[6842,2],[6859,2],[6875,2],[6892,3],[6908,3],[6925,3],[6942,3],[6958,3],[6976,3],[6993,3],[7009,3],[7028,4],[7043,4],[7058,4],[7075,4],[7092,4],[7108,4],[7125,4],[7141,4],[7158,4],[7175,4],[7191,4],[7208,5],[7225,5],[7241,5],[7258,5],[7275,5],[7292,27],[7309,27],[7326,27],[7342,27],[7358,0],[7375,0],[7391,0],[7408,0],[7425,0],[7442,0],[7458,0],[7475,0],[7492,0],[7508,0],[7525,0],[7542,0],[7558,0],[7575,0],[7591,0],[7608,0],[7625,0],[7641,0],[7658,0],[7675,0],[7691,0],[7708,0],[7725,0],[7741,0],[7758,0],[7775,0],[7791,0],[7808,0],[7825,0],[7841,0],[7858,0],[7875,0],[7892,1],[7908,15],[7925,15],[7941,15],[7958,16],[7975,16],[7992,16],[8010,16],[8026,16],[8043,16],[8060,16],[8076,16],[8093,16],[8109,16],[8126,16],[8143,16],[8160,16],[8175,16],[8192,16],[8209,16],[8226,16],[8244,17],[8259,17],[8275,17],[8292,17],[8308,17],[8325,17],[8342,17],[8358,17],[8375,17],[8392,17],[8408,17],[8425,17],[8442,18],[8458,18],[8475,18],[8491,18],[8509,22],[8525,22],[8542,28],[8558,20],[8575,20],[8591,20],[8608,20],[8625,20],[8641,20],[8658,20],[8675,20],[8691,20],[8708,20],[8725,20],[8741,20],[8758,20],[8775,20],[8791,20],[8808,20],[8825,20],[8842,0],[8858,0],[8874,0],[8891,0],[8908,0],[8924,0],[8941,0],[8958,0],[8975,0],[8992,0],[9008,0],[9025,0],[9042,0],[9059,0],[9075,0],[9091,0],[9108,0],[9125,0],[9141,0],[9160,0],[9175,0],[9191,0],[9208,0],[9225,0],[9241,0],[9258,0],[9275,0],[9292,0],[9308,0],[9324,0],[9341,0],[9358,0],[9374,0],[9391,0],[9408,0],[9425,0],[9442,29],[9458,30],[9475,30],[9491,31],[9508,31],[9525,31],[9542,31],[9559,31],[9576,31],[9592,31],[9609,31],[9626,31],[9642,31],[9659,31],[9675,31],[9693,31],[9709,31],[9726,31],[9742,31],[9759,31],[9776,32],[9792,32],[9808,32],[9825,32],[9842,33],[9859,26],[9875,26],[9891,26],[9908,26],[9925,26],[9942,26],[9958,26],[9975,18],[9991,18],[10008,18],[10025,18],[10041,18],[10059,22],[10075,22],[10092,22],[10108,22],[10125,0],[10141,0],[10158,0],[10175,0],[10192,0],[10208,0],[10225,0],[10241,0],[10258,0],[10275,0],[10292,0],[10308,0],[10325,0],[10341,0],[10358,0],[10375,0],[10391,0],[10408,0],[10425,0],[10441,0],[10458,0],[10475,0],[10491,0],[10508,0],[10524,0],[10541,0],[10558,0],[10575,0],[10592,0],[10608,0],[10625,0],[10643,34],[10658,34],[10675,15],[10692,16],[10709,16],[10725,16],[10742,16],[10758,16],[10775,16],[10791,16],[10808,16],[10825,16],[10842,16],[10858,16],[10875,16],[10891,16],[10908,16],[10925,16],[10942,16],[10958,16],[10975,17],[10992,17],[11008,17],[11025,17],[11042,17],[11058,17],[11075,17],[11091,17],[11108,17],[11125,17],[11142,17],[11159,18],[11175,18],[11191,18],[11208,18],[11225,22],[11242,19],[11258,35],[11275,35],[11291,35],[11308,35],[11325,35],[11341,35],[11358,35],[11375,35],[11391,35],[11408,35],[11425,35],[11441,35],[11458,35],[11475,35],[11491,35],[11508,35],[11525,35],[11541,35],[11558,35],[11575,35],[11591,35],[11608,35],[11626,35],[11642,35],[11658,35],[11675,35],[11692,35],[11708,35],[11725,35],[11742,35],[11758,35],[11775,35],[11792,35],[11808,35],[11824,35],[11841,0],[11858,0],[11874,0],[11891,0],[11908,0],[11924,0],[11941,0],[11958,0],[11974,0],[11991,0],[12008,0],[12025,0],[12041,0],[12058,0],[12075,0],[12091,0],[12108,0],[12124,0],[12142,36],[12159,37],[12175,37],[12191,37],[12209,37],[12225,37],[12242,38],[12258,38],[12275,38],[12292,38],[12308,38],[12325,38],[12342,38],[12358,38],[12375,38],[12392,38],[12409,38],[12426,38],[12441,38],[12458,38],[12475,38],[12491,38],[12508,39],[12525,39],[12542,39],[12558,39],[12575,39],[12591,39],[12608,39],[12625,39],[12641,39],[12658,39],[12675,40],[12691,40],[12708,40],[12725,40],[12742,41],[12758,41],[12775,41],[12791,0],[12808,0],[12824,0],[12841,0],[12858,0],[12875,0],[12891,0],[12908,0],[12925,0],[12941,0],[12958,0],[12975,0],[12991,0],[13008,0],[13024,0],[13041,0],[13058,0],[13075,0],[13091,0],[13108,0],[13124,0],[13141,0],[13158,0],[13174,0],[13191,0],[13208,0],[13224,0],[13242,27],[13259,15],[13275,15],[13292,15],[13310,15],[13325,15],[13342,15],[13359,16],[13376,16],[13392,16],[13409,16],[13426,16],[13442,16],[13459,16],[13475,16],[13492,16],[13509,16],[13526,16],[13542,16],[13559,16],[13576,16],[13592,16],[13609,17],[13625,17],[13642,17],[13658,17],[13675,17],[13691,17],[13708,17],[13725,17],[13741,17],[13758,17],[13775,17],[13791,18],[13808,18],[13825,18],[13842,0],[13858,0],[13874,0],[13891,0],[13908,0],[13925,0],[13941,0],[13958,0],[13975,0],[13991,0],[14008,0],[14025,0],[14041,0],[14058,0],[14075,0],[14091,0],[14108,0],[14125,0],[14141,0],[14158,0],[14175,0],[14191,0],[14208,0],[14224,0],[14241,0],[14258,0],[14275,0],[14291,0],[14308,0],[14325,0],[14341,0],[14358,0],[14374,0],[14391,0],[14408,0],[14425,0],[14441,0],[14458,0],[14474,0],[14491,0],[14508,0],[14524,0],[14541,0],[14558,0],[14574,0],[14591,0],[14608,0],[14624,0],[14641,36],[14659,42],[14675,42],[14691,42],[14708,42],[14725,42],[14742,43],[14759,43],[14775,43],[14792,43],[14809,43],[14825,43],[14842,43],[14858,43],[14875,16],[14891,16],[14908,16],[14925,16],[14941,16],[14958,16],[14975,16],[14992,16],[15009,17],[15026,17],[15042,17],[15058,17],[15075,17],[15091,17],[15108,17],[15125,17],[15141,17],[15158,17],[15175,17],[15191,17],[15208,18],[15225,18],[15241,18],[15258,18],[15275,6],[15291,0],[15308,0],[15324,0],[15341,0],[15358,0],[15375,0],[15391,0],[15408,0],[15425,0],[15441,0],[15458,0],[15474,0],[15491,0],[15508,0],[15524,0],[15541,0],[15558,0],[15574,0],[15591,0],[15608,0],[15624,0],[15641,0],[15658,0],[15674,0],[15691,0],[15708,0],[15724,0],[15741,0],[15757,0],[15774,0],[15791,0],[15808,0],[15825,0],[15841,0],[15858,0],[15875,0],[15891,0],[15908,0],[15924,0],[15941,0],[15958,0],[15974,0],[15991,0],[16008,0],[16024,0],[16041,0],[16058,0],[16074,0],[16091,0],[16108,0],[16124,0],[16141,0],[16158,0],[16174,0],[16191,0],[16208,0],[16224,0],[16241,0],[16257,0],[16275,44],[16291,44],[16308,44],[16325,44],[16342,44],[16358,44],[16376,45],[16392,45],[16409,45],[16426,45],[16442,45],[16459,45],[16476,31],[16492,31],[16509,31],[16525,31],[16542,31],[16559,31],[16575,31],[16592,31],[16609,31],[16625,31],[16642,31],[16659,31],[16675,31],[16692,31],[16709,31],[16725,31],[16742,31],[16758,31],[16775,32],[16791,32],[16808,32],[16824,32],[16841,4],[16858,26],[16874,26],[16891,26],[16908,26],[16924,26],[16941,26],[16958,18],[16975,18],[16991,18],[17008,46],[17025,15],[17041,15],[17058,15],[17075,15],[17092,15],[17109,15],[17125,15],[17143,16],[17159,16],[17176,16],[17192,16],[17209,16],[17226,16],[17242,16],[17259,16],[17276,16],[17292,16],[17309,16],[17325,16],[17342,16],[17359,16],[17376,16],[17392,17],[17409,17],[17425,17],[17441,17],[17458,17],[17474,17],[17491,17],[17508,17],[17524,17],[17541,17],[17558,17],[17575,18],[17591,18],[17608,18],[17624,18],[17641,0],[17658,0],[17675,0],[17691,0],[17708,0],[17725,0],[17741,0],[17758,0],[17775,0],[17791,0],[17808,0],[17825,0],[17841,0],[17857,0],[17874,0],[17891,0],[17907,0],[17924,0],[17941,0],[17957,0],[17974,0],[17991,0],[18007,0],[18024,0],[18042,47],[18058,47],[18074,47],[18091,47],[18108,3],[18124,3],[18141,3],[18158,3],[18176,3],[18192,3],[18209,3],[18226,3],[18242,3],[18259,3],[18275,3],[18292,3],[18309,3],[18325,3],[18342,3],[18359,3],[18375,3],[18392,4],[18409,4],[18425,4],[18441,4],[18458,4],[18474,4],[18491,4],[18508,4],[18524,4],[18541,4],[18558,4],[18574,5],[18591,5],[18608,46],[18624,46],[18641,48],[18658,20],[18674,20],[18692,20],[18708,20],[18725,20],[18742,20],[18758,20],[18774,20],[18791,20],[18808,20],[18825,20],[18842,20],[18858,20],[18876,0],[18891,0],[18908,0],[18924,0],[18941,0],[18958,0],[18974,0],[18991,0],[19008,0],[19025,0],[19041,0],[19058,0],[19075,0],[19091,0],[19108,0],[19125,0],[19141,0],[19158,0],[19174,0],[19191,0],[19207,0],[19224,0],[19241,0],[19257,0],[19274,0],[19291,0],[19307,0],[19324,0],[19341,0],[19358,49],[19374,49],[19391,49],[19408,49],[19425,49],[19442,49],[19460,50],[19475,50],[19492,50],[19509,50],[19526,50],[19542,50],[19559,50],[19575,50],[19591,50],[19607,50],[19624,50],[19641,50],[19658,50],[19674,50],[19691,50],[19708,50],[19725,51],[19741,51],[19758,51],[19774,51],[19791,51],[19808,51],[19824,51],[19841,17],[19858,17],[19874,17],[19891,18],[19908,18],[19924,6],[19941,6],[19958,0],[19975,0],[19991,0],[20008,0],[20025,0],[20041,0],[20058,0],[20075,0],[20091,0],[20108,0],[20124,0],[20141,0],[20157,0],[20174,0],[20191,0],[20207,0],[20224,0],[20241,0],[20257,0],[20275,0],[20291,0],[20307,0],[20325,1],[20341,1],[20358,1],[20375,1],[20392,1],[20409,1],[20426,2],[20443,2],[20458,2],[20475,3],[20492,3],[20509,3],[20525,3],[20542,3],[20558,3],[20575,3],[20592,3],[20609,3],[20626,3],[20642,3],[20658,3],[20675,4],[20691,4],[20708,4],[20724,4],[20741,4],[20757,4],[20774,4],[20791,4],[20807,4],[20824,4],[20841,5],[20858,5],[20874,46],[20891,52],[20908,52],[20924,53],[20941,54],[20958,54],[20975,55],[20991,55],[21008,55],[21025,55],[21041,55],[21058,55],[21074,55],[21091,55],[21108,55],[21124,55],[21141,55],[21158,55],[21175,55],[21192,55],[21209,55],[21226,55],[21242,55],[21258,55],[21274,55],[21291,55],[21308,55],[21325,55],[21341,55],[21358,55],[21376,55],[21392,56],[21409,56],[21425,56],[21441,56],[21457,56],[21474,56],[21491,56],[21507,56],[21524,56],[21541,56],[21557,56],[21574,57],[21591,57],[21608,58],[21625,59],[21641,60],[21658,15],[21675,15],[21692,15],[21709,15],[21726,15],[21742,16],[21759,16],[21775,16],[21792,16],[21810,16],[21826,50],[21842,50],[21858,50],[21875,16],[21891,16],[21908,16],[21924,16],[21941,16],[21958,16],[21974,16],[21992,17],[22008,17],[22024,17],[22041,17],[22058,17],[22074,17],[22091,17],[22107,17],[22125,17],[22141,17],[22158,17],[22174,18],[22191,18],[22208,6],[22224,6],[22241,0],[22257,0],[22274,0],[22291,0],[22307,0],[22324,0],[22341,0],[22357,0],[22374,0],[22391,0],[22407,0],[22424,0],[22441,0],[22457,0],[22474,0],[22491,0],[22507,0],[22524,0],[22541,0],[22557,0],[22574,0],[22591,1],[22607,1],[22624,1],[22641,47],[22658,3],[22674,3],[22691,3],[22707,3],[22724,3],[22741,3],[22758,3],[22774,3],[22791,3],[22807,3],[22824,3],[22841,3],[22857,3],[22874,3],[22891,3],[22907,3],[22924,3],[22941,3],[22957,4],[22974,4],[22991,4],[23007,4],[23024,4],[23041,4],[23057,4],[23074,4],[23091,4],[23108,5],[23124,5],[23141,46],[23158,16],[23174,15],[23191,15],[23207,15],[23224,16],[23242,16],[23257,16],[23274,16],[23291,16],[23307,16],[23324,16],[23341,16],[23357,16],[23374,16],[23391,16],[23407,16],[23424,16],[23441,16],[23457,16],[23474,16],[23491,16],[23507,16],[23524,16],[23541,16],[23557,16],[23574,16],[23591,16],[23607,16],[23624,16],[23641,16],[23658,17],[23674,17],[23691,17],[23707,17],[23724,17],[23741,17],[23757,17],[23774,17],[23791,17],[23808,18],[23824,18],[23841,46],[23858,16],[23874,15],[23891,15],[23907,15],[23924,16],[23941,16],[23957,16],[23974,16],[23991,16],[24008,16],[24024,16],[24041,16],[24058,16],[24074,16],[24091,16],[24107,16],[24124,16],[24141,16],[24158,16],[24174,16],[24191,16],[24208,17],[24224,17],[24241,17],[24257,17],[24274,17],[24291,17],[24308,17],[24324,17],[24341,17],[24358,17],[24374,18],[24391,18],[24408,18],[24425,6],[24441,6],[24458,0],[24474,0],[24491,0],[24507,0],[24524,0],[24541,0],[24557,0],[24574,0],[24591,0],[24607,0],[24624,0],[24641,0],[24657,0],[24674,0],[24691,0],[24707,0],[24724,0],[24741,0],[24757,0],[24774,0],[24791,0],[24807,0],[24824,0],[24842,1],[24858,15],[24875,15],[24891,15],[24908,15],[24924,16],[24941,16],[24957,16],[24974,16],[24991,16],[25007,16],[25024,16],[25041,16],[25058,16],[25074,16],[25091,16],[25107,16],[25124,16],[25141,16],[25158,16],[25174,16],[25191,16],[25208,17],[25224,17],[25241,17],[25258,17],[25274,17],[25291,17],[25307,17],[25324,17],[25341,17],[25357,17],[25374,18],[25391,18],[25407,18],[25424,18],[25441,61],[25457,23],[25474,23],[25491,23],[25507,23],[25524,23],[25541,23],[25557,23],[25574,23],[25591,23],[25607,23],[25624,23],[25641,23],[25657,23],[25674,23],[25691,23],[25707,23],[25724,23],[25741,23],[25758,23],[25775,23],[25791,23],[25807,23],[25824,23],[25841,62],[25858,0],[25875,0],[25891,0],[25907,0],[25924,0],[25941,0],[25957,0],[25974,0],[25990,0],[26007,0],[26024,0],[26041,0],[26057,0],[26074,0],[26091,0],[26107,0],[26124,0],[26140,0],[26157,0],[26174,0],[26191,0],[26209,49],[26224,49],[26241,63],[26257,63],[26274,50],[26291,50],[26308,50],[26325,50],[26343,50],[26359,50],[26374,50],[26391,50],[26408,50],[26424,50],[26441,50],[26458,50],[26474,50],[26491,50],[26507,50],[26524,50],[26541,50],[26558,51],[26575,51],[26591,51],[26608,51],[26624,51],[26641,51],[26657,51],[26674,51],[26691,51],[26707,51],[26724,51],[26741,64],[26757,64],[26774,64],[26791,64],[26807,6],[26824,0],[26841,0],[26857,0],[26874,0],[26890,0],[26907,0],[26924,0],[26941,0],[26957,0],[26974,0],[26991,0],[27007,0],[27024,0],[27041,0],[27057,0],[27074,0],[27091,0],[27108,0],[27124,0],[27141,0],[27157,0],[27174,0],[27191,0],[27208,0],[27224,0],[27241,0],[27257,0],[27274,0],[27290,0],[27307,0],[27324,0],[27340,0],[27358,1],[27374,15],[27391,15],[27407,15],[27427,15],[27441,16],[27457,16],[27474,16],[27491,16],[27507,16],[27524,16],[27541,16],[27557,16],[27574,16],[27591,16],[27607,16],[27624,16],[27641,16],[27657,16],[27674,16],[27691,16],[27707,17],[27724,17],[27741,17],[27757,17],[27774,17],[27791,17],[27807,17],[27824,17],[27841,17],[27857,17],[27874,18],[27891,18],[27907,18],[27924,18],[27941,22],[27957,28],[27975,53],[27991,53],[28007,53],[28024,53],[28041,54],[28057,55],[28074,55],[28091,55],[28107,55],[28124,55],[28141,55],[28157,55],[28174,55],[28191,55],[28207,55],[28224,55],[28241,55],[28257,55],[28274,55],[28290,55],[28307,55],[28324,55],[28341,55],[28357,55],[28374,55],[28391,55],[28407,55],[28424,55],[28441,55],[28457,55],[28474,55],[28491,56],[28507,56],[28524,56],[28541,56],[28557,56],[28574,56],[28591,56],[28607,56],[28624,56],[28641,57],[28657,57],[28674,57],[28691,57],[28707,65],[28724,66],[28741,67],[28757,67],[28774,67],[28791,67],[28807,68],[28824,68],[28841,68],[28858,25],[28874,25],[28891,25],[28907,25],[28924,25],[28940,25],[28957,25],[28974,25],[28990,25],[29007,25],[29024,25],[29041,25],[29057,25],[29074,25],[29091,25],[29107,26],[29124,26],[29141,26],[29157,26],[29174,26],[29190,26],[29207,26],[29224,26],[29241,26],[29257,18],[29274,18],[29290,18],[29307,18],[29324,22],[29341,19],[29357,0],[29374,0],[29390,0],[29407,0],[29424,0],[29440,0],[29457,0],[29474,0],[29490,0],[29507,0],[29524,0],[29540,0],[29557,0],[29574,0],[29590,0],[29607,0],[29624,0],[29640,0],[29657,0],[29674,0],[29690,0],[29707,0],[29725,0],[29740,0],[29758,15],[29774,15],[29791,15],[29807,15],[29824,15],[29841,15],[29857,16],[29874,16],[29891,16],[29907,16],[29924,16],[29940,16],[29957,16],[29974,16],[29990,16],[30007,16],[30024,16],[30040,16],[30057,16],[30074,16],[30090,16],[30107,17],[30124,17],[30140,17],[30157,17],[30174,17],[30191,17],[30207,17],[30224,17],[30240,17],[30257,18],[30274,18],[30290,18],[30307,69],[30324,70],[30341,71],[30357,71],[30374,71],[30390,71],[30407,70],[30424,70],[30441,25],[30457,25],[30474,25],[30490,25],[30507,25],[30524,25],[30540,25],[30557,25],[30574,25],[30590,25],[30607,25],[30624,25],[30640,25],[30657,25],[30674,25],[30690,25],[30707,25],[30724,25],[30740,25],[30757,25],[30774,25],[30790,25],[30807,25],[30824,25],[30841,26],[30857,26],[30874,26],[30890,26],[30907,26],[30924,26],[30940,26],[30957,26],[30974,26],[30991,18],[31007,18],[31024,18],[31041,48],[31058,21],[31074,21],[31090,21],[31107,21],[31124,21],[31141,16],[31157,16],[31174,16],[31191,16],[31207,16],[31224,16],[31240,16],[31257,16],[31274,16],[31290,16],[31307,16],[31324,16],[31340,16],[31357,16],[31374,16],[31391,16],[31407,16],[31424,17],[31441,17],[31457,17],[31474,17],[31490,17],[31507,17],[31524,17],[31540,17],[31557,17],[31574,18],[31591,18],[31607,18],[31624,18],[31641,0],[31657,0],[31674,0],[31690,0],[31707,0],[31723,0],[31740,0],[31757,0],[31774,0],[31790,0],[31807,0],[31824,0],[31840,0],[31857,0],[31874,0],[31890,0],[31907,0],[31924,0],[31940,0],[31957,0],[31974,0],[31990,0],[32007,0],[32024,0],[32042,34],[32058,15],[32074,15],[32090,15],[32107,16],[32124,16],[32140,16],[32157,16],[32174,16],[32190,16],[32207,16],[32224,16],[32240,16],[32257,16],[32274,16],[32290,16],[32307,16],[32324,16],[32340,16],[32357,16],[32374,16],[32391,17],[32407,17],[32424,17],[32440,17],[32457,17],[32474,17],[32490,17],[32507,17],[32524,17],[32541,18],[32557,18],[32574,18],[32590,18],[32607,72],[32624,73],[32641,74],[32657,74],[32674,74],[32691,74],[32707,75],[32724,75],[32740,75],[32757,75],[32774,75],[32791,75],[32807,75],[32824,75],[32840,75],[32857,76],[32874,76],[32890,76],[32907,76],[32924,76],[32940,76],[32957,76],[32974,76],[32990,76],[33007,76],[33024,76],[33040,76],[33057,76],[33074,76],[33090,76],[33107,76],[33124,77],[33140,77],[33157,77],[33174,77],[33190,77],[33207,77],[33224,77],[33241,77],[33258,77],[33274,77],[33291,77],[33307,12],[33324,12],[33340,12],[33357,12],[33374,0],[33391,1],[33407,15],[33424,15],[33441,15],[33458,16],[33474,16],[33490,16],[33507,16],[33524,16],[33541,16],[33557,16],[33574,16],[33591,16],[33607,16],[33624,16],[33641,16],[33657,16],[33674,16],[33690,16],[33707,16],[33724,16],[33740,16],[33757,17],[33774,17],[33791,17],[33807,17],[33824,17],[33841,17],[33857,17],[33874,17],[33890,17],[33907,17],[33924,18],[33940,18],[33957,18],[33974,18],[33991,6],[34008,0],[34024,0],[34040,0],[34057,0],[34074,0],[34090,0],[34107,0],[34124,0],[34140,0],[34157,0],[34174,0],[34190,0],[34207,0],[34224,0],[34240,0],[34257,0],[34274,0],[34290,0],[34307,0],[34324,0],[34340,0],[34357,0],[34374,0],[34390,0],[34407,0],[34424,0],[34440,0],[34457,0],[34473,0],[34490,0],[34507,0],[34524,0],[34540,0],[34557,0],[34574,0],[34590,0],[34607,0],[34624,0],[34640,0],[34657,0],[34674,0],[34690,0],[34707,0],[34724,0],[34740,0],[34757,0],[34774,0],[34790,0],[34807,0],[34824,0],[34840,0],[34857,0],[34874,0],[34890,0],[34907,0],[34924,0],[34940,0],[34957,0],[34974,0],[34990,0],[35007,0],[35024,0],[35040,0],[35057,0],[35074,0],[35090,0],[35108,78],[35124,79],[35141,42],[35157,42],[35174,42],[35191,43],[35207,43],[35224,43],[35240,43],[35257,43],[35274,43],[35290,43],[35307,43],[35324,43],[35340,43],[35357,43],[35374,43],[35390,43],[35407,43],[35424,43],[35440,43],[35457,43],[35474,43],[35490,43],[35507,43],[35524,43],[35540,43],[35557,43],[35574,43],[35590,43],[35607,80],[35624,80],[35641,80],[35657,80],[35674,80],[35690,80],[35707,80],[35724,80],[35741,80],[35757,80],[35774,80],[35791,81],[35807,81],[35824,81],[35841,18],[35857,22],[35874,82],[35891,71],[35907,71],[35924,71],[35940,71],[35957,71],[35974,70],[35990,70],[36007,70],[36024,70],[36041,25],[36057,25],[36074,25],[36090,25],[36107,25],[36124,25],[36140,25],[36157,25],[36174,25],[36190,25],[36207,25],[36224,25],[36241,25],[36258,26],[36276,26],[36291,26],[36307,26],[36325,26],[36342,26],[36357,26],[36375,26],[36391,26],[36407,26],[36427,26],[36441,26],[36457,26],[36474,26],[36491,26],[36507,18],[36524,18],[36540,18],[36557,18],[36574,22],[36590,22],[36608,0],[36623,0],[36640,0],[36657,0],[36673,0],[36690,0],[36707,0],[36724,0],[36740,0],[36757,0],[36774,0],[36790,0],[36807,0],[36823,0],[36840,0],[36857,0],[36874,0],[36890,0],[36907,0],[36923,0],[36940,0],[36957,0],[36974,0],[36990,0],[37007,0],[37023,0],[37040,0],[37058,1],[37074,15],[37090,15],[37107,15],[37124,16],[37141,16],[37157,16],[37174,16],[37190,16],[37207,16],[37224,16],[37240,16],[37257,16],[37274,16],[37290,16],[37307,16],[37324,16],[37340,16],[37357,16],[37374,16],[37390,16],[37407,17],[37424,17],[37441,17],[37457,17],[37474,17],[37490,17],[37507,17],[37524,17],[37540,17],[37557,17],[37574,18],[37590,18],[37607,18],[37624,18],[37640,18],[37657,22],[37674,0],[37691,0],[37708,9],[37724,9],[37741,9],[37757,9],[37774,10],[37790,10],[37807,10],[37824,10],[37840,10],[37857,10],[37874,10],[37890,10],[37907,10],[37924,10],[37940,10],[37957,10],[37975,10],[37992,10],[38007,10],[38024,10],[38040,10],[38057,10],[38074,10],[38090,10],[38107,10],[38124,10],[38140,10],[38157,10],[38173,10],[38190,10],[38207,11],[38224,11],[38240,11],[38257,11],[38274,11],[38290,11],[38307,11],[38324,11],[38340,11],[38357,11],[38374,12],[38390,12],[38407,12],[38424,12],[38440,83],[38457,83],[38474,84],[38492,85],[38507,85],[38524,85],[38540,85],[38557,86],[38574,86],[38590,86],[38607,86],[38623,86],[38641,87],[38657,87],[38674,87],[38690,87],[38707,87],[38724,87],[38740,87],[38757,87],[38773,87],[38790,87],[38807,87],[38824,87],[38841,88],[38857,26],[38874,26],[38890,26],[38907,26],[38924,26],[38940,26],[38957,26],[38974,26],[38990,26],[39007,18],[39024,18],[39040,18],[39057,18],[39073,18],[39090,22],[39107,0],[39123,0],[39140,0],[39157,0],[39173,0],[39190,0],[39207,0],[39223,0],[39240,0],[39257,0],[39274,0],[39290,0],[39307,0],[39323,0],[39340,0],[39357,0],[39373,0],[39390,0],[39407,0],[39423,0],[39440,0],[39457,0],[39473,0],[39490,0],[39507,0],[39523,0],[39540,0],[39557,0],[39573,0],[39590,0],[39607,0],[39623,0],[39640,0],[39657,0],[39673,0],[39690,0],[39707,0],[39723,0],[39740,0],[39757,0],[39773,0],[39790,0],[39807,0],[39823,0],[39840,0],[39857,0],[39873,0],[39890,0],[39907,0],[39924,0],[39940,0],[39957,0],[39974,0],[39990,0],[40007,0],[40023,0],[40040,0],[40057,0],[40074,0],[40090,0],[40107,0],[40123,0],[40141,36],[40159,89],[40174,42],[40190,42],[40207,42],[40223,42],[40241,43],[40257,43],[40274,43],[40290,43],[40307,43],[40324,43],[40340,43],[40357,43],[40373,43],[40390,43],[40407,43],[40423,43],[40440,43],[40457,43],[40473,43],[40490,43],[40507,43],[40523,43],[40540,43],[40557,43],[40573,43],[40590,43],[40607,43],[40623,43],[40640,43],[40657,80],[40674,80],[40690,80],[40707,80],[40724,80],[40740,80],[40757,80],[40774,80],[40790,80],[40807,81],[40824,81],[40840,0],[40857,49],[40873,49],[40890,49],[40907,49],[40923,49],[40940,50],[40957,50],[40973,50],[40990,50],[41007,50],[41023,50],[41040,50],[41057,50],[41073,50],[41090,50],[41107,50],[41123,50],[41140,50],[41157,50],[41173,50],[41190,50],[41207,50],[41224,51],[41240,51],[41257,51],[41273,51],[41290,51],[41307,51],[41323,51],[41340,51],[41357,51],[41374,64],[41390,64],[41407,64],[41423,6],[41440,6],[41457,0],[41473,0],[41490,0],[41507,0],[41523,0],[41540,0],[41557,0],[41573,0],[41590,0],[41607,0],[41623,0],[41640,0],[41657,0],[41673,0],[41690,0],[41707,0],[41723,0],[41740,0],[41756,0],[41773,0],[41790,0],[41806,0],[41823,0],[41840,0],[41856,0],[41873,0],[41890,0],[41906,0],[41923,0],[41940,0],[41957,0],[41973,0],[41990,0],[42007,0],[42023,0],[42040,0],[42056,0],[42073,0],[42090,0],[42106,0],[42123,0],[42140,0],[42156,0],[42173,0],[42190,0],[42206,0],[42223,0],[42240,0],[42257,0],[42273,0],[42290,0],[42306,0],[42323,0],[42340,0],[42357,0],[42373,0],[42390,0],[42407,0],[42423,0],[42440,0],[42456,0],[42474,49],[42490,49],[42507,49],[42523,49],[42540,63],[42557,50],[42573,50],[42590,50],[42607,50],[42623,50],[42640,50],[42657,50],[42673,50],[42690,50],[42707,50],[42723,50],[42740,50],[42757,50],[42773,50],[42790,50],[42807,50],[42823,50],[42840,16],[42857,16],[42873,16],[42890,16],[42907,16],[42923,16],[42940,16],[42957,16],[42974,16],[42990,17],[43007,17],[43023,17],[43040,17],[43057,17],[43073,17],[43090,17],[43107,17],[43123,17],[43140,18],[43157,18],[43173,18],[43190,18],[43207,22],[43223,82],[43240,71],[43257,71],[43273,71],[43290,71],[43307,71],[43324,70],[43340,70],[43357,70],[43373,70],[43390,70],[43407,70],[43423,70],[43440,25],[43457,25],[43473,25],[43490,25],[43507,25],[43523,25],[43540,25],[43557,25],[43573,25],[43590,25],[43607,26],[43623,26],[43640,26],[43657,26],[43673,26],[43690,26],[43707,26],[43723,26],[43740,26],[43757,26],[43773,18],[43790,18],[43806,18],[43823,18],[43840,22],[43857,0],[43873,0],[43890,0],[43906,0],[43923,0],[43940,0],[43956,0],[43973,0],[43990,0],[44006,0],[44023,0],[44040,0],[44056,0],[44073,0],[44090,0],[44106,0],[44123,0],[44140,0],[44156,0],[44173,0],[44190,0],[44206,0],[44223,0],[44240,34],[44257,47],[44273,47],[44290,47],[44307,3],[44323,3],[44340,3],[44357,3],[44373,3],[44390,3],[44407,3],[44423,3],[44440,3],[44457,3],[44473,3],[44490,3],[44507,3],[44523,3],[44540,3],[44557,3],[44573,3],[44590,4],[44607,4],[44623,4],[44640,4],[44657,4],[44673,4],[44690,4],[44707,4],[44723,4],[44740,4],[44757,5],[44773,5],[44790,90],[44806,90],[44823,91],[44840,0],[44856,0],[44873,0],[44890,0],[44906,0],[44923,0],[44940,0],[44956,0],[44973,0],[44990,0],[45006,0],[45023,0],[45040,0],[45056,0],[45073,0],[45090,0],[45106,0],[45123,0],[45140,0],[45156,0],[45173,0],[45190,0],[45206,0],[45223,0],[45240,0],[45256,0],[45273,0],[45290,0],[45306,0],[45323,0],[45340,0],[45356,0],[45373,0],[45390,0],[45406,0],[45423,0],[45440,0],[45456,0],[45473,0],[45490,0],[45506,0],[45524,42],[45540,42],[45557,42],[45573,42],[45590,43],[45607,43],[45623,43],[45640,43],[45657,43],[45673,43],[45690,43],[45707,43],[45723,43],[45740,43],[45757,43],[45773,43],[45790,43],[45807,43],[45823,43],[45840,16],[45857,16],[45873,16],[45890,17],[45907,17],[45923,17],[45940,17],[45957,17],[45973,17],[45990,17],[46006,17],[46023,17],[46040,18],[46057,18],[46073,6],[46090,6],[46106,0],[46123,0],[46140,0],[46156,0],[46173,0],[46190,0],[46206,0],[46223,0],[46240,0],[46256,0],[46273,0],[46290,0],[46306,0],[46323,0],[46340,0],[46356,0],[46373,0],[46390,0],[46406,0],[46423,0],[46440,0],[46456,0],[46474,1],[46490,15],[46507,15],[46523,15],[46540,16],[46557,16],[46573,16],[46590,16],[46606,16],[46623,16],[46640,16],[46657,16],[46673,16],[46690,16],[46706,16],[46723,16],[46740,16],[46756,16],[46773,16],[46790,16],[46806,16],[46823,16],[46840,17],[46857,17],[46873,17],[46890,17],[46907,17],[46923,17],[46940,17],[46956,17],[46973,17],[46990,18],[47006,18],[47023,18],[47040,92],[47057,62],[47073,62],[47090,62],[47106,62],[47123,62],[47140,62],[47156,62],[47173,62],[47190,62],[47206,62],[47223,62],[47240,62],[47256,62],[47273,62],[47290,62],[47306,62],[47323,62],[47340,62],[47356,62],[47373,62],[47390,62],[47406,62],[47423,62],[47440,62],[47456,62],[47473,62],[47490,62],[47506,62],[47523,62],[47540,62],[47556,62],[47573,62],[47590,62],[47606,62],[47623,62],[47640,62],[47656,62],[47673,62],[47690,62],[47706,62],[47723,62],[47740,62],[47756,62],[47773,62],[47790,0],[47807,1],[47824,15],[47840,15],[47857,15],[47874,16],[47890,16],[47907,16],[47923,16],[47940,16],[47957,16],[47973,16],[47990,16],[48006,16],[48023,16],[48040,16],[48056,16],[48073,16],[48090,16],[48106,16],[48123,16],[48140,16],[48157,16],[48173,17],[48190,17],[48207,17],[48223,17],[48240,17],[48256,17],[48273,17],[48290,17],[48307,17],[48323,18],[48340,18],[48356,18],[48373,18],[48390,6],[48406,0],[48423,0],[48440,0],[48456,0],[48473,0],[48489,0],[48506,0],[48523,0],[48540,0],[48556,0],[48573,0],[48590,0],[48606,0],[48623,0],[48640,0],[48656,0],[48673,0],[48690,0],[48706,0],[48723,0],[48740,0],[48758,0],[48773,0],[48790,15],[48806,15],[48823,15],[48840,15],[48857,16],[48873,16],[48890,16],[48906,16],[48923,16],[48940,16],[48956,16],[48973,16],[48990,16],[49006,16],[49023,16],[49040,16],[49056,16],[49073,16],[49090,16],[49106,16],[49123,16],[49140,17],[49156,17],[49173,17],[49190,17],[49206,17],[49223,17],[49240,17],[49256,17],[49273,17],[49290,18],[49306,18],[49323,18],[49340,18],[49357,69],[49373,93],[49390,93],[49406,93],[49423,93],[49440,94],[49457,94],[49473,94],[49490,94],[49506,94],[49523,94],[49540,94],[49556,94],[49573,94],[49590,94],[49606,94],[49623,94],[49640,94],[49656,94],[49673,94],[49690,94],[49706,94],[49723,94],[49740,94],[49756,94],[49773,94],[49790,94],[49806,94],[49823,94],[49840,95],[49857,96],[49873,97],[49890,97],[49906,97],[49923,97],[49940,97],[49956,97],[49973,97],[49990,97],[50007,97],[50023,97],[50040,98],[50056,98],[50073,98],[50090,98],[50107,99],[50124,100],[50141,101],[50157,101],[50174,101],[50190,102],[50207,102],[50223,102],[50240,102],[50257,102],[50273,102],[50290,102],[50307,102],[50323,102],[50340,102],[50357,102],[50373,102],[50390,102],[50407,102],[50423,102],[50440,102],[50458,102],[50474,102],[50491,103],[50508,103],[50523,103],[50540,103],[50557,103],[50573,103],[50590,103],[50607,103],[50623,103],[50640,103],[50657,103],[50673,104],[50690,104],[50706,104],[50723,104],[50740,0],[50756,0],[50773,0],[50790,0],[50806,0],[50823,0],[50840,0],[50856,0],[50873,0],[50890,0],[50906,0],[50923,0],[50940,0],[50956,0],[50973,0],[50990,0],[51006,0],[51023,0],[51040,0],[51056,0],[51073,0],[51090,0],[51106,0],[51123,0],[51140,0],[51156,0],[51173,0],[51189,0],[51206,0],[51223,0],[51240,0],[51256,0],[51273,0],[51290,0],[51306,0],[51323,0],[51340,0],[51356,0],[51373,0],[51389,0],[51406,0],[51423,0],[51440,0],[51456,0],[51473,0],[51489,0],[51506,0],[51523,0],[51540,0],[51556,0],[51573,0],[51590,0],[51606,0],[51623,0],[51640,0],[51656,0],[51673,0],[51689,0],[51706,0],[51723,0],[51740,0],[51756,0],[51774,105],[51790,105],[51806,105],[51823,105],[51844,1],[51857,25],[51873,25],[51890,25],[51906,25],[51923,25],[51940,25],[51957,25],[51973,25],[51990,25],[52006,25],[52023,25],[52040,25],[52056,25],[52073,25],[52090,25],[52106,25],[52123,25],[52140,25],[52156,25],[52173,25],[52190,25],[52206,25],[52223,25],[52240,25],[52256,25],[52273,26],[52290,26],[52306,26],[52323,26],[52340,26],[52356,26],[52373,26],[52390,26],[52406,26],[52423,26],[52440,18],[52456,18],[52473,18],[52490,46],[52507,15],[52523,15],[52540,15],[52556,15],[52573,16],[52590,16],[52606,16],[52623,16],[52640,16],[52656,16],[52673,16],[52690,16],[52706,16],[52723,16],[52740,16],[52757,16],[52773,16],[52790,16],[52806,16],[52823,16],[52840,16],[52856,16],[52873,17],[52890,17],[52907,17],[52923,17],[52940,17],[52957,17],[52973,17],[52990,17],[53007,17],[53023,17],[53040,18],[53056,18],[53073,18],[53090,18],[53106,6],[53123,0],[53139,0],[53156,0],[53173,0],[53190,0],[53206,0],[53223,0],[53240,0],[53256,0],[53273,0],[53290,0],[53307,0],[53323,0],[53340,0],[53356,0],[53373,0],[53389,0],[53406,0],[53423,0],[53439,0],[53456,0],[53473,0],[53489,0],[53506,0],[53523,0],[53539,0],[53556,0],[53573,0],[53589,0],[53606,0],[53623,0],[53639,0],[53656,0],[53673,0],[53689,0],[53706,0],[53723,0],[53739,0],[53756,0],[53773,0],[53789,0],[53806,0],[53823,0],[53839,0],[53856,0],[53873,0],[53889,0],[53906,0],[53923,0],[53939,0],[53956,0],[53973,0],[53989,0],[54006,0],[54023,0],[54040,36],[54057,63],[54073,63],[54089,63],[54106,63],[54123,50],[54140,50],[54156,50],[54173,50],[54189,50],[54206,50],[54223,50],[54240,50],[54256,50],[54273,50],[54290,50],[54306,50],[54323,50],[54339,50],[54356,50],[54373,50],[54389,50],[54406,50],[54423,50],[54439,50],[54456,50],[54473,50],[54489,50],[54506,50],[54523,50],[54539,50],[54556,51],[54573,51],[54589,51],[54606,51],[54623,51],[54640,51],[54656,51],[54673,51],[54690,51],[54706,64],[54723,64],[54740,6],[54757,106],[54773,106],[54790,49],[54806,49],[54823,49],[54840,15],[54856,16],[54873,16],[54889,16],[54906,16],[54923,16],[54939,16],[54956,16],[54973,16],[54989,16],[55006,16],[55023,16],[55039,16],[55056,16],[55073,16],[55089,16],[55106,16],[55123,17],[55139,17],[55156,17],[55173,17],[55190,17],[55206,17],[55223,17],[55240,17],[55256,17],[55273,17],[55290,18],[55306,18],[55323,6],[55339,6],[55356,6],[55373,0],[55389,0],[55406,0],[55423,0],[55439,0],[55456,0],[55473,0],[55489,0],[55506,0],[55523,0],[55539,0],[55556,0],[55573,0],[55589,0],[55606,0],[55623,0],[55639,0],[55656,0],[55673,0],[55689,0],[55707,1],[55723,1],[55739,1],[55756,1],[55773,2],[55789,2],[55806,2],[55823,2],[55839,2],[55856,3],[55873,3],[55889,3],[55906,3],[55923,3],[55939,3],[55956,3],[55973,3],[55989,3],[56006,3],[56023,3],[56039,3],[56056,4],[56073,4],[56090,4],[56106,4],[56123,4],[56139,4],[56156,4],[56173,4],[56189,4],[56206,4],[56223,5],[56240,107],[56256,6],[56273,6],[56289,0],[56306,0],[56323,0],[56339,0],[56356,0],[56372,0],[56389,0],[56406,0],[56423,0],[56439,0],[56456,0],[56473,0],[56489,0],[56506,0],[56523,0],[56539,0],[56556,0],[56573,0],[56589,0],[56606,0],[56623,0],[56639,0],[56656,0],[56672,0],[56689,0],[56706,0],[56723,0],[56739,0],[56756,0],[56773,0],[56789,0],[56806,0],[56823,0],[56839,0],[56856,0],[56873,0],[56889,0],[56906,0],[56922,0],[56939,0],[56956,0],[56973,1],[56990,15],[57006,15],[57023,15],[57039,15],[57056,16],[57073,16],[57089,16],[57106,16],[57123,16],[57139,16],[57156,16],[57173,16],[57189,16],[57206,16],[57223,16],[57239,16],[57256,16],[57273,16],[57289,16],[57306,16],[57323,16],[57340,17],[57356,17],[57373,17],[57389,17],[57406,17],[57423,17],[57439,17],[57456,17],[57473,17],[57490,18],[57506,18],[57523,18],[57540,6],[57556,6],[57573,0],[57589,0],[57606,0],[57623,0],[57639,0],[57656,0],[57672,0],[57689,0]]},{"shop":2,"stop":56641,"carts":628,"heads":284,"omitted":[1,5,10,14,18,21,27,29,35,39,42,46,51,54,57,61,65,70,74,79,83,87,91,93],"states":[{"version":0,"price":120000,"stock":1,"fee":0,"begin":-552,"end":-548},{"scene":"raise","stage":"start","lead":15,"version":1,"price":105000,"stock":1,"fee":0,"begin":0,"end":12},{"scene":"raise","stage":"change","lead":15,"version":2,"price":120000,"stock":1,"fee":0,"begin":573,"end":586},{"scene":"raise","stage":"recover","lead":15,"version":3,"price":105000,"stock":1,"fee":0,"begin":1297,"end":1309},{"scene":"raise","stage":"close","lead":15,"version":4,"price":120000,"stock":1,"fee":0,"begin":1887,"end":1901},{"scene":"waive","stage":"start","lead":15,"version":5,"price":105000,"stock":1,"fee":6000,"begin":2265,"end":2277},{"scene":"waive","stage":"change","lead":15,"version":6,"price":105000,"stock":1,"fee":0,"begin":2845,"end":2851},{"scene":"waive","stage":"recover","lead":15,"version":7,"price":105000,"stock":1,"fee":0,"begin":3566,"end":3571},{"scene":"waive","stage":"close","lead":15,"version":8,"price":120000,"stock":1,"fee":0,"begin":4161,"end":4176},{"scene":"restock","stage":"start","lead":40,"version":9,"price":105000,"stock":0,"fee":0,"begin":4559,"end":4579},{"scene":"restock","stage":"change","lead":40,"version":10,"price":105000,"stock":1,"fee":0,"begin":5172,"end":5187},{"scene":"restock","stage":"recover","lead":40,"version":11,"price":105000,"stock":1,"fee":0,"begin":5933,"end":5939},{"scene":"restock","stage":"close","lead":40,"version":12,"price":120000,"stock":1,"fee":0,"begin":6540,"end":6552},{"scene":"feeEdge","stage":"start","lead":40,"version":13,"price":105000,"stock":1,"fee":0,"begin":6940,"end":6951},{"scene":"feeEdge","stage":"change","lead":40,"version":14,"price":105000,"stock":1,"fee":5000,"begin":7546,"end":7550},{"scene":"feeEdge","stage":"recover","lead":40,"version":15,"price":105000,"stock":1,"fee":0,"begin":8279,"end":8284},{"scene":"feeEdge","stage":"close","lead":40,"version":16,"price":120000,"stock":1,"fee":0,"begin":8901,"end":8913},{"scene":"raise","stage":"start","lead":40,"version":17,"price":105000,"stock":1,"fee":0,"begin":9315,"end":9328},{"scene":"raise","stage":"change","lead":40,"version":18,"price":120000,"stock":1,"fee":0,"begin":9950,"end":9961},{"scene":"raise","stage":"recover","lead":40,"version":19,"price":105000,"stock":1,"fee":0,"begin":10695,"end":10750},{"scene":"raise","stage":"close","lead":40,"version":20,"price":120000,"stock":1,"fee":0,"begin":11352,"end":11363},{"scene":"sold","stage":"start","lead":15,"version":21,"price":105000,"stock":1,"fee":0,"begin":11739,"end":11749},{"scene":"sold","stage":"change","lead":15,"version":22,"price":105000,"stock":0,"fee":0,"begin":12325,"end":12339},{"scene":"sold","stage":"recover","lead":15,"version":23,"price":105000,"stock":1,"fee":0,"begin":13040,"end":13054},{"scene":"sold","stage":"close","lead":15,"version":24,"price":120000,"stock":1,"fee":0,"begin":13606,"end":13616},{"scene":"waive","stage":"start","lead":75,"version":25,"price":105000,"stock":1,"fee":6000,"begin":14012,"end":14026},{"scene":"waive","stage":"change","lead":75,"version":26,"price":105000,"stock":1,"fee":0,"begin":14658,"end":14663},{"scene":"waive","stage":"recover","lead":75,"version":27,"price":105000,"stock":1,"fee":0,"begin":15420,"end":15425},{"scene":"waive","stage":"close","lead":75,"version":28,"price":120000,"stock":1,"fee":0,"begin":16051,"end":16063},{"scene":"restock","stage":"start","lead":15,"version":29,"price":105000,"stock":0,"fee":0,"begin":16407,"end":16424},{"scene":"restock","stage":"change","lead":15,"version":30,"price":105000,"stock":1,"fee":0,"begin":17021,"end":17043},{"scene":"restock","stage":"recover","lead":15,"version":31,"price":105000,"stock":1,"fee":0,"begin":17769,"end":17774},{"scene":"restock","stage":"close","lead":15,"version":32,"price":120000,"stock":1,"fee":0,"begin":18355,"end":18369},{"scene":"cheaper","stage":"start","lead":75,"version":33,"price":105000,"stock":1,"fee":0,"begin":18800,"end":18814},{"scene":"cheaper","stage":"change","lead":75,"version":34,"price":100000,"stock":1,"fee":0,"begin":19457,"end":19471},{"scene":"cheaper","stage":"recover","lead":75,"version":35,"price":105000,"stock":1,"fee":0,"begin":20241,"end":20253},{"scene":"cheaper","stage":"close","lead":75,"version":36,"price":120000,"stock":1,"fee":0,"begin":20892,"end":20906},{"scene":"restock","stage":"start","lead":75,"version":37,"price":105000,"stock":0,"fee":0,"begin":21326,"end":21342},{"scene":"restock","stage":"change","lead":75,"version":38,"price":105000,"stock":1,"fee":0,"begin":21994,"end":22014},{"scene":"restock","stage":"recover","lead":75,"version":39,"price":105000,"stock":1,"fee":0,"begin":22804,"end":22811},{"scene":"restock","stage":"close","lead":75,"version":40,"price":120000,"stock":1,"fee":0,"begin":23440,"end":23452},{"scene":"cheaper","stage":"start","lead":40,"version":41,"price":105000,"stock":1,"fee":0,"begin":23827,"end":23839},{"scene":"cheaper","stage":"change","lead":40,"version":42,"price":100000,"stock":1,"fee":0,"begin":24428,"end":24443},{"scene":"cheaper","stage":"recover","lead":40,"version":43,"price":105000,"stock":1,"fee":0,"begin":25184,"end":25196},{"scene":"cheaper","stage":"close","lead":40,"version":44,"price":120000,"stock":1,"fee":0,"begin":25812,"end":25826},{"scene":"unchanged","stage":"start","lead":40,"version":45,"price":105000,"stock":1,"fee":0,"begin":26211,"end":26223},{"scene":"unchanged","stage":"change","lead":40,"version":46,"price":105000,"stock":1,"fee":0,"begin":26811,"end":26816},{"scene":"unchanged","stage":"recover","lead":40,"version":47,"price":105000,"stock":1,"fee":0,"begin":27564,"end":27569},{"scene":"unchanged","stage":"close","lead":40,"version":48,"price":120000,"stock":1,"fee":0,"begin":28183,"end":28197},{"scene":"feeEdge","stage":"start","lead":75,"version":49,"price":105000,"stock":1,"fee":0,"begin":28637,"end":28649},{"scene":"feeEdge","stage":"change","lead":75,"version":50,"price":105000,"stock":1,"fee":5000,"begin":29272,"end":29277},{"scene":"feeEdge","stage":"recover","lead":75,"version":51,"price":105000,"stock":1,"fee":0,"begin":30041,"end":30046},{"scene":"feeEdge","stage":"close","lead":75,"version":52,"price":120000,"stock":1,"fee":0,"begin":30658,"end":30673},{"scene":"feeHigh","stage":"start","lead":40,"version":53,"price":105000,"stock":1,"fee":0,"begin":31042,"end":31053},{"scene":"feeHigh","stage":"change","lead":40,"version":54,"price":105000,"stock":1,"fee":5001,"begin":31618,"end":31624},{"scene":"feeHigh","stage":"recover","lead":40,"version":55,"price":105000,"stock":1,"fee":0,"begin":32338,"end":32343},{"scene":"feeHigh","stage":"close","lead":40,"version":56,"price":120000,"stock":1,"fee":0,"begin":32927,"end":32940},{"scene":"unchanged","stage":"start","lead":15,"version":57,"price":105000,"stock":1,"fee":0,"begin":33275,"end":33285},{"scene":"unchanged","stage":"change","lead":15,"version":58,"price":105000,"stock":1,"fee":0,"begin":33842,"end":33846},{"scene":"unchanged","stage":"recover","lead":15,"version":59,"price":105000,"stock":1,"fee":0,"begin":34541,"end":34545},{"scene":"unchanged","stage":"close","lead":15,"version":60,"price":120000,"stock":1,"fee":0,"begin":35100,"end":35109},{"scene":"feeEdge","stage":"start","lead":15,"version":61,"price":105000,"stock":1,"fee":0,"begin":35449,"end":35459},{"scene":"feeEdge","stage":"change","lead":15,"version":62,"price":105000,"stock":1,"fee":5000,"begin":36012,"end":36017},{"scene":"feeEdge","stage":"recover","lead":15,"version":63,"price":105000,"stock":1,"fee":0,"begin":36706,"end":36711},{"scene":"feeEdge","stage":"close","lead":15,"version":64,"price":120000,"stock":1,"fee":0,"begin":37262,"end":37272},{"scene":"feeHigh","stage":"start","lead":15,"version":65,"price":105000,"stock":1,"fee":0,"begin":37626,"end":37639},{"scene":"feeHigh","stage":"change","lead":15,"version":66,"price":105000,"stock":1,"fee":5001,"begin":38209,"end":38214},{"scene":"feeHigh","stage":"recover","lead":15,"version":67,"price":105000,"stock":1,"fee":0,"begin":38933,"end":38938},{"scene":"feeHigh","stage":"close","lead":15,"version":68,"price":120000,"stock":1,"fee":0,"begin":39514,"end":39529},{"scene":"waive","stage":"start","lead":40,"version":69,"price":105000,"stock":1,"fee":6000,"begin":39914,"end":39927},{"scene":"waive","stage":"change","lead":40,"version":70,"price":105000,"stock":1,"fee":0,"begin":40519,"end":40525},{"scene":"waive","stage":"recover","lead":40,"version":71,"price":105000,"stock":1,"fee":0,"begin":41267,"end":41272},{"scene":"waive","stage":"close","lead":40,"version":72,"price":120000,"stock":1,"fee":0,"begin":41901,"end":41914},{"scene":"sold","stage":"start","lead":40,"version":73,"price":105000,"stock":1,"fee":0,"begin":42310,"end":42322},{"scene":"sold","stage":"change","lead":40,"version":74,"price":105000,"stock":0,"fee":0,"begin":42945,"end":42963},{"scene":"sold","stage":"recover","lead":40,"version":75,"price":105000,"stock":1,"fee":0,"begin":43712,"end":43731},{"scene":"sold","stage":"close","lead":40,"version":76,"price":120000,"stock":1,"fee":0,"begin":44363,"end":44375},{"scene":"sold","stage":"start","lead":75,"version":77,"price":105000,"stock":1,"fee":0,"begin":44783,"end":44795},{"scene":"sold","stage":"change","lead":75,"version":78,"price":105000,"stock":0,"fee":0,"begin":45409,"end":45425},{"scene":"sold","stage":"recover","lead":75,"version":79,"price":105000,"stock":1,"fee":0,"begin":46206,"end":46219},{"scene":"sold","stage":"close","lead":75,"version":80,"price":120000,"stock":1,"fee":0,"begin":46844,"end":46855},{"scene":"feeHigh","stage":"start","lead":75,"version":81,"price":105000,"stock":1,"fee":0,"begin":47255,"end":47266},{"scene":"feeHigh","stage":"change","lead":75,"version":82,"price":105000,"stock":1,"fee":5001,"begin":47869,"end":47873},{"scene":"feeHigh","stage":"recover","lead":75,"version":83,"price":105000,"stock":1,"fee":0,"begin":48632,"end":48636},{"scene":"feeHigh","stage":"close","lead":75,"version":84,"price":120000,"stock":1,"fee":0,"begin":49248,"end":49259},{"scene":"raise","stage":"start","lead":75,"version":85,"price":105000,"stock":1,"fee":0,"begin":49668,"end":49678},{"scene":"raise","stage":"change","lead":75,"version":86,"price":120000,"stock":1,"fee":0,"begin":50281,"end":50291},{"scene":"raise","stage":"recover","lead":75,"version":87,"price":105000,"stock":1,"fee":0,"begin":51038,"end":51047},{"scene":"raise","stage":"close","lead":75,"version":88,"price":120000,"stock":1,"fee":0,"begin":51678,"end":51690},{"scene":"unchanged","stage":"start","lead":75,"version":89,"price":105000,"stock":1,"fee":0,"begin":52090,"end":52102},{"scene":"unchanged","stage":"change","lead":75,"version":90,"price":105000,"stock":1,"fee":0,"begin":52704,"end":52709},{"scene":"unchanged","stage":"recover","lead":75,"version":91,"price":105000,"stock":1,"fee":0,"begin":53488,"end":53494},{"scene":"unchanged","stage":"close","lead":75,"version":92,"price":120000,"stock":1,"fee":0,"begin":54144,"end":54156},{"scene":"cheaper","stage":"start","lead":15,"version":93,"price":105000,"stock":1,"fee":0,"begin":54531,"end":54546},{"scene":"cheaper","stage":"change","lead":15,"version":94,"price":100000,"stock":1,"fee":0,"begin":55136,"end":55151},{"scene":"cheaper","stage":"recover","lead":15,"version":95,"price":105000,"stock":1,"fee":0,"begin":55866,"end":55879},{"scene":"cheaper","stage":"close","lead":15,"version":96,"price":120000,"stock":1,"fee":0,"begin":56446,"end":56459}],"checks":["price","stock","fast","after","early","pause","repair","lag","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","price","stock","fast","after","pause","lag","loss","gap","repair","price","stock","fast","after","early","pause","fast","lag","fast","repair","fast","fast","fast","price","stock","fast","after","pause","lag","repair","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast","fast","after","early","pause","loss","gap","repair","fast","lag","fast","price","stock","fast","after","early","pause","lag","loss","gap","repair","fast","fast","fast","price","fast","after","early","pause","loss","gap","repair","fast","lag","fast","price","fast","after","early","pause","lag","loss","gap","repair","fast","fast","fast","stock","after","early","pause","fast","repair","lag","fast","fast","fast","fast","fast","price","stock","fast","after","pause","lag","loss","repair","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast","after","early","pause","fast","repair","lag","fast","price","stock","fast","after","early","pause","lag","loss","repair","fast","fast","fast","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","price","stock","fast","after","pause","lag","loss","gap","repair","fast","price","stock","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","price","stock","fast","after","pause","lag","loss","gap","repair","fast","price","stock","fast","after","early","pause","loss","gap","repair","price","stock","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","price","stock","fast","after","early","pause","lag","repair","fast","fast","fast","fast","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","price","fast","after","early","pause","lag","loss","gap","repair","fast","fast","stock","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","fast","fast","after","early","pause","loss","gap","repair","fast","lag","price","stock","fast","after","early","pause","lag","loss","gap","repair","fast","fast","fast","fast","fast","fast","after","early","pause","lag","fast","fast","repair","fast","price","stock","fast","after","pause","lag","loss","repair","fast","fast","price","fast","after","early","pause","lag","fast","fast","repair","fast","price","fast","after","pause","lag","repair","fast","fast","stock","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast","fast","after","early","pause","loss","gap","repair","price","stock","fast","after","early","pause","lag","loss","gap","repair","lag","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","price","stock","fast","after","early","pause","lag","loss","gap","repair","fast","fast","fast","fast","price","stock","fast","after","early","pause","fast","lag","fast","repair","fast","fast","fast","price","stock","fast","after","lag","loss","price","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","price","fast","after","pause","lag","loss","gap","repair","fast","fast","stock","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","fast","fast","fast","price","stock","fast","after","loss","after","early","pause","repair","lag","fast","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","fast","lag","fast","repair","fast","price","stock","fast","after","early","pause","lag","loss","repair","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast","price","stock","fast","after","lag","loss","price","stock","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","fast","price","stock","fast","after","lag","loss","after","early","pause","repair","lag","fast","fast","fast","fast","fast","fast","fast","after","early","pause","loss","gap","repair","fast","lag","fast","price","stock","fast","after","early","pause","lag","loss","gap","repair","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","fast","lag","price","stock","fast","after","early","pause","lag","loss","gap","repair","fast","fast","fast","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","price","stock","fast","after","pause","lag","loss","gap","repair","fast","fast","after","early","pause","fast","lag","fast","repair","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast","after","early","pause","lag","fast","price","stock","fast","after","early","pause","lag","loss","repair","fast","fast","fast","fast","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","price","stock","fast","after","pause","lag","loss","gap","repair","fast","price","stock","fast","after","early","pause","fast","lag","fast","repair","fast","fast","fast","price","stock","fast","after","pause","lag","repair","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast","fast","after","early","pause","loss","gap","repair","fast","lag","fast","price","stock","fast","after","early","pause","lag","loss","gap","repair","fast","fast","price","stock","fast","after","early","pause","fast","lag","fast","repair","fast","price","stock","fast","after","early","pause","lag","repair","fast","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","fast","fast","fast","after","early","pause","loss","gap","repair","lag","price","stock","fast","after","early","pause","lag","loss","gap","repair","fast","fast","fast","fast","price","stock","fast","after","early","pause","fast","lag","price","stock","fast","after","early","pause","lag","repair","fast","fast","fast","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","fast","price","stock","fast","after","pause","lag","loss","gap","repair","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","fast","fast","after","early","pause","lag","fast","repair","fast","price","stock","fast","after","early","pause","lag","loss","repair","fast","fast","fast","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","price","stock","fast","after","pause","lag","loss","gap","repair","fast","price","stock","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","price","stock","fast","after","pause","lag","loss","gap","repair","fast","after","early","pause","fast","repair","lag","fast","fast","fast","fast","fast","fast","fast","stock","after","early","pause","loss","gap","repair","price","stock","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","price","stock","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","fast","fast","fast","after","early","pause","loss","gap","repair","lag","fast","fast","fast","price","fast","after","early","pause","lag","loss","gap","repair","fast","fast","fast","fast","stock","after","early","pause","lag","fast","fast","repair","fast","fast","fast","price","stock","fast","after","lag","loss","price","stock","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","price","stock","fast","after","lag","loss","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast","fast","fast","after","early","pause","fast","lag","price","stock","fast","after","early","pause","lag","loss","repair","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","fast","lag","price","stock","fast","after","early","pause","lag","loss","gap","repair","fast","fast","fast","fast","price","stock","fast","after","early","pause","fast","lag","fast","repair","fast","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast","after","early","pause","loss","gap","repair","fast","lag","price","stock","fast","after","early","pause","lag","loss","gap","repair","fast","fast","fast","fast","fast","fast","after","early","pause","fast","lag","fast","repair","fast","price","stock","fast","after","early","pause","lag","loss","repair","fast","fast","fast","price","stock","fast","after","early","pause","fast","repair","lag","fast","price","stock","fast","after","early","pause","lag","repair","fast","fast","fast","price","stock","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast","price","stock","fast","after","pause","lag","loss","gap","repair","price","stock","fast","after","early","pause","loss","gap","repair","fast","lag","fast","fast","fast","fast","fast"],"views":[[null,null,null,null,null,null,null,null,null,null],[105000,105000,105000,105000,105000,105000,null,null,null,105000],[105000,105000,105000,105000,105000,105000,105000,null,null,105000],[105000,105000,105000,105000,null,105000,105000,null,null,105000],[105000,105000,105000,105000,null,null,105000,null,null,null],[null,null,null,null,null,null,105000,null,null,null],[105000,105000,null,105000,105000,105000,null,null,null,null],[105000,105000,105000,105000,105000,105000,null,105000,105000,105000],[105000,105000,105000,105000,105000,105000,105000,105000,105000,105000],[105000,105000,105000,105000,null,105000,105000,105000,105000,105000],[105000,105000,105000,105000,null,null,105000,105000,null,null],[null,null,null,105000,105000,105000,null,105000,105000,105000],[null,null,105000,105000,105000,105000,null,105000,105000,105000],[null,null,105000,105000,105000,105000,105000,105000,105000,105000],[null,null,105000,105000,null,105000,105000,105000,105000,105000],[null,null,105000,105000,null,null,105000,105000,null,null],[null,null,105000,null,null,null,105000,null,null,null],[null,105000,null,105000,105000,105000,null,null,null,null],[null,105000,105000,105000,105000,105000,null,null,null,105000],[null,105000,105000,105000,105000,105000,105000,null,null,105000],[null,105000,105000,105000,null,105000,105000,null,null,105000],[105000,105000,105000,105000,null,105000,105000,105000,null,105000],[105000,105000,105000,null,null,null,105000,null,null,null],[105000,105000,105000,105000,105000,105000,null,null,null,null],[105000,105000,105000,null,null,null,105000,105000,null,null],[105000,105000,105000,110000,110000,110000,105000,105000,null,null],[105000,105000,105000,110000,110000,110000,null,105000,null,null],[105000,105000,110000,110000,110000,110000,110000,105000,null,110000],[110000,110000,110000,110000,110000,110000,110000,105000,null,110000],[110000,110000,110000,110000,110000,110000,110000,110000,null,110000],[110000,110000,110000,110000,null,110000,110000,110000,null,110000],[110000,110000,110000,110000,null,null,110000,110000,null,null],[110000,110000,110000,null,null,null,110000,null,null,null],[110000,110000,110000,105000,105000,105000,null,105000,105000,105000],[110000,110000,105000,105000,105000,105000,null,105000,105000,105000],[110000,110000,105000,105000,105000,105000,105000,105000,105000,105000],[110000,110000,105000,105000,null,105000,105000,105000,105000,105000],[null,null,null,null,null,null,105000,105000,null,null],[null,null,null,null,null,null,null,105000,null,null],[105000,105000,null,105000,null,null,105000,null,null,null],[105000,null,null,null,null,null,105000,null,null,null],[105000,null,null,null,null,null,null,null,null,null],[null,105000,null,105000,105000,105000,null,105000,105000,105000],[null,105000,105000,105000,105000,105000,null,105000,105000,105000],[null,105000,105000,105000,105000,105000,105000,105000,105000,105000],[null,105000,105000,105000,null,105000,105000,105000,105000,105000],[null,105000,105000,105000,null,null,105000,105000,null,null],[105000,105000,105000,105000,null,null,null,105000,null,null],[105000,105000,null,null,null,null,null,105000,null,null],[105000,105000,null,105000,105000,105000,null,105000,null,null],[105000,105000,null,105000,105000,105000,105000,105000,null,null],[105000,105000,105000,105000,105000,105000,105000,105000,null,null],[105000,105000,105000,105000,105000,105000,105000,105000,null,105000],[null,105000,105000,null,null,null,105000,null,null,null],[100000,100000,100000,100000,100000,100000,null,null,null,null],[100000,100000,100000,100000,100000,100000,null,100000,100000,100000],[100000,100000,100000,100000,100000,100000,100000,100000,100000,100000],[100000,100000,100000,100000,null,100000,100000,100000,100000,100000],[100000,100000,100000,100000,null,null,100000,100000,null,null],[100000,100000,100000,100000,null,null,null,100000,null,null],[null,null,null,null,null,null,null,100000,null,null],[105000,105000,105000,105000,105000,105000,null,100000,null,null],[105000,105000,105000,105000,105000,105000,105000,100000,null,null],[105000,105000,105000,105000,105000,105000,105000,100000,null,105000],[105000,105000,105000,105000,null,105000,105000,100000,null,105000],[105000,105000,105000,105000,null,null,105000,100000,null,null],[null,null,105000,null,null,null,null,null,null,null],[null,105000,105000,105000,105000,105000,null,105000,105000,null],[null,105000,105000,105000,null,null,null,105000,null,null],[null,105000,105000,null,null,null,null,105000,null,null],[105000,105000,105000,null,null,null,null,105000,null,null],[105000,105000,105000,105000,105000,105000,null,105000,null,null],[105000,105000,105000,105000,105000,105000,null,105000,null,105000],[105000,105000,null,105000,null,null,105000,105000,null,null],[100000,100000,100000,100000,100000,100000,null,105000,null,null],[100000,100000,100000,100000,100000,100000,100000,105000,null,null],[100000,100000,100000,100000,100000,100000,100000,105000,null,100000],[100000,100000,100000,100000,100000,100000,100000,100000,null,100000],[100000,100000,100000,100000,null,100000,100000,100000,null,100000],[null,null,null,null,null,null,100000,null,null,null],[105000,105000,105000,null,null,null,null,null,null,null],[105000,105000,105000,110000,null,null,null,null,null,null],[105000,105000,105000,110000,110000,110000,null,110000,110000,110000],[105000,105000,110000,110000,110000,110000,null,110000,110000,110000],[105000,105000,110000,110000,110000,110000,110000,110000,110000,110000],[105000,105000,110000,110000,null,110000,110000,110000,110000,110000],[110000,110000,110000,110000,null,110000,110000,110000,110000,110000],[110000,110000,110000,110000,null,null,null,110000,null,null],[110000,110000,110000,null,null,null,null,110000,null,null],[110000,110000,110000,105000,105000,105000,null,110000,null,null],[110000,110000,105000,105000,105000,105000,null,110000,null,null],[110000,110000,105000,105000,105000,105000,105000,110000,null,null],[110000,110000,105000,105000,105000,105000,105000,110000,null,105000],[110000,110000,105000,105000,null,105000,105000,110000,null,105000],[110000,110000,105000,105000,null,null,105000,110000,null,null],[110000,110000,105000,105000,null,null,null,110000,null,null],[105000,105000,null,null,null,null,105000,105000,null,null],[105000,105000,105000,105000,105000,105000,105000,null,null,null],[105000,105000,110000,null,null,null,105000,null,null,null],[105000,105000,110000,110000,110000,110000,105000,110000,110000,110000],[105000,105000,110000,110000,null,null,110000,110000,null,null],[105000,105000,110000,null,null,null,110000,null,null,null],[105000,105000,105000,105000,105000,105000,110000,105000,105000,null],[105000,105000,105000,105000,105000,105000,110000,105000,105000,105000],[105000,105000,null,null,null,null,105000,null,null,null],[105000,105000,null,null,null,null,null,null,null,null],[null,null,null,105000,105000,105000,null,null,null,null],[null,null,105000,105000,105000,105000,105000,null,null,105000],[105000,null,105000,null,null,null,105000,105000,null,null],[105000,null,105000,null,null,null,null,105000,null,null],[105000,null,null,null,null,null,null,105000,null,null],[105000,105000,null,105000,105000,105000,null,105000,105000,null],[105000,105000,null,105000,105000,105000,null,105000,105000,105000],[null,105000,105000,105000,105000,105000,null,null,null,null],[null,105000,105000,105000,105000,105000,105000,null,null,null],[null,105000,105000,105000,null,null,105000,null,null,null],[105000,105000,null,105000,105000,null,null,null,null,null],[105000,105000,105000,105000,null,null,null,null,null,null],[100000,100000,100000,100000,100000,100000,105000,null,null,null],[105000,105000,105000,105000,105000,105000,100000,null,null,null],[105000,105000,105000,105000,105000,105000,100000,105000,105000,105000]],"samples":[[-125,0],[-122,0],[-105,0],[-89,0],[-72,0],[-55,0],[-39,0],[-22,0],[-5,0],[11,0],[28,0],[45,0],[77,1],[78,1],[95,1],[111,1],[129,2],[145,2],[161,2],[178,2],[195,2],[211,2],[228,2],[245,2],[261,2],[278,2],[295,2],[311,2],[328,2],[345,2],[361,2],[378,2],[395,2],[412,3],[428,3],[445,3],[461,3],[478,3],[495,3],[511,3],[528,3],[545,3],[562,4],[578,4],[595,4],[612,5],[628,5],[645,0],[661,0],[678,0],[695,0],[711,0],[728,0],[745,0],[761,0],[778,0],[795,0],[811,0],[828,0],[845,0],[861,0],[878,0],[895,0],[911,0],[928,0],[945,0],[961,0],[978,0],[995,0],[1011,0],[1028,0],[1045,0],[1061,0],[1078,0],[1095,0],[1111,0],[1128,0],[1145,0],[1161,0],[1178,0],[1195,0],[1211,0],[1228,0],[1245,0],[1261,0],[1278,0],[1295,0],[1311,0],[1328,0],[1345,6],[1362,7],[1378,7],[1395,7],[1412,8],[1428,8],[1445,8],[1461,8],[1478,8],[1495,8],[1512,8],[1528,8],[1545,8],[1561,8],[1578,8],[1595,8],[1611,8],[1628,8],[1645,8],[1661,8],[1678,8],[1695,8],[1712,9],[1728,9],[1745,9],[1761,9],[1778,9],[1795,9],[1812,9],[1828,9],[1845,9],[1861,9],[1878,10],[1895,10],[1912,10],[1928,5],[1945,5],[1961,0],[1978,0],[1994,0],[2011,0],[2028,0],[2045,0],[2061,0],[2078,0],[2095,0],[2111,0],[2128,0],[2145,0],[2161,0],[2178,0],[2195,0],[2211,0],[2228,0],[2245,0],[2261,0],[2278,0],[2295,0],[2311,0],[2328,0],[2345,0],[2361,0],[2378,0],[2394,0],[2411,0],[2428,0],[2445,0],[2461,0],[2478,0],[2494,0],[2511,0],[2528,0],[2545,0],[2561,0],[2578,0],[2594,0],[2611,0],[2628,0],[2644,0],[2661,0],[2678,0],[2695,0],[2711,0],[2728,0],[2745,0],[2761,0],[2778,0],[2794,0],[2811,0],[2828,0],[2845,0],[2861,0],[2878,0],[2895,11],[2911,11],[2928,11],[2945,12],[2962,13],[2978,13],[2995,13],[3011,13],[3028,13],[3045,13],[3061,13],[3078,13],[3095,13],[3111,13],[3128,13],[3145,13],[3161,13],[3178,13],[3195,13],[3211,13],[3228,13],[3245,13],[3261,13],[3278,13],[3295,13],[3311,13],[3328,13],[3345,13],[3361,13],[3378,13],[3395,14],[3411,14],[3428,14],[3445,14],[3462,14],[3478,14],[3495,14],[3512,14],[3528,14],[3545,14],[3562,15],[3578,15],[3595,16],[3612,13],[3628,12],[3645,12],[3661,12],[3678,13],[3695,13],[3711,13],[3728,13],[3745,13],[3761,13],[3778,13],[3795,13],[3811,13],[3828,13],[3846,8],[3861,8],[3878,8],[3895,8],[3911,8],[3928,8],[3945,8],[3961,8],[3978,9],[3995,9],[4012,9],[4028,9],[4045,9],[4061,9],[4078,9],[4095,9],[4111,9],[4128,9],[4145,9],[4162,10],[4178,10],[4196,5],[4211,5],[4228,0],[4245,0],[4261,0],[4278,0],[4295,0],[4311,0],[4328,0],[4344,0],[4361,0],[4378,0],[4394,0],[4411,0],[4428,0],[4445,0],[4461,0],[4478,0],[4494,0],[4511,0],[4528,0],[4544,0],[4561,0],[4578,0],[4595,0],[4611,0],[4628,0],[4645,0],[4661,0],[4678,0],[4695,0],[4711,0],[4728,0],[4744,0],[4761,0],[4778,0],[4794,0],[4811,0],[4828,0],[4845,0],[4861,0],[4878,0],[4894,0],[4911,0],[4928,0],[4944,0],[4961,0],[4978,0],[4994,0],[5011,0],[5028,0],[5045,0],[5061,0],[5078,0],[5094,0],[5111,0],[5128,0],[5144,0],[5161,0],[5178,0],[5195,0],[5211,0],[5229,17],[5245,18],[5261,18],[5278,18],[5295,19],[5312,19],[5328,19],[5345,19],[5361,19],[5378,19],[5395,19],[5412,19],[5428,19],[5445,19],[5461,19],[5478,19],[5495,19],[5511,19],[5528,19],[5545,19],[5561,19],[5578,19],[5595,19],[5611,19],[5628,19],[5645,19],[5661,19],[5678,19],[5695,19],[5711,19],[5729,20],[5745,20],[5761,20],[5778,20],[5795,20],[5811,20],[5828,20],[5845,3],[5862,21],[5878,21],[5895,10],[5911,10],[5928,10],[5945,10],[5962,22],[5979,7],[5995,7],[6011,7],[6028,7],[6045,8],[6061,8],[6078,8],[6094,8],[6111,8],[6128,8],[6145,8],[6161,8],[6178,8],[6195,8],[6211,8],[6228,8],[6245,8],[6261,8],[6278,8],[6295,8],[6311,8],[6328,8],[6345,9],[6361,9],[6378,9],[6395,9],[6411,9],[6428,9],[6445,9],[6461,9],[6478,9],[6495,9],[6512,10],[6528,10],[6545,10],[6561,10],[6578,0],[6594,0],[6611,0],[6628,0],[6644,0],[6661,0],[6678,0],[6694,0],[6711,0],[6728,0],[6744,0],[6761,0],[6778,0],[6794,0],[6811,0],[6828,0],[6845,0],[6861,0],[6878,0],[6894,0],[6911,0],[6928,0],[6944,0],[6961,0],[6978,0],[6995,23],[7012,7],[7028,7],[7045,7],[7062,8],[7078,8],[7095,8],[7112,8],[7128,8],[7145,8],[7161,8],[7178,8],[7195,8],[7211,8],[7228,8],[7245,8],[7261,8],[7278,8],[7295,8],[7312,8],[7328,8],[7346,9],[7361,9],[7378,9],[7395,9],[7411,9],[7428,9],[7445,9],[7461,9],[7478,9],[7495,9],[7512,10],[7528,10],[7545,10],[7562,24],[7578,25],[7595,26],[7611,26],[7628,26],[7645,26],[7662,27],[7678,27],[7695,27],[7712,27],[7729,27],[7745,27],[7762,27],[7779,27],[7795,27],[7812,27],[7829,27],[7845,27],[7862,27],[7879,28],[7895,28],[7912,29],[7928,29],[7945,29],[7961,29],[7978,29],[7995,29],[8012,29],[8030,29],[8046,29],[8062,29],[8078,29],[8095,30],[8111,30],[8128,30],[8144,30],[8161,30],[8178,30],[8194,30],[8211,30],[8228,30],[8245,31],[8261,31],[8278,31],[8294,31],[8312,32],[8329,33],[8345,34],[8361,34],[8378,34],[8395,34],[8412,35],[8430,35],[8446,35],[8462,35],[8478,35],[8495,35],[8511,35],[8528,35],[8544,35],[8561,35],[8578,35],[8594,35],[8611,35],[8628,35],[8645,35],[8661,35],[8679,36],[8696,36],[8712,36],[8728,36],[8744,36],[8761,36],[8778,36],[8794,36],[8811,36],[8828,36],[8845,9],[8861,9],[8878,10],[8894,10],[8911,10],[8928,5],[8944,0],[8961,0],[8978,0],[8995,0],[9011,0],[9028,0],[9045,0],[9061,0],[9078,0],[9095,0],[9111,0],[9128,0],[9144,0],[9161,0],[9178,0],[9194,0],[9211,0],[9227,0],[9244,0],[9261,0],[9277,0],[9294,0],[9311,0],[9328,0],[9346,0],[9361,0],[9380,23],[9395,7],[9411,7],[9428,7],[9445,7],[9462,8],[9479,8],[9496,8],[9512,8],[9529,8],[9545,8],[9562,8],[9578,8],[9595,8],[9612,8],[9629,8],[9645,8],[9663,8],[9679,8],[9696,8],[9712,8],[9729,9],[9745,9],[9761,9],[9778,9],[9794,9],[9811,9],[9828,9],[9845,9],[9861,9],[9878,9],[9894,9],[9911,10],[9928,10],[9944,10],[9961,10],[9978,37],[9994,38],[10011,38],[10028,38],[10045,38],[10061,38],[10078,38],[10095,38],[10112,38],[10128,38],[10145,38],[10162,38],[10179,38],[10195,38],[10212,38],[10228,38],[10245,38],[10262,38],[10279,38],[10295,38],[10312,38],[10328,38],[10345,38],[10362,38],[10378,38],[10395,38],[10412,38],[10428,38],[10445,38],[10462,38],[10478,38],[10495,38],[10511,38],[10528,38],[10544,38],[10561,38],[10578,38],[10594,38],[10611,38],[10627,38],[10644,38],[10661,38],[10678,38],[10695,38],[10711,38],[10728,38],[10745,38],[10761,38],[10779,0],[10794,0],[10812,23],[10828,7],[10845,7],[10861,7],[10878,8],[10894,8],[10911,8],[10930,8],[10946,8],[10963,8],[10979,8],[10995,8],[11012,8],[11030,8],[11046,8],[11062,8],[11079,8],[11096,8],[11112,8],[11129,8],[11145,8],[11162,9],[11178,9],[11195,9],[11211,9],[11228,9],[11244,9],[11261,9],[11278,9],[11294,9],[11311,9],[11328,10],[11344,10],[11361,10],[11378,5],[11394,0],[11411,0],[11427,0],[11445,0],[11461,0],[11478,0],[11494,0],[11512,0],[11528,0],[11545,0],[11561,0],[11578,0],[11594,0],[11611,0],[11627,0],[11644,0],[11661,0],[11677,0],[11694,0],[11711,0],[11727,0],[11744,0],[11761,0],[11778,23],[11794,23],[11811,23],[11828,23],[11844,23],[11861,23],[11878,2],[11895,2],[11912,2],[11929,2],[11946,2],[11962,2],[11979,2],[11995,2],[12012,2],[12029,2],[12045,2],[12062,2],[12079,2],[12095,2],[12112,2],[12129,2],[12146,3],[12162,3],[12178,3],[12194,3],[12211,3],[12228,3],[12244,3],[12261,3],[12278,3],[12294,3],[12311,3],[12328,4],[12344,39],[12361,40],[12378,40],[12394,41],[12411,41],[12428,41],[12445,41],[12461,41],[12478,41],[12495,41],[12511,41],[12528,41],[12545,41],[12561,41],[12578,41],[12595,41],[12612,41],[12628,41],[12645,41],[12661,41],[12678,41],[12695,41],[12711,41],[12728,41],[12745,41],[12761,41],[12778,41],[12795,41],[12812,41],[12828,41],[12845,0],[12861,0],[12877,0],[12894,0],[12911,0],[12927,0],[12944,0],[12961,0],[12977,0],[12994,0],[13011,0],[13027,0],[13044,0],[13061,0],[13077,0],[13095,42],[13111,42],[13128,42],[13144,43],[13161,44],[13178,44],[13194,44],[13211,44],[13228,44],[13245,44],[13261,44],[13279,44],[13296,44],[13313,44],[13329,44],[13345,44],[13362,44],[13378,44],[13394,44],[13411,44],[13428,44],[13444,45],[13461,45],[13478,45],[13494,45],[13511,45],[13527,45],[13544,45],[13561,45],[13578,45],[13594,46],[13611,46],[13629,5],[13644,5],[13661,5],[13678,0],[13694,0],[13711,0],[13727,0],[13744,0],[13761,0],[13777,0],[13794,0],[13811,0],[13827,0],[13844,0],[13861,0],[13877,0],[13894,0],[13911,0],[13927,0],[13944,0],[13961,0],[13977,0],[13994,0],[14011,0],[14027,0],[14044,0],[14061,0],[14077,0],[14094,0],[14111,0],[14127,0],[14144,0],[14161,0],[14177,0],[14194,0],[14211,0],[14227,0],[14244,0],[14261,0],[14277,0],[14294,0],[14311,0],[14327,0],[14344,0],[14361,0],[14377,0],[14394,0],[14411,0],[14427,0],[14444,0],[14461,0],[14477,0],[14494,0],[14511,0],[14527,0],[14544,0],[14561,0],[14577,0],[14594,0],[14611,0],[14627,0],[14644,0],[14661,0],[14677,0],[14695,11],[14711,11],[14728,11],[14744,12],[14761,12],[14778,13],[14794,13],[14811,13],[14827,13],[14845,8],[14861,8],[14877,8],[14894,8],[14911,8],[14927,8],[14944,8],[14961,8],[14977,8],[14994,8],[15011,8],[15027,8],[15044,8],[15061,8],[15077,8],[15094,8],[15111,8],[15127,8],[15144,8],[15161,8],[15177,8],[15194,9],[15211,9],[15227,9],[15244,9],[15261,9],[15277,9],[15294,9],[15311,9],[15327,9],[15344,9],[15361,10],[15377,10],[15394,10],[15411,10],[15428,47],[15444,48],[15461,49],[15477,49],[15494,49],[15511,49],[15528,50],[15544,51],[15561,51],[15577,51],[15594,51],[15611,51],[15627,51],[15644,52],[15661,52],[15677,52],[15694,52],[15711,52],[15727,52],[15744,52],[15761,52],[15777,52],[15794,52],[15811,52],[15828,21],[15844,21],[15861,21],[15877,21],[15894,21],[15911,21],[15927,21],[15944,21],[15961,21],[15977,10],[15994,10],[16011,10],[16027,10],[16044,10],[16061,47],[16078,0],[16094,0],[16110,0],[16127,0],[16144,0],[16160,0],[16177,0],[16194,0],[16211,0],[16227,0],[16244,0],[16261,0],[16277,0],[16294,0],[16311,0],[16327,0],[16344,0],[16361,0],[16377,0],[16394,0],[16410,0],[16427,0],[16444,0],[16461,0],[16477,0],[16494,0],[16510,0],[16527,0],[16544,0],[16561,0],[16577,0],[16594,0],[16611,0],[16627,0],[16644,0],[16661,0],[16677,0],[16694,0],[16711,0],[16727,0],[16744,0],[16761,0],[16777,0],[16794,0],[16811,0],[16828,0],[16844,0],[16861,0],[16878,0],[16894,0],[16911,0],[16927,0],[16944,0],[16961,0],[16977,0],[16994,0],[17011,0],[17027,0],[17044,0],[17061,0],[17078,0],[17096,42],[17111,42],[17128,42],[17145,44],[17161,44],[17178,44],[17194,44],[17211,44],[17228,44],[17244,44],[17261,44],[17278,44],[17294,44],[17311,44],[17328,44],[17344,44],[17361,44],[17378,44],[17394,44],[17411,44],[17427,44],[17444,44],[17461,44],[17478,44],[17494,44],[17511,44],[17528,44],[17544,44],[17561,44],[17578,44],[17594,45],[17611,45],[17628,45],[17644,45],[17661,45],[17678,45],[17694,45],[17711,45],[17728,45],[17744,45],[17761,46],[17778,46],[17794,53],[17812,44],[17828,44],[17845,7],[17861,7],[17878,7],[17895,8],[17911,8],[17928,8],[17944,8],[17961,8],[17978,8],[17994,8],[18011,8],[18028,8],[18044,8],[18061,8],[18077,8],[18094,8],[18111,8],[18127,8],[18144,8],[18161,8],[18178,9],[18194,9],[18211,9],[18228,9],[18244,9],[18261,9],[18278,9],[18294,9],[18311,9],[18327,9],[18344,10],[18361,10],[18378,10],[18394,5],[18411,5],[18427,0],[18444,0],[18461,0],[18477,0],[18494,0],[18511,0],[18527,0],[18544,0],[18560,0],[18577,0],[18594,0],[18611,0],[18627,0],[18644,0],[18661,0],[18677,0],[18694,0],[18711,0],[18727,0],[18744,0],[18760,0],[18777,0],[18794,0],[18811,0],[18830,0],[18844,0],[18861,23],[18878,7],[18894,7],[18911,7],[18928,8],[18944,8],[18961,8],[18977,8],[18994,8],[19011,8],[19027,8],[19044,8],[19061,8],[19077,8],[19094,8],[19111,8],[19127,8],[19144,8],[19161,8],[19177,8],[19194,8],[19211,9],[19228,9],[19244,9],[19261,9],[19277,9],[19294,9],[19311,9],[19327,9],[19344,9],[19361,9],[19377,9],[19395,10],[19411,10],[19427,10],[19444,10],[19461,47],[19477,47],[19494,0],[19512,54],[19528,55],[19544,55],[19561,55],[19578,56],[19594,56],[19611,56],[19627,56],[19644,56],[19661,56],[19678,56],[19694,56],[19711,56],[19727,56],[19744,56],[19761,56],[19777,56],[19794,56],[19811,56],[19827,56],[19844,56],[19861,56],[19877,56],[19894,56],[19911,56],[19927,56],[19944,56],[19961,56],[19977,56],[19994,56],[20011,57],[20027,57],[20044,57],[20061,57],[20077,57],[20094,57],[20111,57],[20127,57],[20144,57],[20161,57],[20178,58],[20194,58],[20210,58],[20227,58],[20244,59],[20261,59],[20278,60],[20295,61],[20311,61],[20327,61],[20344,61],[20361,62],[20377,62],[20394,62],[20410,62],[20427,62],[20444,63],[20461,63],[20477,63],[20494,63],[20511,63],[20527,63],[20544,63],[20561,63],[20577,63],[20594,63],[20611,63],[20627,63],[20644,63],[20661,64],[20677,64],[20694,64],[20711,64],[20727,64],[20744,64],[20761,64],[20777,64],[20794,64],[20811,64],[20828,65],[20844,10],[20861,10],[20877,10],[20894,47],[20911,47],[20927,0],[20944,0],[20960,0],[20977,0],[20994,0],[21010,0],[21027,0],[21044,0],[21060,0],[21077,0],[21094,0],[21110,0],[21127,0],[21144,0],[21160,0],[21177,0],[21194,0],[21210,0],[21227,0],[21244,0],[21260,0],[21277,0],[21294,0],[21310,0],[21327,0],[21344,0],[21360,0],[21377,0],[21394,0],[21410,0],[21427,0],[21444,0],[21460,0],[21477,0],[21494,0],[21510,0],[21527,0],[21544,0],[21560,0],[21577,0],[21594,0],[21610,0],[21627,0],[21644,0],[21660,0],[21677,0],[21694,0],[21710,0],[21727,0],[21744,0],[21760,0],[21777,0],[21794,0],[21810,0],[21827,0],[21844,0],[21860,0],[21877,0],[21894,0],[21910,0],[21927,0],[21944,0],[21960,0],[21977,0],[21994,0],[22010,0],[22027,0],[22044,66],[22061,67],[22077,43],[22094,43],[22111,43],[22127,44],[22144,44],[22161,44],[22177,44],[22194,44],[22211,44],[22227,44],[22244,44],[22260,44],[22277,44],[22294,44],[22311,44],[22327,44],[22344,44],[22360,44],[22377,44],[22394,44],[22410,44],[22427,44],[22444,44],[22460,44],[22477,44],[22494,44],[22510,44],[22527,44],[22544,44],[22561,45],[22577,45],[22594,45],[22611,45],[22627,45],[22644,45],[22661,45],[22677,45],[22694,45],[22711,45],[22727,45],[22744,46],[22761,46],[22777,46],[22794,46],[22811,68],[22828,69],[22844,70],[22861,71],[22877,72],[22894,72],[22911,72],[22927,52],[22944,52],[22960,52],[22977,52],[22994,52],[23010,52],[23027,52],[23044,52],[23060,52],[23077,52],[23094,52],[23110,52],[23127,52],[23144,52],[23160,52],[23177,52],[23194,52],[23211,21],[23227,21],[23244,21],[23261,21],[23277,21],[23294,21],[23310,21],[23327,21],[23344,21],[23361,21],[23377,10],[23394,10],[23410,10],[23427,10],[23444,47],[23460,47],[23477,0],[23494,0],[23510,0],[23527,0],[23544,0],[23560,0],[23577,0],[23594,0],[23610,0],[23627,0],[23644,0],[23660,0],[23677,0],[23694,0],[23710,0],[23727,0],[23744,0],[23760,0],[23777,0],[23794,0],[23810,0],[23827,0],[23844,0],[23860,0],[23878,23],[23894,7],[23910,7],[23927,7],[23944,8],[23960,8],[23977,8],[23994,8],[24010,8],[24027,8],[24044,8],[24060,8],[24077,8],[24094,8],[24110,8],[24127,8],[24144,8],[24160,8],[24177,8],[24194,8],[24210,8],[24227,9],[24244,9],[24260,9],[24277,9],[24294,9],[24310,9],[24327,9],[24344,9],[24360,9],[24377,9],[24394,10],[24410,10],[24427,10],[24444,73],[24463,37],[24477,38],[24495,74],[24510,74],[24527,74],[24544,74],[24561,75],[24577,75],[24594,75],[24611,75],[24627,75],[24644,76],[24660,76],[24677,76],[24694,76],[24710,76],[24727,76],[24744,76],[24760,76],[24777,76],[24794,76],[24810,76],[24827,76],[24844,76],[24861,77],[24877,77],[24894,77],[24910,77],[24927,77],[24944,77],[24960,77],[24977,77],[24994,78],[25010,78],[25027,78],[25044,78],[25060,78],[25077,78],[25094,78],[25110,78],[25127,78],[25144,78],[25161,58],[25177,58],[25194,58],[25211,79],[25228,6],[25244,7],[25260,7],[25277,7],[25294,7],[25311,8],[25327,8],[25344,8],[25360,8],[25377,8],[25394,8],[25410,8],[25427,8],[25444,8],[25460,8],[25477,8],[25494,8],[25510,8],[25527,8],[25544,8],[25560,8],[25577,8],[25594,9],[25610,9],[25627,9],[25644,9],[25660,9],[25677,9],[25694,9],[25710,9],[25727,9],[25744,9],[25761,9],[25778,10],[25795,10],[25810,10],[25827,10],[25844,0],[25860,0],[25877,0],[25893,0],[25910,0],[25927,0],[25943,0],[25960,0],[25977,0],[25993,0],[26010,0],[26027,0],[26043,0],[26060,0],[26077,0],[26094,0],[26110,0],[26127,0],[26143,0],[26160,0],[26177,0],[26193,0],[26210,0],[26227,0],[26243,0],[26261,23],[26277,7],[26294,7],[26311,7],[26327,8],[26344,8],[26360,8],[26377,8],[26394,8],[26410,8],[26427,8],[26444,8],[26460,8],[26477,8],[26494,8],[26510,8],[26527,8],[26544,8],[26560,8],[26577,8],[26594,8],[26610,9],[26627,9],[26644,9],[26660,9],[26677,9],[26694,9],[26710,9],[26727,9],[26744,9],[26760,9],[26777,10],[26794,10],[26810,10],[26827,10],[26844,24],[26861,72],[26877,72],[26894,72],[26910,72],[26927,52],[26944,52],[26960,52],[26977,52],[26994,52],[27010,52],[27027,52],[27044,52],[27060,52],[27077,52],[27094,52],[27110,52],[27127,52],[27144,52],[27160,52],[27177,52],[27194,52],[27211,52],[27227,52],[27244,52],[27260,52],[27277,52],[27294,52],[27311,52],[27327,52],[27344,52],[27361,21],[27377,21],[27394,21],[27411,21],[27427,21],[27444,21],[27460,21],[27477,21],[27494,21],[27511,21],[27527,10],[27544,10],[27560,10],[27577,10],[27594,22],[27611,7],[27627,7],[27644,7],[27660,7],[27677,8],[27694,8],[27711,8],[27727,8],[27744,8],[27760,8],[27777,8],[27794,8],[27810,8],[27827,8],[27844,8],[27860,8],[27877,8],[27894,8],[27910,8],[27927,8],[27944,8],[27960,8],[27977,9],[27994,9],[28011,9],[28027,9],[28044,9],[28060,9],[28077,9],[28094,9],[28110,9],[28127,9],[28144,9],[28161,10],[28177,10],[28194,10],[28212,5],[28227,0],[28244,0],[28260,0],[28277,0],[28294,0],[28310,0],[28327,0],[28344,0],[28360,0],[28377,0],[28393,0],[28410,0],[28427,0],[28444,0],[28460,0],[28477,0],[28493,0],[28510,0],[28527,0],[28544,0],[28560,0],[28577,0],[28593,0],[28610,0],[28627,0],[28643,0],[28660,0],[28677,0],[28694,7],[28710,7],[28727,7],[28744,7],[28760,8],[28777,8],[28794,8],[28810,8],[28827,8],[28844,8],[28860,8],[28877,8],[28894,8],[28910,8],[28927,8],[28944,8],[28960,8],[28977,8],[28993,8],[29010,8],[29027,8],[29044,9],[29060,9],[29077,9],[29094,9],[29110,9],[29127,9],[29144,9],[29160,9],[29177,9],[29194,9],[29210,10],[29227,10],[29243,10],[29260,10],[29277,47],[29294,80],[29311,81],[29327,82],[29344,83],[29360,83],[29377,84],[29394,84],[29410,84],[29427,84],[29443,84],[29460,84],[29477,84],[29493,84],[29510,84],[29527,84],[29544,84],[29560,84],[29577,84],[29594,84],[29610,84],[29627,84],[29644,84],[29660,84],[29677,84],[29693,84],[29710,84],[29727,84],[29744,84],[29760,84],[29777,84],[29793,84],[29810,85],[29827,85],[29844,86],[29860,86],[29879,86],[29896,86],[29910,86],[29927,86],[29944,86],[29960,86],[29977,31],[29993,31],[30010,31],[30027,31],[30044,87],[30060,88],[30077,89],[30093,89],[30110,89],[30127,89],[30144,90],[30160,91],[30177,91],[30193,91],[30210,91],[30227,91],[30244,92],[30260,92],[30277,92],[30293,92],[30310,92],[30327,92],[30343,92],[30360,92],[30377,92],[30393,92],[30410,92],[30427,92],[30444,93],[30460,93],[30480,93],[30493,93],[30510,93],[30527,93],[30544,93],[30560,93],[30577,93],[30594,94],[30610,94],[30627,94],[30644,94],[30660,95],[30677,95],[30694,0],[30710,0],[30727,0],[30743,0],[30760,0],[30777,0],[30793,0],[30810,0],[30827,0],[30843,0],[30860,0],[30877,0],[30893,0],[30910,0],[30927,0],[30943,0],[30960,0],[30977,0],[30993,0],[31010,0],[31027,0],[31043,0],[31060,0],[31077,0],[31094,7],[31110,7],[31127,7],[31143,7],[31160,8],[31177,8],[31193,8],[31210,8],[31227,8],[31243,8],[31260,8],[31277,8],[31293,8],[31310,8],[31327,8],[31343,8],[31360,8],[31377,8],[31393,8],[31410,8],[31427,8],[31444,9],[31460,9],[31477,9],[31493,9],[31510,9],[31527,9],[31543,9],[31560,9],[31577,9],[31594,10],[31610,10],[31627,10],[31644,96],[31660,48],[31677,48],[31693,48],[31710,48],[31727,48],[31743,48],[31760,48],[31777,48],[31793,48],[31810,48],[31827,48],[31843,38],[31860,0],[31877,0],[31893,0],[31910,0],[31927,0],[31943,0],[31960,0],[31976,0],[31993,0],[32010,0],[32027,0],[32043,0],[32060,0],[32077,0],[32093,0],[32110,0],[32127,0],[32143,0],[32160,0],[32177,0],[32193,0],[32210,0],[32227,0],[32243,0],[32260,0],[32277,0],[32293,0],[32310,0],[32327,0],[32343,0],[32360,0],[32377,11],[32393,11],[32410,11],[32427,11],[32444,13],[32460,13],[32477,13],[32493,13],[32510,13],[32527,13],[32543,13],[32560,13],[32577,13],[32593,13],[32610,13],[32627,13],[32643,13],[32660,13],[32677,13],[32693,13],[32710,13],[32727,13],[32744,14],[32760,14],[32777,14],[32793,14],[32810,14],[32827,14],[32844,9],[32860,9],[32877,9],[32894,10],[32910,10],[32927,10],[32944,73],[32960,5],[32977,0],[32993,0],[33010,0],[33027,0],[33043,0],[33060,0],[33076,0],[33093,0],[33110,0],[33127,0],[33143,0],[33160,0],[33177,0],[33193,0],[33210,0],[33227,0],[33243,0],[33260,0],[33277,0],[33293,0],[33311,41],[33327,23],[33343,23],[33360,23],[33377,23],[33394,97],[33410,97],[33427,97],[33444,2],[33460,2],[33477,2],[33493,2],[33510,2],[33527,2],[33543,2],[33560,2],[33577,2],[33594,2],[33610,2],[33627,2],[33644,2],[33660,2],[33677,3],[33694,3],[33710,3],[33727,3],[33743,3],[33760,3],[33777,3],[33793,3],[33810,3],[33827,3],[33844,4],[33860,22],[33877,8],[33893,8],[33910,7],[33927,7],[33943,7],[33960,8],[33977,8],[33993,8],[34010,8],[34027,8],[34043,8],[34060,8],[34077,8],[34093,8],[34110,8],[34127,8],[34143,8],[34160,8],[34177,8],[34193,8],[34210,8],[34227,8],[34243,8],[34260,8],[34277,8],[34293,8],[34310,8],[34327,8],[34343,8],[34360,8],[34377,8],[34393,9],[34410,9],[34427,9],[34443,9],[34460,9],[34477,9],[34493,9],[34510,9],[34527,10],[34543,10],[34560,22],[34577,8],[34593,8],[34610,7],[34627,7],[34643,8],[34660,8],[34677,8],[34693,8],[34710,8],[34727,8],[34743,8],[34760,8],[34777,8],[34793,8],[34810,8],[34827,8],[34843,8],[34860,8],[34877,8],[34893,8],[34910,8],[34927,8],[34943,9],[34960,9],[34977,9],[34993,9],[35010,9],[35027,9],[35043,9],[35060,9],[35077,9],[35094,10],[35110,10],[35127,5],[35143,5],[35160,5],[35177,0],[35193,0],[35210,0],[35226,0],[35243,0],[35260,0],[35276,0],[35293,0],[35310,0],[35326,0],[35343,0],[35360,0],[35376,0],[35393,0],[35410,0],[35426,0],[35443,0],[35460,0],[35476,0],[35494,23],[35510,23],[35527,23],[35543,23],[35560,97],[35577,97],[35593,97],[35610,97],[35627,97],[35643,2],[35660,2],[35677,2],[35693,2],[35710,2],[35727,2],[35743,2],[35760,2],[35777,2],[35793,2],[35810,2],[35827,2],[35843,2],[35860,3],[35877,3],[35893,3],[35910,3],[35927,3],[35943,3],[35960,3],[35977,3],[35993,3],[36010,4],[36027,4],[36044,98],[36061,99],[36077,83],[36093,83],[36110,83],[36127,84],[36143,84],[36160,84],[36177,84],[36193,84],[36210,84],[36227,84],[36243,84],[36260,84],[36277,84],[36293,84],[36310,84],[36327,84],[36343,84],[36360,84],[36377,84],[36393,84],[36410,84],[36427,84],[36443,84],[36460,84],[36476,84],[36493,84],[36510,84],[36527,84],[36543,84],[36560,85],[36577,85],[36593,85],[36610,85],[36627,85],[36643,85],[36660,85],[36677,85],[36693,100],[36710,100],[36727,101],[36744,102],[36760,103],[36777,7],[36793,7],[36810,7],[36827,8],[36843,8],[36860,8],[36877,8],[36893,8],[36910,8],[36927,8],[36943,8],[36960,8],[36977,8],[36993,8],[37010,8],[37027,8],[37043,8],[37060,8],[37077,8],[37093,8],[37110,9],[37127,9],[37143,9],[37160,9],[37177,9],[37193,9],[37210,9],[37226,9],[37243,9],[37260,10],[37277,10],[37293,5],[37310,5],[37326,0],[37343,0],[37360,0],[37376,0],[37393,0],[37410,0],[37426,0],[37443,0],[37460,0],[37477,0],[37493,0],[37510,0],[37526,0],[37543,0],[37560,0],[37577,0],[37593,0],[37610,0],[37626,0],[37643,0],[37660,0],[37677,23],[37693,23],[37710,23],[37727,23],[37744,97],[37760,97],[37777,97],[37793,97],[37810,97],[37827,97],[37843,97],[37860,2],[37877,2],[37893,2],[37910,2],[37926,2],[37943,2],[37960,2],[37977,2],[37993,2],[38010,2],[38027,2],[38044,3],[38060,3],[38077,3],[38093,3],[38110,3],[38127,3],[38144,3],[38160,3],[38177,3],[38193,3],[38210,4],[38227,4],[38244,104],[38260,104],[38277,105],[38293,105],[38310,105],[38326,105],[38343,105],[38360,105],[38376,105],[38393,105],[38410,105],[38426,105],[38443,105],[38460,105],[38477,105],[38493,105],[38510,105],[38526,105],[38543,105],[38560,105],[38577,105],[38593,105],[38610,105],[38626,105],[38643,105],[38660,105],[38677,105],[38693,105],[38710,105],[38727,105],[38743,105],[38760,105],[38777,105],[38793,105],[38810,105],[38827,105],[38844,0],[38860,0],[38877,0],[38893,0],[38910,0],[38926,0],[38943,0],[38960,0],[38977,11],[38993,11],[39010,11],[39027,11],[39044,13],[39060,13],[39077,13],[39093,13],[39110,13],[39127,13],[39143,13],[39160,13],[39177,13],[39193,13],[39210,13],[39227,13],[39243,13],[39260,13],[39277,13],[39293,13],[39310,13],[39327,13],[39344,14],[39360,14],[39377,14],[39393,14],[39410,14],[39427,14],[39443,14],[39460,14],[39477,14],[39493,14],[39510,15],[39527,15],[39544,5],[39560,5],[39576,0],[39593,0],[39610,0],[39626,0],[39643,0],[39660,0],[39676,0],[39693,0],[39710,0],[39726,0],[39743,0],[39760,0],[39777,0],[39793,0],[39810,0],[39826,0],[39843,0],[39860,0],[39877,0],[39893,0],[39910,0],[39926,0],[39943,0],[39960,0],[39976,0],[39993,0],[40010,0],[40026,0],[40043,0],[40060,0],[40076,0],[40093,0],[40110,0],[40126,0],[40143,0],[40160,0],[40176,0],[40193,0],[40210,0],[40226,0],[40243,0],[40260,0],[40276,0],[40293,0],[40310,0],[40326,0],[40343,0],[40360,0],[40377,0],[40393,0],[40410,0],[40426,0],[40443,0],[40460,0],[40477,0],[40493,0],[40510,0],[40526,0],[40543,0],[40560,106],[40577,106],[40593,106],[40610,106],[40627,106],[40643,107],[40660,107],[40676,107],[40693,107],[40710,107],[40727,107],[40743,107],[40760,107],[40777,107],[40793,107],[40810,107],[40827,107],[40844,2],[40860,52],[40877,52],[40893,52],[40910,52],[40927,52],[40944,52],[40960,52],[40977,52],[40993,52],[41010,52],[41026,52],[41043,52],[41060,21],[41077,21],[41093,21],[41110,21],[41127,21],[41144,21],[41160,21],[41177,21],[41193,21],[41210,21],[41226,21],[41244,10],[41260,10],[41277,10],[41293,22],[41311,7],[41327,7],[41343,7],[41360,7],[41377,8],[41393,8],[41410,8],[41427,8],[41443,8],[41460,8],[41477,8],[41493,8],[41510,8],[41527,8],[41543,8],[41560,8],[41576,8],[41593,8],[41610,8],[41626,8],[41643,8],[41660,8],[41677,9],[41694,9],[41710,9],[41727,9],[41743,9],[41760,9],[41777,9],[41793,9],[41810,9],[41827,9],[41844,14],[41861,9],[41877,10],[41893,10],[41910,10],[41927,10],[41944,0],[41960,0],[41976,0],[41993,0],[42010,0],[42026,0],[42043,0],[42060,0],[42076,0],[42093,0],[42110,0],[42126,0],[42143,0],[42160,0],[42176,0],[42193,0],[42210,0],[42226,0],[42243,0],[42260,0],[42276,0],[42293,0],[42310,0],[42327,0],[42343,0],[42360,23],[42377,7],[42393,7],[42410,7],[42426,7],[42443,8],[42460,8],[42477,8],[42493,8],[42510,8],[42526,8],[42543,8],[42560,8],[42577,8],[42593,8],[42610,8],[42626,8],[42643,8],[42660,8],[42676,8],[42693,8],[42710,8],[42727,9],[42743,9],[42760,9],[42777,9],[42793,9],[42810,9],[42827,9],[42843,9],[42860,9],[42877,9],[42893,9],[42910,10],[42927,10],[42943,10],[42960,10],[42978,108],[42993,109],[43010,109],[43027,109],[43043,110],[43060,110],[43076,110],[43093,110],[43110,110],[43126,110],[43143,110],[43160,110],[43176,110],[43193,110],[43210,110],[43226,110],[43243,110],[43260,110],[43276,110],[43293,110],[43310,110],[43326,110],[43343,110],[43360,110],[43376,110],[43393,110],[43410,110],[43426,110],[43443,110],[43460,110],[43476,110],[43493,110],[43510,110],[43526,110],[43543,110],[43560,110],[43576,110],[43593,110],[43610,110],[43626,110],[43643,110],[43660,110],[43676,110],[43693,110],[43710,110],[43726,110],[43743,110],[43760,41],[43777,111],[43793,112],[43810,112],[43827,112],[43844,7],[43860,8],[43877,8],[43893,8],[43910,8],[43926,8],[43943,8],[43960,8],[43976,8],[43993,8],[44010,8],[44026,8],[44043,8],[44060,8],[44077,8],[44093,8],[44110,8],[44127,9],[44143,9],[44160,9],[44177,9],[44194,9],[44210,9],[44226,9],[44243,9],[44260,9],[44277,9],[44293,9],[44310,9],[44327,10],[44343,10],[44360,10],[44377,10],[44393,5],[44410,0],[44426,0],[44443,0],[44459,0],[44476,0],[44493,0],[44510,0],[44526,0],[44543,0],[44559,0],[44576,0],[44593,0],[44609,0],[44626,0],[44643,0],[44659,0],[44676,0],[44693,0],[44709,0],[44726,0],[44743,0],[44759,0],[44776,0],[44793,0],[44809,0],[44826,0],[44843,0],[44861,7],[44876,7],[44893,7],[44910,8],[44926,8],[44943,8],[44960,8],[44976,8],[44993,8],[45009,8],[45026,8],[45043,8],[45060,8],[45076,8],[45093,8],[45109,8],[45126,8],[45143,8],[45160,8],[45176,8],[45193,9],[45210,9],[45226,9],[45243,9],[45260,9],[45276,9],[45293,9],[45310,9],[45326,9],[45343,10],[45360,10],[45376,10],[45393,10],[45409,10],[45426,47],[45443,41],[45459,41],[45476,41],[45493,41],[45509,41],[45526,41],[45543,41],[45559,41],[45576,41],[45595,41],[45610,41],[45627,41],[45643,41],[45660,41],[45676,41],[45693,41],[45710,41],[45726,41],[45743,41],[45759,41],[45776,41],[45793,41],[45809,41],[45826,41],[45843,0],[45859,0],[45876,0],[45893,0],[45909,0],[45926,0],[45943,0],[45959,0],[45976,0],[45993,0],[46010,0],[46026,0],[46043,0],[46059,0],[46076,0],[46093,0],[46109,0],[46126,0],[46143,0],[46159,0],[46176,0],[46193,0],[46209,0],[46226,0],[46243,66],[46260,113],[46276,113],[46293,113],[46309,113],[46326,114],[46343,114],[46360,114],[46376,114],[46393,114],[46409,114],[46426,114],[46443,19],[46459,19],[46476,19],[46493,19],[46509,19],[46526,19],[46543,19],[46559,19],[46576,19],[46593,19],[46610,19],[46626,20],[46643,20],[46660,20],[46676,20],[46693,20],[46709,20],[46726,20],[46743,20],[46760,20],[46776,115],[46793,115],[46809,115],[46826,115],[46843,10],[46860,47],[46876,0],[46893,0],[46909,0],[46926,0],[46943,0],[46959,0],[46976,0],[46993,0],[47009,0],[47026,0],[47043,0],[47059,0],[47076,0],[47093,0],[47109,0],[47126,0],[47143,0],[47159,0],[47176,0],[47193,0],[47209,0],[47226,0],[47243,0],[47259,0],[47277,0],[47293,0],[47310,7],[47326,7],[47343,7],[47359,7],[47376,8],[47393,8],[47409,8],[47426,8],[47443,8],[47459,8],[47476,8],[47493,8],[47509,8],[47526,8],[47543,8],[47559,8],[47576,8],[47593,8],[47609,8],[47626,8],[47643,8],[47660,9],[47676,9],[47693,9],[47709,9],[47726,9],[47743,9],[47759,9],[47776,9],[47793,9],[47810,10],[47826,10],[47843,10],[47859,10],[47876,47],[47893,80],[47909,80],[47926,80],[47943,105],[47959,105],[47976,105],[47993,105],[48009,105],[48026,105],[48043,105],[48059,105],[48076,105],[48093,105],[48109,105],[48126,105],[48143,105],[48159,105],[48176,105],[48193,105],[48209,105],[48226,105],[48243,105],[48259,105],[48276,105],[48293,105],[48309,105],[48326,105],[48343,105],[48359,105],[48376,105],[48393,105],[48409,105],[48426,105],[48443,105],[48459,105],[48476,105],[48493,105],[48509,105],[48526,105],[48543,105],[48559,105],[48576,105],[48593,105],[48609,105],[48626,105],[48643,105],[48660,116],[48676,6],[48693,6],[48709,6],[48726,6],[48743,97],[48759,97],[48776,97],[48793,97],[48809,97],[48826,97],[48843,97],[48860,52],[48876,52],[48893,52],[48909,52],[48926,52],[48943,52],[48959,52],[48976,52],[48993,52],[49009,52],[49026,52],[49043,21],[49059,21],[49076,21],[49093,21],[49110,21],[49126,21],[49143,21],[49159,21],[49176,10],[49193,10],[49209,10],[49226,10],[49243,10],[49259,47],[49276,0],[49293,0],[49309,0],[49326,0],[49342,0],[49359,0],[49376,0],[49393,0],[49409,0],[49426,0],[49443,0],[49459,0],[49476,0],[49493,0],[49509,0],[49526,0],[49543,0],[49559,0],[49576,0],[49593,0],[49609,0],[49626,0],[49642,0],[49659,0],[49676,0],[49692,0],[49710,23],[49726,7],[49743,7],[49759,7],[49776,7],[49793,8],[49809,8],[49826,8],[49843,8],[49859,8],[49876,8],[49893,8],[49909,8],[49926,8],[49943,8],[49959,8],[49976,8],[49993,8],[50009,8],[50026,8],[50043,8],[50059,8],[50076,9],[50093,9],[50109,9],[50126,9],[50143,9],[50160,9],[50176,9],[50193,9],[50210,10],[50226,10],[50243,10],[50259,10],[50276,10],[50293,47],[50309,0],[50326,0],[50343,0],[50359,0],[50376,0],[50392,0],[50409,0],[50426,0],[50443,0],[50459,0],[50476,0],[50492,0],[50509,0],[50526,0],[50542,0],[50559,0],[50576,0],[50592,0],[50609,0],[50626,0],[50642,0],[50659,0],[50676,0],[50692,0],[50709,0],[50726,0],[50743,0],[50759,0],[50776,0],[50792,0],[50809,0],[50826,0],[50842,0],[50859,0],[50876,0],[50893,0],[50909,0],[50926,0],[50943,0],[50959,0],[50976,0],[50992,0],[51009,0],[51026,0],[51042,0],[51060,0],[51077,23],[51093,23],[51109,23],[51126,23],[51143,23],[51159,97],[51176,97],[51193,97],[51209,97],[51226,97],[51243,2],[51259,2],[51276,2],[51293,2],[51310,2],[51326,2],[51343,2],[51359,2],[51376,2],[51393,2],[51410,2],[51426,2],[51443,3],[51460,3],[51476,3],[51493,3],[51509,3],[51526,3],[51543,3],[51559,3],[51576,3],[51593,3],[51609,4],[51626,4],[51643,4],[51659,4],[51676,4],[51693,117],[51709,0],[51726,0],[51742,0],[51759,0],[51776,0],[51792,0],[51809,0],[51826,0],[51842,0],[51859,0],[51876,0],[51892,0],[51909,0],[51926,0],[51942,0],[51959,0],[51976,0],[51992,0],[52009,0],[52026,0],[52042,0],[52059,0],[52076,0],[52092,0],[52109,0],[52126,0],[52143,6],[52160,7],[52176,7],[52193,7],[52209,8],[52226,8],[52243,8],[52259,8],[52276,8],[52293,8],[52309,8],[52326,8],[52343,8],[52359,8],[52376,8],[52393,8],[52409,8],[52426,8],[52443,8],[52459,8],[52476,8],[52493,9],[52509,9],[52526,9],[52543,9],[52559,9],[52576,9],[52593,9],[52609,9],[52626,9],[52643,10],[52659,10],[52676,10],[52693,10],[52710,47],[52726,80],[52743,7],[52759,7],[52776,7],[52793,7],[52809,8],[52826,8],[52843,8],[52859,8],[52876,8],[52893,8],[52909,8],[52926,8],[52943,8],[52959,8],[52976,8],[52993,8],[53009,8],[53026,8],[53043,8],[53059,8],[53076,8],[53093,8],[53109,8],[53126,8],[53143,8],[53159,8],[53176,8],[53193,8],[53209,8],[53226,8],[53243,9],[53260,9],[53276,9],[53293,9],[53309,9],[53326,9],[53343,9],[53359,9],[53376,9],[53393,9],[53409,9],[53427,10],[53443,10],[53459,10],[53476,10],[53493,47],[53510,70],[53527,71],[53543,71],[53559,71],[53576,71],[53593,71],[53610,51],[53626,51],[53643,52],[53659,52],[53676,52],[53693,52],[53709,52],[53726,52],[53743,52],[53759,52],[53776,52],[53793,52],[53809,52],[53826,52],[53843,52],[53859,52],[53876,52],[53893,21],[53910,21],[53926,21],[53943,21],[53959,21],[53977,21],[53993,21],[54010,21],[54026,21],[54043,21],[54060,21],[54076,10],[54093,10],[54109,10],[54126,10],[54143,10],[54159,47],[54176,0],[54192,0],[54209,0],[54226,0],[54243,0],[54259,0],[54276,0],[54292,0],[54309,0],[54326,0],[54343,0],[54359,0],[54376,0],[54392,0],[54409,0],[54426,0],[54443,0],[54459,0],[54476,0],[54492,0],[54509,0],[54526,0],[54542,0],[54559,0],[54576,0],[54593,23],[54609,23],[54626,23],[54643,2],[54660,2],[54676,2],[54693,2],[54709,2],[54726,2],[54743,2],[54759,2],[54776,2],[54793,2],[54810,2],[54826,2],[54843,2],[54859,2],[54876,2],[54893,2],[54909,2],[54926,2],[54943,3],[54960,3],[54976,3],[54993,3],[55009,3],[55026,3],[55043,3],[55059,3],[55076,3],[55093,3],[55110,3],[55127,4],[55143,4],[55160,4],[55176,5],[55194,118],[55210,55],[55226,55],[55243,55],[55260,56],[55276,56],[55293,56],[55309,56],[55326,56],[55343,56],[55359,56],[55376,56],[55393,56],[55409,56],[55426,56],[55443,56],[55459,56],[55476,56],[55493,56],[55509,56],[55526,56],[55543,56],[55559,56],[55576,56],[55593,56],[55609,56],[55626,56],[55643,56],[55659,56],[55676,56],[55693,57],[55709,57],[55726,57],[55743,57],[55759,57],[55776,57],[55793,57],[55809,57],[55826,57],[55843,57],[55859,58],[55876,58],[55893,79],[55910,119],[55926,120],[55943,7],[55959,7],[55976,7],[55993,8],[56009,8],[56026,8],[56042,8],[56059,8],[56076,8],[56092,8],[56109,8],[56126,8],[56142,8],[56159,8],[56176,8],[56193,8],[56209,8],[56226,8],[56243,8],[56259,8],[56276,9],[56293,9],[56309,9],[56326,9],[56343,9],[56359,9],[56376,9],[56392,9],[56409,9],[56426,9],[56443,10],[56459,10],[56476,5],[56492,5],[56509,0],[56526,0],[56542,0],[56559,0],[56576,0],[56593,0],[56609,0],[56626,0]]}]}</script>
+    <!-- prettier-ignore -->
+    <script type="application/json" id="recovery">{"sha":"832e2b8437995d89eb2dbe12acfc59642950c0c41925e549bf5307ff2e28a565","eligible":74321,"rows":{"clean":{"exact":65255,"wrong":0,"hidden":9066,"empty":39732,"wrongEligible":0,"checks":224,"eligible":74321,"heads":0},"gap":{"exact":43375,"wrong":0,"hidden":30946,"empty":39732,"wrongEligible":0,"checks":149,"eligible":74321,"heads":0},"repair":{"exact":61032,"wrong":0,"hidden":13289,"empty":39732,"wrongEligible":0,"checks":216,"eligible":74321,"heads":590},"fast":{"exact":64079,"wrong":0,"hidden":10242,"empty":39732,"wrongEligible":0,"checks":223,"eligible":74321,"heads":322},"fixed":{"exact":62925,"wrong":0,"hidden":11396,"empty":39732,"wrongEligible":0,"checks":222,"eligible":74321,"heads":97},"hint":{"exact":64784,"wrong":0,"hidden":9537,"empty":39732,"wrongEligible":0,"checks":223,"eligible":74321,"heads":162},"silent":{"exact":50516,"wrong":6862,"hidden":19817,"empty":36858,"wrongEligible":3988,"checks":171,"eligible":74321,"heads":90},"backup":{"exact":61334,"wrong":796,"hidden":12596,"empty":39327,"wrongEligible":391,"checks":220,"eligible":74321,"heads":679}}}</script>
+    <!-- prettier-ignore -->
+    <script type="application/json" id="repeatRecord">{"sha":"529cbc2e7baaac2e7bcb7e03b1e5e319f541c8898cfa6a115b3589eaa141be50","eligible":74930,"rows":{"clean":{"exact":65916,"wrong":0,"hidden":9014,"empty":40135,"wrongEligible":0,"checks":217,"eligible":74930,"heads":0},"silent":{"exact":52763,"wrong":5733,"hidden":19017,"empty":37552,"wrongEligible":3150,"checks":167,"eligible":74930,"heads":0},"poll":{"exact":62823,"wrong":723,"hidden":11818,"empty":39701,"wrongEligible":289,"checks":217,"eligible":74930,"heads":592},"copy":{"exact":65059,"wrong":0,"hidden":9871,"empty":40135,"wrongEligible":0,"checks":217,"eligible":74930,"heads":0},"stamp":{"exact":65025,"wrong":0,"hidden":9905,"empty":40135,"wrongEligible":0,"checks":217,"eligible":74930,"heads":48},"outage":{"exact":52730,"wrong":5733,"hidden":19050,"empty":37552,"wrongEligible":3150,"checks":167,"eligible":74930,"heads":0},"late":{"exact":62606,"wrong":1649,"hidden":11426,"empty":39384,"wrongEligible":898,"checks":220,"eligible":74930,"heads":48},"long":{"exact":51397,"wrong":5864,"hidden":20302,"empty":37502,"wrongEligible":3231,"checks":167,"eligible":74930,"heads":0},"fallback":{"exact":61540,"wrong":723,"hidden":13101,"empty":39701,"wrongEligible":289,"checks":216,"eligible":74930,"heads":592}},"saves":192,"full":60348,"small":19740,"ping":12030}</script>
+    <script id="model">
+      window.dropGate = (() => {
+        const labels = {
+          price: "가격 변경",
+          stock: "가격·재고 변경",
+          fast: "100ms 확인",
+          after: "모든 저장 후",
+          early: "편집 시작 전",
+          pause: "쓰기 직전",
+          lag: "전후 신호 지연",
+          loss: "저장 신호 누락",
+          gap: "멈춘 뒤 누락",
+          repair: "200ms 복구",
+        };
+        const descriptions = {
+          price:
+            "상품 가격 HTML이 달라져야 즉시 확인합니다. 가격이 같은 재고·수수료 변화는 다음 검산까지 놓칠 수 있습니다.",
+          stock:
+            "가격과 재고 상태를 함께 봅니다. 카트에 붙은 수수료만 달라지면 두 값 모두 그대로입니다.",
+          fast: "가격 변화를 따르고 카트 재확인 주기를 1초에서 100ms로 줄입니다.",
+          after:
+            "변경 내용을 저장한 뒤 매번 알립니다. 가격 HTML에 없는 수수료도 반영하지만 쓰기가 끝나기 전에는 알 수 없습니다.",
+          early:
+            "판매자가 편집 작업을 시작하기 전부터 표시를 멈추고 저장 후 다시 확인합니다. 편집 준비 중 유효한 할인도 가릴 수 있습니다.",
+          pause:
+            "실제 쓰기 직전에 표시를 멈추고 저장 후 다시 확인합니다. 변경 전 신호가 화면에 도달할 시간이 필요합니다.",
+          lag: "쓰기 직전 중지와 저장 후 신호를 각각 75ms 늦춰 전달합니다. 먼저 보낸 신호도 실제 변경에 뒤질 수 있습니다.",
+          loss: "쓰기 전에는 멈추지 않고 저장 후 신호 일부를 의도적으로 누락합니다.",
+          gap: "쓰기 직전에 멈춘 뒤 저장 후 신호 일부를 놓칩니다. 저장이 끝나도 다음 확정 신호 전까지 계속 가려질 수 있습니다.",
+          repair:
+            "멈춘 뒤 신호를 놓쳐도 200ms마다 최신 판을 따로 묻습니다. 판 조회는 카트 검산 횟수에 포함되지 않습니다.",
+        };
+        const states = {
+          exact: "정확한 표시",
+          wrong: "잘못된 표시",
+          hidden: "유효한데 빈칸",
+          empty: "조건 밖 빈칸",
+          unknown: "미관측",
+        };
+        const totals = () => ({
+          exact: 0,
+          wrong: 0,
+          hidden: 0,
+          empty: 0,
+          wrongEligible: 0,
+          checks: 0,
+          eligible: 0,
+        });
+        function classify(row, value) {
+          if (value === null) return row.eligible ? "hidden" : "empty";
+          return row.eligible && row.amount === value ? "exact" : "wrong";
+        }
+        function analyze(data) {
+          const stats = Object.fromEntries(
+            data.modes.map((k) => [k, totals()]),
+          );
+          const periods = [];
+          const hours = { stable: 0, observed: 0, editing: 0, eligible: 0 };
+          for (const run of data.runs) {
+            for (const k of run.checks) stats[k].checks++;
+            let sampleIndex = 0;
+            for (let i = 1; i < run.states.length; i++) {
+              const s = run.states[i],
+                next = run.states[i + 1],
+                prev = run.states[i - 1];
+              const start = s.end,
+                end = next ? next.begin : run.stop;
+              const row = {
+                s,
+                prev,
+                shop: run.shop,
+                start,
+                end,
+                duration: end - start,
+                observed: 0,
+                omitted: run.omitted.includes(s.version),
+                eligible: s.stock === 1 && s.price + s.fee <= data.cap,
+                amount: s.price + s.fee,
+                spans: [],
+                metrics: Object.fromEntries(
+                  data.modes.map((k) => [k, totals()]),
+                ),
+              };
+              hours.stable += row.duration;
+              hours.editing += s.end - s.begin;
+              while (
+                sampleIndex < run.samples.length &&
+                run.samples[sampleIndex][0] + 50 <= start
+              )
+                sampleIndex++;
+              for (let j = sampleIndex; j < run.samples.length; j++) {
+                const [at, view] = run.samples[j];
+                if (at >= end) break;
+                const a = Math.max(start, at);
+                const b = Math.min(
+                  end,
+                  at + 50,
+                  run.samples[j + 1]?.[0] ?? run.stop,
+                );
+                if (a >= b) continue;
+                const values = run.views[view];
+                row.spans.push({ from: a - start, to: b - start, values });
+                row.observed += b - a;
+                for (const [col, k] of data.modes.entries()) {
+                  const name = classify(row, values[col]);
+                  const m = row.metrics[k];
+                  m[name] += b - a;
+                  if (row.eligible) {
+                    m.eligible += b - a;
+                    if (name === "wrong") m.wrongEligible += b - a;
+                  }
+                }
+              }
+              if (row.eligible) hours.eligible += row.observed;
+              hours.observed += row.observed;
+              for (const k of data.modes)
+                for (const [name, value] of Object.entries(row.metrics[k]))
+                  stats[k][name] += value;
+              periods.push(row);
+            }
+          }
+          return { stats, periods, hours };
+        }
+        function slices(row, col) {
+          const out = [];
+          function add(from, to, key, value) {
+            if (to <= from) return;
+            const last = out.at(-1);
+            if (
+              last &&
+              last.key === key &&
+              last.value === value &&
+              last.to === from
+            )
+              last.to = to;
+            else out.push({ from, to, key, value });
+          }
+          let prev = 0;
+          for (const s of row.spans) {
+            const val = s.values[col];
+            add(prev, s.from, "unknown");
+            add(s.from, s.to, classify(row, val), val);
+            prev = s.to;
+          }
+          add(prev, row.duration, "unknown");
+          return out;
+        }
+        return { analyze, labels, descriptions, states, slices, classify };
+      })();
+    </script>
+    <script>
+      (() => {
+        const $ = (id) => document.getElementById(id);
+        const put = (id, value) => ($(id).textContent = value);
+        function node(tag, cls, value) {
+          const el = document.createElement(tag);
+          if (cls) el.className = cls;
+          if (value != null) el.textContent = value;
+          return el;
+        }
+        const data = JSON.parse($("record").textContent);
+        const { modes, cap } = data;
+        const { labels, analyze, descriptions, states, slices, classify } =
+          window.dropGate;
+        const { stats, periods, hours } = analyze(data);
+        const heads = data.runs.reduce((n, r) => n + r.heads, 0);
+        const num = (n) => n.toLocaleString("ko-KR");
+        const ms = (n) => num(n) + "ms";
+        const won = (n) => num(n) + "원";
+        const ratio = (m) =>
+          m.eligible ? ((100 * m.exact) / m.eligible).toFixed(1) + "%" : "—";
+        const follow = JSON.parse($("recovery").textContent);
+        const policies = {
+          clean: "정상 전달",
+          gap: "다음 신호 대기",
+          repair: "200ms 정기",
+          fast: "40ms 후",
+          fixed: "120ms 후",
+          hint: "권장 시각",
+          silent: "권장 시각",
+          backup: "권장 + 정기",
+        };
+        const conditions = {
+          clean: "두 신호 모두 받음",
+          gap: "4판마다 한 번 완료 신호 누락",
+          silent: "같은 판의 예고와 완료 모두 누락",
+        };
+        put(
+          "rescueScope",
+          "별도 시험에서 구매 조건을 충족한 " +
+            ms(follow.eligible) +
+            "를 기준으로 비교했습니다. 위 화면 기록과 합산하지 않습니다.",
+        );
+        for (const [k, name] of Object.entries(policies)) {
+          const entry = follow.rows[k];
+          if (conditions[k])
+            $("recoveries").append(node("div", "rescueGroup", conditions[k]));
+          const row = node(
+            "div",
+            "rescueRow" + (["hint", "backup"].includes(k) ? " highlight" : ""),
+          );
+          row.append(
+            node("span", "kind", name),
+            node("span", "", num(entry.heads)),
+            node("span", "", num(entry.checks)),
+            node("span", "", num(entry.heads + entry.checks)),
+            node("b", "", ratio(entry)),
+            node("em", "", num(entry.wrong)),
+          );
+          $("recoveries").append(row);
+        }
+        const { repair, hint, fixed, silent, backup } = follow.rows;
+        const cost = (r) => num(r.heads + r.checks);
+        put(
+          "received",
+          "200ms마다 물으면 총 " +
+            cost(repair) +
+            "회 요청해 " +
+            ratio(repair) +
+            "를 정확히 표시했습니다. 판매자가 권한 시각에 물으면 " +
+            cost(hint) +
+            "회에 " +
+            ratio(hint) +
+            ", 고정 120ms 후에 물으면 " +
+            cost(fixed) +
+            "회에 " +
+            ratio(fixed) +
+            "였습니다.",
+        );
+        put(
+          "blind",
+          "예고를 못 받으면 권장 시각을 알 수 없습니다. 오표시는 " +
+            ms(silent.wrong) +
+            "였습니다. 200ms 정기 조회를 더하면 " +
+            ms(backup.wrong) +
+            "가 됐고 총 요청은 " +
+            cost(silent) +
+            "회에서 " +
+            cost(backup) +
+            "회로 늘었습니다.",
+        );
+
+        {
+          const third = JSON.parse($("repeatRecord").textContent);
+          const { copy, stamp, poll, outage, late, long, fallback } =
+            third.rows;
+          const policies = {
+            clean: "정상 전달",
+            silent: "보완 없음",
+            poll: "200ms 정기",
+            copy: "전체 재전송",
+            stamp: "판만 재전송",
+            outage: "보완 없음",
+            late: "100ms 확인",
+            long: "보완 없음",
+            fallback: "200ms 정기",
+          };
+          const categories = {
+            clean: "정상 수신",
+            silent: "첫 예고와 완료가 누락",
+            outage: "위 두 신호와 5·25ms 재전송까지 누락",
+            long: "100ms 확인 신호까지 모두 누락",
+          };
+          put(
+            "repeatScope",
+            "판매자가 매번 예고 5ms 뒤와 저장 완료 25ms 뒤에 복사본을 보내도록 예약했습니다. 이번 시험에서 구매 조건을 충족한 " +
+              ms(third.eligible) +
+              "를 기준으로 비교합니다.",
+          );
+          for (const [k, name] of Object.entries(policies)) {
+            const item = third.rows[k];
+            if (categories[k])
+              $("repeats").append(node("div", "rescueGroup", categories[k]));
+            const row = node(
+              "div",
+              "rescueRow" + (["copy", "late"].includes(k) ? " highlight" : ""),
+            );
+            row.append(
+              node("span", "kind", name),
+              node("span", "", num(item.heads)),
+              node("span", "", num(item.checks)),
+              node("span", "", cost(item)),
+              node("b", "", ratio(item)),
+              node("em", "", num(item.wrong)),
+            );
+            $("repeats").append(row);
+          }
+          put(
+            "echoResult",
+            "200ms 정기 조회는 총 " +
+              cost(poll) +
+              "회 요청으로 " +
+              ratio(poll) +
+              ", 전체 재전송은 " +
+              cost(copy) +
+              "회로 " +
+              ratio(copy) +
+              "를 정확히 표시했습니다. 짧은 판 정보만 쓰면 필요한 조건을 " +
+              num(stamp.heads) +
+              "번 따로 조회해 총 " +
+              cost(stamp) +
+              "회 요청했습니다.",
+          );
+          put(
+            "outageResult",
+            "오표시는 " +
+              ms(outage.wrong) +
+              "였습니다. 완료 100ms 뒤 별도 신호가 도착하면 " +
+              ms(late.wrong) +
+              "였습니다. 그 신호마저 빠지면 " +
+              ms(long.wrong) +
+              ", 여기에 정기 조회를 더해도 " +
+              ms(fallback.wrong) +
+              "가 남았습니다.",
+          );
+          put(
+            "repeatSize",
+            "누락 여부와 관계없이 저장 " +
+              num(third.saves) +
+              "회에 예고·완료 복사본 " +
+              num(third.saves * 2) +
+              "건을 보냈습니다. 실험용 누락 표시까지 들어간 복사본의 SSE 본문은 총 " +
+              num(third.full) +
+              "바이트, 짧은 판 형식은 " +
+              num(third.small) +
+              "바이트입니다. 100ms 뒤의 확인 신호 " +
+              num(third.saves) +
+              "건은 별도 " +
+              num(third.ping) +
+              "바이트입니다.",
+          );
+        }
+
+        const maxWrong = Math.max(1, ...modes.map((k) => stats[k].wrong));
+        function stripe(value, cls, fraction) {
+          const span = node("span", cls, value);
+          const rail = node("i"),
+            bar = node("b");
+          bar.style.width = fraction * 100 + "%";
+          rail.setAttribute("aria-hidden", "true");
+          rail.append(bar);
+          span.append(rail);
+          return span;
+        }
+        for (const k of ["price", "after", "pause"]) {
+          const r = stats[k];
+          const block = node("div");
+          block.append(
+            node("b", "", labels[k]),
+            node("small", "", "정확한 표시"),
+            node("strong", "", ratio(r)),
+            node("span", "", "오표시 " + ms(r.wrong)),
+          );
+          $("featured").append(block);
+        }
+        put(
+          "scope",
+          "재고가 있고 합계가 " +
+            won(cap) +
+            " 이하였던 " +
+            ms(hours.eligible) +
+            " 중 정확히 보인 비율입니다. 오표시에는 품절·예산 초과 때 남은 금액도 포함합니다.",
+        );
+        put(
+          "account",
+          "최초 기준판을 뺀 저장 " +
+            periods.length +
+            "건에서 저장 완료부터 다음 쓰기 직전까지를 봅니다. 화면 표본을 다음 표본까지 최장 50ms만 인정해 " +
+            ms(hours.observed) +
+            "를 집계했습니다. 쓰는 중 " +
+            ms(hours.editing) +
+            "와 관측 공백 " +
+            ms(hours.stable - hours.observed) +
+            "는 모두 제외했습니다.",
+        );
+        put(
+          "overhead",
+          "검산 간격은 기본 1초이고 검산 후 1초가 지나면 가립니다. 같은 판의 진행 중인 검산은 여러 방식이 함께 썼습니다. 비서가 보낸 검산 요청 " +
+            num(data.runs.reduce((n, r) => n + r.checks.length, 0)) +
+            "건을 실제 카트 " +
+            num(data.runs.reduce((n, r) => n + r.carts, 0)) +
+            "개로 처리했습니다. 200ms 복구는 별도 판 조회 " +
+            num(heads) +
+            "회가 들었습니다. 판매자가 쓰기 전에 기다린 15·40·75ms 역시 비용입니다.",
+        );
+        put(
+          "seller",
+          "가격이 그대로여도 재고나 수수료 변경을 알리세요. 모든 저장 후 알린 경우 오표시는 " +
+            ms(stats.after.wrong) +
+            ", 쓰기 직전 가린 경우 " +
+            ms(stats.pause.wrong) +
+            "였습니다. 오표시가 관측되지 않아도 다른 지연 조건에서 다시 시험하세요.",
+        );
+        put(
+          "agent",
+          "저장 완료 신호가 빠지면 바로 전 금액을 다시 쓰지 말고 최신 판을 확인하세요. 신호 누락으로 멈춘 방식의 정확한 표시는 " +
+            ratio(stats.gap) +
+            ", 200ms마다 따로 물은 방식은 " +
+            ratio(stats.repair) +
+            "였습니다. 추가 판 조회 " +
+            num(heads) +
+            "회가 필요했습니다.",
+        );
+        let selected = "pause",
+          current,
+          lanes = [];
+        const controls = modes.map((k) => {
+          const b = node("button", "summaryRow");
+          b.type = "button";
+          const m = stats[k];
+          b.append(
+            node("span", "", labels[k]),
+            stripe(ratio(m), "ratio", m.exact / m.eligible),
+            stripe(num(m.wrong), "bad", m.wrong / maxWrong),
+            node("span", "", num(m.hidden)),
+            node("span", "", num(m.checks)),
+          );
+          b.setAttribute(
+            "aria-label",
+            labels[k] +
+              ", 정확 " +
+              ratio(m) +
+              ", 오표시 " +
+              ms(m.wrong) +
+              ", 가림 " +
+              ms(m.hidden) +
+              ", 검산 " +
+              m.checks +
+              "회",
+          );
+          b.addEventListener("click", () => choose(k));
+          $("results").append(b);
+          return b;
+        });
+        function choose(k) {
+          selected = k;
+          const m = stats[k];
+          controls.forEach((b, i) =>
+            b.setAttribute("aria-pressed", String(modes[i] === k)),
+          );
+          put("chosen", labels[k] + " · 정확한 표시 " + ms(m.exact));
+          put("explain", descriptions[k]);
+          put(
+            "breakdown",
+            "구매 조건이 맞는데 정확히 보이지 않은 " +
+              ms(m.eligible - m.exact) +
+              " 중 " +
+              ms(m.hidden) +
+              "는 빈칸, " +
+              ms(m.wrongEligible) +
+              "는 다른 금액입니다. 품절·예산 초과 중 오표시는 " +
+              ms(m.wrong - m.wrongEligible) +
+              "였습니다.",
+          );
+          if (current) seek();
+        }
+        const scenes = {
+          sold: "품절",
+          feeHigh: "수수료 5,001원",
+          feeEdge: "수수료 5,000원",
+          cheaper: "추가 인하",
+          unchanged: "같은 조건 저장",
+          restock: "재입고",
+          waive: "수수료 면제",
+          raise: "정상가 조기 복귀",
+        };
+        const stages = {
+          start: "시작",
+          change: "조건 변경",
+          recover: "회복",
+          close: "종료",
+        };
+        for (const [key, options] of Object.entries({
+          scene: scenes,
+          stage: stages,
+          shop: Object.fromEntries(
+            data.runs.map((r) => [r.shop, "매장 " + r.shop]),
+          ),
+          lead: { 15: "쓰기 전 15ms", 40: "쓰기 전 40ms", 75: "쓰기 전 75ms" },
+        })) {
+          for (const [value, text] of Object.entries(options)) {
+            const opt = node("option", "", text);
+            opt.value = value;
+            $(key).append(opt);
+          }
+          $(key).addEventListener("change", show);
+        }
+        for (const [k, title] of Object.entries(states))
+          $("legend").append(node("span", k, title));
+        function seek() {
+          const t = Number($("time").value);
+          put("position", ms(t));
+          $("time").setAttribute("aria-valuetext", "저장 완료 후 " + ms(t));
+          $("lanes").style.setProperty(
+            "--caret",
+            (100 * t) / current.duration + "%",
+          );
+          for (const { line, k, tag, spans } of lanes) {
+            const { key, value } = spans.find((p) => p.from <= t && t < p.to);
+            const name =
+              key === "unknown"
+                ? "미관측"
+                : value == null
+                  ? "빈칸"
+                  : won(value);
+            tag.className = "status " + key;
+            tag.textContent = name;
+            tag.title = states[key];
+            tag.setAttribute("aria-label", name + " · " + states[key]);
+            line.classList.toggle("active", selected === k);
+            if (selected === k) {
+              const m = current.metrics[k];
+              put(
+                "clockReadout",
+                labels[k] +
+                  " · " +
+                  name +
+                  (key === "unknown" ? "" : " · " + states[key]),
+              );
+              put(
+                "traceText",
+                "이 판 전체에서 정확 " +
+                  ms(m.exact) +
+                  ", 오표시 " +
+                  ms(m.wrong) +
+                  ", 가림 " +
+                  ms(m.hidden) +
+                  ".",
+              );
+            }
+          }
+        }
+        function show() {
+          const same = (r) =>
+            r.s.scene === $("scene").value &&
+            r.s.stage === $("stage").value &&
+            String(r.shop) === $("shop").value &&
+            String(r.s.lead) === $("lead").value;
+          current = periods.find(same);
+          const r = current,
+            s = r.s;
+          const target = r.eligible
+            ? won(r.amount) + " 표시"
+            : s.stock === 0
+              ? "품절로 가림"
+              : "한도 초과로 가림";
+          put(
+            "truth",
+            "상품 " + won(s.price) + " + 수수료 " + won(s.fee) + " → " + target,
+          );
+          put(
+            "context",
+            s.version +
+              "판 · " +
+              (r.omitted
+                ? "누락 실험에서 이 판의 저장 완료 신호 생략"
+                : "저장 완료 신호 전달") +
+              " · 미관측 " +
+              ms(r.duration - r.observed),
+          );
+          put("extent", "저장 후 0~" + ms(r.duration));
+          lanes = modes.map((k, i) => {
+            const line = node("div", "lane");
+            const bar = node("div", "track");
+            const spans = slices(r, i);
+            bar.setAttribute("aria-hidden", "true");
+            for (const { from, to, key } of spans) {
+              const piece = node("i", key);
+              piece.style.left = (100 * from) / r.duration + "%";
+              piece.style.width = (100 * (to - from)) / r.duration + "%";
+              piece.title = ms(from) + "~" + ms(to) + " · " + states[key];
+              bar.append(piece);
+            }
+            const tag = node("span");
+            line.append(node("span", "name", labels[k]), bar, tag);
+            return { line, k, tag, spans };
+          });
+          $("lanes").replaceChildren(...lanes.map((l) => l.line));
+          $("time").max = String(r.duration - 1);
+          const index = modes.indexOf(selected);
+          const contrast =
+            r.spans.find(
+              (s) =>
+                s.from >= r.duration / 4 &&
+                s.values[index] !== s.values[0] &&
+                classify(r, s.values[0]) === "wrong",
+            ) ??
+            r.spans.find(
+              (s) =>
+                s.values[index] !== s.values[0] &&
+                classify(r, s.values[0]) === "wrong",
+            );
+          const change = r.spans.find(
+            (s) =>
+              s.values[modes.indexOf("gap")] !==
+              s.values[modes.indexOf("repair")],
+          );
+          const diff = r.spans.find((s) => s.values[index] !== s.values[0]);
+          const premature = r.spans.find(
+            (s) => s.values[index] === null && s.values[0] === r.amount,
+          );
+          $("time").value = String(
+            (selected === "repair"
+              ? change
+              : selected === "early"
+                ? premature
+                : contrast
+            )?.from ??
+              diff?.from ??
+              Math.floor(r.duration / 2),
+          );
+          seek();
+        }
+        function preset(scene, stage, lead, method) {
+          $("scene").value = scene;
+          $("stage").value = stage;
+          $("lead").value = String(lead);
+          choose(method);
+          show();
+        }
+        $("time").addEventListener("input", seek);
+        function shortcut(id, scene, stage, lead, method) {
+          $(id).addEventListener("click", () => {
+            preset(scene, stage, lead, method);
+            $("time").focus();
+          });
+        }
+        shortcut("edge", "feeEdge", "change", 15, "price");
+        shortcut("penny", "feeHigh", "change", 15, "price");
+        shortcut("silence", "restock", "change", 40, "repair");
+        shortcut("noop", "unchanged", "start", 75, "early");
+        for (const lead of [15, 40, 75]) {
+          const card = node("div"),
+            list = node("dl");
+          const sum = (mode, key) =>
+            periods
+              .filter((r) => r.s.lead === lead)
+              .reduce((n, r) => n + r.metrics[mode][key], 0);
+          card.append(node("h3", "", ms(lead) + " 대기"), list);
+          for (const [name, mode, key] of [
+            ["저장 후 알림 · 오표시", "after", "wrong"],
+            ["쓰기 직전 · 오표시", "pause", "wrong"],
+            ["쓰기 직전 · 가림", "pause", "hidden"],
+            ["전후 신호 지연 · 오표시", "lag", "wrong"],
+          ]) {
+            list.append(
+              node("dt", "", name),
+              node("dd", "", ms(sum(mode, key))),
+            );
+          }
+          $("guards").append(card);
+        }
+        preset("feeEdge", "change", 40, "pause");
+      })();
+    </script>
+  </body>
+</html>

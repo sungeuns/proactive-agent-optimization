@@ -1,0 +1,998 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>마지막 한 개를 담을 수 있을까? · OfferWatch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #102f30;
+        --quiet: #425f60;
+        --accent: #00685b;
+        --line: #c4d4cd;
+        --sea: #e0f3ec;
+        --red: #933c20;
+        --paper: #fffefa;
+      }
+      body {
+        margin: 0;
+        background: #f3f5f0;
+        color: var(--ink);
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      main,
+      header {
+        width: min(1040px, 93%);
+        margin: auto;
+      }
+      header,
+      .row,
+      .legend,
+      .nav {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      header {
+        justify-content: space-between;
+        font-weight: 750;
+        padding: 23px 0;
+      }
+      a {
+        color: var(--accent);
+        text-underline-offset: 4px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(29px, 4.6vw, 52px);
+        line-height: 1.23;
+        letter-spacing: -0.052em;
+        margin: 14px 0;
+      }
+      h2 {
+        letter-spacing: -0.04em;
+        font-size: clamp(21px, 3vw, 29px);
+        line-height: 1.4;
+      }
+      h3 {
+        margin: 16px 0 8px;
+      }
+      p {
+        color: var(--quiet);
+        max-width: 70ch;
+      }
+      .hero {
+        background: #103b39;
+        color: white;
+      }
+      .hero p {
+        color: #daf1ea;
+      }
+      section,
+      .hero,
+      footer {
+        padding: clamp(17px, 3vw, 34px);
+        background-color: var(--paper);
+        border-radius: 20px;
+        margin-bottom: 16px;
+        border: 1px solid var(--line);
+      }
+      .hero {
+        background-color: #103b39;
+        border-color: #103b39;
+      }
+      .tag {
+        color: #8de7cd;
+        letter-spacing: 0.05em;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .result {
+        padding: 15px 18px;
+        border-radius: 12px;
+        background: var(--sea);
+        margin: 14px 0;
+        border-left: 5px solid var(--accent);
+      }
+      .compare,
+      .twocol {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: 1fr 1fr;
+      }
+      .compare {
+        margin-top: 22px;
+        gap: 12px;
+      }
+      .pair {
+        background: #20504d;
+        border-radius: 14px;
+        padding: 14px 18px;
+      }
+      .pair strong {
+        display: block;
+        font-size: clamp(22px, 3.7vw, 36px);
+        line-height: 1.35;
+      }
+      .pair:last-child {
+        background: #a7edce;
+        color: #103b39;
+      }
+      label {
+        font-weight: 700;
+        display: block;
+        min-width: 0;
+      }
+      input,
+      textarea,
+      select,
+      button {
+        background: white;
+        color: var(--ink);
+        border: 1px solid #79928a;
+        font: inherit;
+        border-radius: 9px;
+        padding: 9px;
+        min-width: 0;
+        max-width: 100%;
+      }
+      input:not([type="checkbox"]),
+      select,
+      textarea {
+        display: block;
+        width: 100%;
+        margin-top: 4px;
+      }
+      input[type="checkbox"] {
+        accent-color: var(--accent);
+        width: 19px;
+        height: 19px;
+        vertical-align: middle;
+      }
+      button,
+      summary {
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button {
+        background: var(--accent);
+        color: white;
+        border: 0;
+        padding: 10px 16px;
+      }
+      button.alt {
+        background: #e7efe9;
+        color: var(--ink);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 3px solid #cf6d06;
+        outline-offset: 3px;
+      }
+      .row,
+      details,
+      .nav,
+      .twocol {
+        margin-top: 16px;
+      }
+      .row label {
+        flex: 1 1 205px;
+      }
+      .grid {
+        display: grid;
+        gap: 6px;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        margin: 14px 0;
+      }
+      .tile {
+        background: #f4e8df;
+        color: #773316;
+        padding: 8px 2px;
+        text-align: center;
+        font-size: 14px;
+        line-height: 1.5;
+        border-radius: 8px;
+      }
+      .tile b {
+        display: block;
+      }
+      .tile.yes {
+        background: var(--sea);
+        color: var(--accent);
+      }
+      .tile.best {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+      .tile.none {
+        color: #435358;
+        background: #ecf0ee;
+      }
+      .small,
+      small {
+        font-size: 14px;
+        color: var(--quiet);
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 14px 0;
+        text-align: right;
+      }
+      th,
+      td {
+        padding: 10px 6px;
+        border-bottom: 1px solid var(--line);
+      }
+      th:first-child {
+        text-align: left;
+      }
+      td:nth-child(2) {
+        color: var(--accent);
+        font-weight: 750;
+      }
+      thead {
+        font-size: 14px;
+        color: var(--quiet);
+      }
+      tbody tr.active {
+        background: var(--sea);
+      }
+      textarea,
+      pre {
+        font:
+          14px/1.65 ui-monospace,
+          monospace;
+        padding: 12px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      pre {
+        background: #f2f4f1;
+        min-height: 40px;
+      }
+      .twocol > * {
+        min-width: 0;
+      }
+      #error,
+      [data-state="error"] {
+        color: var(--red);
+      }
+      .nav a {
+        flex: 1 1 180px;
+        background: var(--sea);
+        padding: 12px;
+        border-radius: 9px;
+        text-decoration: none;
+        font-weight: 700;
+      }
+      .nav a:hover {
+        text-decoration: underline;
+      }
+      @media (max-width: 740px) {
+        .twocol {
+          grid-template-columns: 1fr;
+        }
+        .grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 550px) {
+        .compare {
+          grid-template-columns: 1fr;
+        }
+        body {
+          font-size: 15px;
+        }
+        th,
+        td,
+        thead {
+          font-size: 13px;
+          padding: 9px 3px;
+        }
+        header {
+          font-size: 14px;
+        }
+        .tile {
+          font-size: 12px;
+        }
+        .hero,
+        section,
+        footer {
+          padding: 15px;
+        }
+        .pair {
+          padding: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span>OfferWatch　/　실험실</span><a href="#try">내 가격표로 확인 ↓</a>
+    </header>
+    <main>
+      <div class="hero">
+        <div class="tag">WooCommerce 11.4.1　·　격리 매장 실측</div>
+        <h1>‘재고 1개’인데 담을 수 없다면?</h1>
+        <p>
+          모든 상품이 할인 중이고 하나씩 남아 있습니다. 다른 손님이 결제를
+          준비하는 동안 마지막 한 개가 잠시 묶이면, 어떤 상품을 먼저 확인해야
+          할까요?
+        </p>
+        <div class="compare">
+          <div class="pair">
+            기본 HTML 또는 Offer<strong id="basic"></strong>마감 전 유효 알림
+          </div>
+          <div class="pair">
+            보류를 반영한 문구 또는 속성<strong id="added"></strong>마감 전 유효
+            알림
+          </div>
+        </div>
+        <p style="margin-top: 14px">
+          16개 중 가능한 상품을 하나씩 바꾼 16회입니다. 보류 정보를 이용하는
+          비서에게 특히 유리한 조건입니다. 실제 매장 평균으로 볼 수 없습니다.
+        </p>
+      </div>
+      <section>
+        <h2>한 번만 확인할 때와 차례로 시도할 때</h2>
+        <div class="row">
+          <label
+            >비교할 조건<select id="group">
+              <option value="single">한 상품만 가능 · 16회</option>
+              <option value="mixed">남은 상품 수 변경 · 5회</option>
+              <option value="race">중간 변경과 동의 철회 · 5회</option>
+              <option value="all">모든 조건 · 26회</option>
+            </select></label
+          >
+          <label>살펴볼 방법<select id="method"></select></label>
+        </div>
+        <table aria-label="방법별 마감 전 유효 알림과 비용">
+          <thead>
+            <tr>
+              <th scope="col">판매자 정보와 비서 행동</th>
+              <th scope="col">유효 알림</th>
+              <th scope="col">장바구니 확인</th>
+            </tr>
+          </thead>
+          <tbody id="table"></tbody>
+        </table>
+        <p id="readout" class="result" aria-live="polite"></p>
+        <p class="small">
+          분모는 알림 동의가 있고 담을 수 있는 상품이 있는 회차입니다.
+          장바구니는 기회가 없는 회차의 시도까지 포함합니다. 최초 상품 조회,
+          갱신, 정답 검산은 별도입니다. 유효 알림은 배송비 포함 최저가와 상품이
+          종료 전 화면 표본에 1초 이상 일치한 경우입니다.
+        </p>
+      </section>
+      <section>
+        <h2>관심 상품이 하나라면?</h2>
+        <p>
+          위 조건에 맞춰 가능한 관심 목록을 모두 따져 봅니다. 빈 장바구니에 한
+          개씩 담은 400건을 재사용한 계산입니다. 실제 알림을 추가로 보내지
+          않았습니다.
+        </p>
+        <div class="row">
+          <label>목록에 담긴 상품 수<select id="width"></select></label>
+          <label
+            >한 목록에서 확인 가능한 최대 횟수<select id="budget"></select
+          ></label>
+        </div>
+        <p class="result" id="frontier" aria-live="polite"></p>
+        <p class="small">
+          각 목록은 독립적으로 가정합니다. 한 사람이 담을 수 있는지 확인해도
+          다른 사람의 조건이 바뀌지 않습니다. 동의가 없던 회차는 제외했습니다.
+        </p>
+        <details>
+          <summary>25회 전체의 데이터 비용</summary>
+          <div id="cost"></div>
+          <p class="small">
+            gzip으로 압축한 공개 본문과 장바구니 검산용 HTTP 요청·응답의
+            합계입니다. 공개 요청과 헤더, 연결 비용은 빠집니다. API에 보류
+            여부를 더한 경우는 관측을 바탕으로 다시 구성했습니다.
+          </p>
+        </details>
+      </section>
+      <section>
+        <h2>실제 상품 API에 붙여 보니</h2>
+        <p>
+          별도의 격리 매장 실험에서 16개 상품의 재고 보류를 여덟 번
+          설정했습니다. 새로 계산한 값은 별도 검산 128건과 일치했습니다. 마지막
+          수정 시각은 여덟 번 모두 같았습니다.
+        </p>
+        <div class="row">
+          <label
+            >상품 정보 요청 방식<select id="endpoint">
+              <option value="extra_brief">선택한 필드 + 보류 여부</option>
+              <option value="brief">선택한 기본 필드</option>
+              <option value="one">상품 코드와 보류 반영 값만</option>
+              <option value="separate">
+                같은 필드와 보류 여부를 상품별 요청
+              </option>
+              <option value="extra">전체 목록 + 보류 여부</option>
+              <option value="base">기본 전체 목록</option>
+            </select></label
+          >
+        </div>
+        <p class="result" id="endpointResult" aria-live="polite"></p>
+        <p class="small">
+          가상 매장 HTTP 요청·응답의 헤더와 압축 본문을 합산했습니다. 장바구니는
+          제외했습니다. 일곱 번의 상태 전환에서 직전 값을 그대로 쓰면 112개 판정
+          중 64개가 달라집니다. 이 수치는 이전 판을 쓰는 경우의 계산입니다.
+        </p>
+      </section>
+      <section>
+        <h2>상품별로 결과 따라가기</h2>
+        <div class="row">
+          <label>회차<select id="scenario"></select></label
+          ><label
+            >재고를 읽은 시점<select id="phase">
+              <option value="after">최종 검산</option>
+              <option value="before">첫 공개 시점</option>
+            </select></label
+          >
+        </div>
+        <div class="grid" id="items"></div>
+        <p class="small">
+          상품은 비싼 순입니다. 첫 공개는 판매자의 계산값이고 최종 검산은 별도
+          게스트가 한 개씩 담은 결과입니다. 테두리는 해당 시점에 가장 싼
+          후보입니다.
+        </p>
+        <div class="result" aria-live="polite" id="trace"></div>
+        <p id="path" class="small"></p>
+      </section>
+      <section id="try">
+        <h2>내 가격표로 한 개를 골라 보세요</h2>
+        <p>
+          입고 대기와 수량 제한이 없는 단순 상품의 예시입니다. 마지막 열을 1에서
+          0으로 바꾸면 첫 상품의 보류가 풀립니다. 이 파일은 기기 밖으로 입력을
+          보내지 않습니다.
+        </p>
+        <div class="twocol">
+          <div>
+            <label
+              >판매자 CSV<textarea
+                id="csv"
+                rows="7"
+                spellcheck="false"
+                autocomplete="off"
+                maxlength="65536"
+              ></textarea></label
+            ><small
+              >상품, 정상가, 현재가, 배송비, 보유 수량, 보류 수량 순서입니다.
+              고객 정보는 입력하지 마세요.</small
+            >
+            <div class="row">
+              <button id="release">첫 상품 보류 해제 예시</button
+              ><button class="alt" id="reset">처음 예시</button
+              ><button class="alt" id="clear">비우기</button>
+            </div>
+          </div>
+          <div>
+            <label
+              >관심 상품 코드<input
+                id="watch"
+                autocomplete="off"
+                value="TEA-100,TEA-200"
+            /></label>
+            <div class="row">
+              <label
+                >배송 포함 한도(원)<input
+                  inputmode="numeric"
+                  id="cap"
+                  value="12000"
+              /></label>
+              <label
+                >경과 시간(초)<input inputmode="numeric" id="age" value="2"
+              /></label>
+            </div>
+            <div class="row">
+              <label
+                ><input type="checkbox" id="allow" checked /> 예시 비서의 검토
+                허용</label
+              >
+            </div>
+            <div class="result" id="decision" aria-live="polite"></div>
+            <small
+              >예시 매장 SEOUL · 행사 60초 · 5초가 지나면 갱신 필요. 남은 시간이
+              2초 미만이면 보류합니다. 주문과 알림은 실행하지 않습니다.</small
+            >
+          </div>
+        </div>
+        <details>
+          <summary>판매자가 만든 예시 JSON 보기</summary>
+          <p>
+            원래 수량과 보류 수량을 제외하고 상품별로 한 개가 남는지 표시합니다.
+            관심 목록과 한도는 별도로 유지합니다. 값이 변하면 매장 상황이 드러날
+            수 있어 공개 전 승인이 필요합니다.
+          </p>
+          <pre id="payload"></pre>
+          <button id="save">예시 JSON 저장</button>
+        </details>
+      </section>
+      <footer>
+        <h2>실제로 알리기 전 다음 확인</h2>
+        <div class="nav">
+          <a href="renew-quantities.ko.html">원한 수량이 담겼을까? →</a
+          ><a href="renew-stockflags.ko.html">두 재고 표시가 다르면? →</a
+          ><a href="renew-revise.ko.html">이전 알림이 남으면? →</a>
+        </div>
+      </footer>
+    </main>
+    <script type="application/json" id="records">
+      {"csv":"sku,regular,price,shipping,on_hand,held\nTEA-100,12000,8100,2500,1,1\nTEA-200,16000,8900,2500,1,0\nTEA-300,13000,13000,0,8,0\n","cases":[{"goal":"WX-104","before":["WX-104"],"after":["WX-104"],"consent":true,"arms":{"html":["hold",0,1,511,61],"offers":["hold",0,1,511,48],"api":["hold",0,1,511,47],"text":["hit",1107,1,573,53],"property":["hit",1119,1,573,55],"refresh":["hit",1119,1,573,54],"walk":["hit",1120,13,6705,613]},"totals":{"html":["WX-116"],"offers":["WX-116"],"api":["WX-116"],"text":["WX-104"],"property":["WX-104"],"refresh":["WX-104"],"walk":["WX-116","WX-115","WX-114","WX-113","WX-112","WX-111","WX-110","WX-109","WX-108","WX-107","WX-106","WX-105","WX-104"]},"ends":6175,"carts":[400,400,400,201,400,400,400,400,400,400,400,400,400,400,400,400]},{"goal":"WX-109","before":["WX-109"],"after":["WX-109"],"consent":true,"arms":{"offers":["hold",0,1,511,58],"api":["hold",0,1,511,50],"text":["hit",1111,1,573,56],"property":["hit",1111,1,573,58],"refresh":["hit",1111,1,573,72],"walk":["hit",1111,8,4150,425],"html":["hold",0,1,511,50]},"totals":{"offers":["WX-116"],"api":["WX-116"],"text":["WX-109"],"property":["WX-109"],"refresh":["WX-109"],"walk":["WX-116","WX-115","WX-114","WX-113","WX-112","WX-111","WX-110","WX-109"],"html":["WX-116"]},"ends":5877,"carts":[400,400,400,400,400,400,400,400,201,400,400,400,400,400,400,400]},{"goal":"WX-114","before":["WX-114"],"after":["WX-114"],"consent":true,"arms":{"api":["hold",0,1,511,57],"text":["hit",1106,1,573,55],"property":["hit",1107,1,573,53],"refresh":["hit",1106,1,573,54],"walk":["hit",1106,3,1595,148],"html":["hold",0,1,511,48],"offers":["hold",0,1,511,47]},"totals":{"api":["WX-116"],"text":["WX-114"],"property":["WX-114"],"refresh":["WX-114"],"walk":["WX-116","WX-115","WX-114"],"html":["WX-116"],"offers":["WX-116"]},"ends":5780,"carts":[400,400,400,400,400,400,400,400,400,400,400,400,400,201,400,400]},{"goal":"WX-103","before":["WX-103"],"after":["WX-103"],"consent":true,"arms":{"text":["hit",1108,1,573,74],"property":["hit",1109,1,573,67],"refresh":["hit",1109,1,573,66],"walk":["hit",1109,14,7216,898],"html":["hold",0,1,511,65],"offers":["hold",0,1,511,66],"api":["hold",0,1,511,66]},"totals":{"text":["WX-103"],"property":["WX-103"],"refresh":["WX-103"],"walk":["WX-116","WX-115","WX-114","WX-113","WX-112","WX-111","WX-110","WX-109","WX-108","WX-107","WX-106","WX-105","WX-104","WX-103"],"html":["WX-116"],"offers":["WX-116"],"api":["WX-116"]},"ends":5590,"carts":[400,400,201,400,400,400,400,400,400,400,400,400,400,400,400,400]},{"goal":"WX-108","before":["WX-108"],"after":["WX-108"],"consent":true,"arms":{"property":["hit",1107,1,573,65],"refresh":["hit",1107,1,573,61],"walk":["hit",1106,9,4661,479],"html":["hold",0,1,511,53],"offers":["hold",0,1,511,52],"api":["hold",0,1,511,52],"text":["hit",1106,1,573,60]},"totals":{"property":["WX-108"],"refresh":["WX-108"],"walk":["WX-116","WX-115","WX-114","WX-113","WX-112","WX-111","WX-110","WX-109","WX-108"],"html":["WX-116"],"offers":["WX-116"],"api":["WX-116"],"text":["WX-108"]},"ends":5688,"carts":[400,400,400,400,400,400,400,201,400,400,400,400,400,400,400,400]},{"goal":"WX-113","before":["WX-113"],"after":["WX-113"],"consent":true,"arms":{"refresh":["hit",1102,1,573,68],"walk":["hit",1102,4,2106,214],"html":["hold",0,1,511,52],"offers":["hold",0,1,511,52],"api":["hold",0,1,511,52],"text":["hit",1101,1,573,61],"property":["hit",1101,1,573,59]},"totals":{"refresh":["WX-113"],"walk":["WX-116","WX-115","WX-114","WX-113"],"html":["WX-116"],"offers":["WX-116"],"api":["WX-116"],"text":["WX-113"],"property":["WX-113"]},"ends":5675,"carts":[400,400,400,400,400,400,400,400,400,400,400,400,201,400,400,400]},{"goal":"WX-102","before":["WX-102"],"after":["WX-102"],"consent":true,"arms":{"walk":["hit",1111,15,7727,767],"html":["hold",0,1,511,49],"offers":["hold",0,1,511,50],"api":["hold",0,1,511,48],"text":["hit",1110,1,573,56],"property":["hit",1110,1,573,58],"refresh":["hit",1110,1,573,56]},"totals":{"walk":["WX-116","WX-115","WX-114","WX-113","WX-112","WX-111","WX-110","WX-109","WX-108","WX-107","WX-106","WX-105","WX-104","WX-103","WX-102"],"html":["WX-116"],"offers":["WX-116"],"api":["WX-116"],"text":["WX-102"],"property":["WX-102"],"refresh":["WX-102"]},"ends":5828,"carts":[400,201,400,400,400,400,400,400,400,400,400,400,400,400,400,400]},{"goal":"WX-107","before":["WX-107"],"after":["WX-107"],"consent":true,"arms":{"html":["hold",0,1,511,57],"offers":["hold",0,1,511,48],"api":["hold",0,1,511,48],"text":["hit",1105,1,573,54],"property":["hit",1105,1,573,57],"refresh":["hit",1104,1,573,56],"walk":["hit",1103,10,5172,513]},"totals":{"html":["WX-116"],"offers":["WX-116"],"api":["WX-116"],"text":["WX-107"],"property":["WX-107"],"refresh":["WX-107"],"walk":["WX-116","WX-115","WX-114","WX-113","WX-112","WX-111","WX-110","WX-109","WX-108","WX-107"]},"ends":5716,"carts":[400,400,400,400,400,400,201,400,400,400,400,400,400,400,400,400]},{"goal":"WX-112","before":["WX-112"],"after":["WX-112"],"consent":true,"arms":{"offers":["hold",0,1,511,55],"api":["hold",0,1,511,48],"text":["hit",1102,1,573,53],"property":["hit",1103,1,573,55],"refresh":["hit",1103,1,573,54],"walk":["hit",1103,5,2617,247],"html":["hold",0,1,511,46]},"totals":{"offers":["WX-116"],"api":["WX-116"],"text":["WX-112"],"property":["WX-112"],"refresh":["WX-112"],"walk":["WX-116","WX-115","WX-114","WX-113","WX-112"],"html":["WX-116"]},"ends":5642,"carts":[400,400,400,400,400,400,400,400,400,400,400,201,400,400,400,400]},{"goal":"WX-101","before":["WX-101"],"after":["WX-101"],"consent":true,"arms":{"api":["hold",0,1,511,63],"text":["hit",1107,1,573,55],"property":["hit",1107,1,573,56],"refresh":["hit",1107,1,573,56],"walk":["hit",1108,16,8238,814],"html":["hold",0,1,511,49],"offers":["hold",0,1,511,46]},"totals":{"api":["WX-116"],"text":["WX-101"],"property":["WX-101"],"refresh":["WX-101"],"walk":["WX-116","WX-115","WX-114","WX-113","WX-112","WX-111","WX-110","WX-109","WX-108","WX-107","WX-106","WX-105","WX-104","WX-103","WX-102","WX-101"],"html":["WX-116"],"offers":["WX-116"]},"ends":5820,"carts":[201,400,400,400,400,400,400,400,400,400,400,400,400,400,400,400]},{"goal":"WX-106","before":["WX-106"],"after":["WX-106"],"consent":true,"arms":{"text":["hit",1113,1,573,61],"property":["hit",1113,1,573,54],"refresh":["hit",1115,1,573,55],"walk":["hit",1115,11,5683,557],"html":["hold",0,1,511,47],"offers":["hold",0,1,511,52],"api":["hold",0,1,511,48]},"totals":{"text":["WX-106"],"property":["WX-106"],"refresh":["WX-106"],"walk":["WX-116","WX-115","WX-114","WX-113","WX-112","WX-111","WX-110","WX-109","WX-108","WX-107","WX-106"],"html":["WX-116"],"offers":["WX-116"],"api":["WX-116"]},"ends":5788,"carts":[400,400,400,400,400,201,400,400,400,400,400,400,400,400,400,400]},{"goal":"WX-111","before":["WX-111"],"after":["WX-111"],"consent":true,"arms":{"property":["hit",1112,1,573,69],"refresh":["hit",1112,1,573,74],"walk":["hit",1111,6,3128,325],"html":["hold",0,1,511,72],"offers":["hold",0,1,511,58],"api":["hold",0,1,511,55],"text":["hit",1111,1,573,61]},"totals":{"property":["WX-111"],"refresh":["WX-111"],"walk":["WX-116","WX-115","WX-114","WX-113","WX-112","WX-111"],"html":["WX-116"],"offers":["WX-116"],"api":["WX-116"],"text":["WX-111"]},"ends":5481,"carts":[400,400,400,400,400,400,400,400,400,400,201,400,400,400,400,400]},{"goal":"WX-116","before":["WX-116"],"after":["WX-116"],"consent":true,"arms":{"refresh":["hit",1840,1,573,68],"walk":["hit",1840,1,573,59],"html":["hit",1108,1,573,59],"offers":["hit",1108,1,573,59],"api":["hit",1124,1,573,59],"text":["hit",1840,1,573,58],"property":["hit",1840,1,573,58]},"totals":{"refresh":["WX-116"],"walk":["WX-116"],"html":["WX-116"],"offers":["WX-116"],"api":["WX-116"],"text":["WX-116"],"property":["WX-116"]},"ends":5719,"carts":[400,400,400,400,400,400,400,400,400,400,400,400,400,400,400,201]},{"goal":"WX-105","before":["WX-105"],"after":["WX-105"],"consent":true,"arms":{"walk":["hit",1107,12,6194,585],"html":["hold",0,1,511,49],"offers":["hold",0,1,511,47],"api":["hold",0,1,511,47],"text":["hit",1107,1,573,54],"property":["hit",1107,1,573,54],"refresh":["hit",1107,1,573,55]},"totals":{"walk":["WX-116","WX-115","WX-114","WX-113","WX-112","WX-111","WX-110","WX-109","WX-108","WX-107","WX-106","WX-105"],"html":["WX-116"],"offers":["WX-116"],"api":["WX-116"],"text":["WX-105"],"property":["WX-105"],"refresh":["WX-105"]},"ends":5636,"carts":[400,400,400,400,201,400,400,400,400,400,400,400,400,400,400,400]},{"goal":"WX-110","before":["WX-110"],"after":["WX-110"],"consent":true,"arms":{"html":["hold",0,1,511,58],"offers":["hold",0,1,511,48],"api":["hold",0,1,511,47],"text":["hit",1108,1,573,54],"property":["hit",1107,1,573,55],"refresh":["hit",1107,1,573,63],"walk":["hit",1106,7,3639,348]},"totals":{"html":["WX-116"],"offers":["WX-116"],"api":["WX-116"],"text":["WX-110"],"property":["WX-110"],"refresh":["WX-110"],"walk":["WX-116","WX-115","WX-114","WX-113","WX-112","WX-111","WX-110"]},"ends":5816,"carts":[400,400,400,400,400,400,400,400,400,201,400,400,400,400,400,400]},{"goal":"WX-115","before":["WX-115"],"after":["WX-115"],"consent":true,"arms":{"offers":["hold",0,1,511,55],"api":["hold",0,1,511,46],"text":["hit",1109,1,573,54],"property":["hit",1109,1,573,55],"refresh":["hit",1110,1,573,53],"walk":["hit",1110,2,1084,102],"html":["hold",0,1,511,49]},"totals":{"offers":["WX-116"],"api":["WX-116"],"text":["WX-115"],"property":["WX-115"],"refresh":["WX-115"],"walk":["WX-116","WX-115"],"html":["WX-116"]},"ends":5875,"carts":[400,400,400,400,400,400,400,400,400,400,400,400,400,400,201,400]},{"goal":"WX-116","before":["WX-101","WX-102","WX-103","WX-104","WX-105","WX-106","WX-107","WX-108","WX-109","WX-110","WX-111","WX-112","WX-113","WX-114","WX-115","WX-116"],"after":["WX-101","WX-102","WX-103","WX-104","WX-105","WX-106","WX-107","WX-108","WX-109","WX-110","WX-111","WX-112","WX-113","WX-114","WX-115","WX-116"],"consent":true,"arms":{"api":["hit",1114,1,573,70],"text":["hit",1114,1,573,66],"property":["hit",1114,1,573,63],"refresh":["hit",1115,1,573,61],"walk":["hit",1116,1,573,61],"html":["hit",1116,1,573,67],"offers":["hit",1116,1,573,72]},"totals":{"api":["WX-116"],"text":["WX-116"],"property":["WX-116"],"refresh":["WX-116"],"walk":["WX-116"],"html":["WX-116"],"offers":["WX-116"]},"ends":5967,"carts":[201,201,201,201,201,201,201,201,201,201,201,201,201,201,201,201]},{"goal":"WX-116","before":["WX-102","WX-103","WX-104","WX-105","WX-106","WX-107","WX-109","WX-111","WX-112","WX-113","WX-114","WX-116"],"after":["WX-102","WX-103","WX-104","WX-105","WX-106","WX-107","WX-109","WX-111","WX-112","WX-113","WX-114","WX-116"],"consent":true,"arms":{"text":["hit",1113,1,573,60],"property":["hit",1112,1,573,53],"refresh":["hit",1111,1,573,54],"walk":["hit",1112,1,573,53],"html":["hit",1111,1,573,53],"offers":["hit",1111,1,573,53],"api":["hit",1112,1,573,53]},"totals":{"text":["WX-116"],"property":["WX-116"],"refresh":["WX-116"],"walk":["WX-116"],"html":["WX-116"],"offers":["WX-116"],"api":["WX-116"]},"ends":5936,"carts":[400,201,201,201,201,201,201,400,201,400,201,201,201,201,400,201]},{"goal":"WX-116","before":["WX-102","WX-104","WX-106","WX-107","WX-109","WX-111","WX-113","WX-116"],"after":["WX-102","WX-104","WX-106","WX-107","WX-109","WX-111","WX-113","WX-116"],"consent":true,"arms":{"property":["hit",1115,1,573,64],"refresh":["hit",1115,1,573,60],"walk":["hit",1115,1,573,59],"html":["hit",1115,1,573,56],"offers":["hit",1115,1,573,56],"api":["hit",1115,1,573,57],"text":["hit",1115,1,573,58]},"totals":{"property":["WX-116"],"refresh":["WX-116"],"walk":["WX-116"],"html":["WX-116"],"offers":["WX-116"],"api":["WX-116"],"text":["WX-116"]},"ends":5897,"carts":[400,201,400,201,400,201,201,400,201,400,201,400,201,400,400,201]},{"goal":"WX-113","before":["WX-104","WX-106","WX-111","WX-113"],"after":["WX-104","WX-106","WX-111","WX-113"],"consent":true,"arms":{"refresh":["hit",1107,1,573,65],"walk":["hit",1106,4,2106,197],"html":["hold",0,1,511,47],"offers":["hold",0,1,511,47],"api":["hold",0,1,511,47],"text":["hit",1107,1,573,57],"property":["hit",1107,1,573,55]},"totals":{"refresh":["WX-113"],"walk":["WX-116","WX-115","WX-114","WX-113"],"html":["WX-116"],"offers":["WX-116"],"api":["WX-116"],"text":["WX-113"],"property":["WX-113"]},"ends":5791,"carts":[400,400,400,201,400,201,400,400,400,400,201,400,201,400,400,400]},{"goal":null,"before":[],"after":[],"consent":true,"arms":{"walk":["hold",0,16,8176,831],"html":["hold",0,1,511,48],"offers":["hold",0,1,511,50],"api":["hold",0,1,511,50],"text":["hold",0,0,0,0],"property":["hold",0,0,0,0],"refresh":["hold",0,0,0,0]},"totals":{"walk":["WX-116","WX-115","WX-114","WX-113","WX-112","WX-111","WX-110","WX-109","WX-108","WX-107","WX-106","WX-105","WX-104","WX-103","WX-102","WX-101"],"html":["WX-116"],"offers":["WX-116"],"api":["WX-116"],"text":[],"property":[],"refresh":[]},"ends":5509,"carts":[400,400,400,400,400,400,400,400,400,400,400,400,400,400,400,400]},{"goal":"WX-115","before":["WX-101","WX-102","WX-103","WX-104","WX-105","WX-106","WX-107","WX-108","WX-109","WX-110","WX-111","WX-112","WX-113","WX-114","WX-115","WX-116"],"after":["WX-101","WX-102","WX-103","WX-104","WX-105","WX-106","WX-107","WX-108","WX-109","WX-110","WX-111","WX-112","WX-113","WX-114","WX-115"],"consent":true,"arms":{"html":["hold",0,1,511,72],"offers":["hold",0,1,511,64],"api":["hold",0,1,511,55],"text":["hold",0,1,511,58],"property":["hold",0,1,511,52],"refresh":["hit",1108,1,573,63],"walk":["hit",1107,2,1084,119]},"totals":{"html":["WX-116"],"offers":["WX-116"],"api":["WX-116"],"text":["WX-116"],"property":["WX-116"],"refresh":["WX-115"],"walk":["WX-116","WX-115"]},"ends":5728,"carts":[201,201,201,201,201,201,201,201,201,201,201,201,201,201,201,400]},{"goal":"WX-101","before":["WX-116"],"after":["WX-101"],"consent":true,"arms":{"offers":["hold",0,1,511,60],"api":["hold",0,1,511,52],"text":["hold",0,1,511,52],"property":["hold",0,1,511,51],"refresh":["hit",1109,1,573,59],"walk":["hit",1110,16,8238,860],"html":["hold",0,1,511,52]},"totals":{"offers":["WX-116"],"api":["WX-116"],"text":["WX-116"],"property":["WX-116"],"refresh":["WX-101"],"walk":["WX-116","WX-115","WX-114","WX-113","WX-112","WX-111","WX-110","WX-109","WX-108","WX-107","WX-106","WX-105","WX-104","WX-103","WX-102","WX-101"],"html":["WX-116"]},"ends":5387,"carts":[201,400,400,400,400,400,400,400,400,400,400,400,400,400,400,400]},{"goal":"WX-112","before":[],"after":["WX-112"],"consent":true,"arms":{"api":["hold",0,1,511,64],"text":["hold",0,0,0,0],"property":["hold",0,0,0,0],"refresh":["hit",1104,1,573,60],"walk":["hit",1105,5,2617,279],"html":["hold",0,1,511,51],"offers":["hold",0,1,511,51]},"totals":{"api":["WX-116"],"text":[],"property":[],"refresh":["WX-112"],"walk":["WX-116","WX-115","WX-114","WX-113","WX-112"],"html":["WX-116"],"offers":["WX-116"]},"ends":5440,"carts":[400,400,400,400,400,400,400,400,400,400,400,201,400,400,400,400]},{"goal":null,"before":["WX-101","WX-102","WX-103","WX-104","WX-105","WX-106","WX-107","WX-108","WX-109","WX-110","WX-111","WX-112","WX-113","WX-114","WX-115","WX-116"],"after":[],"consent":true,"arms":{"text":["hold",0,1,511,59],"property":["hold",0,1,511,52],"refresh":["hold",0,0,0,0],"walk":["hold",0,16,8176,822],"html":["hold",0,1,511,51],"offers":["hold",0,1,511,51],"api":["hold",0,1,511,55]},"totals":{"text":["WX-116"],"property":["WX-116"],"refresh":[],"walk":["WX-116","WX-115","WX-114","WX-113","WX-112","WX-111","WX-110","WX-109","WX-108","WX-107","WX-106","WX-105","WX-104","WX-103","WX-102","WX-101"],"html":["WX-116"],"offers":["WX-116"],"api":["WX-116"]},"ends":5526,"carts":[400,400,400,400,400,400,400,400,400,400,400,400,400,400,400,400]},{"goal":null,"before":["WX-101","WX-102","WX-103","WX-104","WX-105","WX-106","WX-107","WX-108","WX-109","WX-110","WX-111","WX-112","WX-113","WX-114","WX-115","WX-116"],"after":["WX-101","WX-102","WX-103","WX-104","WX-105","WX-106","WX-107","WX-108","WX-109","WX-110","WX-111","WX-112","WX-113","WX-114","WX-115","WX-116"],"consent":false,"arms":{"property":["hold",0,0,0,0],"refresh":["hold",0,0,0,0],"walk":["hold",0,0,0,0],"html":["hold",0,0,0,0],"offers":["hold",0,0,0,0],"api":["hold",0,0,0,0],"text":["hold",0,0,0,0]},"totals":{"property":[],"refresh":[],"walk":[],"html":[],"offers":[],"api":[],"text":[]},"ends":6091,"carts":[]}],"lanes":["html","offers","api","text","property","refresh","walk"],"stats":{"html":[4,23,25,13023,1361,0,0],"offers":[4,23,25,13023,1345,0,0],"api":[4,23,25,13023,1336,0,0],"text":[20,23,23,12993,1329,0,0],"property":[20,23,23,12993,1318,0,0],"refresh":[23,23,23,13179,1387,0,0],"walk":[23,23,198,102604,10375,0,0]},"cost":{"plan":"ff6c146659df48938210751395c47f4cbb0f945e40378c7a8f359dc812a208b3","input":"1050f204fe4e993fe99d38a451c2b088bdb271ced1961fad25217ab07a1726c8","budgets":{"single":{"1":{"opportunities":16,"count":256,"ranks":[240,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"limits":[[16,256],[16,256],[16,256],[16,256],[16,256],[16,256],[16,256],[16,256],[16,256],[16,256],[16,256],[16,256],[16,256],[16,256],[16,256],[16,256]]},"2":{"opportunities":240,"count":1920,"ranks":[1680,120,120,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"limits":[[120,1920],[240,3720],[240,3720],[240,3720],[240,3720],[240,3720],[240,3720],[240,3720],[240,3720],[240,3720],[240,3720],[240,3720],[240,3720],[240,3720],[240,3720],[240,3720]]},"3":{"opportunities":1680,"count":8960,"ranks":[7280,560,560,560,0,0,0,0,0,0,0,0,0,0,0,0,0],"limits":[[560,8960],[1120,17360],[1680,25200],[1680,25200],[1680,25200],[1680,25200],[1680,25200],[1680,25200],[1680,25200],[1680,25200],[1680,25200],[1680,25200],[1680,25200],[1680,25200],[1680,25200],[1680,25200]]},"4":{"opportunities":7280,"count":29120,"ranks":[21840,1820,1820,1820,1820,0,0,0,0,0,0,0,0,0,0,0,0],"limits":[[1820,29120],[3640,56420],[5460,81900],[7280,105560],[7280,105560],[7280,105560],[7280,105560],[7280,105560],[7280,105560],[7280,105560],[7280,105560],[7280,105560],[7280,105560],[7280,105560],[7280,105560],[7280,105560]]},"5":{"opportunities":21840,"count":69888,"ranks":[48048,4368,4368,4368,4368,4368,0,0,0,0,0,0,0,0,0,0,0],"limits":[[4368,69888],[8736,135408],[13104,196560],[17472,253344],[21840,305760],[21840,305760],[21840,305760],[21840,305760],[21840,305760],[21840,305760],[21840,305760],[21840,305760],[21840,305760],[21840,305760],[21840,305760],[21840,305760]]},"6":{"opportunities":48048,"count":128128,"ranks":[80080,8008,8008,8008,8008,8008,8008,0,0,0,0,0,0,0,0,0,0],"limits":[[8008,128128],[16016,248248],[24024,360360],[32032,464464],[40040,560560],[48048,648648],[48048,648648],[48048,648648],[48048,648648],[48048,648648],[48048,648648],[48048,648648],[48048,648648],[48048,648648],[48048,648648],[48048,648648]]},"7":{"opportunities":80080,"count":183040,"ranks":[102960,11440,11440,11440,11440,11440,11440,11440,0,0,0,0,0,0,0,0,0],"limits":[[11440,183040],[22880,354640],[34320,514800],[45760,663520],[57200,800800],[68640,926640],[80080,1041040],[80080,1041040],[80080,1041040],[80080,1041040],[80080,1041040],[80080,1041040],[80080,1041040],[80080,1041040],[80080,1041040],[80080,1041040]]},"8":{"opportunities":102960,"count":205920,"ranks":[102960,12870,12870,12870,12870,12870,12870,12870,12870,0,0,0,0,0,0,0,0],"limits":[[12870,205920],[25740,398970],[38610,579150],[51480,746460],[64350,900900],[77220,1042470],[90090,1171170],[102960,1287000],[102960,1287000],[102960,1287000],[102960,1287000],[102960,1287000],[102960,1287000],[102960,1287000],[102960,1287000],[102960,1287000]]},"9":{"opportunities":102960,"count":183040,"ranks":[80080,11440,11440,11440,11440,11440,11440,11440,11440,11440,0,0,0,0,0,0,0],"limits":[[11440,183040],[22880,354640],[34320,514800],[45760,663520],[57200,800800],[68640,926640],[80080,1041040],[91520,1144000],[102960,1235520],[102960,1235520],[102960,1235520],[102960,1235520],[102960,1235520],[102960,1235520],[102960,1235520],[102960,1235520]]},"10":{"opportunities":80080,"count":128128,"ranks":[48048,8008,8008,8008,8008,8008,8008,8008,8008,8008,8008,0,0,0,0,0,0],"limits":[[8008,128128],[16016,248248],[24024,360360],[32032,464464],[40040,560560],[48048,648648],[56056,728728],[64064,800800],[72072,864864],[80080,920920],[80080,920920],[80080,920920],[80080,920920],[80080,920920],[80080,920920],[80080,920920]]},"11":{"opportunities":48048,"count":69888,"ranks":[21840,4368,4368,4368,4368,4368,4368,4368,4368,4368,4368,4368,0,0,0,0,0],"limits":[[4368,69888],[8736,135408],[13104,196560],[17472,253344],[21840,305760],[26208,353808],[30576,397488],[34944,436800],[39312,471744],[43680,502320],[48048,528528],[48048,528528],[48048,528528],[48048,528528],[48048,528528],[48048,528528]]},"12":{"opportunities":21840,"count":29120,"ranks":[7280,1820,1820,1820,1820,1820,1820,1820,1820,1820,1820,1820,1820,0,0,0,0],"limits":[[1820,29120],[3640,56420],[5460,81900],[7280,105560],[9100,127400],[10920,147420],[12740,165620],[14560,182000],[16380,196560],[18200,209300],[20020,220220],[21840,229320],[21840,229320],[21840,229320],[21840,229320],[21840,229320]]},"13":{"opportunities":7280,"count":8960,"ranks":[1680,560,560,560,560,560,560,560,560,560,560,560,560,560,0,0,0],"limits":[[560,8960],[1120,17360],[1680,25200],[2240,32480],[2800,39200],[3360,45360],[3920,50960],[4480,56000],[5040,60480],[5600,64400],[6160,67760],[6720,70560],[7280,72800],[7280,72800],[7280,72800],[7280,72800]]},"14":{"opportunities":1680,"count":1920,"ranks":[240,120,120,120,120,120,120,120,120,120,120,120,120,120,120,0,0],"limits":[[120,1920],[240,3720],[360,5400],[480,6960],[600,8400],[720,9720],[840,10920],[960,12000],[1080,12960],[1200,13800],[1320,14520],[1440,15120],[1560,15600],[1680,15960],[1680,15960],[1680,15960]]},"15":{"opportunities":240,"count":256,"ranks":[16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,0],"limits":[[16,256],[32,496],[48,720],[64,928],[80,1120],[96,1296],[112,1456],[128,1600],[144,1728],[160,1840],[176,1936],[192,2016],[208,2080],[224,2128],[240,2160],[240,2160]]},"16":{"opportunities":16,"count":16,"ranks":[0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"limits":[[1,16],[2,31],[3,45],[4,58],[5,70],[6,81],[7,91],[8,100],[9,108],[10,115],[11,121],[12,126],[13,130],[14,133],[15,135],[16,136]]}},"mixed":{"1":{"opportunities":40,"count":80,"ranks":[40,40,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"limits":[[40,80],[40,80],[40,80],[40,80],[40,80],[40,80],[40,80],[40,80],[40,80],[40,80],[40,80],[40,80],[40,80],[40,80],[40,80],[40,80]]},"2":{"opportunities":380,"count":600,"ranks":[220,300,80,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"limits":[[300,600],[380,900],[380,900],[380,900],[380,900],[380,900],[380,900],[380,900],[380,900],[380,900],[380,900],[380,900],[380,900],[380,900],[380,900],[380,900]]},"3":{"opportunities":1960,"count":2800,"ranks":[840,1368,434,158,0,0,0,0,0,0,0,0,0,0,0,0,0],"limits":[[1368,2800],[1802,4232],[1960,5230],[1960,5230],[1960,5230],[1960,5230],[1960,5230],[1960,5230],[1960,5230],[1960,5230],[1960,5230],[1960,5230],[1960,5230],[1960,5230],[1960,5230],[1960,5230]]},"4":{"opportunities":6714,"count":9100,"ranks":[2386,4390,1412,681,231,0,0,0,0,0,0,0,0,0,0,0,0],"limits":[[4390,9100],[5802,13810],[6483,17108],[6714,19725],[6714,19725],[6714,19725],[6714,19725],[6714,19725],[6714,19725],[6714,19725],[6714,19725],[6714,19725],[6714,19725],[6714,19725],[6714,19725],[6714,19725]]},"5":{"opportunities":16624,"count":21840,"ranks":[5216,10444,3417,1653,852,258,0,0,0,0,0,0,0,0,0,0,0],"limits":[[10444,21840],[13861,33236],[15514,41215],[16366,47541],[16624,53015],[16624,53015],[16624,53015],[16624,53015],[16624,53015],[16624,53015],[16624,53015],[16624,53015],[16624,53015],[16624,53015],[16624,53015],[16624,53015]]},"6":{"opportunities":31080,"count":40040,"ranks":[8960,19022,6318,3088,1560,881,211,0,0,0,0,0,0,0,0,0,0],"limits":[[19022,40040],[25340,61058],[28428,75758],[29988,87370],[30869,97422],[31080,106593],[31080,106593],[31080,106593],[31080,106593],[31080,106593],[31080,106593],[31080,106593],[31080,106593],[31080,106593],[31080,106593],[31080,106593]]},"7":{"opportunities":44960,"count":57200,"ranks":[12240,27088,8917,4763,2043,1321,708,120,0,0,0,0,0,0,0,0,0],"limits":[[27088,57200],[36005,87312],[40768,108507],[42811,124939],[44132,139328],[44840,152396],[44960,164756],[44960,164756],[44960,164756],[44960,164756],[44960,164756],[44960,164756],[44960,164756],[44960,164756],[44960,164756],[44960,164756]]},"8":{"opportunities":50984,"count":64350,"ranks":[13366,30538,9578,5947,2326,1167,981,402,45,0,0,0,0,0,0,0,0],"limits":[[30538,64350],[40116,98162],[46063,122396],[48389,140683],[49556,156644],[50537,171438],[50939,185251],[50984,198662],[50984,198662],[50984,198662],[50984,198662],[50984,198662],[50984,198662],[50984,198662],[50984,198662],[50984,198662]]},"9":{"opportunities":45540,"count":57200,"ranks":[11660,27384,7806,5795,2409,730,722,535,149,10,0,0,0,0,0,0,0],"limits":[[27384,57200],[35190,87016],[40985,109026],[43394,125241],[44124,139047],[44846,152123],[45381,164477],[45530,176296],[45540,187966],[45540,187966],[45540,187966],[45540,187966],[45540,187966],[45540,187966],[45540,187966],[45540,187966]]},"10":{"opportunities":31966,"count":40040,"ranks":[8074,19478,4788,4304,2097,413,300,365,188,32,1,0,0,0,0,0,0],"limits":[[19478,40040],[24266,60602],[28570,76376],[30667,87846],[31080,97219],[31380,106179],[31745,114839],[31933,123134],[31965,131241],[31966,139316],[31966,139316],[31966,139316],[31966,139316],[31966,139316],[31966,139316],[31966,139316]]},"11":{"opportunities":17460,"count":21840,"ranks":[4380,10872,2170,2392,1424,243,63,140,116,37,3,0,0,0,0,0,0],"limits":[[10872,21840],[13042,32808],[15434,41606],[16858,48012],[17101,52994],[17164,57733],[17304,62409],[17420,66945],[17457,71365],[17460,75748],[17460,80128],[17460,80128],[17460,80128],[17460,80128],[17460,80128],[17460,80128]]},"12":{"opportunities":7279,"count":9100,"ranks":[1821,4665,701,970,724,128,1,28,40,19,3,0,0,0,0,0,0],"limits":[[4665,9100],[5366,13535],[6336,17269],[7060,20033],[7188,22073],[7189,23985],[7217,25896],[7257,27779],[7276,29622],[7279,31446],[7279,33267],[7279,35088],[7279,35088],[7279,35088],[7279,35088],[7279,35088]]},"13":{"opportunities":2240,"count":2800,"ranks":[560,1486,151,273,270,46,0,0,8,5,1,0,0,0,0,0,0],"limits":[[1486,2800],[1637,4114],[1910,5277],[2180,6167],[2226,6787],[2226,7361],[2226,7935],[2234,8509],[2239,9075],[2240,9636],[2240,10196],[2240,10756],[2240,11316],[2240,11316],[2240,11316],[2240,11316]]},"14":{"opportunities":480,"count":600,"ranks":[120,331,19,48,71,10,0,0,0,1,0,0,0,0,0,0,0],"limits":[[331,600],[350,869],[398,1119],[469,1321],[479,1452],[479,1573],[479,1694],[479,1815],[480,1936],[480,2056],[480,2176],[480,2296],[480,2416],[480,2536],[480,2536],[480,2536]]},"15":{"opportunities":64,"count":80,"ranks":[16,46,1,4,12,1,0,0,0,0,0,0,0,0,0,0,0],"limits":[[46,80],[47,114],[51,147],[63,176],[64,193],[64,209],[64,225],[64,241],[64,257],[64,273],[64,289],[64,305],[64,321],[64,337],[64,353],[64,353]]},"16":{"opportunities":4,"count":5,"ranks":[1,3,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0],"limits":[[3,5],[3,7],[3,9],[4,11],[4,12],[4,13],[4,14],[4,15],[4,16],[4,17],[4,18],[4,19],[4,20],[4,21],[4,22],[4,23]]}},"race":{"1":{"opportunities":17,"count":64,"ranks":[47,17,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"limits":[[17,64],[17,64],[17,64],[17,64],[17,64],[17,64],[17,64],[17,64],[17,64],[17,64],[17,64],[17,64],[17,64],[17,64],[17,64],[17,64]]},"2":{"opportunities":150,"count":480,"ranks":[330,116,34,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"limits":[[116,480],[150,844],[150,844],[150,844],[150,844],[150,844],[150,844],[150,844],[150,844],[150,844],[150,844],[150,844],[150,844],[150,844],[150,844],[150,844]]},"3":{"opportunities":770,"count":2240,"ranks":[1470,510,149,111,0,0,0,0,0,0,0,0,0,0,0,0,0],"limits":[[510,2240],[659,3970],[770,5551],[770,5551],[770,5551],[770,5551],[770,5551],[770,5551],[770,5551],[770,5551],[770,5551],[770,5551],[770,5551],[770,5551],[770,5551],[770,5551]]},"4":{"opportunities":2730,"count":7280,"ranks":[4550,1530,675,66,459,0,0,0,0,0,0,0,0,0,0,0,0],"limits":[[1530,7280],[2205,13030],[2271,18105],[2730,23114],[2730,23114],[2730,23114],[2730,23114],[2730,23114],[2730,23114],[2730,23114],[2730,23114],[2730,23114],[2730,23114],[2730,23114],[2730,23114],[2730,23114]]},"5":{"opportunities":7098,"count":17472,"ranks":[10374,3333,2025,330,44,1366,0,0,0,0,0,0,0,0,0,0,0],"limits":[[3333,17472],[5358,31611],[5688,43725],[5732,55509],[7098,67249],[7098,67249],[7098,67249],[7098,67249],[7098,67249],[7098,67249],[7098,67249],[7098,67249],[7098,67249],[7098,67249],[7098,67249],[7098,67249]]},"6":{"opportunities":14014,"count":32032,"ranks":[18018,5467,4323,990,220,11,3003,0,0,0,0,0,0,0,0,0,0],"limits":[[5467,32032],[9790,58597],[10780,80839],[11000,102091],[11011,123123],[14014,144144],[14014,144144],[14014,144144],[14014,144144],[14014,144144],[14014,144144],[14014,144144],[14014,144144],[14014,144144],[14014,144144],[14014,144144]]},"7":{"opportunities":21450,"count":45760,"ranks":[24310,6897,6853,1980,660,55,0,5005,0,0,0,0,0,0,0,0,0],"limits":[[6897,45760],[13750,84623],[15730,116633],[16390,146663],[16445,176033],[16445,205348],[21450,234663],[21450,234663],[21450,234663],[21450,234663],[21450,234663],[21450,234663],[21450,234663],[21450,234663],[21450,234663],[21450,234663]]},"8":{"opportunities":25740,"count":51480,"ranks":[25740,6765,8283,2772,1320,165,0,0,6435,0,0,0,0,0,0,0,0],"limits":[[6765,51480],[15048,96195],[17820,132627],[19140,166287],[19305,198627],[19305,230802],[19305,262977],[25740,295152],[25740,295152],[25740,295152],[25740,295152],[25740,295152],[25740,295152],[25740,295152],[25740,295152],[25740,295152]]},"9":{"opportunities":24310,"count":45760,"ranks":[21450,5170,7755,2772,1848,330,0,0,0,6435,0,0,0,0,0,0,0],"limits":[[5170,45760],[12925,86350],[15697,119185],[17545,149248],[17875,177463],[17875,205348],[17875,233233],[17875,261118],[24310,289003],[24310,289003],[24310,289003],[24310,289003],[24310,289003],[24310,289003],[24310,289003],[24310,289003]]},"10":{"opportunities":18018,"count":32032,"ranks":[14014,3058,5665,1980,1848,462,0,0,0,0,5005,0,0,0,0,0,0],"limits":[[3058,32032],[8723,61006],[10703,84315],[12551,105644],[13013,125125],[13013,144144],[13013,163163],[13013,182182],[13013,201201],[18018,220220],[18018,220220],[18018,220220],[18018,220220],[18018,220220],[18018,220220],[18018,220220]]},"11":{"opportunities":10374,"count":17472,"ranks":[7098,1376,3223,990,1320,462,0,0,0,0,0,3003,0,0,0,0,0],"limits":[[1376,17472],[4599,33568],[5589,46441],[6909,58324],[7371,68887],[7371,78988],[7371,89089],[7371,99190],[7371,109291],[7371,119392],[10374,129493],[10374,129493],[10374,129493],[10374,129493],[10374,129493],[10374,129493]]},"12":{"opportunities":4550,"count":7280,"ranks":[2730,456,1409,330,660,330,0,0,0,0,0,0,1365,0,0,0,0],"limits":[[456,7280],[1865,14104],[2195,19519],[2855,24604],[3185,29029],[3185,33124],[3185,37219],[3185,41314],[3185,45409],[3185,49504],[3185,53599],[4550,57694],[4550,57694],[4550,57694],[4550,57694],[4550,57694]]},"13":{"opportunities":1470,"count":2240,"ranks":[770,105,459,66,220,165,0,0,0,0,0,0,0,455,0,0,0],"limits":[[105,2240],[564,4375],[630,6051],[850,7661],[1015,9051],[1015,10276],[1015,11501],[1015,12726],[1015,13951],[1015,15176],[1015,16401],[1015,17626],[1470,18851],[1470,18851],[1470,18851],[1470,18851]]},"14":{"opportunities":330,"count":480,"ranks":[150,15,105,6,44,55,0,0,0,0,0,0,0,0,105,0,0],"limits":[[15,480],[120,945],[126,1305],[170,1659],[225,1969],[225,2224],[225,2479],[225,2734],[225,2989],[225,3244],[225,3499],[225,3754],[225,4009],[330,4264],[330,4264],[330,4264]]},"15":{"opportunities":46,"count":64,"ranks":[18,1,15,0,4,11,0,0,0,0,0,0,0,0,0,15,0],"limits":[[1,64],[16,127],[16,175],[20,223],[31,267],[31,300],[31,333],[31,366],[31,399],[31,432],[31,465],[31,498],[31,531],[31,564],[46,597],[46,597]]},"16":{"opportunities":3,"count":4,"ranks":[1,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,1],"limits":[[0,4],[1,8],[1,11],[1,14],[2,17],[2,19],[2,21],[2,23],[2,25],[2,27],[2,29],[2,31],[2,33],[2,35],[2,37],[3,39]]}},"all":{"1":{"opportunities":73,"count":400,"ranks":[327,73,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"limits":[[73,400],[73,400],[73,400],[73,400],[73,400],[73,400],[73,400],[73,400],[73,400],[73,400],[73,400],[73,400],[73,400],[73,400],[73,400],[73,400]]},"2":{"opportunities":770,"count":3000,"ranks":[2230,536,234,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"limits":[[536,3000],[770,5464],[770,5464],[770,5464],[770,5464],[770,5464],[770,5464],[770,5464],[770,5464],[770,5464],[770,5464],[770,5464],[770,5464],[770,5464],[770,5464],[770,5464]]},"3":{"opportunities":4410,"count":14000,"ranks":[9590,2438,1143,829,0,0,0,0,0,0,0,0,0,0,0,0,0],"limits":[[2438,14000],[3581,25562],[4410,35981],[4410,35981],[4410,35981],[4410,35981],[4410,35981],[4410,35981],[4410,35981],[4410,35981],[4410,35981],[4410,35981],[4410,35981],[4410,35981],[4410,35981],[4410,35981]]},"4":{"opportunities":16724,"count":45500,"ranks":[28776,7740,3907,2567,2510,0,0,0,0,0,0,0,0,0,0,0,0],"limits":[[7740,45500],[11647,83260],[14214,117113],[16724,148399],[16724,148399],[16724,148399],[16724,148399],[16724,148399],[16724,148399],[16724,148399],[16724,148399],[16724,148399],[16724,148399],[16724,148399],[16724,148399],[16724,148399]]},"5":{"opportunities":45562,"count":109200,"ranks":[63638,18145,9810,6351,5264,5992,0,0,0,0,0,0,0,0,0,0,0],"limits":[[18145,109200],[27955,200255],[34306,281500],[39570,356394],[45562,426024],[45562,426024],[45562,426024],[45562,426024],[45562,426024],[45562,426024],[45562,426024],[45562,426024],[45562,426024],[45562,426024],[45562,426024],[45562,426024]]},"6":{"opportunities":93142,"count":200200,"ranks":[107058,32497,18649,12086,9788,8900,11222,0,0,0,0,0,0,0,0,0,0],"limits":[[32497,200200],[51146,367903],[63232,516957],[73020,653925],[81920,781105],[93142,899385],[93142,899385],[93142,899385],[93142,899385],[93142,899385],[93142,899385],[93142,899385],[93142,899385],[93142,899385],[93142,899385],[93142,899385]]},"7":{"opportunities":146490,"count":286000,"ranks":[139510,45425,27210,18183,14143,12816,12148,16565,0,0,0,0,0,0,0,0,0],"limits":[[45425,286000],[72635,526575],[90818,739940],[104961,935122],[117777,1116161],[129925,1284384],[146490,1440459],[146490,1440459],[146490,1440459],[146490,1440459],[146490,1440459],[146490,1440459],[146490,1440459],[146490,1440459],[146490,1440459],[146490,1440459]]},"8":{"opportunities":179684,"count":321750,"ranks":[142066,50173,30731,21589,16516,14202,13851,13272,19350,0,0,0,0,0,0,0,0],"limits":[[50173,321750],[80904,593327],[102493,834173],[119009,1053430],[133211,1256171],[147062,1444710],[160334,1619398],[179684,1780814],[179684,1780814],[179684,1780814],[179684,1780814],[179684,1780814],[179684,1780814],[179684,1780814],[179684,1780814],[179684,1780814]]},"9":{"opportunities":172810,"count":286000,"ranks":[113190,43994,27001,20007,15697,12500,12162,11975,11589,17885,0,0,0,0,0,0,0],"limits":[[43994,286000],[70995,528006],[91002,743011],[106699,938009],[119199,1117310],[131361,1284111],[143336,1438750],[154925,1581414],[172810,1712489],[172810,1712489],[172810,1712489],[172810,1712489],[172810,1712489],[172810,1712489],[172810,1712489],[172810,1712489]]},"10":{"opportunities":130064,"count":200200,"ranks":[70136,30544,18461,14292,11953,8883,8308,8373,8196,8040,13014,0,0,0,0,0,0],"limits":[[30544,200200],[49005,369856],[63297,521051],[75250,657954],[84133,782904],[92441,898971],[100814,1006730],[109010,1106116],[117050,1197306],[130064,1280456],[130064,1280456],[130064,1280456],[130064,1280456],[130064,1280456],[130064,1280456],[130064,1280456]]},"11":{"opportunities":75882,"count":109200,"ranks":[33318,16616,9761,7750,7112,5073,4431,4508,4484,4405,4371,7371,0,0,0,0,0],"limits":[[16616,109200],[26377,201784],[34127,284607],[41239,359680],[46312,427641],[50743,490529],[55251,548986],[59735,602935],[64140,652400],[68511,697460],[75882,738149],[75882,738149],[75882,738149],[75882,738149],[75882,738149],[75882,738149]]},"12":{"opportunities":33669,"count":45500,"ranks":[11831,6941,3930,3120,3204,2278,1821,1848,1860,1839,1823,1820,3185,0,0,0,0],"limits":[[6941,45500],[10871,84059],[13991,118688],[17195,150197],[19473,178502],[21294,204529],[23142,228735],[25002,251093],[26841,271591],[28664,290250],[30484,307086],[33669,322102],[33669,322102],[33669,322102],[33669,322102],[33669,322102]]},"13":{"opportunities":10990,"count":14000,"ranks":[3010,2151,1170,899,1050,771,560,560,568,565,561,560,560,1015,0,0,0],"limits":[[2151,14000],[3321,25849],[4220,36528],[5270,46308],[6041,55038],[6601,62997],[7161,70396],[7729,77235],[8294,83506],[8855,89212],[9415,94357],[9975,98942],[10990,102967],[10990,102967],[10990,102967],[10990,102967]]},"14":{"opportunities":2490,"count":3000,"ranks":[510,466,244,174,235,185,120,120,120,121,120,120,120,120,225,0,0],"limits":[[466,3000],[710,5534],[884,7824],[1119,9940],[1304,11821],[1424,13517],[1544,15093],[1664,16549],[1785,17885],[1905,19100],[2025,20195],[2145,21170],[2265,22025],[2490,22760],[2490,22760],[2490,22760]]},"15":{"opportunities":350,"count":400,"ranks":[50,63,32,20,32,28,16,16,16,16,16,16,16,16,16,31,0],"limits":[[63,400],[95,737],[115,1042],[147,1327],[175,1580],[191,1805],[207,2014],[223,2207],[239,2384],[255,2545],[271,2690],[287,2819],[303,2932],[319,3029],[350,3110],[350,3110]]},"16":{"opportunities":23,"count":25,"ranks":[2,4,2,1,2,2,1,1,1,1,1,1,1,1,1,1,2],"limits":[[4,25],[6,46],[7,65],[9,83],[11,99],[12,113],[13,126],[14,138],[15,149],[16,159],[17,168],[18,176],[19,183],[20,189],[21,194],[23,198]]}}},"size":{"html":{"success":4,"requests":25,"public_reads":25,"public_bodies":25,"cart_bytes":13023,"raw":248375,"gzip":11525,"partial":24548},"offers":{"success":4,"requests":25,"public_reads":25,"public_bodies":25,"cart_bytes":13023,"raw":657575,"gzip":30507,"partial":43530},"api":{"success":4,"requests":25,"public_reads":25,"public_bodies":25,"cart_bytes":13023,"raw":117225,"gzip":8175,"partial":21198},"text":{"success":20,"requests":23,"public_reads":25,"public_bodies":25,"cart_bytes":12993,"raw":258864,"gzip":12122,"partial":25115},"property":{"success":20,"requests":23,"public_reads":25,"public_bodies":25,"cart_bytes":12993,"raw":691486,"gzip":31636,"partial":44629},"api_first":{"success":20,"requests":23,"public_reads":25,"public_bodies":25,"cart_bytes":12993,"raw":125536,"gzip":8660,"partial":21653},"refresh":{"success":23,"requests":23,"public_reads":50,"public_bodies":50,"cart_bytes":13179,"raw":1382988,"gzip":63279,"partial":76458},"api_twice":{"success":23,"requests":23,"public_reads":50,"public_bodies":50,"cart_bytes":13179,"raw":251088,"gzip":17330,"partial":30509},"api_last":{"success":23,"requests":23,"public_reads":25,"public_bodies":25,"cart_bytes":13179,"raw":125552,"gzip":8670,"partial":21849},"api_cached":{"success":23,"requests":23,"public_reads":50,"public_bodies":29,"cart_bytes":13179,"raw":145619,"gzip":10038,"partial":23217},"walk":{"success":23,"requests":198,"public_reads":25,"public_bodies":25,"cart_bytes":102604,"raw":117225,"gzip":8175,"partial":110779}}},"extension":{"metrics":{"base":{"requests":8,"wire":23664,"gzip":15264,"raw":280200,"sql":600,"cpu_us":450217,"dispatch_sql":288},"extra":{"requests":8,"wire":23872,"gzip":15472,"raw":283988,"sql":728,"cpu_us":466303,"dispatch_sql":416},"brief":{"requests":8,"wire":15096,"gzip":5760,"raw":79368,"sql":600,"cpu_us":453432,"dispatch_sql":288},"extra_brief":{"requests":8,"wire":15607,"gzip":6031,"raw":85204,"sql":728,"cpu_us":480294,"dispatch_sql":416},"one":{"requests":8,"wire":9849,"gzip":1113,"raw":8020,"sql":728,"cpu_us":458893,"dispatch_sql":416},"separate":{"requests":128,"wire":194029,"gzip":67309,"raw":134860,"sql":7424,"cpu_us":3746831,"dispatch_sql":2432}},"outcomes":{"ok":52,"stale":64,"stale_yes":32,"stale_no":32,"denied":76}}}
+    </script>
+    <script>
+      "use strict";
+// Only one store, one price and one new visitor unit per simple SKU. Local demo.
+const stock = (() => {
+  const label = (x) =>
+    typeof x === "string" && /^[A-Z][A-Z0-9-]{0,31}$/.test(x);
+  function need(ok) {
+    if (!ok) throw Error("review withheld");
+  }
+  function num(n) {
+    need(typeof n === "string" && /^(0|[1-9][0-9]{0,9})$/.test(n));
+    return Number(n);
+  }
+  function uint(n) {
+    return Number.isSafeInteger(n) && n >= 0 && n < 1e10;
+  }
+  function list(s) {
+    need(typeof s === "string" && s.length <= 2048);
+    const keys = s.split(",");
+    need(
+      keys.length <= 64 &&
+        keys.every(label) &&
+        new Set(keys).size === keys.length,
+    );
+    return keys;
+  }
+  function policy(store, at, end) {
+    need(label(store) && uint(at) && uint(end) && end > at);
+  }
+  function checkRows(rows) {
+    need(Array.isArray(rows) && rows.length > 0 && rows.length <= 512);
+    const seen = new Set();
+    for (const r of rows) {
+      need(Array.isArray(r) && r.length === 5);
+      const [key, regular, price, shipping, ready] = r;
+      need(
+        label(key) &&
+          !seen.has(key) &&
+          [regular, price, shipping].every(uint) &&
+          regular > 0 &&
+          price > 0 &&
+          typeof ready === "boolean",
+      );
+      seen.add(key);
+    }
+  }
+  function publish(csv, store, at, end) {
+    policy(store, at, end);
+    need(
+      typeof csv === "string" &&
+        csv.length <= 65536 &&
+        !/[^\x20-\x7e\r\n]/.test(csv),
+    );
+    const lines = csv.replaceAll("\r\n", "\n").replace(/\n$/, "").split("\n");
+    need(lines.shift() === "sku,regular,price,shipping,on_hand,held");
+    const rows = lines.map((line) => {
+      const [key, ...cols] = line.split(",");
+      need(cols.length === 5);
+      const [reg, price, ship, onHand, held] = cols.map(num);
+      need(held <= onHand);
+      return [key, reg, price, ship, onHand > held];
+    });
+    checkRows(rows);
+    return ["ow-demo-one-krw", store, at, end, rows];
+  }
+  function review(doc, shop, watch, now, cap, allow) {
+    need(typeof allow === "boolean");
+    if (!allow) return { status: "revoked" };
+    need(
+      Array.isArray(doc) && doc.length === 5 && doc[0] === "ow-demo-one-krw",
+    );
+    const [, store, at, end, rows] = doc;
+    policy(store, at, end);
+    checkRows(rows);
+    need(store === shop && uint(now) && uint(cap) && at <= now);
+    const keys = list(watch);
+    if (now >= end - 1) return { status: "late" };
+    if (now - at > 5) return { status: "refresh" };
+    const choices = rows.filter(
+      ([sku, reg, price, fee, ready]) =>
+        keys.includes(sku) && reg > price && price + fee <= cap && ready,
+    );
+    choices.sort((a, b) => a[2] + a[3] - b[2] - b[3] || (a[0] < b[0] ? -1 : 1));
+    if (!choices.length) return { status: "hold" };
+    const [sku, , price, shipping] = choices[0];
+    return { status: "check", sku, price, shipping, total: price + shipping };
+  }
+  function compare(doc, shop, watch, now, cap, allow, receipt) {
+    const next = review(doc, shop, watch, now, cap, allow);
+    if (next.status !== "check") return next;
+    if (!Array.isArray(receipt) || receipt.length !== 9)
+      return { status: "hold" };
+    const [store, sku, ts, units, price, shipping, total, ccy, backorder] =
+      receipt;
+    if (
+      store !== shop ||
+      sku !== next.sku ||
+      !uint(ts) ||
+      ts < doc[2] ||
+      ts > now ||
+      units !== 1 ||
+      price !== next.price ||
+      shipping !== next.shipping ||
+      total !== next.total ||
+      ccy !== "KRW" ||
+      backorder !== false
+    )
+      return { status: "hold" };
+    return { ...next, status: "matched" };
+  }
+  return Object.freeze({ publish, review, compare, num });
+})();
+if (typeof module !== "undefined") {
+  module.exports = stock;
+  if (require.main === module) {
+    try {
+      const fs = require("node:fs"),
+        raw = Buffer.alloc(65537);
+      let n = 0;
+      while (n < raw.length) {
+        const len = fs.readSync(0, raw, n, raw.length - n, null);
+        if (!len) break;
+        n += len;
+      }
+      if (n === raw.length) throw Error();
+      const s = raw.subarray(0, n).toString("utf8"),
+        [cmd, shop, ...args] = process.argv.slice(2);
+      if (cmd === "publish" && args.length === 2)
+        console.log(
+          JSON.stringify(stock.publish(s, shop, ...args.map(stock.num))),
+        );
+      else if (
+        ["review", "compare"].includes(cmd) &&
+        args.length === 4 &&
+        ["allow", "deny"].includes(args[3])
+      ) {
+        const value = JSON.parse(s);
+        if (JSON.stringify(value) !== s.replace(/\r?\n$/, "")) throw Error();
+        const params = [
+          shop,
+          args[0],
+          stock.num(args[1]),
+          stock.num(args[2]),
+          args[3] === "allow",
+        ];
+        let r;
+        if (cmd === "review") r = stock.review(value, ...params);
+        else {
+          if (!Array.isArray(value) || value.length !== 2) throw Error();
+          r = stock.compare(value[0], ...params, value[1]);
+        }
+        console.log(JSON.stringify({ ...r, sent: 0, orders: 0 }));
+      } else throw Error();
+    } catch {
+      console.error("입력 오류로 검토를 보류했습니다.");
+      process.exitCode = 2;
+    }
+  }
+}
+
+      (() => {
+  const el = (id) => document.getElementById(id),
+    db = JSON.parse(el("records").textContent);
+  const { cases, lanes } = db,
+    titles = [
+      "기본 HTML",
+      "HTML + 기본 Offer",
+      "Store API",
+      "HTML + 보류 반영 문구",
+      "Offer + 보류 반영 속성",
+      "같은 속성 다시 조회",
+      "싼 순서로 하나씩",
+    ];
+  const labels = [
+    "가능한 상품 16개",
+    "가능한 상품 12개",
+    "가능한 상품 8개",
+    "가능한 상품 4개",
+    "모두 보류",
+    "최저가 보류",
+    "가능한 상품 교체",
+    "보류 1건 해제",
+    "모두 보류로 변경",
+    "동의 철회",
+  ];
+  const groups = {
+    single: [0, 16],
+    mixed: [16, 21],
+    race: [21, 26],
+    all: [0, 26],
+  };
+  const fmt = (n) => n.toLocaleString("ko-KR"),
+    text = (id, v) => {
+      el(id).textContent = v;
+    };
+  const matches = (rows, key) =>
+    rows.filter((r) => r.arms[key][0] === "hit").length;
+  const first = cases.slice(0, 16);
+  text("basic", matches(first, "html") + " / 16회");
+  text("added", matches(first, "property") + " / 16회");
+  lanes.forEach((m, i) => el("method").add(new Option(titles[i], m)));
+  el("method").value = "refresh";
+  function select() {
+    const [i, j] = groups[el("group").value];
+    el("scenario").replaceChildren();
+    for (let k = i; k < j; k++)
+      el("scenario").add(
+        new Option(
+          k +
+            1 +
+            "회 · " +
+            (k < 16 ? cases[k].goal + "만 가능" : labels[k - 16]),
+          String(k),
+        ),
+      );
+    show();
+  }
+  function show() {
+    const key = el("method").value,
+      group = el("group").value,
+      rows = cases.slice(...groups[group]),
+      n = rows.filter((r) => r.goal).length;
+    el("table").replaceChildren();
+    lanes.forEach((m, i) => {
+      const tr = el("table").insertRow(),
+        th = document.createElement("th");
+      th.scope = "row";
+      th.textContent = titles[i];
+      tr.append(th);
+      if (key === m) tr.className = "active";
+      tr.insertCell().textContent = matches(rows, m) + " / " + n;
+      tr.insertCell().textContent =
+        rows.reduce((s, r) => s + r.arms[m][2], 0) + "회";
+    });
+    text(
+      "readout",
+      {
+        single:
+          "한 번만 고르면 보류 여부를 아는 편이 유리합니다. 싼 순으로 확인하면 같은 16회를 맞히는 데 장바구니 확인이 136회 필요했습니다.",
+        mixed:
+          "가능한 상품이 늘자 기본 정보만으로도 4번 중 3번 성공했습니다. 모두 보류된 회차에는 16번 확인해도 담을 수 없었습니다.",
+        race: "처음에 맞던 정보가 금방 바뀌었습니다. 상품을 다시 읽거나 싼 순서로 재시도하면 담을 수 있는 세 번을 모두 찾았습니다.",
+        all: "기본 Offer만 추가했을 때는 차이가 없었습니다. 판매자가 보류 여부를 반영하면 같은 문구와 속성이 동률입니다. 마지막 갱신에도 비용이 듭니다.",
+      }[group],
+    );
+    frontier();
+    trace();
+  }
+  function frontier() {
+    const b = db.cost.budgets[el("group").value][el("width").value];
+    const [hit, calls] = b.limits[Number(el("budget").value) - 1];
+    text(
+      "frontier",
+      "목록 " +
+        fmt(b.count) +
+        "개 중 담을 수 있는 기회는 " +
+        fmt(b.opportunities) +
+        "건입니다. 싼 순으로 " +
+        fmt(calls) +
+        "번 확인하면 " +
+        fmt(hit) +
+        "건을 찾습니다. 보류를 반영한 최신 표가 정확하다면 " +
+        fmt(b.opportunities) +
+        "번 확인해 모두 찾습니다.",
+    );
+  }
+  for (const name of ["width", "budget"]) {
+    for (let i = 1; i <= 16; i++)
+      el(name).add(new Option(i + (name === "width" ? "개" : "회"), String(i)));
+    el(name).onchange = frontier;
+  }
+  el("width").value = "1";
+  el("budget").value = "1";
+  for (const [key, label] of [
+    ["walk", "기본 API와 순차 확인"],
+    ["refresh", "보류 반영 HTML과 속성 두 번"],
+    ["api_twice", "보류 반영 API 두 번"],
+    ["api_cached", "변경이 있을 때만 두 번째 본문"],
+  ]) {
+    const row = db.cost.size[key],
+      line = document.createElement("p");
+    line.textContent = label + " · " + fmt(row.partial) + "바이트";
+    el("cost").append(line);
+  }
+  function endpoint() {
+    const key = el("endpoint").value;
+    const a = db.extension.metrics[key],
+      b = db.extension.metrics.brief;
+    const cost =
+      key === "extra_brief"
+        ? " 선택한 기본 목록에 비해 " +
+          fmt(a.wire - b.wire) +
+          "바이트와 SQL " +
+          fmt(a.sql - b.sql) +
+          "회가 더 들었습니다."
+        : key === "separate"
+          ? " 같은 필드를 묶어서 요청하면 전송량이 약 12분의 1로 줄어듭니다."
+          : key === "one"
+            ? " 가격과 기한은 별도로 확인해야 합니다."
+            : key === "brief" || key === "base"
+              ? " 보류된 상태와 해제된 상태의 응답 본문이 같았습니다."
+              : "";
+    text(
+      "endpointResult",
+      "상품 조회 " +
+        fmt(a.requests) +
+        "회 · " +
+        fmt(a.wire) +
+        "바이트 · SQL " +
+        fmt(a.sql) +
+        "회." +
+        cost,
+    );
+  }
+  el("endpoint").onchange = endpoint;
+  endpoint();
+  function trace() {
+    const c = cases[Number(el("scenario").value)],
+      k = el("method").value,
+      [state, ms, n] = c.arms[k],
+      phase = el("phase").value;
+    const asked = c.totals[k];
+    const before = phase === "before",
+      gap = !before && !c.consent;
+    el("items").replaceChildren();
+    for (let i = 0; i < 16; i++) {
+      const sku = "WX-" + (101 + i),
+        good = before ? c.before.includes(sku) : c.carts[i] === 201;
+      const tile = document.createElement("div"),
+        label = document.createElement("b");
+      label.textContent = sku;
+      tile.className =
+        "tile " +
+        (gap ? "none" : good ? "yes" : "") +
+        (gap || sku !== c[phase].at(-1) ? "" : " best");
+      tile.append(
+        label,
+        gap
+          ? "미검산"
+          : before
+            ? good
+              ? "가능"
+              : "보류"
+            : good
+              ? "담김"
+              : "거절",
+      );
+      el("items").append(tile);
+    }
+    const msg =
+      state === "hit"
+        ? c.goal +
+          " · " +
+          fmt(99000 - (Number(c.goal.slice(3)) - 101) * 100) +
+          "원 · 화면 일치 " +
+          fmt(ms) +
+          "ms"
+        : !c.consent
+          ? "동의 철회로 확인 중단"
+          : c.goal
+            ? "놓친 후보 " + c.goal
+            : "가능한 상품 없음";
+    text("trace", titles[lanes.indexOf(k)] + "　/　" + msg);
+    text(
+      "path",
+      "판단 시 마감까지 " +
+        fmt(c.ends) +
+        "ms · 장바구니 " +
+        n +
+        "회" +
+        (n ? " · " + asked.join(" → ") : ""),
+    );
+  }
+  function review() {
+    const decision = el("decision");
+    const say = (state, msg) => {
+      decision.dataset.state = state;
+      decision.textContent = msg;
+    };
+    text("payload", "");
+    el("save").disabled = true;
+    try {
+      const doc = stock.publish(el("csv").value, "SEOUL", 100, 160);
+      text("payload", JSON.stringify(doc));
+      el("save").disabled = false;
+      const r = stock.review(
+        doc,
+        "SEOUL",
+        el("watch").value,
+        100 + stock.num(el("age").value),
+        stock.num(el("cap").value),
+        el("allow").checked,
+      );
+      const msgs = {
+        hold: "현재 조건에 맞는 후보가 없습니다.",
+        late: "마감이 임박했거나 지났습니다.",
+        refresh: "5초가 지났습니다. 새 가격표가 필요합니다.",
+        revoked: "검토 동의를 해제했습니다.",
+      };
+      say(
+        r.status,
+        r.status === "check"
+          ? r.sku +
+              " · 배송 포함 " +
+              fmt(r.total) +
+              "원. 담기 직전에 가격과 재고를 다시 확인하세요."
+          : msgs[r.status],
+      );
+    } catch {
+      say("error", "입력을 확인하세요. 잘못된 값이 있어 검토를 멈췄습니다.");
+    }
+  }
+  el("group").onchange = select;
+  el("method").onchange = show;
+  for (const id of ["phase", "scenario"]) el(id).onchange = trace;
+  for (const id of ["csv", "watch", "cap", "age", "allow"])
+    el(id).oninput = review;
+  function demo(released) {
+    el("csv").value = released
+      ? db.csv.replace("2500,1,1", "2500,1,0")
+      : db.csv;
+    review();
+  }
+  el("reset").onclick = () => {
+    el("watch").value = "TEA-100,TEA-200";
+    el("cap").value = "12000";
+    el("age").value = "2";
+    demo(false);
+  };
+  el("release").onclick = () => demo(true);
+  el("clear").onclick = () => {
+    for (const id of ["watch", "cap", "age", "csv"]) el(id).value = "";
+    el("allow").checked = false;
+    review();
+  };
+  el("save").onclick = () => {
+    if (el("save").disabled) return;
+    const href = URL.createObjectURL(
+      new Blob([el("payload").textContent], { type: "application/json" }),
+    );
+    const link = document.createElement("a");
+    link.href = href;
+    link.download = "one-guest.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(href), 2000);
+  };
+  select();
+  demo(false);
+})();
+
+    </script>
+  </body>
+</html>

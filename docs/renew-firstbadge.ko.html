@@ -1,0 +1,1513 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>가격 이력 만들기 · OfferWatch</title>
+    <style>
+      :root {
+        --bg: #f5f6f2;
+        --paper: white;
+        --ink: #162d32;
+        --dim: #53666a;
+        --line: #d7e0dc;
+        --accent: #006c56;
+        --mint: #a9f5d8;
+        --chalk: #e7faf0;
+        --dark: #113236;
+        --honey: #ffcf7a;
+        --red: #a42626;
+        font:
+          16px/1.52 system-ui,
+          "Apple SD Gothic Neo",
+          "Noto Sans KR",
+          sans-serif;
+        letter-spacing: -0.025em;
+        color: var(--ink);
+        background: var(--bg);
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body,
+      p,
+      h1,
+      h2,
+      h3,
+      ol,
+      ul,
+      li,
+      figure,
+      figcaption {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        padding: 0 clamp(12px, 4vw, 60px);
+      }
+      main,
+      header,
+      footer {
+        max-width: 1120px;
+        margin: auto;
+      }
+      nav,
+      .row,
+      header,
+      .between,
+      .mark,
+      .flex,
+      .chapter,
+      button,
+      .switcher,
+      .brand {
+        display: flex;
+        align-items: center;
+      }
+      nav,
+      .row,
+      header,
+      .between,
+      .flex,
+      .chapter,
+      .switcher {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      header,
+      .between {
+        justify-content: space-between;
+      }
+      header {
+        padding: 18px 0 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      svg {
+        flex: none;
+      }
+      .brand {
+        gap: 10px;
+        font-size: 1.23rem;
+        font-weight: 820;
+        letter-spacing: -0.05em;
+      }
+      .brand svg {
+        color: var(--accent);
+      }
+      .mark {
+        gap: 6px;
+        font-size: 0.82rem;
+        color: #24544b;
+        font-weight: 720;
+      }
+      nav {
+        font-size: 0.91rem;
+        gap: 18px;
+      }
+      a {
+        color: var(--accent);
+        font-weight: 700;
+        text-underline-offset: 4px;
+      }
+      nav a {
+        text-decoration: none;
+      }
+      nav a:hover {
+        text-decoration: underline;
+      }
+      .intro {
+        margin: 30px 0 23px;
+      }
+      h1 {
+        font-size: clamp(1.76rem, 3.3vw, 2.6rem);
+        line-height: 1.27;
+        letter-spacing: -0.053em;
+      }
+      h2 {
+        font-size: 1.2rem;
+        line-height: 1.32;
+        letter-spacing: -0.038em;
+      }
+      h3 {
+        font-size: 1rem;
+      }
+      .intro p {
+        margin-top: 8px;
+        color: var(--dim);
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+        align-items: stretch;
+        gap: 18px;
+      }
+      article,
+      section,
+      details {
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: var(--paper);
+      }
+      article,
+      section {
+        padding: clamp(16px, 2vw, 25px);
+      }
+      article {
+        box-shadow: 0 4px 12px #17353105;
+      }
+      .num {
+        font-weight: 830;
+        color: var(--accent);
+        font-size: 0.83rem;
+        background: #def2e9;
+        border-radius: 9px;
+        display: inline-grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        flex: none;
+        letter-spacing: 0;
+      }
+      .chapter {
+        gap: 10px;
+        justify-content: flex-start;
+      }
+      .chapter h2 {
+        flex: 1 1 120px;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .public .pair {
+        margin-top: 18px;
+      }
+      .label,
+      label {
+        display: block;
+        font-weight: 720;
+        font-size: 0.92rem;
+      }
+      input,
+      button,
+      textarea {
+        font: inherit;
+        color: inherit;
+        letter-spacing: inherit;
+        line-height: 1.4;
+      }
+      input,
+      textarea {
+        font-weight: 520;
+        background: #fff;
+        border: 1px solid #a9bbb6;
+        border-radius: 10px;
+        padding: 10px 12px;
+        width: 100%;
+        display: block;
+        font-size: 1rem;
+      }
+      input {
+        height: 45px;
+      }
+      input:focus,
+      textarea:focus {
+        border-color: var(--accent);
+      }
+      :focus-visible {
+        outline: 3px solid #295fac;
+        outline-offset: 3px;
+      }
+      [aria-invalid="true"] {
+        border-color: #b43838;
+        background: #fff5f3;
+      }
+      .field label,
+      .field .label {
+        margin-bottom: 6px;
+      }
+      textarea {
+        resize: vertical;
+      }
+      .hint,
+      .privacy,
+      .notes,
+      footer,
+      .caption,
+      .error,
+      .small {
+        font-size: 0.84rem;
+        color: var(--dim);
+        line-height: 1.56;
+      }
+      .hint {
+        margin-top: 6px;
+      }
+      .privacy {
+        color: var(--accent);
+        font-weight: 680;
+      }
+      .error {
+        color: var(--red);
+        font-weight: 650;
+      }
+      .error:not(:empty) {
+        margin-top: 6px;
+      }
+      .labelrow {
+        margin: 15px 0 6px;
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 4px;
+      }
+      .labelrow .small {
+        font-weight: 650;
+        font-size: 0.82rem;
+      }
+      .prices {
+        min-height: 110px;
+        line-height: 1.65;
+        font-family: ui-monospace, Consolas, monospace;
+        letter-spacing: 0.005em;
+        font-weight: 600;
+      }
+      .first {
+        display: grid;
+        align-items: center;
+        grid-template-columns: minmax(100px, 1fr) minmax(112px, 140px);
+        gap: 8px;
+        margin-top: 16px;
+      }
+      .first .hint {
+        margin-top: 1px;
+      }
+      .examples {
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+        margin-top: 17px;
+      }
+      .examples .hint {
+        margin-top: 0;
+      }
+      .samples {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+      }
+      button,
+      .button {
+        font-weight: 710;
+        cursor: pointer;
+        justify-content: center;
+        font-size: 0.92rem;
+        gap: 8px;
+        min-height: 44px;
+        background: white;
+        border: 1px solid #bccbc6;
+        border-radius: 10px;
+        padding: 8px 14px;
+      }
+      button:enabled:hover {
+        background: #f0f6f2;
+        border-color: #709c8d;
+      }
+      button:disabled {
+        opacity: 0.54;
+        cursor: not-allowed;
+      }
+      .samples button {
+        font-size: 0.84rem;
+        min-height: 36px;
+        padding: 6px 12px;
+        border-radius: 22px;
+      }
+      .samples [aria-pressed="true"] {
+        background: #e2f5ec;
+        border-color: #76b8a1;
+        color: #005c47;
+      }
+      article.output {
+        display: flex;
+        flex-direction: column;
+      }
+      .preview {
+        border: 1px solid #c5e6d5;
+        background: linear-gradient(100deg, #f1fbf5, #ecf8ef);
+        padding: 14px 17px 16px;
+        border-radius: 13px;
+        margin-top: 18px;
+      }
+      .preview .caption {
+        color: #20604b;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-weight: 700;
+      }
+      .preview p {
+        font-weight: 730;
+        font-size: 1rem;
+        line-height: 1.72;
+        margin-top: 6px;
+      }
+      .preview[data-empty] {
+        border-color: var(--line);
+        background: var(--bg);
+      }
+      .preview[data-empty] p {
+        color: var(--dim);
+      }
+      .switcher {
+        border-radius: 10px;
+        background: #eef1ef;
+        padding: 4px;
+        gap: 3px;
+      }
+      .switcher button {
+        padding: 6px 17px;
+        min-height: 35px;
+        font-size: 0.86rem;
+        letter-spacing: 0;
+        color: #4d6462;
+        background: none;
+        border: none;
+        border-radius: 7px;
+      }
+      .switcher button[aria-pressed="true"] {
+        box-shadow: 0 1px 4px #1438311c;
+        color: var(--ink);
+        background: #fff;
+      }
+      .switcher button:enabled:hover {
+        color: var(--accent);
+        border: none;
+      }
+      .formats {
+        margin: 18px 0 9px;
+      }
+      .formats .small {
+        font-size: 0.82rem;
+      }
+      .code {
+        padding: 13px 15px;
+        border: 1px solid #d8e1e0;
+        color: #1d4f49;
+        background: #f7f9f8;
+        word-break: break-all;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        resize: vertical;
+        min-height: 114px;
+        max-height: 430px;
+        field-sizing: content;
+        flex: 1 1 auto;
+        font:
+          500 0.85rem/1.6 ui-monospace,
+          Consolas,
+          monospace;
+        letter-spacing: 0;
+      }
+      .actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .primary {
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent);
+      }
+      .primary:enabled:hover {
+        background: #004e3c;
+        border-color: #004e3c;
+      }
+      #notice {
+        font-weight: 680;
+        color: var(--accent);
+        font-size: 0.88rem;
+      }
+      #notice:not(:empty) {
+        margin-top: 10px;
+      }
+      #notice[data-error] {
+        color: var(--red);
+      }
+      #how {
+        margin: 8px 0 0;
+      }
+      section {
+        margin: 18px 0 0;
+        background: var(--dark);
+        color: white;
+        border-color: var(--dark);
+      }
+      section .num {
+        background: #305452;
+        color: var(--mint);
+      }
+      section .tag {
+        color: #d8eee9;
+        display: flex;
+        gap: 5px;
+        align-items: center;
+        font-size: 0.83rem;
+        font-weight: 690;
+      }
+      section .tag svg {
+        color: var(--mint);
+      }
+      section .hint,
+      section .caption,
+      section .small {
+        color: #c2dad6;
+      }
+      .agent {
+        display: grid;
+        align-items: start;
+        grid-template-columns: minmax(0, 0.87fr) minmax(0, 1.13fr);
+        gap: clamp(24px, 4.2vw, 60px);
+        margin-top: 20px;
+      }
+      .agent input {
+        color: var(--ink);
+        background: #f8fcfa;
+        border-color: transparent;
+        padding-right: 32px;
+      }
+      .agent input[aria-invalid="true"] {
+        background: #fff2ee;
+        border-color: #ffb29c;
+      }
+      .agent .error {
+        color: #ffd0bd;
+      }
+      .agent .field {
+        position: relative;
+      }
+      .agent .unit {
+        position: absolute;
+        bottom: 0;
+        right: 12px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        color: #526764;
+        font-size: 0.9rem;
+        pointer-events: none;
+      }
+      section :focus-visible {
+        outline-color: var(--honey);
+      }
+      .result {
+        border-top: 1px solid #39615e;
+        padding-top: 13px;
+        margin-top: 16px;
+      }
+      #verdict {
+        line-height: 1.32;
+        font-weight: 780;
+        font-size: clamp(1.2rem, 2.4vw, 1.53rem);
+        color: var(--mint);
+        letter-spacing: -0.035em;
+      }
+      .result[data-code="unknown"] #verdict,
+      .result[data-code="older"] #verdict,
+      .result[data-code="invalid"] #verdict {
+        color: var(--honey);
+      }
+      #reason {
+        font-size: 0.91rem;
+        line-height: 1.65;
+        margin-top: 6px;
+        color: #e1eeeb;
+      }
+      figure {
+        display: block;
+      }
+      figcaption {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+        font-weight: 730;
+        font-size: 0.91rem;
+      }
+      figcaption strong {
+        color: #f4e8cc;
+        font-size: 0.85rem;
+      }
+      .chart {
+        display: grid;
+        gap: 8px;
+        margin: 13px 0 14px;
+        list-style: none;
+      }
+      .chart li {
+        display: grid;
+        grid-template-columns: minmax(34px, auto) 1fr minmax(100px, auto);
+        gap: 11px;
+        align-items: center;
+        font-size: 0.87rem;
+        line-height: 1.45;
+        letter-spacing: 0;
+      }
+      .chart .stamp {
+        font-size: 0.81rem;
+        letter-spacing: -0.02em;
+        color: #cfdfdb;
+      }
+      .chart .value {
+        justify-self: end;
+        white-space: nowrap;
+        font-weight: 670;
+      }
+      .chart .track {
+        height: 15px;
+        background: #315053;
+        border-radius: 4px;
+        position: relative;
+      }
+      .chart .bar {
+        height: 100%;
+        border-radius: 4px;
+        background: var(--mint);
+        display: block;
+      }
+      .chart li.over .bar {
+        background: var(--honey);
+      }
+      .chart li.over .value {
+        color: #ffd898;
+      }
+      .chart li.skipped .bar {
+        background: #809896;
+      }
+      .chart li.skipped .value {
+        color: #b9ceca;
+      }
+      .chart .tick {
+        position: absolute;
+        top: -4px;
+        height: 23px;
+        border-left: 2px dotted white;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px 14px;
+        color: #cbdfdb;
+        font-size: 0.8rem;
+        margin-top: 15px;
+      }
+      .legend span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .legend i {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        background: var(--mint);
+        border-radius: 3px;
+      }
+      .legend .hot {
+        background: var(--honey);
+      }
+      .legend .prior {
+        background: #809896;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      details {
+        margin-top: 18px;
+        padding: 0 clamp(16px, 2vw, 25px);
+        border-radius: 15px;
+      }
+      summary {
+        font-size: 0.98rem;
+        font-weight: 740;
+        cursor: pointer;
+        padding-block: 18px;
+      }
+      details ol {
+        margin: 0 0 20px 1.15rem;
+        color: var(--dim);
+        line-height: 1.65;
+      }
+      details li + li {
+        margin-top: 6px;
+      }
+      footer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 13px;
+        margin: 22px auto 33px;
+      }
+      footer p {
+        max-width: 900px;
+      }
+      noscript {
+        display: block;
+        padding: 15px;
+        color: var(--red);
+      }
+      @media (max-width: 950px) {
+        .layout {
+          grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.02fr);
+        }
+        .chart li {
+          gap: 6px;
+        }
+        .actions button {
+          padding-inline: 8px;
+        }
+        .agent {
+          gap: 22px;
+        }
+        .samples button {
+          padding-inline: 9px;
+        }
+      }
+      @media (max-width: 810px) {
+        .layout,
+        .agent {
+          grid-template-columns: 1fr;
+        }
+        .intro {
+          margin: 22px 0 18px;
+        }
+        .code {
+          flex: none;
+        }
+        .agent {
+          margin-top: 16px;
+        }
+        nav {
+          display: none;
+        }
+        section .between {
+          align-items: flex-start;
+        }
+        .chart li {
+          grid-template-columns: auto 1fr minmax(100px, auto);
+        }
+      }
+      @media (min-width: 371px) {
+        .chart {
+          grid-template-columns: max-content minmax(24px, 1fr) max-content;
+          column-gap: 12px;
+        }
+        .chart li {
+          grid-column: 1 / -1;
+          grid-template-columns: subgrid;
+          column-gap: inherit;
+        }
+      }
+      @media (max-width: 480px) {
+        .pair {
+          gap: 9px;
+        }
+        .first {
+          grid-template-columns: 1fr minmax(90px, 113px);
+        }
+        .first .hint {
+          font-size: 0.79rem;
+        }
+        .formats {
+          gap: 6px;
+        }
+        .switcher button {
+          padding: 6px 12px;
+        }
+        .preview {
+          padding: 12px;
+        }
+        .code {
+          font-size: 0.82rem;
+        }
+        .intro p {
+          font-size: 0.92rem;
+        }
+        header {
+          gap: 8px;
+        }
+        .brand {
+          font-size: 1.1rem;
+        }
+        .mark {
+          font-size: 0.78rem;
+        }
+        .actions button {
+          font-size: 0.89rem;
+          padding: 8px 6px;
+        }
+        .agent .unit {
+          font-size: 0.78rem;
+        }
+        .agent input {
+          padding-right: 26px;
+        }
+        .chart li {
+          font-size: 0.82rem;
+        }
+        .chart .stamp {
+          font-size: 0.76rem;
+        }
+        section .tag {
+          width: 100%;
+        }
+        .field label {
+          font-size: 0.87rem;
+        }
+        .examples .hint {
+          font-size: 0.8rem;
+        }
+      }
+      @media (max-width: 370px) {
+        .pair,
+        .first {
+          grid-template-columns: 1fr;
+        }
+        .actions {
+          grid-template-columns: 1fr;
+        }
+        .actions button {
+          font-size: 0.95rem;
+        }
+        .samples {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        .samples button {
+          padding-inline: 3px;
+        }
+        .chart li {
+          grid-template-columns: minmax(0, 1fr) auto;
+        }
+        .chart .track {
+          grid-column: 1/3;
+          grid-row: 2;
+        }
+        .chart {
+          gap: 16px;
+        }
+        .chart .stamp {
+          font-size: 0.81rem;
+        }
+        #prices {
+          min-height: 112px;
+        }
+        h2 {
+          font-size: 1.1rem;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        button {
+          transition:
+            background-color 110ms,
+            border-color 110ms;
+        }
+      }
+      @media (forced-colors: active) {
+        button[aria-pressed="true"] {
+          outline: 2px solid Highlight;
+        }
+        .chart .bar {
+          outline: 1px solid CanvasText;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header id="top">
+      <div class="brand">
+        <svg
+          width="32"
+          height="32"
+          viewBox="0 0 32 32"
+          fill="none"
+          aria-hidden="true"
+        >
+          <rect width="32" height="32" rx="10" fill="currentColor" />
+          <path
+            d="M6.5 19.5 13 13l5 5 7-8m-6 .5 6-.5-.5 6"
+            stroke="#b8f6d8"
+            stroke-width="2.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >OfferWatch
+      </div>
+      <nav aria-label="바로 가기">
+        <a href="#make">가격 입력</a><a href="#output">공개 코드</a
+        ><a href="#test">비서 판정</a>
+      </nav>
+      <div class="mark">
+        <svg
+          aria-hidden="true"
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="5" y="10" width="14" height="11" rx="2" />
+          <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3" /></svg
+        >기기 안에서만 계산
+      </div>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>상품 가격 이력을 한 줄로</h1>
+        <p>
+          가격이 올랐다 다시 내려왔나요? 최근 공개 가격을 순서대로 적고 상품
+          페이지에 붙일 HTML을 만드세요.
+        </p>
+      </div>
+      <noscript
+        >코드를 만들려면 이 파일의 자바스크립트를 허용하세요. 외부 연결은 필요
+        없습니다.</noscript
+      >
+      <div class="layout">
+        <article id="make" class="public" aria-labelledby="merchant">
+          <div class="chapter">
+            <span class="num">01</span>
+            <h2 id="merchant">공개할 상품 정보</h2>
+          </div>
+          <div class="pair">
+            <div class="field">
+              <label for="store">매장 별칭</label
+              ><input
+                id="store"
+                value="demo"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                aria-describedby="idHelp publicError"
+              />
+            </div>
+            <div class="field">
+              <label for="sku">상품 코드 (SKU)</label
+              ><input
+                id="sku"
+                value="OW-D"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                aria-describedby="idHelp publicError"
+              />
+            </div>
+          </div>
+          <p class="hint" id="idHelp">
+            영문·숫자·하이픈·밑줄로 각각 1~48자만 입력하세요.
+          </p>
+          <div class="first">
+            <div>
+              <label for="first">첫 기록의 순번</label>
+              <p class="hint">처음이면 1로 시작하세요.</p>
+            </div>
+            <input
+              id="first"
+              value="1"
+              autocomplete="off"
+              inputmode="numeric"
+              aria-describedby="publicError"
+            />
+          </div>
+          <div class="labelrow">
+            <label for="prices">공개 가격 (원)</label
+            ><span id="count" class="small"></span>
+          </div>
+          <textarea
+            rows="3"
+            id="prices"
+            class="prices"
+            aria-describedby="pricesHelp publicError"
+            spellcheck="false"
+            autocomplete="off"
+          >
+105000
+120000
+105000</textarea>
+          <p class="hint" id="pricesHelp">
+            오래된 가격부터 한 줄에 한 개씩, 최대 10개입니다. 쉼표는 천 단위에만
+            쓰세요. 고객별 가격과 개인정보는 빼 주세요.
+          </p>
+          <p class="error" role="alert" id="publicError"></p>
+          <div class="examples">
+            <p class="hint" id="examplesHelp">
+              예시를 누르면 가격과 순번, 아래의 비서 조건이 바뀝니다.
+            </p>
+            <div
+              class="samples"
+              role="group"
+              aria-label="입력 예시"
+              aria-describedby="examplesHelp"
+            >
+              <button data-sample="again" type="button">다시 할인</button>
+              <button data-sample="same" type="button">할인 유지</button>
+              <button data-sample="new" type="button">첫 할인</button>
+              <button data-sample="gap" type="button">기록 부족</button>
+            </div>
+          </div>
+        </article>
+        <article id="output" class="output" aria-labelledby="heading">
+          <div class="chapter">
+            <span class="num">02</span>
+            <h2 id="heading">상품 페이지에 붙이기</h2>
+          </div>
+          <div class="preview" id="strip">
+            <div class="caption">
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                fill="none"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="M2 12c5-9 15-9 20 0-5 9-15 9-20 0Z" />
+                <circle cx="12" cy="12" r="3" /></svg
+              >고객에게 보이는 문구
+            </div>
+            <p id="line"></p>
+          </div>
+          <div class="between formats">
+            <div class="switcher" role="group" aria-label="내보내기 형식">
+              <button type="button" id="html" aria-pressed="true">HTML</button>
+              <button type="button" id="json" aria-pressed="false">JSON</button>
+            </div>
+            <span id="amount" class="small"></span>
+          </div>
+          <textarea
+            id="source"
+            class="code"
+            rows="5"
+            spellcheck="false"
+            readonly
+            aria-label="공개 코드"
+            aria-describedby="how"
+          ></textarea>
+          <div class="actions">
+            <button type="button" id="copy" class="primary" disabled>
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                aria-hidden="true"
+              >
+                <rect x="8" y="8" width="13" height="13" rx="2" />
+                <path
+                  d="M4 16H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v2"
+                /></svg
+              ><span id="copyLabel">HTML 복사</span>
+            </button>
+            <button type="button" id="save" disabled>
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5" /></svg
+              ><span id="saveLabel">HTML 저장</span>
+            </button>
+          </div>
+          <p role="status" id="notice"></p>
+          <p id="how" class="hint"></p>
+        </article>
+      </div>
+      <section id="test" aria-labelledby="agentTitle">
+        <div class="between">
+          <div class="chapter">
+            <span class="num">03</span>
+            <h2 id="agentTitle">비서가 다시 확인할까요?</h2>
+          </div>
+          <span class="tag"
+            ><svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+              fill="none"
+              aria-hidden="true"
+            >
+              <rect x="5" y="10" width="14" height="11" rx="2" />
+              <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3" /></svg
+            >아래 조건은 내보내지 않습니다.</span
+          >
+        </div>
+        <div class="agent">
+          <div>
+            <div class="pair">
+              <div class="field">
+                <label for="cap">사용자 한도</label>
+                <div class="unit">원</div>
+                <input
+                  id="cap"
+                  value="110000"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  aria-describedby="localError"
+                  aria-label="사용자 한도 (원)"
+                />
+              </div>
+              <div class="field">
+                <label for="cursor">마지막으로 본 순번</label>
+                <div class="unit">회</div>
+                <input
+                  id="cursor"
+                  value="1"
+                  autocomplete="off"
+                  inputmode="numeric"
+                  aria-describedby="localError"
+                />
+              </div>
+            </div>
+            <p class="error" role="alert" id="localError"></p>
+            <div class="result" id="result" role="status">
+              <p id="verdict"></p>
+              <p id="reason"></p>
+            </div>
+          </div>
+          <figure>
+            <figcaption>
+              <span>순번별 상품가</span><strong id="budget"></strong>
+            </figcaption>
+            <ol class="chart" id="chart"></ol>
+            <div class="legend" id="legend">
+              <span><i></i>한도 이내</span
+              ><span><i class="hot"></i>한도 초과</span
+              ><span><i class="prior"></i>확인 이전</span>
+            </div>
+          </figure>
+        </div>
+      </section>
+      <details>
+        <summary>붙여 넣은 뒤 어떻게 관리하나요?</summary>
+        <ol>
+          <li>
+            상품 상세 설명의 HTML 편집기를 열고 맨 앞에 붙이세요. 시험한
+            WooCommerce 환경에서는 짧은 설명에 넣은 속성이 사라졌고, OpenClaw는
+            상세 설명 앞부분만 읽었습니다. 매장과 비서에 따라 다를 수 있습니다.
+          </li>
+          <li>
+            저장 후 공개 페이지의 HTML에서 <code>data-ow-history</code>가 한
+            번만 나오는지 확인하세요. 매장과 상품 코드, 순번과 금액을 확인하고
+            문구와 대조하세요. 문구만 남았거나 마지막 금액이 현재 상품가와
+            다르면 판정을 보류하세요.
+          </li>
+          <li>
+            가격이 바뀔 때마다 입력란 끝에 새 가격을 추가하고 기존 문단을
+            교체하세요. 첫 3건의 순번이 1~3이고 가장 오래된 1건을 지웠다면 다음
+            첫 순번은 2입니다. 누락된 기록을 이어 붙이거나 순번을 다시 매기면
+            재할인 판정이 틀릴 수 있습니다.
+          </li>
+          <li>
+            비서 판정은 마지막으로 확인한 같은 상품을 가정합니다. 중간에 한도를
+            넘었다 돌아오면 장바구니를 다시 확인할 후보입니다. 실제 알림 전에는
+            동의, 행사 마감, 재고와 수수료를 포함한 총액을 별도로 확인해야
+            합니다.
+          </li>
+        </ol>
+      </details>
+    </main>
+    <footer>
+      <p>
+        OfferWatch · FirstBadge &nbsp; 이 파일은 예시와 입력값으로 계산합니다.
+        매장에 직접 게시하거나 알림을 보내지 않습니다.
+      </p>
+      <a href="#top">맨 위로 ↑</a>
+    </footer>
+    <script id="model">
+      "use strict";
+      const presets = {
+        again: [1, [105000, 120000, 105000]],
+        same: [1, [105000, 104000, 105000]],
+        new: [1, [120000, 115000, 105000]],
+        gap: [4, [105000, 104000, 105000]],
+      };
+      function integer(text) {
+        return typeof text === "string" && /^[1-9]\d{0,8}$/.test(text)
+          ? Number(text)
+          : null;
+      }
+      function price(text) {
+        if (
+          typeof text !== "string" ||
+          !/^(?:[1-9]\d{0,8}|[1-9]\d{0,2}(?:,\d{3}){1,2})원?$/.test(text)
+        )
+          return null;
+        return integer(text.replace(/[,원]/g, ""));
+      }
+      function bad(field, problem) {
+        return { field, problem };
+      }
+      function money(p) {
+        return p.toLocaleString("en-US") + "원";
+      }
+      function make(fields) {
+        const { store, sku, first, prices } = fields;
+        for (const [label, key] of [
+          ["매장 별칭", "store"],
+          ["상품 코드", "sku"],
+        ]) {
+          const text = fields[key];
+          if (typeof text !== "string" || !/^[A-Za-z0-9_-]{1,48}$/.test(text))
+            return bad(
+              key,
+              label + " 항목에 영문·숫자·하이픈·밑줄만 1~48자로 입력하세요.",
+            );
+        }
+        const start = integer(first);
+        if (start === null)
+          return bad(
+            "first",
+            "첫 순번은 1부터 999,999,999까지의 정수입니다. 쉼표와 앞자리 0은 빼 주세요.",
+          );
+        if (typeof prices !== "string" || !prices.trim())
+          return bad("prices", "공개할 가격을 하나 이상 입력하세요.");
+        if (prices.length > 2048)
+          return bad(
+            "prices",
+            "입력 내용이 너무 깁니다. 가격만 최대 10개까지 붙여 넣으세요.",
+          );
+        const raw = prices.trim().split(/(?:[ \t]*→[ \t]*|\r?\n|\t)/);
+        if (raw.length > 10)
+          return bad(
+            "prices",
+            "가격은 최대 10개입니다. 오래된 기록을 뺄 때 첫 순번도 옮겨 주세요.",
+          );
+        const items = raw.map((x) => price(x.trim()));
+        const error = items.indexOf(null);
+        if (error !== -1)
+          return bad(
+            "prices",
+            String(error + 1) +
+              "번째 가격을 확인하세요. 빈칸 없이 1~999,999,999원까지 한 줄에 한 개씩 입력하세요.",
+          );
+        const end = start + items.length - 1;
+        if (end > 999999999)
+          return bad("first", "마지막 기록의 순번이 999,999,999를 초과합니다.");
+        const data = {
+          store,
+          sku,
+          currency: "KRW",
+          first: start,
+          last: end,
+          prices: items,
+        };
+        const json = JSON.stringify(data);
+        const line =
+          "상품 " +
+          sku +
+          " · 공개 가격 " +
+          start +
+          "~" +
+          end +
+          "회 (과거순) " +
+          items.map(money).join(" → ");
+        const html =
+          '<p class="ow-history" data-ow-history=\'' +
+          json +
+          "'>" +
+          line +
+          "</p>";
+        return { data, html, json, line };
+      }
+      function judge(data, prior, limit) {
+        const cursor = integer(prior);
+        const cap = price(limit);
+        if (cap === null)
+          return bad("cap", "한도를 1원에서 999,999,999원 사이로 입력하세요.");
+        if (cursor === null)
+          return bad(
+            "cursor",
+            "마지막 확인 순번은 1~999,999,999 중에서 입력하세요.",
+          );
+        if (!data)
+          return {
+            code: "invalid",
+            title: "공개 정보를 확인하세요",
+            reason: "위의 입력 오류를 고치면 다시 판정합니다.",
+          };
+        const { first, last, prices } = data;
+        if (cursor < first)
+          return {
+            code: "unknown",
+            title: "이력이 더 필요합니다",
+            reason:
+              "비서가 확인한 " +
+              cursor +
+              "회가 빠졌습니다. 그 시점부터 이어지는 가격을 더 받아야 합니다.",
+          };
+        if (cursor > last)
+          return {
+            code: "older",
+            title: "최신 기록이 필요합니다",
+            reason:
+              "비서는 이미 " +
+              cursor +
+              "회까지 봤지만 이 자료는 " +
+              last +
+              "회까지입니다.",
+          };
+        if (cursor === last)
+          return {
+            code: "seen",
+            title: "새 기록이 없습니다",
+            reason:
+              "마지막으로 본 순번과 최신 순번이 같습니다. 다음 가격을 기다립니다.",
+          };
+        const offset = cursor - first,
+          now = prices[prices.length - 1];
+        if (now > cap)
+          return {
+            code: "over",
+            title: "현재 가격이 한도를 넘습니다",
+            reason:
+              "마지막 가격 " +
+              money(now) +
+              "이 한도보다 " +
+              money(now - cap) +
+              " 높습니다.",
+          };
+        const high = Math.max(...prices.slice(offset));
+        if (high <= cap)
+          return {
+            code: "same",
+            title: "같은 할인이 이어집니다",
+            reason:
+              cursor +
+              "회부터 지금까지 최고가는 " +
+              money(high) +
+              "입니다. 계속 한도 이내라서 새로 알릴 이유가 없습니다.",
+          };
+        const start = prices[offset] > cap;
+        const at = first + prices.lastIndexOf(high);
+        return {
+          code: start ? "new" : "again",
+          title: start
+            ? "할인 후보 · 장바구니 확인"
+            : "재할인 후보 · 장바구니 확인",
+          reason:
+            at +
+            "회에 " +
+            money(high) +
+            "으로 한도를 넘었고 지금은 " +
+            money(now) +
+            "입니다. 최신 상품가와 장바구니 총액, 재고, 마감 및 동의를 다시 확인하세요.",
+        };
+      }
+    </script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const publicKeys = ["store", "sku", "first", "prices"];
+      const privateKeys = ["cursor", "cap"];
+      const samples = [...document.querySelectorAll("[data-sample]")];
+      let format = "html",
+        current,
+        revision = 0;
+      function setFieldError(ids, id, problem) {
+        for (const key of ids)
+          $(key).setAttribute(
+            "aria-invalid",
+            key === problem.field ? "true" : "false",
+          );
+        $(id).textContent = problem.problem || "";
+      }
+      function note(text, error = false) {
+        $("notice").textContent = text;
+        $("notice").toggleAttribute("data-error", error);
+      }
+      function exportView() {
+        revision += 1;
+        note("");
+        const ok = !!current.data;
+        const code = ok ? current[format] : "";
+        const kind = format.toUpperCase();
+        for (const key of ["html", "json"])
+          $(key).setAttribute("aria-pressed", String(key === format));
+        $("source").value = code;
+        $("source").rows = Math.max(
+          5,
+          Math.min(9, Math.ceil(code.length / 50)),
+        );
+        $("copyLabel").textContent = kind + " 복사";
+        $("saveLabel").textContent = kind + " 저장";
+        $("copy").disabled = $("save").disabled = !ok;
+        $("amount").textContent = ok
+          ? new TextEncoder().encode(code).length.toLocaleString("ko-KR") +
+            " 바이트"
+          : "생성 대기";
+        $("how").textContent = !ok
+          ? "상품 정보를 입력하면 코드가 나타납니다."
+          : format === "html"
+            ? "상품 상세 설명 맨 앞에 HTML로 붙이세요. 짧은 설명에서는 가격 기록 속성이 사라질 수 있습니다."
+            : "비서가 읽을 수 있는 공개 가격 기록입니다. 매장 시스템이 이 형식을 지원할 때 사용하세요.";
+      }
+      function span(css, text = "") {
+        const item = document.createElement("span");
+        item.className = css;
+        item.textContent = text;
+        return item;
+      }
+      function chart(data, cap, cursor) {
+        const area = $("chart");
+        area.replaceChildren();
+        $("budget").textContent = cap ? "점선 · 한도 " + money(cap) : "";
+        const show = Boolean(data && cap && cursor);
+        $("legend").hidden = !show;
+        area.hidden = !show;
+        if (!show) return;
+        const max = Math.max(...data.prices, cap);
+        data.prices.forEach((p, i) => {
+          const n = data.first + i;
+          const row = document.createElement("li");
+          const label = n + "회" + (n === cursor ? " · 확인" : "");
+          const stamp = span("stamp", label);
+          const value = span("value", money(p));
+          const bar = span("bar"),
+            track = span("track"),
+            tick = span("tick");
+          bar.style.width = (100 * p) / max + "%";
+          tick.style.left =
+            "clamp(0px, " + (100 * cap) / max + "% - 1px, 100% - 2px)";
+          track.setAttribute("aria-hidden", "true");
+          track.append(bar, tick);
+          row.className = n < cursor ? "skipped" : p > cap ? "over" : "";
+          row.setAttribute(
+            "aria-label",
+            label + " " + money(p) + (p > cap ? " 한도 초과" : " 한도 이내"),
+          );
+          row.append(stamp, track, value);
+          area.append(row);
+        });
+      }
+      function compare() {
+        const cur = $("cursor").value,
+          cap = $("cap").value;
+        const res = judge(current.data, cur, cap);
+        setFieldError(privateKeys, "localError", res);
+        $("result").dataset.code = res.code || "invalid";
+        $("verdict").textContent = res.title || "비서 조건을 확인하세요";
+        $("reason").textContent =
+          res.reason || "위에서 공개 코드는 그대로 사용할 수 있습니다.";
+        chart(current.data, price(cap), integer(cur));
+        for (const b of samples) {
+          const [first, values] = presets[b.dataset.sample];
+          const active =
+            current.data?.first === first &&
+            JSON.stringify(current.data.prices) === JSON.stringify(values) &&
+            integer(cur) === 1 &&
+            price(cap) === 110000;
+          b.setAttribute("aria-pressed", String(active));
+        }
+      }
+      function refresh() {
+        current = make(
+          Object.fromEntries(publicKeys.map((key) => [key, $(key).value])),
+        );
+        setFieldError(publicKeys, "publicError", current);
+        $("count").textContent = current.data
+          ? current.data.prices.length + " / 10개"
+          : "최대 10개";
+        $("line").textContent =
+          current.line || "상품 정보 입력을 기다리고 있습니다.";
+        $("strip").toggleAttribute("data-empty", !current.data);
+        exportView();
+        compare();
+      }
+      for (const key of publicKeys) $(key).addEventListener("input", refresh);
+      for (const key of privateKeys) $(key).addEventListener("input", compare);
+      for (const key of ["html", "json"])
+        $(key).addEventListener("click", () => {
+          format = key;
+          exportView();
+        });
+      for (const b of samples)
+        b.addEventListener("click", () => {
+          const [first, values] = presets[b.dataset.sample];
+          $("first").value = first;
+          $("prices").value = values.join("\n");
+          $("cap").value = "110000";
+          $("cursor").value = "1";
+          refresh();
+        });
+      $("copy").addEventListener("click", async () => {
+        if (!current.data) return;
+        const at = revision,
+          kind = format.toUpperCase(),
+          text = current[format];
+        try {
+          await navigator.clipboard.writeText(text);
+          if (at === revision) note(kind + " 코드를 복사했습니다.");
+        } catch {
+          if (at !== revision) return;
+          $("source").focus();
+          $("source").select();
+          note(
+            "자동 복사가 차단됐습니다. 선택된 코드를 직접 복사하거나 파일로 저장하세요.",
+            true,
+          );
+        }
+      });
+      $("save").addEventListener("click", () => {
+        if (!current.data) return;
+        try {
+          const url = URL.createObjectURL(
+            new Blob([current[format]], {
+              type:
+                (format === "html" ? "text/html" : "application/json") +
+                ";charset=utf-8",
+            }),
+          );
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "firstbadge." + format;
+          link.hidden = true;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+          note(link.download + " 파일 저장을 요청했습니다.");
+        } catch {
+          note("파일을 만들지 못했습니다. 대신 코드를 직접 복사하세요.", true);
+        }
+      });
+      refresh();
+    </script>
+  </body>
+</html>

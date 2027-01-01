@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';connect-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>OfferWatch · 에이전트용 가격표</title>
+<style>
+*{box-sizing:border-box}html{background:#f3f5f0;color:#172f30;font:16px/1.6 system-ui,sans-serif;word-break:keep-all;scroll-padding-top:20px}body{margin:0}
+main,header{max-width:1160px;margin:auto;padding:0 4%}header,.row,.pair,.chips,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{padding-block:23px;justify-content:space-between}header b{letter-spacing:-.5px;font-size:19px;display:flex;align-items:center;gap:9px}
+svg{display:block;flex:none}a{color:#126355;text-underline-offset:5px}
+h1,h2,p,h3{margin:0}h1{font-size:clamp(1.82rem,4.5vw,3.1rem);letter-spacing:-.055em;line-height:1.2}h2{font-size:1.4rem;letter-spacing:-.04em}
+p,.small,small,summary,nav{font-size:14px;color:#526866}summary{cursor:pointer}p+p,p+details,details+p{margin-top:10px}
+.hero{background:#113e3b;color:white;padding:clamp(24px,4.5vw,52px);border-radius:23px;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
+.hero p{font-size:16px;max-width:535px;margin-top:18px;color:#d1e6dd}
+.kicker{font-size:12px;font-weight:750;letter-spacing:.07em;color:#126b5d;margin:0 0 8px;display:block}
+.hero .kicker{color:#ccf18c;margin-bottom:15px}
+.card{border-radius:20px;background:white;border:1px solid #d6e0d8;padding:clamp(17px,3.1vw,32px);min-width:0;margin-top:16px}
+.row{justify-content:space-between}.pair{gap:10px}.slice{margin-block:15px}.line{padding-top:18px;border-top:1px solid #d9e4de;margin-top:18px}
+.chips{gap:6px}.tab{display:flex;align-items:stretch;gap:5px;padding:5px;background:#e6eee7;border-radius:14px}
+button,input,select,textarea{font:inherit;font-size:15px;border:1px solid #b7cac2;background:#fff;color:#163633;border-radius:10px;padding:10px;max-width:100%;min-width:0}
+button,select{cursor:pointer}button{font-weight:680;min-height:44px;padding-inline:16px}button:hover{border-color:#177265}button:disabled{cursor:default;opacity:.45}
+button.major,.tab button[aria-pressed=true]{background:#13594f;color:#fff;border-color:#13594f}.tab button{background:none;border:0;font-size:14px}
+:focus-visible{outline:3px solid #df8a36;outline-offset:3px}
+select{background:#fafcf9}input,textarea,.form select{display:block;width:100%;margin-top:6px}
+label{font-size:14px;font-weight:650}label small,td small{display:block;font-weight:400}
+.form,.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.wide{grid-column:1/-1}
+textarea{resize:vertical;font-family:monospace}fieldset{margin:0;border:0;padding:0;min-width:0}
+.bubble{background:#e8f5e9;border-radius:9px;padding:5px 10px;color:#155e4e;font-size:13px;font-weight:670}
+.alert{padding:15px;background:#fff4dc;color:#774209;border-radius:10px;font-size:14px;margin-top:15px}
+#problem{background:#fff1ee;color:#942d1d}
+.changes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-block:20px}
+.changes>div{border-radius:12px;background:#f2f6ef;padding:15px 18px;min-width:0}.changes b{font-size:clamp(16px,2.2vw,24px);display:block;overflow-wrap:anywhere}.changes small{font-size:13px;color:#4e645d}
+#list{overflow:auto;max-height:500px}table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse;text-align:right;font-size:15px}
+th,td{border-bottom:1px solid #e7ece7;padding:12px 8px}th{background:#fff;color:#526964;font-size:13px;position:sticky;top:0}th:first-child,td:first-child{text-align:left;overflow-wrap:anywhere}
+td small{font-size:12px}.minus{color:#006a56}.plus{color:#9b4a18}
+#confirmLabel{display:flex;gap:9px;align-items:start;margin:16px auto}input[type=checkbox]{margin:4px 0;width:19px;height:19px;flex:none;accent-color:#155e4e}
+#headnote{overflow-wrap:anywhere}pre{font:13px/1.7 monospace;background:#f3f6f2;padding:15px;overflow:auto;border-radius:11px;max-height:260px;tab-size:12}
+footer{padding-block:26px 55px}
+#counter .tab,#poll .tab{flex-wrap:wrap}
+#counterOptions{align-items:flex-end;gap:16px}#counterOptions input{width:118px}#counterOptions select{display:block;width:130px}
+#counterResults>div{display:grid;grid-template-columns:minmax(160px,1.1fr) minmax(164px,1fr) minmax(125px,auto);gap:12px;align-items:center;border-top:1px solid #e3eae5;padding-block:12px}
+#counterResults small{display:block;font-size:13px}
+#counterResults b{display:block;font-variant-numeric:tabular-nums}
+#counterResults .bill{text-align:right}@media(max-width:405px){#counterResults .bill small{display:none}#counterResults b{font-size:14px}#counterResults small{font-size:11px}}#counterResults .pick{color:#116146}
+#counterResults .badge{font-size:13px;display:inline-block;margin:2px;padding:4px 9px;background:#edf2ec;color:#26574f;border-radius:7px}
+#counterResults .miss{background:#f5ece3;color:#7a4827}
+#counterSummary{padding:15px;color:#e8f7ea;background:#174a42;border-radius:12px}
+#counterSummary strong{color:#caf38a;display:block;font-size:18px;margin-bottom:5px}
+@media(max-width:690px){#counterResults>div{grid-template-columns:1fr auto;gap:6px}#counterResults>div>:nth-child(2){grid-row:2;grid-column:1/-1}#counterResults small{font-size:12px}}
+#audit textarea{min-height:184px}
+#audit .two{align-items:start}
+#auditList>div{border-top:1px solid #dce7df;padding:10px 0}
+#auditList b{font-variant-numeric:tabular-nums}
+#auditList small{overflow-wrap:anywhere}
+#audit .two>div{min-width:0}
+#audit label>input[type=checkbox]{display:inline;width:auto}
+#timing input{width:100%;accent-color:#12564c}
+#timing meter{width:100%;height:22px}
+#timing label{min-width:0}
+#timing .two{align-items:center}
+#audit textarea{font:15px/1.6 monospace;white-space:pre}
+#pollOptions{gap:14px}#pollOptions label{display:flex;align-items:center;gap:6px}
+#pollBars>div{display:grid;grid-template-columns:minmax(130px,1.7fr) 1fr minmax(104px,auto);align-items:center;gap:14px;border-bottom:1px solid #e8eeeb;padding:10px 0;font-size:14px}
+#pollBars small{display:block;color:#536d62;font-size:12px}
+#pollBars i{display:block;background:#edf1e9;border-radius:5px;overflow:hidden}
+#pollBars span{display:block;background:#18735e;height:14px;border-radius:5px}
+#pollBars strong{text-align:right;font-variant-numeric:tabular-nums}
+#pollBars em{font-style:normal;background:#eaf5e8;color:#174f3d;display:inline-block;margin:2px;padding:4px 8px;border-radius:7px;font-weight:600}
+#pollBars .absent{background:#f4ede6;color:#805431}
+#pollNote{color:#164c42}
+@media(max-width:670px){#pollBars>div{grid-template-columns:1fr auto;gap:7px;font-size:13px}#pollBars>div>:nth-child(2){grid-row:2;grid-column:1/-1}#pollBars em{margin:0 4px 1px 0}}
+#journey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none;padding:0;counter-reset:stage}
+#journey li{border:1px solid #dbe4df;border-radius:12px;background:#f9fbf8;padding:14px;counter-increment:stage}
+#journey small:before{content:counter(stage) "　";font-weight:bold}
+#journey li b{display:block;margin-block:7px;font-variant-numeric:tabular-nums;font-size:19px}
+#journey .lit{background:#164f46;color:white;border-color:#164f46}
+#journey .lit small{color:#e6f7ed}#journey .lit span{color:#d3f59d;font-weight:700}
+#journey span{font-size:13px}#journey small{font-size:13px}
+#summaryWatch{font-weight:700;color:#155448}
+@media(max-width:780px){#journey{grid-template-columns:repeat(2,minmax(0,1fr))}#journey li{padding:9px}#journey li b{font-size:16px}}
+#bars{margin-block:15px}.bar{display:grid;grid-template-columns:155px minmax(25px,1fr) 73px;gap:12px;align-items:center;margin:9px auto;font-size:14px}.bar i{background:#e5ece2;border-radius:5px;overflow:hidden}.bar span{display:block;height:14px;border-radius:4px;background:#1e7667}.bar b{text-align:right}
+.bar:first-child span{background:#667d7b}
+[hidden]{display:none!important}
+@media(max-width:720px){
+header{padding-block:15px}nav{font-size:13px}.hero{grid-template-columns:1fr}.hero svg{display:none}
+.form,.two{grid-template-columns:1fr}.tab{width:100%}.tab button{flex:1;padding:6px 4px}.changes>div{padding:9px}.changes small{font-size:11px}.changes{gap:5px}
+#list{max-height:450px}th,td{padding:10px 2px;font-size:13px}.detail{display:none}.bar{grid-template-columns:110px 1fr 63px;font-size:12px;gap:4px}
+button{padding-inline:11px}select{font-size:14px}input,textarea{font-size:16px}td small{font-size:11px}.pair{gap:7px}
+}
+</style>
+<header><b><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#12564c"/><path fill="none" stroke="#caf38a" stroke-width="2.5" d="M5 10l6 9 4-7 3 4 5-9"/></svg>OfferWatch</b><nav><a href="#counter">자동 게시</a><a href="#poll">자동 확인</a><a href="#audit">우리 매장 대조</a><a href="#proof">알림 실험</a><a href="#revisit">두 번째 할인</a><a href="#device">기기용 판독기</a></nav></header>
+<main>
+<section class="hero">
+<div><span class="kicker">판매자 실습　/　WooCommerce</span><h1>에이전트가 먼저 읽을<br>가격표 만들기</h1>
+<p>상품 CSV에 배송료를 반영하고, 바뀐 가격을 한눈에 볼 수 있는 작은 HTML 파일을 만드세요. 모든 계산은 이 기기 안에서 끝납니다.</p></div>
+<svg width="225" height="163" viewBox="0 0 225 163" fill="none" aria-hidden="true">
+<g transform="rotate(8 112 85)"><rect x="31" y="16" width="178" height="133" rx="12" fill="#27625c" stroke="#579586"/></g>
+<g transform="rotate(-5 109 82)"><rect x="15" y="14" width="178" height="133" rx="12" fill="#fcfff5"/>
+<rect x="29" y="29" width="64" height="9" rx="3" fill="#173e39"/><path d="M31 112H176 M31 128H143" stroke="#acbfb2" stroke-width="6" stroke-linecap="round"/>
+<rect x="27" y="51" width="152" height="46" rx="8" fill="#d5f49a"/><path d="m39 64 32 13 35-9 30 16 26-17m-12 0h12v12" stroke="#12564c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g></svg></section>
+<section class="card" id="source">
+<div class="row"><h2>상품 자료</h2><div class="tab"><button id="demo" aria-pressed="true">매장 예시</button><button id="custom" aria-pressed="false">내 CSV로 시작</button></div></div>
+<div id="sandbox">
+<p class="slice">시험 매장에서 내보낸 상품 28개 중 공개를 승인한 다섯 개만 비교합니다. 할인과 함께 배송료를 바꿔 보세요.</p>
+<div class="pair"><label for="scene">현재 배송료</label>
+<select id="scene"><option value="sale">4,000원 · 상품 할인만</option><option value="shipping">2,500원 · 배송료도 인하</option><option value="fee">2,500원 + 포장비 2,200원</option></select>
+<span class="bubble">10만 원부터 무료 배송</span></div>
+</div>
+<fieldset hidden id="inputs">
+<p class="slice">영문 WooCommerce 상품 CSV · 한국 시각 · 비회원 1개 · 원화. 비과세 단순 상품에 공통 배송 규칙 한 가지만 적용합니다. 내보내기 뒤에 변경이 있었다면 파일을 다시 받으세요. 추가 수수료와 쿠폰, 지역별 차이가 있으면 사용하지 마세요.</p>
+<details class="slice"><summary>내보내기 방법과 필요한 열 보기</summary>
+<p>상품 → 모든 상품 → 내보내기에서 필요한 열만 선택하세요. 첫 행은 영문, 파일은 쉼표로 구분한 UTF-8이어야 합니다. 최대 4MB, 10,000행까지 읽습니다.</p><pre id="columns"></pre>
+<p>기본 내보내기에는 보호된 상품도 들어갈 수 있습니다. 로그인하지 않은 상태에서 공개 상품임을 확인한 번호와 SKU만 직접 입력하세요. 가져온 원본을 외부에 배포하지 마세요.</p></details>
+<div class="form">
+<label>매장 주소<input id="shop" type="url" autocomplete="off" placeholder="https://shop.example"></label>
+<label>현재 상품 CSV<input id="current" type="file" accept=".csv,text/csv"></label>
+<label>현재 내보낸 시각 · 한국 시각, 초까지<input id="at" type="datetime-local" step="1"></label>
+<label>비교할 자료<select id="mode"><option value="first">처음 발행 · 현재 목록만</option><option value="record">이전 기준 파일 · JSON</option><option value="csv">이전 상품 CSV</option></select></label>
+<label>기본 배송료 · 원<input id="fee" inputmode="numeric" placeholder="예) 4000"></label>
+<label>무료 배송 시작액 · 없으면 0<input id="free" inputmode="numeric" placeholder="예) 100000"></label>
+<label id="beforeWrap" hidden>이전 파일<input id="before" type="file" accept=".json,.csv"></label>
+<label class="csv" hidden>이전 내보낸 시각 · 한국 시각, 초까지<input id="was" type="datetime-local" step="1"></label>
+<label class="csv" hidden>이전 배송료 · 원<input id="oldfee" inputmode="numeric"></label>
+<label class="csv" hidden>이전 무료 배송 시작액 · 없으면 0<input id="oldfree" inputmode="numeric"></label>
+<label class="wide">공개할 상품 번호와 SKU · 한 줄에 한 쌍씩, 최대 100개<textarea id="approved" placeholder="10 LEAD-A&#10;11 LEAD-B" rows="3" autocomplete="off"></textarea></label>
+</div>
+<div class="pair slice"><button class="major" id="build">가격 대조하기</button><button id="erase">입력 지우기</button></div>
+</fieldset>
+<p id="problem" role="alert" hidden class="alert"></p>
+</section>
+<section class="card" id="review">
+<div class="row"><h2>공개 전 검토</h2><div class="pair"><label for="order">앞에 둘 상품</label><select id="order">
+<option value="drop">직전 대비 인하율순</option><option value="peak">연속 나흘 대비 인하율순</option><option value="known">최근 나흘 중 기록이 있는 날 기준</option><option value="changed">변경된 상품 먼저</option><option value="total">배송 포함 낮은 금액순</option><option value="id">상품 번호순</option></select></div></div>
+<div id="changes" class="changes"></div><p id="explanation"></p>
+<div id="notice" class="alert" hidden></div>
+<div id="list" class="slice" tabindex="0" aria-label="상품별 가격 검토"><table><thead><tr><th>상품 / SKU</th><th class="detail">이전 합계</th><th class="detail">상품가</th><th class="detail">배송료</th><th>현재 합계</th><th>직전 대비</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="headnote"></p>
+<details class="slice"><summary>에이전트가 읽을 공개 HTML 본문</summary><pre id="preview"></pre></details>
+<label id="confirmLabel"><input id="confirm" type="checkbox"><span id="approval"></span></label>
+<div class="pair"><button id="html" class="major" disabled>공개용 HTML 받기</button><button id="json" disabled>공개용 JSON 받기</button><button id="record" disabled>내 기기용 기준 파일</button></div>
+<div class="pair slice"><label for="snippetSku">기존 페이지에 넣을 한 줄</label><select id="snippetSku"></select></div>
+<pre id="snippetText" aria-live="polite"></pre>
+<p>추가비가 없고 배송 조건이 한국 전체에 같을 때 사용할 수 있습니다. 설치한 페이지의 가격이나 배송 조건이 바뀌면 문구도 즉시 수정하세요. <a href="#poll">한 줄이 바꾼 결과 보기</a></p>
+<p class="small slice">받은 파일은 별도 시험 폴더에 두세요. 기준 파일은 공개하지 마세요. 다음 발행에서 같은 매장의 기준 파일로 불러오면 직전 금액과 이전 나흘의 기록을 비교할 수 있습니다.</p>
+<p>이 가격표는 내보낸 시점의 관찰로, 순서에서 상대적인 인하 폭이 드러날 수 있습니다. 15분은 후보를 살펴볼 수 있는 최대 시간입니다. 가격이나 조건이 바뀌면 즉시 새 파일을 만드세요. 에이전트는 사용자가 허용한 상품과 기한을 확인하고 현재 장바구니를 다시 조회해야 합니다. 이 페이지에서 게시, 주문, 알림 발송은 일어나지 않습니다.</p>
+</section>
+<section id="counter" class="card">
+<p style="margin-bottom:16px"><a href="bell.ko.html">8초 안에 끝나는 할인이라면 변경 신호와 직접 확인 비교하기 →</a></p>
+<span class="kicker">자동 게시　/　WooCommerce 실시간 시험</span>
+<div class="row"><h2>포장비 면제도 놓치지 않을까요?</h2><div class="tab"><button id="normalEvent" aria-pressed="true">약 34초씩</button><button id="shortEvent" aria-pressed="false">8초와 9초</button></div></div>
+<p class="slice">97,500원 상품에 배송비 2,500원과 포장비 2,200원이 붙습니다. 포장비가 두 번 면제돼 배송 포함 금액이 10만 원으로 내려갔습니다. 같은 상품을 지켜보는 에이전트가 두 할인을 마감 전에 표시했는지 살펴보세요.</p>
+<div class="pair slice" id="counterOptions">
+<label>방문 간격<select id="counterPeriod"><option value="7">7초마다</option><option value="30">30초마다</option></select></label>
+<label>같은 조건의 감시 수<input id="counterUsers" inputmode="numeric" value="1" maxlength="6" autocomplete="off"></label>
+</div>
+<div id="counterSummary" aria-live="polite"></div>
+<div id="counterResults" class="slice"></div>
+<p>표시 결과는 방식별 격리 기기 한 대의 실측입니다. 초는 할인 시작부터 표시까지 걸린 시간입니다. 판독 불가 프레임이 섞인 구간은 보류했습니다. 카트 상한은 등록 포함 4번, 맨 아래만 18번입니다.</p>
+<p>요청 수는 기기마다 실측한 페이지와 카트 요청에 감시 수를 곱하고 매장 카트 요청은 한 번만 더한 추정치입니다. 카트당 세 요청이며, 매장 자체의 페이지 생성과 실험용 기준 조회는 제외했습니다. 감시 수를 바꿔도 기기별 표시 결과는 그대로입니다.</p>
+<details class="line" id="counterPhase"><summary>첫 방문 시각이 달라도 두 할인을 모두 찾을까요?</summary>
+<div class="pair slice"><label>모의 방문 간격<select id="counterStep"><option>7</option><option>15</option><option>30</option><option>45</option><option>60</option></select></label>
+<label>확인 시간<select id="counterLatency"><option value="500">0.5초</option><option value="1000" selected>1초</option><option value="2000">2초</option></select></label></div>
+<p>위에서 선택한 행사와 매장의 실제 게시 시점을 사용합니다. 등록 뒤 첫 방문을 1초씩 옮겨 두 번 모두 포착한 시작 시각을 셉니다. 모의 계산에는 실제 기기 표시는 포함되지 않습니다.</p>
+<div class="slice" id="counterBars"></div></details>
+<details class="line" id="counterKit"><summary>내 상품 페이지에서 시험하기</summary>
+<p class="slice">먼저 상품가와 배송 규칙만으로 합계를 알 수 있는지 확인하세요. 카트에서만 붙는 비용이 있고, 여러 기기가 같은 조건을 확인할 때 아래 실험을 고려하세요. 지역이나 수량, 회원 조건이 다르면 합계를 공유하지 마세요.</p>
+<label>상품 설명 길이<select id="counterCopy"><option value="0">설명 없음</option><option value="3">3문단</option><option value="80">80문단</option></select></label>
+<p id="counterRead" class="slice"></p>
+<p>로컬 시험 매장용 PHP 플러그인과 Linux용 비회원 확인 프로그램이 함께 들어 있습니다. demo는 외부 연결 없이 예시를 출력합니다. 실제 명령은 매장 승인을 받아 새 비회원 카트, 상품 번호와 시험 우편번호를 사용합니다. 사용자별 알림을 보내려면 기기에서 따로 승인하고 새 카트로 확인하세요.</p>
+<pre>python3 -I -B OfferWatch-Counter.zip demo</pre>
+<div class="pair"><button id="counterDownload" class="major">판매자 실습 ZIP 받기</button><a href="#poll">에이전트용 도구 보기 ↓</a></div></details>
+</section>
+<section id="poll" class="card">
+<span class="kicker">매장과 에이전트　/　서로 다른 시계</span>
+<div class="row"><h2>행사를 미리 몰라도 발견할까요?</h2>
+<div class="tab"><button id="actualTab" aria-pressed="true">실시간 시험</button><button id="lagTab" aria-pressed="false">지연 시험</button><button id="retryTab" aria-pressed="false">추가 확인 시험</button><button id="modelTab" aria-pressed="false">모의 계산</button></div></div>
+<p class="slice" id="pollAbout"></p>
+<div class="pair" id="pollOptions" hidden>
+<label>방문 간격 <select id="pollStep"><option>7</option><option>15</option><option>30</option><option>45</option><option>60</option></select> 초</label>
+<label>게시 지연 <select id="pollDelay"><option>0</option><option>7</option><option>30</option><option>60</option></select> 초</label>
+<label>최대 장바구니 <select id="pollCap"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>30</option></select> 회</label>
+</div>
+<label id="retryOptions" hidden>시험 조건
+<select id="retryCase">
+<option value="179">30초 간격 · 다음 방문 전에 허가 만료</option>
+<option value="209">30초 간격 · 다음 방문도 허용</option>
+<option value="line-30">합계 한 줄 · 30초 간격 · 금액 불일치</option>
+<option value="schema-30">배송료 JSON-LD · 30초 간격 · 금액 불일치</option>
+<option value="line-7">합계 한 줄 · 7초 간격 · 금액 불일치</option>
+</select></label>
+<div id="pollBars" aria-live="polite" class="slice"></div>
+<p id="pollNote"></p><p><a href="#audit">내 매장의 금액으로 확인 횟수와 누락 비교하기 ↓</a></p>
+<details class="line"><summary>기존 WooCommerce 상품 페이지에 연결하기</summary>
+<p>비회원 한 개 기준으로 배송비까지 합친 금액을 상품 페이지의 실제 SKU 옆에 표시합니다. 아래 예시는 추가 비용이 없는 경우입니다. 금액을 확인할 수 없거나 조건이 바뀌면 문구를 내리거나 갱신하세요.</p>
+<pre>&lt;p&gt;한국 비회원 1개 · LEAD-B · 배송 포함 100,000원&lt;/p&gt;</pre>
+<p>Linux에서 Python 3.12 이상으로 압축을 풀지 않고 실행하세요. demo는 외부 접속 없이 예시 HTML과 JSON-LD를 보여 줍니다.</p>
+<pre>python3 -I -B OfferWatch-Clock.zip demo</pre>
+<p>실제 조회는 허가된 시험 매장 전용입니다. 매장이 상품 번호와 시험 우편번호를 받으며 비회원 장바구니가 생깁니다. ZIP 안에 시작과 중지, 확인 간격 설정 안내가 있습니다. 구매나 외부 메시지 발송은 없습니다.</p>
+<button id="clockDownload" class="major slice">자동 확인 실습 ZIP 받기</button></details></section>
+<section id="audit" class="card">
+<span class="kicker">판매자와 에이전트　/　로컬 비교</span>
+<div class="row"><h2>마지막 확인 한 번을 어디에 쓸까요?</h2>
+<div class="pair"><button id="auditSample">늦은 게시 예시</button><button id="auditNoise">예산 소진 예시</button></div></div>
+<p id="auditContext" class="slice"></p>
+<div class="two">
+<div>
+<div class="form">
+<label>배송 포함 한도 (원)<input id="auditCap" value="100000" inputmode="numeric" autocomplete="off"></label>
+<label>카트 최대 횟수<input id="auditBudget" value="4" inputmode="numeric" autocomplete="off"></label>
+</div>
+<label>공개 합계와 실제 카트 합계 (원)<textarea id="auditLog" rows="6" maxlength="12000" autocomplete="off" spellcheck="false" aria-describedby="auditHelp"></textarea></label>
+<p id="auditHelp">같은 상품·배송 조건의 두 금액을 공백으로 구분해 방문 순서대로 2~240줄 입력하세요. 모든 방문의 실제 금액을 따로 아는 경우에만 비교할 수 있습니다. 이름·주소·상품 번호는 입력하지 마세요.</p>
+<label class="slice pair"><input type="checkbox" id="auditFinal" checked>마지막 줄 이후 다음 조회 전에 사용자 허가가 만료됨</label>
+<button id="auditClear">입력 지우기</button>
+</div>
+<div aria-live="polite">
+<p class="bubble" id="auditInfo"></p>
+<div class="slice" id="auditList"></div>
+<p id="auditAdvice"></p>
+</div></div>
+<p class="line">첫 줄은 등록입니다. 처음부터 한도 이하면 알리지 않습니다. 한도 초과에서 이하로 들어온 구간을 최대 두 번까지 찾습니다. 방문 사이의 변화와 실제 화면 표시, 처리 시간은 알 수 없습니다. 입력은 이 페이지 안에서 계산하며 서버로 보내지 않습니다.</p>
+<details id="timing" class="line"><summary>게시가 몇 초 늦어지면 놓칠까요?　·　시험 매장 시각으로 계산하기</summary>
+<p class="slice">위 입력과 별개로 같은 두 할인을 네 번 시험한 기록에 모의 방문을 겹칩니다. 등록 후 30초마다 방문하고 첫 방문을 1초씩 옮깁니다. 카트 네 번으로 두 할인 모두 찾은 시작 시각을 셉니다.</p>
+<div class="two">
+<label>게시 지연　<output id="delayValue" for="timingLag"></output><input type="range" id="timingLag" min="0" max="60" step="1" value="7"></label>
+<label>확인에 걸린 시간<select id="timingCost"><option value="500">0.5초</option><option value="1000" selected>1초</option><option value="1500">1.5초</option><option value="2000">2초</option></select></label>
+</div>
+<div class="slice" id="timingRows"></div>
+<p id="timingResult" class="bubble" aria-live="polite"></p>
+<p>모의 목표는 네 기록 각각에서 30개 시작 시각 중 27개 이상입니다. 행사 길이와 가격 변동 순서가 달라지면 결과도 달라집니다. 고객 수신율을 예측하지 않습니다.</p></details>
+</section>
+<section id="proof" class="card">
+<span class="kicker">OPENCLAW　/　격리된 기기 화면</span>
+<h2>관심 목록에 따라 달라지는 알림</h2>
+<p class="slice">상품 100종 중 승인한 한 가지가 배송 포함 10만 원 이하로 내려갑니다. 에이전트가 목록과 개별 상품을 최대 두 번 읽고 2초 안에 정확한 알림을 한 번 띄운 횟수입니다.</p>
+<div class="pair">
+<select aria-label="읽기 제한" id="budget"><option value="1536">응답당 1,536자</option><option value="0">도구 기본 글자 한도</option></select>
+<select aria-label="실험 상황" id="mix"><option value="all">100종 승인 · 세 상황 전체</option><option value="single">한 상품 인하</option><option value="rises">다른 상품도 인상</option><option value="cuts">다른 상품도 인하</option><option value="few-single">20종 승인 · 한 상품 인하</option><option value="few-crowd">20종 승인 · 동시 변경</option></select>
+<select aria-label="인하 종류" id="cause"><option value="all">두 종류 전체</option><option value="price">상품가 인하</option><option value="fee">배송료 인하</option></select>
+</div><p class="slice" id="scope"></p><div id="bars" aria-live="polite"></div><p id="detail"></p>
+<p>임시 매장에서 관측한 가격으로 구성한 실험입니다. 상품 목록에서 금액을 읽고 확인하는 규칙은 코드로 정했습니다. 사용자가 한 상품만 원할 때는 해당 상품을 직접 조회하는 방법도 있습니다. 실제 수신이나 구매 성과는 확인하지 않았습니다.</p>
+</section>
+<section class="card" id="revisit">
+<span class="kicker">반복 알림　/　두 번의 1분 할인</span>
+<div class="row"><h2>다시 10만 원이 되면 알려줄까요?</h2>
+<select id="watchMode" aria-label="알림 허용 횟수와 조회 방식">
+<option value="once">한 번만 허용 · 최신 JSON</option>
+<option value="json">두 번 허용 · 최신 JSON</option>
+<option value="html">두 번 허용 · 최신 HTML</option>
+<option value="cached">두 번 허용 · 첫 파일 계속 사용</option>
+<option value="direct">두 번 허용 · 장바구니 직접 확인</option></select></div>
+<p class="slice">LEAD-B 한 개를 배송비까지 10만 원 이하에 사고 싶다고 등록했습니다. 매번 에이전트를 다시 실행하고, 할인 중에는 23초와 53초 뒤에 확인했습니다. 허용 횟수와 조회 방식을 바꿔 보세요.</p>
+<p id="summaryWatch" aria-live="polite"></p>
+<ol id="journey" aria-label="장바구니 실제 총액과 기기 표시"></ol>
+<p id="watchNote"></p>
+<p>금액은 별도로 확인한 한국 시험 매장의 실제 장바구니 합계입니다. 표시 시간은 할인 확인 후 격리 화면에서 정확한 알림을 처음 관측하기까지 걸린 시간입니다. 포장비가 붙을 때는 새 표를 발행하지 않았습니다. 실험에서 주문하거나 실제 사용자에게 알림을 보내지 않았습니다.</p>
+<details class="line" id="costStudy"><summary>우리 매장은 가격표를 쓰면 요청이 줄어들까요?</summary>
+<p class="slice">별도 실험입니다. 상품 5종을 7분 동안 함께 살피고 상품마다 최대 두 번 허용했습니다. 방문 간격과 매장의 조회 방식을 바꿔 보세요.</p>
+<div class="pair"><select id="visitRate" aria-label="상품 확인 빈도"><option value="1">1분마다</option><option value="5">12초마다</option><option value="15">4초마다</option><option value="60">1초마다</option></select>
+<select id="quoteType" aria-label="매장의 가격 확인 방법"><option value="store">상품당 요청 3회 · 비회원 카트</option><option value="provider">상품당 요청 1회 · 확정가</option><option value="bulk_provider">모든 상품을 한꺼번에 확인</option></select></div>
+<div class="changes" aria-live="polite"><div><small>직접 요청</small><b id="directCost"></b></div><div><small>표로 선별</small><b id="filterCost"></b></div><div><small>요청 절감</small><b id="reduction"></b></div></div>
+<p id="costNote"></p><p>시험 매장에서 관측한 금액을 모의 시각으로 재생했습니다. 1분 주기에도 모든 변화를 확인할 수 있게 시각을 맞췄습니다. 실제 트래픽과 구매율은 알 수 없으며 매초 방문은 비용을 비교하기 위한 가정입니다.</p></details>
+<details class="line" id="getWatch"><summary>개인 에이전트에서 두 번의 할인을 재생하려면</summary>
+<p>Linux와 Python 3.12 이상에서 압축을 풀지 않고 실행하세요. ZIP 안의 README.ko.md에 감시 등록과 철회 방법이 있습니다.</p>
+<pre>python3 -I -B OfferWatch-Revisit.zip demo</pre>
+<p>예시 장바구니 8회 중 한 번만 허용하면 3번째, 두 번 허용하면 3번째와 8번째에 반응합니다. 실제 매장에 연결하려면 신뢰하는 가격표 수집기, 새 장바구니 조회와 기기 표시가 필요합니다.</p>
+<button class="major slice" id="watchDownload">기기용 실습 ZIP 받기</button>
+</details></section>
+<section class="card" id="device">
+<span class="kicker">개인 에이전트　/　별도 실험</span>
+<h2>관심 목록을 기기에만 두려면</h2>
+<p class="slice">전체 파일을 내려받아 기기에서 먼저 읽으면 판매자가 관심 목록을 미리 알 필요가 없습니다. 아래 결과는 20종만 승인하고 번호순 파일을 온전히 읽은 별도 시험입니다. 위 실험의 1,536자 제한은 상품을 재확인할 때만 적용했습니다.</p>
+<div class="changes" id="localScores"></div>
+<p id="localNote"></p>
+<p>도구가 고른 후보는 알림을 보내기 전 장바구니에서 다시 확인하세요. 이 단계에서는 해당 상품 번호가 매장에 전달될 수 있습니다.</p>
+<details class="slice"><summary>Python 3으로 파일 읽기</summary>
+<p>승인된 시험 가격표를 검증한 매장에서 직접 받아 두세요. 아래 형식에서 주소와 종료 시각(Unix 초), 상품 번호와 SKU, 원 단위 배송 포함 한도를 본인 승인에 맞게 바꿔 기기의 <code>grant.json</code> 파일에 저장합니다. 예시 승인은 만료된 상태입니다.</p>
+<pre>{"origin":"https://shop.example","until":1700000000,"watch":[[10,"LEAD-A",100000]]}</pre>
+<p>도구의 소스를 확인한 후 두 파일이 있는 폴더에서 실행합니다. HTML 대신 공개 JSON을 지정할 수도 있습니다. 기준 파일과 개인 승인 파일을 판매자에게 보내지 마세요.</p>
+<pre>python3 -I -B lead_reader.py offerwatch-prices.html grant.json</pre>
+<p class="slice"><code>needs_cart</code>는 재확인할 상품 번호, SKU, 상품가, 배송료, 확인 기한입니다. <code>missing</code>은 파일에 보이지 않은 승인 상품 번호입니다. 기한이 지났거나 형식이 다르면 원본을 다시 확인하세요.</p>
+<button id="getReader">기기용 판독기 받기 · Python</button>
+</details>
+</section>
+<footer><p>OfferWatch · 판매자 실험판　/　<a href="pin.ko.html#trail">매장과 기기의 요청 비용 비교</a></p></footer>
+</main>
+<script>
+/* CORE */
+/* AUDIT */
+const model=/* DATA */;
+/* UI */
+</script>
+</html>

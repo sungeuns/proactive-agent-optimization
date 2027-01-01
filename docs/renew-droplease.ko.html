@@ -1,0 +1,1883 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'none';base-uri 'none';form-action 'none'"
+    />
+    <title>DropLease · 연결이 끊겨도 이 가격을 보여 줄까?</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #192f40;
+        --muted: #506576;
+        --ink2: #21394d;
+        --teal: #056657;
+        --dark: #0d3841;
+        --aqua: #d7f4ea;
+        --mint: #a5f2d6;
+        --line: #d8e1e0;
+        --paper: #f6f7f4;
+        --light: #eef2f2;
+        --red: #a43220;
+        --rose: #fce5dc;
+        --amber: #faad54;
+        --purple: #613d89;
+        --lav: #efebfa;
+        --fog: #dfe6ea;
+        color-scheme: light;
+      }
+      body {
+        margin: 0;
+        letter-spacing: -0.025em;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font:
+          15px/1.53 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        width: min(1110px, 94%);
+        margin: auto;
+        padding-bottom: 33px;
+      }
+      p,
+      h1,
+      h2,
+      h3,
+      h4,
+      figure,
+      dl,
+      dd {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(30px, 3.45vw, 46px);
+        line-height: 1.2;
+        letter-spacing: -0.06em;
+        text-wrap: balance;
+      }
+      h1 em {
+        color: var(--teal);
+        font-style: normal;
+      }
+      h2 {
+        font-size: 21px;
+        line-height: 1.35;
+        letter-spacing: -0.04em;
+      }
+      h3 {
+        font-size: 17px;
+        line-height: 1.42;
+        letter-spacing: -0.035em;
+      }
+      p,
+      footer,
+      small {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      header,
+      .row,
+      .brand,
+      .controls,
+      .tags,
+      .label {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+      }
+      header,
+      .row {
+        justify-content: space-between;
+      }
+      header {
+        padding-block: 16px;
+        border-bottom: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .brand {
+        font-size: 18px;
+        font-weight: 760;
+        letter-spacing: -0.04em;
+        color: var(--ink);
+      }
+      .brand span {
+        font-weight: 600;
+        color: var(--teal);
+      }
+      .brand svg {
+        width: 32px;
+        height: 32px;
+      }
+      .intro {
+        display: grid;
+        grid-template-columns: 1fr 1.03fr;
+        gap: 24px;
+        align-items: center;
+        padding-block: 21px;
+      }
+      .intro p {
+        margin-top: 10px;
+        max-width: 53ch;
+        font-size: 15px;
+      }
+      .finding {
+        position: relative;
+        isolation: isolate;
+        background: var(--dark);
+        color: #fff;
+        padding: 21px 23px;
+        border-radius: 18px;
+        overflow: hidden;
+      }
+      .finding:before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        top: -80px;
+        right: -60px;
+        width: 240px;
+        height: 220px;
+        background: repeating-radial-gradient(
+          circle,
+          transparent,
+          transparent 13px,
+          #73e2c333 14px,
+          transparent 16px
+        );
+        mask-image: linear-gradient(40deg, transparent 5%, #000 100%);
+      }
+      .finding p {
+        color: #d9efec;
+        font-size: 14px;
+        margin-top: 5px;
+      }
+      .finding b {
+        display: block;
+        font-size: clamp(23px, 2.4vw, 32px);
+        line-height: 1.24;
+        letter-spacing: -0.04em;
+        color: var(--mint);
+      }
+      .finding .label {
+        font-size: 13px;
+        margin-bottom: 6px;
+      }
+      .label {
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .step {
+        color: var(--teal);
+        font-size: 13px;
+        font-weight: 750;
+        letter-spacing: 0.01em;
+      }
+      section,
+      article {
+        min-width: 0;
+        background: white;
+        padding: 20px;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+      }
+      button,
+      select,
+      summary {
+        cursor: pointer;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 660;
+        min-height: 43px;
+        letter-spacing: inherit;
+        color: var(--ink);
+      }
+      button,
+      select {
+        padding: 8px 11px;
+        background: white;
+        border: 1px solid #bbc9ce;
+        border-radius: 10px;
+        max-width: 100%;
+        min-width: 0;
+      }
+      button[aria-pressed="true"],
+      button.primary {
+        color: #fff;
+        background: var(--dark);
+        border-color: var(--dark);
+      }
+      button:hover:enabled,
+      select:hover {
+        border-color: var(--teal);
+        box-shadow: 0 0 0 1px var(--teal);
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.45;
+      }
+      summary {
+        padding: 9px 0;
+        color: var(--teal);
+      }
+      :focus-visible {
+        outline: 3px solid #ba5b09;
+        outline-offset: 2px;
+        position: relative;
+        z-index: 1;
+      }
+      .small {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .sub {
+        margin-top: 5px;
+        margin-bottom: 12px;
+      }
+      .note {
+        background: var(--paper);
+        padding: 13px;
+        border-radius: 12px;
+      }
+      footer {
+        margin-top: 14px;
+      }
+      footer p + p {
+        margin-top: 5px;
+      }
+
+      .overview {
+        padding-top: 16px;
+      }
+      .tagline {
+        margin-top: 11px;
+      }
+      .switch {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 4px;
+        border-radius: 13px;
+        background: var(--light);
+      }
+      .switch button {
+        background: transparent;
+        border-color: transparent;
+        color: var(--muted);
+        min-height: 37px;
+        padding: 7px 12px;
+      }
+      .switch button[aria-pressed="true"] {
+        background: white;
+        color: var(--teal);
+        box-shadow: 0 1px 3px #192f4019;
+        border-color: #cedbd9;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        gap: 20px;
+        margin-top: 13px;
+      }
+      .score {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 122px minmax(70px, 1fr) 75px 90px 80px;
+        gap: 10px;
+        align-items: center;
+        min-height: 41px;
+        padding: 5px 9px;
+        font-size: 14px;
+        line-height: 1.4;
+        text-align: right;
+        border-radius: 9px;
+        border: 1px solid transparent;
+      }
+      .score + .score {
+        margin-top: 2px;
+      }
+      .score:nth-child(even) {
+        background: var(--paper);
+      }
+      .score .method {
+        text-align: left;
+        font-weight: 660;
+      }
+      .score .err {
+        color: var(--red);
+      }
+      .score.cols {
+        font-weight: 650;
+        font-size: 13px;
+        color: var(--muted);
+        min-height: 30px;
+        background: transparent;
+      }
+      .score.cols .legend {
+        text-align: left;
+      }
+      .score[aria-pressed="true"] {
+        color: var(--teal);
+        background: #e3f5ee;
+        border: 1px solid #8ecab7;
+      }
+      .score:hover:enabled {
+        box-shadow: none;
+      }
+      .stack {
+        display: flex;
+        min-width: 0;
+        overflow: hidden;
+        border-radius: 5px;
+        height: 13px;
+        background: var(--light);
+      }
+      .stack i {
+        display: block;
+        height: 100%;
+        background: var(--swatch);
+      }
+      .ok {
+        --swatch: #087b69;
+        --text: #055748;
+        --fill: #daf5e9;
+      }
+      .wrong {
+        --swatch: #d54d2e;
+        --text: #a13016;
+        --fill: #ffded2;
+      }
+      .hidden {
+        --swatch: #9faebd;
+        --text: #3b5166;
+        --fill: #e2eaf0;
+      }
+      .off {
+        --swatch: #ecf0f0;
+        --text: #59717a;
+        --fill: #ecf0f0;
+      }
+      .edit {
+        --swatch: #a47bbd;
+        --text: #65378b;
+        --fill: #f2e4fb;
+      }
+      .unknown {
+        --swatch: repeating-linear-gradient(
+          125deg,
+          #fff 0,
+          #fff 2px,
+          #bfcbd4 3px,
+          #bfcbd4 5px
+        );
+        --text: #455660;
+        --fill: #ededec;
+      }
+      .keys {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px 12px;
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 12px;
+      }
+      .keys span {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .keys span:before {
+        content: "";
+        background: var(--swatch);
+        width: 11px;
+        height: 11px;
+        border-radius: 3px;
+      }
+      .detail {
+        border-radius: 14px;
+        background: #eff4f2;
+        padding: 15px 17px;
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+      }
+      .detail .step {
+        font-size: 12px;
+      }
+      .detail h3 {
+        font-size: 19px;
+        margin-bottom: 4px;
+      }
+      .detail p + p {
+        margin-top: 5px;
+      }
+      .kpis {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .kpis div {
+        background: white;
+        padding: 10px 12px;
+        border-radius: 10px;
+      }
+      .kpis dt {
+        font-weight: 650;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .kpis dd {
+        font-weight: 730;
+        font-size: 21px;
+        line-height: 1.32;
+        letter-spacing: -0.03em;
+      }
+      .kpis .oops {
+        color: var(--red);
+      }
+      #contrast {
+        padding-top: 10px;
+        border-top: 1px solid #d3ddda;
+      }
+      .detail .controls {
+        margin-top: auto;
+      }
+      .detail button {
+        flex: 1 1 auto;
+      }
+      .explorer {
+        margin-top: 14px;
+      }
+      .pick {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-block: 11px;
+      }
+      .pick select {
+        font-size: 14px;
+        flex: 1 0 auto;
+      }
+      #status {
+        font-size: 13px;
+        margin-top: 4px;
+      }
+      .story {
+        display: grid;
+        grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+        gap: 20px;
+        margin-top: 14px;
+      }
+      .lane {
+        display: grid;
+        grid-template-columns: 117px 1fr 80px;
+        gap: 10px;
+        align-items: center;
+        padding: 4px 6px;
+        min-height: 32px;
+        border-radius: 7px;
+        font-size: 13px;
+        border: 1px solid transparent;
+      }
+      .lane .method {
+        font-weight: 660;
+      }
+      .lane.axis {
+        color: var(--muted);
+        font-weight: 540;
+        font-size: 12px;
+      }
+      .lane.active {
+        background: #edf6f2;
+        border-color: #b3dacc;
+      }
+      .lane output {
+        text-align: center;
+        line-height: 1.5;
+        color: var(--text);
+        background: var(--fill);
+        border-radius: 5px;
+        font-size: 12px;
+        padding: 2px 0;
+        white-space: nowrap;
+        font-weight: 650;
+      }
+      .lane.axis > span:last-child {
+        text-align: center;
+      }
+      .rail {
+        position: relative;
+        height: 13px;
+        background: var(--light);
+      }
+      .rail i {
+        position: absolute;
+        inset-block: 0;
+        background: var(--swatch);
+      }
+      .rail i:first-child {
+        border-top-left-radius: 4px;
+        border-bottom-left-radius: 4px;
+      }
+      .rail i:last-child {
+        border-top-right-radius: 4px;
+        border-bottom-right-radius: 4px;
+      }
+      .rail .limit,
+      .rail:after,
+      .rail .write {
+        position: absolute;
+        top: -4px;
+        height: 21px;
+        width: 0;
+      }
+      .rail .limit {
+        border-left: 2px dotted var(--purple);
+      }
+      .rail .write {
+        border-left: 1px solid #612d1a;
+      }
+      .rail:after {
+        content: "";
+        left: var(--cursor);
+        border-left: 2px solid #0e1e35;
+        box-shadow: 0 0 0 1px #fff9;
+      }
+      #moment {
+        width: 100%;
+        margin: 0;
+        height: 35px;
+        accent-color: var(--teal);
+        cursor: pointer;
+      }
+      #elapsed {
+        text-align: right;
+        color: var(--teal);
+        background: transparent;
+        font-size: 14px;
+      }
+      .ruler {
+        padding-top: 3px;
+      }
+      .ruler b {
+        color: var(--purple);
+      }
+      .preview {
+        border-radius: 14px;
+        padding: 17px;
+        background: #f6f5fa;
+        border: 1px solid #e4e2ef;
+        min-width: 0;
+      }
+      .preview h3 {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .badge {
+        font-size: 12px;
+        font-weight: 650;
+        line-height: 1.5;
+        padding: 3px 6px;
+        border-radius: 7px;
+        background: var(--fill);
+        color: var(--text);
+      }
+      .fact {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-block: 12px;
+      }
+      .fact div {
+        padding: 12px;
+        background: #fff;
+        border-radius: 11px;
+      }
+      .fact dt {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .fact dd {
+        font-weight: 740;
+        font-size: 21px;
+        letter-spacing: -0.045em;
+      }
+      .fact dd.active {
+        color: var(--text);
+      }
+      .facts {
+        margin-block: 12px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 5px 8px;
+        font-size: 14px;
+      }
+      .facts dt {
+        color: var(--muted);
+      }
+      .facts dd {
+        text-align: right;
+        font-weight: 650;
+      }
+      .facts dd.urgent {
+        color: var(--purple);
+      }
+      .actionRow {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .actionRow button {
+        font-size: 13px;
+        flex: 1 1 auto;
+        padding-inline: 8px;
+      }
+      .hints {
+        margin-top: 14px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 23px;
+      }
+      .hints p {
+        margin-top: 5px;
+      }
+      footer .lineEnd {
+        margin-top: 8px;
+      }
+      @media (max-width: 1050px) {
+        .pair,
+        .story {
+          gap: 14px;
+          grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+        }
+        .score {
+          grid-template-columns: 106px minmax(48px, 1fr) 63px 70px 67px;
+          gap: 7px;
+          font-size: 13px;
+        }
+        .score.cols {
+          font-size: 12px;
+        }
+        .lane {
+          grid-template-columns: 105px minmax(0, 1fr) 75px;
+          gap: 7px;
+        }
+        .preview,
+        .detail {
+          padding: 14px;
+        }
+        .fact div {
+          padding: 9px;
+        }
+        .fact dd {
+          font-size: 19px;
+        }
+      }
+      @media (max-width: 910px) {
+        .pair,
+        .story {
+          grid-template-columns: 1fr;
+        }
+        .detail {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          align-items: start;
+        }
+        .detail .controls {
+          align-self: center;
+          margin-top: 0;
+        }
+        .preview {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 8px 18px;
+        }
+        .preview h3,
+        .preview .actionRow {
+          grid-column: 1/-1;
+        }
+        .preview .facts {
+          margin: 10px 0;
+        }
+        .intro {
+          gap: 16px;
+        }
+        .intro h1 {
+          font-size: 30px;
+        }
+        .score {
+          grid-template-columns: 115px 1fr 75px 85px 75px;
+          min-height: 40px;
+        }
+        .lane {
+          grid-template-columns: 120px 1fr 90px;
+        }
+      }
+      @media (max-width: 710px) {
+        .intro {
+          grid-template-columns: 1fr;
+          gap: 12px;
+          padding-block: 15px;
+        }
+        .intro h1 br {
+          display: none;
+        }
+        .intro p {
+          max-width: none;
+        }
+        .finding {
+          padding: 16px;
+        }
+        .detail,
+        .preview,
+        .hints {
+          grid-template-columns: 1fr;
+        }
+        .hints {
+          gap: 15px;
+        }
+        .preview .facts {
+          margin: 3px 0;
+        }
+        section,
+        article {
+          padding: 15px;
+        }
+        .score {
+          grid-template-columns: 102px minmax(40px, 1fr) 58px 64px 60px;
+          gap: 6px;
+          padding-inline: 6px;
+        }
+        .lane {
+          grid-template-columns: 102px 1fr 75px;
+          gap: 6px;
+        }
+      }
+      @media (max-width: 500px) {
+        main {
+          width: calc(100% - 22px);
+        }
+        section,
+        article {
+          padding: 12px;
+          border-radius: 14px;
+        }
+        header {
+          font-size: 12px;
+          gap: 5px;
+          padding-block: 12px;
+        }
+        .brand {
+          font-size: 16px;
+          gap: 7px;
+        }
+        .brand svg {
+          width: 26px;
+          height: 26px;
+        }
+        .intro h1 {
+          font-size: clamp(26px, 7vw, 32px);
+        }
+        .intro h1 br {
+          display: block;
+        }
+        .intro p {
+          font-size: 14px;
+        }
+        .switch {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          width: 100%;
+          gap: 3px;
+        }
+        .switch button {
+          padding: 6px 5px;
+          font-size: 13px;
+        }
+        .pair {
+          margin-top: 8px;
+        }
+        .score {
+          grid-template-columns:
+            minmax(92px, 1fr) minmax(47px, 0.6fr) minmax(52px, 0.65fr)
+            minmax(51px, 0.6fr);
+          gap: 4px;
+          padding: 6px;
+          font-size: 12px;
+        }
+        .score .legend {
+          display: none;
+        }
+        .score .stack {
+          position: absolute;
+          left: 6px;
+          right: 6px;
+          bottom: 1px;
+          height: 4px;
+        }
+        .score.cols {
+          font-size: 12px;
+          min-height: 30px;
+        }
+        .score {
+          position: relative;
+        }
+        .lane {
+          grid-template-columns: 84px 1fr 69px;
+          gap: 4px;
+          font-size: 12px;
+          padding-inline: 3px;
+        }
+        .lane output {
+          font-size: 11px;
+        }
+        .lane.axis {
+          font-size: 11px;
+        }
+        .lane.axis .row {
+          gap: 3px;
+        }
+        .kpis dd {
+          font-size: 19px;
+        }
+        .kpis div {
+          padding: 9px;
+        }
+        .facts {
+          font-size: 13px;
+        }
+        .detail,
+        .preview {
+          padding: 12px;
+        }
+        .pick {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        .pick select {
+          width: 100%;
+          padding-inline: 6px;
+          font-size: 13px;
+        }
+        .pick select:first-child {
+          grid-column: 1/-1;
+        }
+        h2 {
+          font-size: 19px;
+        }
+      }
+      @media (max-width: 360px) {
+        .score {
+          grid-template-columns:
+            82px minmax(45px, 1fr) minmax(50px, 1fr)
+            minmax(46px, 1fr);
+          gap: 3px;
+          padding-inline: 4px;
+        }
+        .lane {
+          grid-template-columns: 74px 1fr 66px;
+          gap: 3px;
+        }
+        .lane .method {
+          font-size: 11px;
+        }
+        .switch button {
+          font-size: 12px;
+        }
+        .finding b {
+          font-size: 21px;
+        }
+        .actionRow button {
+          font-size: 12px;
+        }
+      }
+      .replay {
+        margin-top: 14px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        align-items: center;
+      }
+      .replay label {
+        font-weight: 650;
+        font-size: 14px;
+      }
+      #fixedTime {
+        font-weight: 760;
+        font-size: 20px;
+        color: var(--teal);
+      }
+      #ttl {
+        width: 100%;
+        display: block;
+        margin: 0;
+        accent-color: var(--teal);
+        height: 33px;
+        cursor: pointer;
+      }
+      .replay .controls {
+        margin-top: 10px;
+      }
+      .replay .controls button {
+        min-height: 38px;
+        padding: 7px 10px;
+        font-size: 13px;
+      }
+      .simrow {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr 1fr;
+        gap: 8px;
+        text-align: right;
+        padding: 9px;
+        align-items: center;
+      }
+      .simrow span:first-child {
+        text-align: left;
+      }
+      .simrow.cap {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .simrow.active {
+        background: white;
+        border-radius: 9px;
+      }
+      .simrow b {
+        color: var(--teal);
+      }
+      .simrow b:last-child {
+        color: var(--red);
+      }
+      #simInfo {
+        margin: 10px 7px 3px;
+      }
+      @media (max-width: 860px) {
+        .replay {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+      }
+      @media (max-width: 475px) {
+        .simrow {
+          padding: 7px 4px;
+          gap: 4px;
+          font-size: 13px;
+        }
+        .simrow.cap {
+          font-size: 12px;
+        }
+        .replay .controls button {
+          font-size: 12px;
+          flex: 1 1 auto;
+        }
+        .replay .note {
+          padding: 9px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true">
+            <rect width="34" height="34" rx="11" fill="#0d3841" />
+            <path
+              d="M24 11a10 10 0 1 0 2.6 6.7M17 11v7l-4 2"
+              fill="none"
+              stroke="white"
+              stroke-width="2.3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="26" cy="9" r="3.8" fill="#a5f2d6" /></svg
+          >OfferWatch <span>DropLease</span>
+        </div>
+        <span>격리 매장 · 단절 실험</span>
+      </header>
+      <div class="intro">
+        <div>
+          <h1>연결이 끊겨도<br /><em>이 가격을 보여 줄까?</em></h1>
+          <p id="intro"></p>
+        </div>
+        <div class="finding">
+          <span class="label" id="headline"></span><b id="keyResult"></b>
+          <p id="keyDetail"></p>
+        </div>
+      </div>
+
+      <section class="overview" aria-labelledby="summaryTitle">
+        <div class="row">
+          <div>
+            <div class="step">01 · 단절 중의 전체 기록</div>
+            <h2 id="summaryTitle">기다린 만큼 가격은 정확했을까?</h2>
+          </div>
+          <div class="switch" role="group" aria-label="판매자 변경 시점">
+            <button id="normal">약속대로 대기</button
+            ><button id="early">시한 전 변경</button>
+          </div>
+        </div>
+        <p class="tagline" id="denominator"></p>
+        <div class="pair">
+          <div>
+            <div class="score cols">
+              <span class="method">방식 선택</span
+              ><span class="legend">전체 관측 시간</span><span>정확</span
+              ><span>오표시</span><span>가림</span>
+            </div>
+            <div id="ranking"></div>
+            <div id="key" class="keys"></div>
+            <p class="small tagline">
+              색띠는 관측 시간 전체입니다. 정확은 구매 조건이 맞는 시간 중
+              정확한 표시 비율, 오표시와 가림은 밀리초(ms)입니다.
+            </p>
+          </div>
+          <div class="detail" aria-live="polite">
+            <div>
+              <div class="step">선택한 방식</div>
+              <h3 id="strategy"></h3>
+              <p id="rule"></p>
+            </div>
+            <dl class="kpis">
+              <div>
+                <dt>정확한 금액</dt>
+                <dd id="good"></dd>
+              </div>
+              <div>
+                <dt>유효한데 가림</dt>
+                <dd id="miss"></dd>
+              </div>
+              <div>
+                <dt>다른 금액 표시</dt>
+                <dd id="mismatch" class="oops"></dd>
+              </div>
+              <div>
+                <dt>품절·초과 중 표시</dt>
+                <dd id="invalid" class="oops"></dd>
+              </div>
+            </dl>
+            <div id="contrast">
+              <h3 id="compareTitle"></h3>
+              <p id="insight"></p>
+              <p id="parity"></p>
+            </div>
+            <div class="controls">
+              <button type="button" class="primary" id="inspect">
+                한 장면에서 확인</button
+              ><button type="button" id="counter">조기 변경 보기</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="explorer" aria-labelledby="explorerTitle">
+        <div class="step">02 · 시점별 화면 판독</div>
+        <div class="row">
+          <h2 id="explorerTitle">끊긴 순간부터 다시 연결하기 직전까지</h2>
+          <span class="label" id="selectedGroup"></span>
+        </div>
+        <div class="pick">
+          <select id="scene" aria-label="판매 조건 변경"></select>
+          <select id="span" aria-label="검산 후 매장 보장 길이"></select>
+          <select id="shop" aria-label="시험 매장과 재시작 여부"></select>
+        </div>
+        <p id="status"></p>
+        <div class="story">
+          <div>
+            <div class="lane axis">
+              <span>표시 방식</span>
+              <div class="row">
+                <span>단절 0ms</span><span id="length"></span>
+              </div>
+              <span>화면 판독</span>
+            </div>
+            <div id="lanes"></div>
+            <div class="lane">
+              <label for="moment">시점 이동</label
+              ><input
+                type="range"
+                id="moment"
+                min="0"
+                step="1"
+                value="0"
+              /><output id="elapsed" for="moment"></output>
+            </div>
+            <p class="small ruler" id="marks"></p>
+            <div id="laneKey" class="keys"></div>
+          </div>
+          <div class="preview">
+            <h3><span id="current"></span><span id="grade"></span></h3>
+            <div>
+              <dl class="fact">
+                <div>
+                  <dt>그때의 매장</dt>
+                  <dd id="merchant"></dd>
+                </div>
+                <div>
+                  <dt>비서 화면</dt>
+                  <dd id="screen"></dd>
+                </div>
+              </dl>
+              <p id="reason"></p>
+            </div>
+            <dl class="facts" id="timing"></dl>
+            <div class="actionRow">
+              <button id="atQuote">약속 종료</button
+              ><button id="atChange">변경 직후</button
+              ><button id="atRestore">재시작 직후</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="replay" aria-labelledby="replayTitle">
+        <div>
+          <div class="step">03 · 같은 화면 표본으로 사후 계산</div>
+          <h2 id="replayTitle">모든 할인에 같은 시간을 적용한다면?</h2>
+          <p id="replayNote" class="sub"></p>
+          <div class="row">
+            <label for="ttl">검산 완료부터 보관할 시간</label
+            ><output id="fixedTime" for="ttl"></output>
+          </div>
+          <input
+            type="range"
+            id="ttl"
+            min="0"
+            max="1800"
+            step="1"
+            value="525"
+          />
+          <div class="row small">
+            <span>즉시 숨김</span><span>행사 종료 1,800ms</span>
+          </div>
+          <div class="controls">
+            <button id="average">약속 길이 평균</button
+            ><button id="best">오표시가 없던 최장 시간</button>
+          </div>
+        </div>
+        <div class="note">
+          <div class="simrow cap">
+            <span>비교 대상</span><span>정확한 표시</span><span>오표시</span>
+          </div>
+          <div class="simrow active" aria-live="polite">
+            <span id="fixedLabel"></span><b id="fixedGood"></b
+            ><b id="fixedBad"></b>
+          </div>
+          <div class="simrow">
+            <span>할인별 약속</span><b id="leaseGood"></b><b id="leaseBad"></b>
+          </div>
+          <p class="small" id="simInfo"></p>
+        </div>
+      </section>
+      <article class="hints">
+        <div>
+          <h3>매장에 필요한 약속</h3>
+          <p id="seller"></p>
+        </div>
+        <div>
+          <h3>비서가 다시 켜질 때</h3>
+          <p id="agent"></p>
+        </div>
+      </article>
+      <footer>
+        <details>
+          <summary>관측 범위와 읽을 때 주의할 점</summary>
+          <p id="caveat"></p>
+          <p>
+            비회원 가상상품 OW-D 한 개, 최초 가격 105,000원, 예산 110,000원으로
+            확인했습니다. 배송·세금·쿠폰이 없고 수수료는 합계에 포함합니다.
+            재고가 있고 합계가 예산 이내인 때만 구매 조건이 맞습니다. ‘조건
+            유지’는 같은 조건을 다시 저장한 비교 사례입니다.
+          </p>
+          <p>
+            단절 중 Chromium 전경 화면에서 읽은 금액과 매장의 확정 상태를
+            대조했습니다. 단절 직전 표본을 포함해 다음 표본 직전까지 최대 50ms만
+            인정합니다. 즉시 숨김에도 감지와 화면 갱신까지 걸린 수 밀리초가 남을
+            수 있습니다. 저장 중과 미관측 구간은 분모에서 제외합니다. 재시작 중
+            관측된 빈 화면은 포함합니다.
+          </p>
+          <p id="restartNote"></p>
+          <p>
+            시간은 한 기기의 시계로 쟀습니다. 화면 판독은 실제 픽셀 전환이나
+            사람의 열람을 증명하지 않습니다. 연결과 가격 변경은 실험을 위해
+            유도했고 다른 고객과의 재고 경합, 결제와 매출은 시험하지 않았습니다.
+          </p>
+        </details>
+        <p class="lineEnd">
+          내장된 두 매장의 실험 기록만 읽습니다. 외부 연결이나 실제 알림 발송은
+          없습니다.
+        </p>
+      </footer>
+    </main>
+    <!-- prettier-ignore -->
+    <script type="application/json" id="leaseData">{"sha":"61283847949fa1f918fffb6a7a27043bf3b8663838983b203d18ef3a5f01c6eb","modes":["quiet","html","t250","t600","t1000","swap","lease","guard","markup"],"cap":110000,"views":[[null,null,null,null,null,null,null,null,null],[105000,105000,105000,105000,105000,105000,105000,105000,105000],[null,105000,105000,105000,105000,null,105000,105000,105000],[null,105000,null,105000,105000,null,105000,105000,105000],[null,105000,null,null,105000,null,105000,105000,105000],[null,105000,null,null,105000,null,105000,null,105000],[null,105000,null,null,105000,null,null,null,null],[null,105000,null,null,null,null,null,null,null],[null,105000,105000,105000,105000,105000,105000,105000,105000],[null,105000,null,null,null,null,105000,105000,105000],[null,105000,null,null,null,null,105000,null,105000],[null,105000,null,105000,105000,105000,105000,105000,105000],[null,105000,null,105000,105000,105000,105000,null,105000],[null,105000,null,105000,105000,105000,null,null,null],[null,105000,null,null,105000,105000,null,null,null],[null,105000,null,null,null,105000,null,null,null],[110000,110000,110000,110000,110000,110000,110000,110000,110000],[null,105000,105000,105000,105000,105000,null,null,null]],"cases":[{"shop":1,"scene":"same","span":680,"swap":0,"breach":false,"restart":false,"quote":-85,"initial":105000,"resume":1416,"until":595,"closed":1715,"begin":821,"end":826,"price":105000,"fee":0,"stock":1,"killed":null,"restored":null,"samples":[[-180,0],[-167,0],[-151,0],[-133,0],[-117,0],[-100,0],[-84,0],[-67,0],[-51,1],[-20,1],[-17,1],[-1,1],[16,2],[33,2],[49,2],[66,2],[83,2],[102,2],[116,2],[133,2],[149,2],[167,3],[183,3],[199,3],[216,3],[233,3],[250,3],[266,3],[283,3],[300,3],[316,3],[333,3],[350,3],[366,3],[383,3],[400,3],[416,3],[433,3],[450,3],[466,3],[483,3],[499,3],[516,4],[533,4],[550,5],[566,5],[583,5],[600,6],[616,6],[633,6],[650,6],[666,6],[683,6],[699,6],[716,6],[733,6],[749,6],[766,6],[783,6],[800,6],[816,6],[833,6],[849,6],[866,6],[883,6],[899,6],[916,7],[933,7],[950,7],[966,7],[983,7],[999,7],[1016,7],[1033,7],[1049,7],[1066,7],[1083,7],[1101,7],[1116,7],[1133,7],[1150,7],[1169,7],[1183,7],[1200,7],[1216,7],[1234,7],[1251,7],[1266,7],[1283,7],[1300,7],[1317,7],[1333,7],[1350,7],[1367,7],[1384,7],[1401,7],[1416,7],[1433,7],[1450,7],[1466,1],[1483,1],[1500,1],[1516,1],[1534,1],[1550,1],[1566,1],[1583,1],[1600,1],[1617,1],[1633,1],[1650,1],[1666,1]]},{"shop":1,"scene":"sold","span":1100,"swap":320,"breach":true,"restart":true,"quote":-85,"initial":105000,"resume":1415,"until":1015,"closed":1715,"begin":254,"end":274,"price":105000,"fee":0,"stock":0,"killed":100,"restored":256,"samples":[[-159,0],[-155,0],[-139,0],[-122,0],[-106,0],[-88,0],[-72,1],[-56,1],[-39,1],[-21,1],[-5,1],[11,8],[28,8],[45,8],[61,8],[78,8],[95,8],[113,0],[129,0],[144,0],[162,0],[178,0],[195,0],[211,0],[228,0],[244,0],[263,3],[278,3],[294,3],[311,3],[328,3],[345,3],[361,3],[378,3],[394,3],[413,3],[428,3],[444,3],[462,3],[479,3],[496,3],[511,3],[528,4],[547,4],[563,4],[578,4],[594,4],[613,4],[631,4],[645,4],[661,4],[678,4],[695,4],[712,4],[728,4],[746,4],[761,4],[780,4],[795,4],[811,4],[828,4],[846,4],[861,4],[878,4],[895,4],[912,4],[930,9],[944,9],[961,9],[979,10],[995,10],[1011,10],[1028,7],[1044,7],[1062,7],[1080,7],[1094,7],[1111,7],[1130,7],[1145,7],[1161,7],[1179,7],[1196,7],[1211,7],[1228,7],[1248,7],[1261,7],[1278,7],[1294,7],[1313,7],[1328,7],[1344,7],[1364,7],[1381,7],[1395,7],[1411,7],[1428,7],[1447,7],[1462,0],[1478,0],[1495,0],[1511,0],[1528,0],[1546,0],[1561,0],[1578,0],[1596,0],[1613,0],[1628,0],[1646,0],[1663,0]]},{"shop":1,"scene":"feeEdge","span":320,"swap":1100,"breach":false,"restart":false,"quote":-85,"initial":105000,"resume":1415,"until":235,"closed":1715,"begin":438,"end":442,"price":105000,"fee":5000,"stock":1,"killed":null,"restored":null,"samples":[[-156,0],[-154,0],[-139,0],[-123,0],[-107,0],[-89,0],[-73,0],[-57,1],[-38,1],[-24,1],[-7,1],[10,8],[28,8],[43,8],[60,8],[77,8],[94,8],[110,8],[126,8],[143,8],[163,8],[177,11],[193,12],[211,12],[227,12],[244,13],[260,13],[276,13],[295,13],[310,13],[327,13],[343,13],[362,13],[380,13],[393,13],[409,13],[426,13],[443,13],[460,13],[476,13],[494,13],[512,13],[529,14],[543,14],[560,14],[578,14],[593,14],[610,14],[627,14],[644,14],[662,14],[679,14],[693,14],[710,14],[727,14],[745,14],[760,14],[776,14],[793,14],[810,14],[826,14],[843,14],[860,14],[879,14],[893,14],[910,14],[926,15],[943,15],[960,15],[976,15],[993,15],[1010,15],[1026,7],[1043,7],[1060,7],[1076,7],[1093,7],[1110,7],[1126,7],[1143,7],[1160,7],[1176,7],[1193,7],[1210,7],[1226,7],[1243,7],[1259,7],[1276,7],[1293,7],[1309,7],[1326,7],[1343,7],[1359,7],[1376,7],[1393,7],[1409,7],[1426,7],[1443,16],[1459,16],[1476,16],[1493,16],[1509,16],[1526,16],[1543,16],[1559,16],[1576,16],[1593,16],[1609,16],[1626,16],[1643,16],[1659,16]]},{"shop":1,"scene":"same","span":1100,"swap":320,"breach":true,"restart":false,"quote":-86,"initial":105000,"resume":1415,"until":1014,"closed":1714,"begin":240,"end":247,"price":105000,"fee":0,"stock":1,"killed":null,"restored":null,"samples":[[-168,0],[-164,0],[-157,0],[-141,0],[-124,0],[-107,0],[-91,0],[-74,1],[-57,1],[-41,1],[-24,1],[-7,1],[9,8],[26,8],[43,8],[59,8],[76,8],[93,8],[109,8],[126,8],[143,8],[159,8],[176,11],[193,11],[209,11],[226,11],[243,3],[259,3],[276,3],[293,3],[309,3],[326,3],[343,3],[359,3],[376,3],[393,3],[409,3],[426,3],[443,3],[459,3],[476,3],[493,3],[509,3],[526,4],[543,4],[559,4],[576,4],[593,4],[609,4],[626,4],[643,4],[659,4],[676,4],[693,4],[709,4],[726,4],[743,4],[759,4],[776,4],[793,4],[809,4],[826,4],[843,4],[860,4],[876,4],[893,4],[909,4],[926,9],[943,9],[959,9],[976,10],[993,10],[1009,10],[1026,7],[1043,7],[1061,7],[1076,7],[1093,7],[1109,7],[1126,7],[1145,7],[1160,7],[1176,7],[1193,7],[1210,7],[1226,7],[1243,7],[1260,7],[1276,7],[1293,7],[1310,7],[1326,7],[1343,7],[1359,7],[1376,7],[1393,7],[1409,7],[1426,7],[1444,7],[1459,1],[1476,1],[1493,1],[1509,1],[1526,1],[1543,1],[1559,1],[1576,1],[1593,1],[1609,1],[1626,1],[1643,1],[1659,1]]},{"shop":1,"scene":"feeHigh","span":1100,"swap":320,"breach":true,"restart":false,"quote":-85,"initial":105000,"resume":1415,"until":1015,"closed":1715,"begin":245,"end":251,"price":105000,"fee":5001,"stock":1,"killed":null,"restored":null,"samples":[[-158,0],[-154,0],[-143,0],[-126,0],[-110,0],[-93,0],[-76,0],[-60,1],[-43,1],[-26,1],[-10,1],[7,8],[24,8],[40,8],[57,8],[74,8],[90,8],[107,8],[124,8],[140,8],[157,8],[174,11],[190,11],[207,11],[224,11],[240,3],[257,3],[274,3],[290,3],[307,3],[324,3],[340,3],[357,3],[374,3],[390,3],[407,3],[424,3],[440,3],[457,3],[474,3],[490,3],[507,3],[524,4],[540,4],[557,4],[574,4],[590,4],[607,4],[624,4],[640,4],[657,4],[674,4],[690,4],[707,4],[724,4],[740,4],[757,4],[774,4],[790,4],[807,4],[824,4],[840,4],[857,4],[874,4],[890,4],[907,4],[924,9],[940,9],[957,9],[974,10],[990,10],[1007,10],[1024,7],[1040,7],[1057,7],[1074,7],[1090,7],[1107,7],[1124,7],[1140,7],[1157,7],[1174,7],[1190,7],[1207,7],[1224,7],[1240,7],[1257,7],[1274,7],[1290,7],[1307,7],[1324,7],[1340,7],[1357,7],[1374,7],[1390,7],[1407,7],[1424,7],[1441,7],[1457,0],[1474,0],[1490,0],[1507,0],[1524,0],[1540,0],[1557,0],[1574,0],[1590,0],[1607,0],[1624,0],[1640,0],[1657,0]]},{"shop":1,"scene":"feeHigh","span":320,"swap":1100,"breach":false,"restart":true,"quote":-85,"initial":105000,"resume":1415,"until":235,"closed":1715,"begin":451,"end":464,"price":105000,"fee":5001,"stock":1,"killed":99,"restored":240,"samples":[[-196,0],[-187,0],[-171,0],[-152,0],[-137,0],[-121,0],[-104,0],[-87,0],[-71,1],[-54,1],[-37,1],[-21,1],[-4,1],[13,8],[29,8],[46,8],[63,8],[79,8],[96,8],[113,0],[129,0],[146,0],[163,0],[179,0],[196,0],[213,0],[229,0],[246,13],[263,13],[279,13],[296,13],[313,13],[329,13],[346,13],[363,13],[379,13],[396,13],[413,13],[433,13],[446,13],[463,13],[480,13],[496,13],[513,13],[529,14],[546,14],[563,14],[579,14],[596,14],[613,14],[629,14],[646,14],[662,14],[679,14],[696,14],[713,14],[729,14],[746,14],[763,14],[779,14],[796,14],[813,14],[829,14],[846,14],[862,14],[879,14],[896,14],[913,14],[929,15],[946,15],[963,15],[979,15],[996,15],[1014,15],[1029,7],[1046,7],[1063,7],[1079,7],[1096,7],[1113,7],[1129,7],[1146,7],[1163,7],[1179,7],[1196,7],[1213,7],[1229,7],[1246,7],[1263,7],[1279,7],[1296,7],[1313,7],[1329,7],[1346,7],[1363,7],[1379,7],[1396,7],[1413,7],[1429,7],[1446,7],[1463,0],[1479,0],[1496,0],[1512,0],[1529,0],[1546,0],[1563,0],[1580,0],[1596,0],[1613,0],[1629,0],[1646,0],[1663,0]]},{"shop":1,"scene":"same","span":0,"swap":680,"breach":false,"restart":false,"quote":-86,"initial":105000,"resume":1415,"until":-86,"closed":1714,"begin":251,"end":256,"price":105000,"fee":0,"stock":1,"killed":null,"restored":null,"samples":[[-151,0],[-147,0],[-130,0],[-114,0],[-97,0],[-80,0],[-64,1],[-47,1],[-30,1],[-14,1],[3,1],[20,17],[37,17],[53,17],[70,17],[87,17],[103,17],[120,17],[137,17],[153,17],[170,13],[187,13],[204,13],[220,13],[237,13],[253,13],[270,13],[286,13],[303,13],[320,13],[337,13],[353,13],[370,13],[386,13],[403,13],[420,13],[436,13],[453,13],[470,13],[487,13],[503,13],[520,14],[537,14],[553,14],[570,14],[586,14],[603,6],[620,6],[636,6],[653,6],[670,6],[686,6],[703,6],[720,6],[739,6],[753,6],[770,6],[786,6],[803,6],[820,6],[836,6],[853,6],[870,6],[886,6],[903,6],[920,7],[936,7],[953,7],[970,7],[986,7],[1003,7],[1020,7],[1036,7],[1053,7],[1070,7],[1086,7],[1103,7],[1120,7],[1137,7],[1153,7],[1170,7],[1186,7],[1203,7],[1220,7],[1236,7],[1253,7],[1270,7],[1287,7],[1303,7],[1322,7],[1336,7],[1353,7],[1370,7],[1386,7],[1403,7],[1420,7],[1436,1],[1453,1],[1470,1],[1486,1],[1503,1],[1520,1],[1536,1],[1553,1],[1570,1],[1586,1],[1603,1],[1620,1],[1636,1],[1653,1]]},{"shop":1,"scene":"same","span":1100,"swap":320,"breach":false,"restart":true,"quote":-85,"initial":105000,"resume":1415,"until":1015,"closed":1715,"begin":1256,"end":1261,"price":105000,"fee":0,"stock":1,"killed":99,"restored":250,"samples":[[-158,0],[-155,0],[-139,0],[-122,0],[-105,0],[-89,0],[-72,1],[-55,1],[-39,1],[-22,1],[-5,1],[11,8],[28,8],[45,8],[61,8],[78,8],[95,8],[111,0],[128,0],[145,0],[161,0],[178,0],[195,0],[212,0],[228,0],[245,0],[262,3],[278,3],[295,3],[312,3],[328,3],[345,3],[362,3],[378,3],[395,3],[411,3],[428,3],[445,3],[461,3],[478,3],[495,3],[511,3],[528,4],[545,4],[561,4],[578,4],[595,4],[611,4],[628,4],[645,4],[661,4],[678,4],[695,4],[711,4],[728,4],[745,4],[761,4],[778,4],[795,4],[813,4],[828,4],[845,4],[861,4],[878,4],[895,4],[911,4],[928,9],[945,9],[961,9],[978,10],[995,10],[1012,10],[1028,7],[1045,7],[1062,7],[1080,7],[1096,7],[1111,7],[1128,7],[1145,7],[1162,7],[1178,7],[1195,7],[1211,7],[1228,7],[1245,7],[1261,7],[1278,7],[1295,7],[1311,7],[1328,7],[1345,7],[1361,7],[1379,7],[1395,7],[1411,7],[1428,7],[1445,1],[1461,1],[1478,1],[1495,1],[1511,1],[1528,1],[1545,1],[1561,1],[1578,1],[1595,1],[1611,1],[1628,1],[1645,1],[1661,1]]},{"shop":1,"scene":"feeHigh","span":0,"swap":680,"breach":false,"restart":false,"quote":-85,"initial":105000,"resume":1416,"until":-85,"closed":1715,"begin":264,"end":269,"price":105000,"fee":5001,"stock":1,"killed":null,"restored":null,"samples":[[-165,0],[-164,0],[-150,0],[-133,0],[-116,0],[-100,0],[-83,0],[-67,1],[-50,1],[-33,1],[-17,1],[0,1],[17,17],[33,17],[51,17],[67,17],[83,17],[100,17],[118,17],[133,17],[150,17],[167,13],[184,13],[200,13],[218,13],[234,13],[250,13],[267,13],[283,13],[302,13],[317,13],[334,13],[350,13],[367,13],[383,13],[400,13],[417,13],[433,13],[450,13],[467,13],[483,13],[500,13],[517,14],[533,14],[550,14],[567,14],[585,14],[600,6],[617,6],[633,6],[650,6],[667,6],[683,6],[700,6],[717,6],[733,6],[750,6],[767,6],[783,6],[800,6],[817,6],[833,6],[850,6],[867,6],[884,6],[900,6],[917,7],[934,7],[950,7],[967,7],[983,7],[1000,7],[1019,7],[1033,7],[1050,7],[1067,7],[1083,7],[1100,7],[1117,7],[1134,7],[1150,7],[1168,7],[1183,7],[1200,7],[1217,7],[1233,7],[1250,7],[1267,7],[1283,7],[1300,7],[1317,7],[1333,7],[1350,7],[1367,7],[1383,7],[1400,7],[1419,7],[1433,7],[1450,7],[1467,0],[1483,0],[1500,0],[1518,0],[1533,0],[1550,0],[1567,0],[1584,0],[1600,0],[1617,0],[1633,0],[1650,0]]},{"shop":1,"scene":"feeHigh","span":680,"swap":0,"breach":false,"restart":false,"quote":-85,"initial":105000,"resume":1415,"until":595,"closed":1715,"begin":816,"end":820,"price":105000,"fee":5001,"stock":1,"killed":null,"restored":null,"samples":[[-172,0],[-169,0],[-158,0],[-142,0],[-125,0],[-108,0],[-91,0],[-75,0],[-58,1],[-41,1],[-25,1],[-7,1],[8,2],[25,2],[42,2],[59,2],[75,2],[92,2],[108,2],[125,2],[142,2],[158,2],[175,3],[194,3],[208,3],[225,3],[242,3],[258,3],[275,3],[292,3],[308,3],[325,3],[342,3],[358,3],[375,3],[393,3],[408,3],[425,3],[442,3],[458,3],[476,3],[492,3],[508,3],[525,4],[542,4],[558,5],[575,5],[592,5],[608,6],[627,6],[642,6],[658,6],[675,6],[692,6],[708,6],[725,6],[742,6],[758,6],[776,6],[792,6],[808,6],[825,6],[842,6],[858,6],[875,6],[892,6],[909,6],[925,7],[942,7],[959,7],[975,7],[992,7],[1008,7],[1025,7],[1042,7],[1058,7],[1075,7],[1094,7],[1108,7],[1125,7],[1143,7],[1158,7],[1175,7],[1192,7],[1208,7],[1225,7],[1242,7],[1258,7],[1275,7],[1292,7],[1308,7],[1325,7],[1342,7],[1358,7],[1375,7],[1392,7],[1408,7],[1426,7],[1442,7],[1458,0],[1475,0],[1492,0],[1508,0],[1526,0],[1541,0],[1558,0],[1575,0],[1593,0],[1608,0],[1625,0],[1641,0],[1659,0]]},{"shop":1,"scene":"feeEdge","span":1100,"swap":320,"breach":true,"restart":true,"quote":-85,"initial":105000,"resume":1415,"until":1015,"closed":1715,"begin":253,"end":258,"price":105000,"fee":5000,"stock":1,"killed":102,"restored":249,"samples":[[-152,0],[-150,0],[-135,0],[-117,0],[-102,0],[-85,0],[-68,1],[-52,1],[-35,1],[-19,1],[-2,1],[14,8],[32,8],[48,8],[64,8],[82,8],[98,8],[115,0],[132,0],[148,0],[166,0],[181,0],[198,0],[214,0],[234,0],[248,0],[265,3],[281,3],[298,3],[315,3],[331,3],[348,3],[365,3],[381,3],[398,3],[414,3],[431,3],[448,3],[465,3],[481,3],[498,3],[517,4],[531,4],[548,4],[565,4],[581,4],[598,4],[616,4],[631,4],[648,4],[666,4],[681,4],[698,4],[715,4],[731,4],[749,4],[765,4],[781,4],[799,4],[815,4],[832,4],[848,4],[864,4],[881,4],[899,4],[914,4],[931,9],[949,9],[964,9],[981,10],[999,10],[1014,10],[1032,7],[1048,7],[1068,7],[1082,7],[1101,7],[1115,7],[1131,7],[1148,7],[1164,7],[1182,7],[1198,7],[1215,7],[1231,7],[1249,7],[1265,7],[1282,7],[1298,7],[1315,7],[1333,7],[1348,7],[1364,7],[1382,7],[1398,7],[1414,7],[1433,7],[1451,16],[1468,16],[1482,16],[1498,16],[1514,16],[1534,16],[1548,16],[1564,16],[1581,16],[1599,16],[1615,16],[1631,16],[1648,16],[1664,16]]},{"shop":1,"scene":"feeEdge","span":0,"swap":680,"breach":false,"restart":true,"quote":-85,"initial":105000,"resume":1416,"until":-85,"closed":1715,"begin":273,"end":281,"price":105000,"fee":5000,"stock":1,"killed":101,"restored":259,"samples":[[-151,0],[-139,0],[-120,0],[-104,0],[-89,0],[-71,0],[-53,1],[-36,1],[-22,1],[-6,1],[13,17],[28,17],[44,17],[61,17],[80,17],[97,17],[111,0],[128,0],[144,0],[162,0],[178,0],[194,0],[213,0],[229,0],[244,0],[261,13],[278,13],[294,13],[315,13],[329,13],[344,13],[361,13],[378,13],[395,13],[411,13],[427,13],[444,13],[465,13],[477,13],[495,13],[512,13],[531,14],[545,14],[561,14],[577,14],[597,6],[613,6],[627,6],[645,6],[661,6],[678,6],[694,6],[711,6],[727,6],[747,6],[762,6],[777,6],[796,6],[813,6],[829,6],[844,6],[861,6],[881,6],[895,6],[911,6],[927,7],[946,7],[962,7],[977,7],[994,7],[1011,7],[1029,7],[1045,7],[1061,7],[1079,7],[1097,7],[1111,7],[1128,7],[1144,7],[1164,7],[1177,7],[1196,7],[1211,7],[1229,7],[1245,7],[1261,7],[1278,7],[1294,7],[1312,7],[1329,7],[1344,7],[1362,7],[1377,7],[1396,7],[1414,7],[1428,7],[1444,7],[1461,16],[1478,16],[1494,16],[1511,16],[1528,16],[1544,16],[1561,16],[1578,16],[1594,16],[1611,16],[1627,16],[1644,16],[1661,16]]},{"shop":1,"scene":"same","span":320,"swap":1100,"breach":false,"restart":true,"quote":-85,"initial":105000,"resume":1415,"until":235,"closed":1715,"begin":443,"end":448,"price":105000,"fee":0,"stock":1,"killed":99,"restored":256,"samples":[[-170,0],[-168,0],[-152,0],[-135,0],[-118,0],[-102,0],[-85,0],[-68,1],[-52,1],[-35,1],[-18,1],[-2,1],[15,8],[32,8],[48,8],[65,8],[82,8],[98,8],[115,0],[132,0],[148,0],[165,0],[182,0],[198,0],[215,0],[232,0],[248,0],[265,13],[282,13],[298,13],[315,13],[332,13],[348,13],[365,13],[382,13],[398,13],[415,13],[432,13],[448,13],[465,13],[482,13],[498,13],[515,14],[532,14],[548,14],[565,14],[582,14],[598,14],[615,14],[632,14],[648,14],[665,14],[682,14],[698,14],[715,14],[732,14],[748,14],[765,14],[782,14],[798,14],[815,14],[832,14],[848,14],[865,14],[882,14],[898,14],[915,15],[932,15],[948,15],[965,15],[982,15],[998,15],[1015,7],[1032,7],[1048,7],[1068,7],[1082,7],[1098,7],[1115,7],[1132,7],[1148,7],[1165,7],[1182,7],[1198,7],[1215,7],[1232,7],[1248,7],[1265,7],[1282,7],[1298,7],[1315,7],[1332,7],[1348,7],[1365,7],[1382,7],[1398,7],[1415,7],[1432,7],[1448,7],[1465,1],[1482,1],[1498,1],[1515,1],[1532,1],[1548,1],[1565,1],[1582,1],[1598,1],[1615,1],[1632,1],[1649,1],[1665,1]]},{"shop":1,"scene":"sold","span":1100,"swap":320,"breach":false,"restart":false,"quote":-85,"initial":105000,"resume":1415,"until":1015,"closed":1715,"begin":1237,"end":1259,"price":105000,"fee":0,"stock":0,"killed":null,"restored":null,"samples":[[-164,0],[-162,0],[-147,0],[-130,0],[-114,0],[-97,0],[-80,0],[-64,1],[-47,1],[-30,1],[-14,1],[3,1],[20,8],[36,8],[53,8],[70,8],[86,8],[103,8],[120,8],[136,8],[153,8],[170,11],[186,11],[203,11],[220,11],[236,3],[253,3],[270,3],[286,3],[303,3],[320,3],[336,3],[353,3],[370,3],[386,3],[403,3],[420,3],[436,3],[453,3],[470,3],[486,3],[503,3],[520,4],[536,4],[553,4],[570,4],[586,4],[603,4],[620,4],[636,4],[653,4],[670,4],[686,4],[703,4],[720,4],[736,4],[753,4],[770,4],[786,4],[803,4],[820,4],[836,4],[853,4],[870,4],[886,4],[903,4],[920,9],[936,9],[953,9],[969,10],[986,10],[1003,10],[1020,7],[1036,7],[1053,7],[1070,7],[1086,7],[1103,7],[1119,7],[1136,7],[1153,7],[1170,7],[1186,7],[1203,7],[1220,7],[1236,7],[1253,7],[1270,7],[1286,7],[1303,7],[1319,7],[1336,7],[1353,7],[1370,7],[1386,7],[1403,7],[1419,7],[1436,7],[1453,0],[1470,0],[1486,0],[1503,0],[1519,0],[1536,0],[1553,0],[1569,0],[1586,0],[1603,0],[1619,0],[1636,0],[1653,0]]},{"shop":1,"scene":"feeHigh","span":1100,"swap":320,"breach":false,"restart":true,"quote":-86,"initial":105000,"resume":1414,"until":1014,"closed":1714,"begin":1230,"end":1235,"price":105000,"fee":5001,"stock":1,"killed":98,"restored":256,"samples":[[-170,0],[-169,0],[-153,0],[-136,0],[-120,0],[-103,0],[-87,0],[-70,1],[-53,1],[-37,1],[-20,1],[-3,1],[13,8],[30,8],[47,8],[63,8],[80,8],[97,8],[114,0],[130,0],[147,0],[163,0],[180,0],[197,0],[214,0],[230,0],[247,0],[263,3],[280,3],[297,3],[313,3],[330,3],[347,3],[364,3],[380,3],[397,3],[413,3],[430,3],[447,3],[463,3],[480,3],[497,3],[513,3],[530,4],[547,4],[563,4],[580,4],[597,4],[613,4],[630,4],[647,4],[663,4],[680,4],[697,4],[713,4],[730,4],[747,4],[763,4],[780,4],[797,4],[813,4],[830,4],[847,4],[863,4],[880,4],[897,4],[913,4],[930,9],[947,9],[963,9],[980,10],[997,10],[1015,7],[1030,7],[1047,7],[1063,7],[1080,7],[1097,7],[1113,7],[1130,7],[1147,7],[1164,7],[1180,7],[1197,7],[1214,7],[1230,7],[1247,7],[1264,7],[1280,7],[1297,7],[1313,7],[1330,7],[1347,7],[1363,7],[1380,7],[1397,7],[1413,7],[1430,7],[1447,7],[1463,0],[1480,0],[1497,0],[1513,0],[1530,0],[1547,0],[1563,0],[1580,0],[1597,0],[1613,0],[1630,0],[1647,0],[1664,0]]},{"shop":1,"scene":"sold","span":0,"swap":680,"breach":false,"restart":true,"quote":-85,"initial":105000,"resume":1415,"until":-85,"closed":1715,"begin":253,"end":269,"price":105000,"fee":0,"stock":0,"killed":99,"restored":248,"samples":[[-154,0],[-153,0],[-138,0],[-122,0],[-105,0],[-88,0],[-71,0],[-55,1],[-38,1],[-22,1],[-5,1],[12,17],[28,17],[45,17],[62,17],[78,17],[95,17],[112,0],[128,0],[145,0],[162,0],[178,0],[195,0],[212,0],[228,0],[245,0],[262,13],[278,13],[295,13],[312,13],[328,13],[345,13],[362,13],[378,13],[395,13],[412,13],[428,13],[445,13],[462,13],[478,13],[495,13],[512,13],[528,14],[545,14],[562,14],[578,14],[595,6],[612,6],[628,6],[645,6],[662,6],[678,6],[695,6],[712,6],[728,6],[745,6],[762,6],[778,6],[795,6],[812,6],[828,6],[845,6],[862,6],[878,6],[895,6],[912,6],[928,7],[945,7],[962,7],[978,7],[995,7],[1012,7],[1029,7],[1045,7],[1062,7],[1078,7],[1095,7],[1112,7],[1128,7],[1145,7],[1162,7],[1178,7],[1195,7],[1212,7],[1228,7],[1245,7],[1262,7],[1278,7],[1295,7],[1312,7],[1328,7],[1345,7],[1362,7],[1378,7],[1395,7],[1412,7],[1428,7],[1445,0],[1462,0],[1478,0],[1495,0],[1512,0],[1528,0],[1545,0],[1562,0],[1578,0],[1595,0],[1612,0],[1628,0],[1645,0],[1662,0]]},{"shop":1,"scene":"sold","span":320,"swap":1100,"breach":false,"restart":false,"quote":-85,"initial":105000,"resume":1416,"until":235,"closed":1715,"begin":430,"end":446,"price":105000,"fee":0,"stock":0,"killed":null,"restored":null,"samples":[[-154,0],[-150,0],[-134,0],[-117,0],[-101,0],[-84,0],[-67,1],[-51,1],[-34,1],[-17,1],[-1,1],[16,8],[33,8],[49,8],[66,8],[83,8],[99,8],[116,8],[133,8],[149,8],[166,11],[183,11],[199,12],[216,12],[233,12],[249,13],[266,13],[285,13],[300,13],[316,13],[333,13],[349,13],[366,13],[383,13],[399,13],[416,13],[433,13],[449,13],[466,13],[483,13],[499,13],[516,14],[533,14],[549,14],[566,14],[583,14],[599,14],[616,14],[633,14],[650,14],[666,14],[683,14],[699,14],[716,14],[733,14],[749,14],[766,14],[783,14],[799,14],[816,14],[833,14],[850,14],[866,14],[883,14],[899,14],[916,15],[933,15],[949,15],[966,15],[983,15],[999,15],[1016,7],[1033,7],[1049,7],[1066,7],[1083,7],[1099,7],[1116,7],[1133,7],[1149,7],[1166,7],[1183,7],[1199,7],[1216,7],[1233,7],[1249,7],[1266,7],[1283,7],[1299,7],[1316,7],[1333,7],[1349,7],[1366,7],[1383,7],[1400,7],[1416,7],[1433,7],[1449,7],[1466,0],[1483,0],[1499,0],[1516,0],[1533,0],[1549,0],[1566,0],[1583,0],[1599,0],[1616,0],[1633,0],[1649,0],[1666,0]]},{"shop":1,"scene":"sold","span":680,"swap":0,"breach":false,"restart":true,"quote":-85,"initial":105000,"resume":1415,"until":595,"closed":1715,"begin":783,"end":806,"price":105000,"fee":0,"stock":0,"killed":100,"restored":252,"samples":[[-149,0],[-135,0],[-118,0],[-102,0],[-85,0],[-68,1],[-52,1],[-34,1],[-18,1],[-2,1],[15,2],[32,2],[48,2],[65,2],[81,2],[98,2],[115,0],[132,0],[148,0],[165,0],[182,0],[198,0],[215,0],[231,0],[248,0],[265,3],[282,3],[298,3],[315,3],[332,3],[348,3],[365,3],[381,3],[398,3],[415,3],[431,3],[448,3],[465,3],[482,3],[498,3],[515,4],[532,4],[549,5],[565,5],[582,5],[598,6],[615,6],[632,6],[648,6],[665,6],[682,6],[698,6],[715,6],[732,6],[748,6],[765,6],[782,6],[798,6],[815,6],[832,6],[848,6],[865,6],[881,6],[898,6],[915,7],[932,7],[948,7],[965,7],[981,7],[998,7],[1015,7],[1032,7],[1048,7],[1065,7],[1082,7],[1098,7],[1117,7],[1132,7],[1148,7],[1165,7],[1182,7],[1198,7],[1215,7],[1231,7],[1248,7],[1265,7],[1281,7],[1298,7],[1315,7],[1331,7],[1348,7],[1365,7],[1381,7],[1398,7],[1415,7],[1432,7],[1448,0],[1465,0],[1482,0],[1498,0],[1515,0],[1532,0],[1548,0],[1565,0],[1582,0],[1598,0],[1615,0],[1631,0],[1648,0],[1665,0]]},{"shop":1,"scene":"feeEdge","span":1100,"swap":320,"breach":false,"restart":false,"quote":-85,"initial":105000,"resume":1416,"until":1015,"closed":1715,"begin":1211,"end":1216,"price":105000,"fee":5000,"stock":1,"killed":null,"restored":null,"samples":[[-157,0],[-155,0],[-143,0],[-126,0],[-107,0],[-93,0],[-76,0],[-59,1],[-43,1],[-26,1],[-10,1],[7,1],[24,8],[41,8],[57,8],[74,8],[91,8],[107,8],[124,8],[141,8],[157,8],[174,11],[191,11],[208,11],[224,11],[241,3],[257,3],[274,3],[290,3],[307,3],[324,3],[341,3],[357,3],[374,3],[390,3],[407,3],[424,3],[441,3],[457,3],[474,3],[490,3],[507,3],[524,4],[541,4],[557,4],[574,4],[591,4],[607,4],[624,4],[640,4],[657,4],[674,4],[690,4],[707,4],[728,4],[740,4],[757,4],[774,4],[791,4],[807,4],[824,4],[840,4],[857,4],[874,4],[890,4],[907,4],[924,9],[941,9],[957,9],[974,10],[990,10],[1007,10],[1025,7],[1041,7],[1057,7],[1074,7],[1090,7],[1107,7],[1124,7],[1141,7],[1157,7],[1175,7],[1190,7],[1207,7],[1224,7],[1240,7],[1257,7],[1274,7],[1290,7],[1312,7],[1324,7],[1341,7],[1357,7],[1374,7],[1390,7],[1407,7],[1424,7],[1440,7],[1457,16],[1474,16],[1490,16],[1507,16],[1524,16],[1540,16],[1557,16],[1574,16],[1590,16],[1608,16],[1624,16],[1641,16],[1658,16]]},{"shop":1,"scene":"feeEdge","span":680,"swap":0,"breach":false,"restart":true,"quote":-85,"initial":105000,"resume":1415,"until":595,"closed":1715,"begin":787,"end":792,"price":105000,"fee":5000,"stock":1,"killed":98,"restored":254,"samples":[[-161,0],[-154,0],[-138,0],[-121,0],[-105,0],[-88,0],[-71,0],[-55,1],[-38,1],[-21,1],[-4,1],[12,2],[29,2],[46,2],[62,2],[80,2],[95,2],[112,0],[129,0],[146,0],[162,0],[179,0],[196,0],[214,0],[229,0],[247,0],[262,3],[279,3],[296,3],[312,3],[329,3],[346,3],[364,3],[379,3],[396,3],[413,3],[430,3],[446,3],[462,3],[479,3],[496,3],[513,3],[529,4],[546,5],[564,5],[579,5],[596,6],[613,6],[629,6],[646,6],[663,6],[679,6],[695,6],[713,6],[729,6],[745,6],[762,6],[779,6],[796,6],[812,6],[829,6],[845,6],[863,6],[879,6],[895,6],[912,6],[929,7],[946,7],[962,7],[979,7],[996,7],[1012,7],[1029,7],[1045,7],[1062,7],[1079,7],[1095,7],[1112,7],[1130,7],[1145,7],[1162,7],[1180,7],[1197,7],[1213,7],[1229,7],[1245,7],[1262,7],[1281,7],[1296,7],[1312,7],[1330,7],[1345,7],[1364,7],[1379,7],[1395,7],[1413,7],[1429,7],[1445,16],[1462,16],[1480,16],[1497,16],[1513,16],[1529,16],[1545,16],[1564,16],[1579,16],[1596,16],[1612,16],[1632,16],[1646,16],[1662,16]]},{"shop":2,"scene":"feeEdge","span":680,"swap":0,"breach":false,"restart":false,"quote":-85,"initial":105000,"resume":1415,"until":595,"closed":1715,"begin":805,"end":812,"price":105000,"fee":5000,"stock":1,"killed":null,"restored":null,"samples":[[-181,0],[-171,0],[-154,0],[-137,0],[-121,0],[-104,0],[-87,0],[-71,0],[-54,1],[-34,1],[-21,1],[-4,1],[13,2],[29,2],[46,2],[63,2],[80,2],[96,2],[113,2],[129,2],[146,2],[163,2],[179,3],[196,3],[213,3],[229,3],[246,3],[263,3],[279,3],[296,3],[313,3],[329,3],[346,3],[363,3],[379,3],[396,3],[413,3],[429,3],[446,3],[463,3],[479,3],[496,3],[513,3],[529,4],[546,5],[563,5],[579,5],[596,6],[613,6],[629,6],[646,6],[665,6],[679,6],[696,6],[713,6],[729,6],[746,6],[763,6],[779,6],[796,6],[813,6],[829,6],[846,6],[863,6],[879,6],[896,6],[912,6],[929,7],[946,7],[963,7],[979,7],[996,7],[1013,7],[1029,7],[1046,7],[1063,7],[1079,7],[1096,7],[1112,7],[1129,7],[1146,7],[1163,7],[1179,7],[1196,7],[1213,7],[1229,7],[1247,7],[1263,7],[1279,7],[1296,7],[1313,7],[1329,7],[1346,7],[1362,7],[1379,7],[1396,7],[1413,7],[1429,7],[1446,16],[1463,16],[1479,16],[1496,16],[1513,16],[1529,16],[1546,16],[1563,16],[1579,16],[1596,16],[1613,16],[1629,16],[1646,16],[1663,16]]},{"shop":2,"scene":"feeEdge","span":1100,"swap":320,"breach":false,"restart":true,"quote":-85,"initial":105000,"resume":1416,"until":1015,"closed":1715,"begin":1228,"end":1233,"price":105000,"fee":5000,"stock":1,"killed":100,"restored":252,"samples":[[-174,0],[-169,0],[-155,0],[-138,0],[-122,0],[-105,0],[-88,0],[-71,0],[-55,1],[-38,1],[-21,1],[-3,1],[12,1],[28,8],[45,8],[62,8],[78,8],[95,8],[112,0],[129,0],[145,0],[162,0],[178,0],[195,0],[212,0],[229,0],[245,0],[262,3],[279,3],[295,3],[312,3],[328,3],[345,3],[362,3],[378,3],[395,3],[412,3],[428,3],[445,3],[462,3],[478,3],[495,3],[512,3],[529,4],[545,4],[562,4],[578,4],[596,4],[612,4],[628,4],[645,4],[662,4],[678,4],[695,4],[712,4],[728,4],[745,4],[762,4],[778,4],[795,4],[812,4],[828,4],[845,4],[862,4],[880,4],[895,4],[912,4],[928,9],[945,9],[962,9],[978,10],[995,10],[1012,10],[1029,7],[1045,7],[1062,7],[1078,7],[1095,7],[1112,7],[1129,7],[1145,7],[1162,7],[1178,7],[1195,7],[1212,7],[1228,7],[1245,7],[1264,7],[1278,7],[1295,7],[1312,7],[1328,7],[1345,7],[1362,7],[1378,7],[1395,7],[1412,7],[1428,7],[1445,7],[1462,16],[1479,16],[1495,16],[1512,16],[1528,16],[1545,16],[1562,16],[1578,16],[1595,16],[1612,16],[1629,16],[1645,16],[1662,16]]},{"shop":2,"scene":"sold","span":680,"swap":0,"breach":false,"restart":false,"quote":-85,"initial":105000,"resume":1415,"until":595,"closed":1715,"begin":796,"end":835,"price":105000,"fee":0,"stock":0,"killed":null,"restored":null,"samples":[[-167,0],[-165,0],[-151,0],[-135,0],[-118,0],[-101,0],[-84,0],[-68,1],[-51,1],[-35,1],[-18,1],[-1,1],[16,2],[32,2],[49,2],[65,2],[82,2],[99,2],[118,2],[132,2],[149,2],[165,3],[182,3],[199,3],[215,3],[232,3],[249,3],[266,3],[282,3],[299,3],[315,3],[332,3],[349,3],[365,3],[382,3],[399,3],[415,3],[432,3],[449,3],[465,3],[484,3],[499,3],[515,4],[532,4],[550,5],[565,5],[582,5],[599,6],[615,6],[632,6],[649,6],[665,6],[682,6],[699,6],[715,6],[732,6],[749,6],[765,6],[783,6],[799,6],[816,6],[834,6],[851,6],[866,6],[882,6],[899,6],[915,7],[933,7],[949,7],[966,7],[982,7],[1001,7],[1015,7],[1032,7],[1049,7],[1065,7],[1082,7],[1099,7],[1115,7],[1132,7],[1149,7],[1165,7],[1182,7],[1199,7],[1215,7],[1232,7],[1249,7],[1265,7],[1282,7],[1299,7],[1315,7],[1332,7],[1350,7],[1365,7],[1382,7],[1399,7],[1415,7],[1433,7],[1449,0],[1465,0],[1482,0],[1499,0],[1515,0],[1533,0],[1553,0],[1565,0],[1582,0],[1600,0],[1616,0],[1633,0],[1649,0],[1665,0]]},{"shop":2,"scene":"sold","span":320,"swap":1100,"breach":false,"restart":true,"quote":-85,"initial":105000,"resume":1416,"until":235,"closed":1715,"begin":455,"end":481,"price":105000,"fee":0,"stock":0,"killed":102,"restored":263,"samples":[[-162,0],[-153,0],[-136,0],[-119,0],[-102,0],[-86,0],[-69,1],[-52,1],[-36,1],[-19,1],[-3,1],[14,8],[31,8],[47,8],[64,8],[81,8],[98,8],[114,0],[131,0],[147,0],[164,0],[181,0],[197,0],[214,0],[232,0],[247,0],[264,13],[281,13],[298,13],[315,13],[331,13],[347,13],[364,13],[384,13],[397,13],[414,13],[431,13],[447,13],[466,13],[481,13],[497,13],[515,14],[531,14],[549,14],[564,14],[581,14],[597,14],[615,14],[631,14],[647,14],[666,14],[681,14],[697,14],[714,14],[731,14],[747,14],[764,14],[781,14],[797,14],[814,14],[831,14],[850,14],[865,14],[881,14],[897,14],[914,14],[931,15],[947,15],[964,15],[981,15],[997,15],[1015,7],[1031,7],[1047,7],[1064,7],[1081,7],[1097,7],[1114,7],[1131,7],[1148,7],[1164,7],[1181,7],[1197,7],[1214,7],[1231,7],[1247,7],[1264,7],[1281,7],[1298,7],[1316,7],[1331,7],[1348,7],[1364,7],[1381,7],[1398,7],[1414,7],[1433,7],[1447,0],[1464,0],[1481,0],[1498,0],[1516,0],[1531,0],[1547,0],[1564,0],[1581,0],[1597,0],[1614,0],[1631,0],[1648,0],[1664,0]]},{"shop":2,"scene":"sold","span":0,"swap":680,"breach":false,"restart":false,"quote":-85,"initial":105000,"resume":1416,"until":-85,"closed":1715,"begin":273,"end":300,"price":105000,"fee":0,"stock":0,"killed":null,"restored":null,"samples":[[-166,0],[-156,0],[-143,0],[-126,0],[-108,0],[-92,0],[-76,0],[-59,1],[-42,1],[-26,1],[-9,1],[8,17],[24,17],[42,17],[58,17],[74,17],[91,17],[108,17],[125,17],[141,17],[158,17],[175,13],[192,13],[208,13],[224,13],[242,13],[258,13],[275,13],[291,13],[308,13],[325,13],[341,13],[358,13],[374,13],[391,13],[409,13],[425,13],[441,13],[458,13],[475,13],[491,13],[508,13],[524,14],[541,14],[559,14],[574,14],[591,14],[608,6],[625,6],[641,6],[657,6],[675,6],[691,6],[711,6],[724,6],[741,6],[758,6],[775,6],[791,6],[808,6],[826,6],[841,6],[858,6],[874,6],[891,6],[909,6],[925,7],[941,7],[958,7],[975,7],[991,7],[1008,7],[1024,7],[1041,7],[1058,7],[1074,7],[1092,7],[1108,7],[1126,7],[1141,7],[1158,7],[1176,7],[1191,7],[1210,7],[1225,7],[1241,7],[1258,7],[1274,7],[1291,7],[1308,7],[1325,7],[1341,7],[1359,7],[1375,7],[1391,7],[1408,7],[1424,7],[1441,7],[1458,0],[1474,0],[1491,0],[1508,0],[1525,0],[1543,0],[1558,0],[1574,0],[1591,0],[1608,0],[1624,0],[1642,0],[1659,0]]},{"shop":2,"scene":"feeHigh","span":1100,"swap":320,"breach":false,"restart":false,"quote":-85,"initial":105000,"resume":1415,"until":1015,"closed":1715,"begin":1220,"end":1226,"price":105000,"fee":5001,"stock":1,"killed":null,"restored":null,"samples":[[-161,0],[-158,0],[-141,0],[-124,0],[-108,0],[-90,0],[-74,0],[-57,1],[-42,1],[-25,1],[-8,1],[9,8],[26,8],[42,8],[59,8],[75,8],[92,8],[108,8],[125,8],[142,8],[158,8],[177,11],[192,11],[209,11],[225,11],[242,3],[258,3],[275,3],[294,3],[309,3],[325,3],[343,3],[358,3],[377,3],[391,3],[408,3],[428,3],[443,3],[458,3],[475,3],[493,3],[510,3],[528,4],[542,4],[558,4],[577,4],[592,4],[609,4],[625,4],[642,4],[660,4],[677,4],[692,4],[708,4],[725,4],[743,4],[758,4],[777,4],[795,4],[810,4],[825,4],[841,4],[859,4],[875,4],[891,4],[908,4],[926,9],[945,9],[959,9],[975,10],[991,10],[1012,10],[1025,7],[1042,7],[1060,7],[1076,7],[1092,7],[1108,7],[1125,7],[1142,7],[1161,7],[1175,7],[1194,7],[1208,7],[1226,7],[1245,7],[1258,7],[1275,7],[1292,7],[1308,7],[1325,7],[1342,7],[1360,7],[1377,7],[1392,7],[1409,7],[1425,7],[1442,7],[1458,0],[1475,0],[1493,0],[1510,0],[1526,0],[1542,0],[1558,0],[1575,0],[1591,0],[1608,0],[1625,0],[1642,0],[1658,0]]},{"shop":2,"scene":"sold","span":1100,"swap":320,"breach":false,"restart":true,"quote":-85,"initial":105000,"resume":1415,"until":1015,"closed":1715,"begin":1208,"end":1230,"price":105000,"fee":0,"stock":0,"killed":99,"restored":250,"samples":[[-163,0],[-160,0],[-143,0],[-126,0],[-110,0],[-93,0],[-77,0],[-60,1],[-43,1],[-27,1],[-10,1],[7,8],[24,8],[40,8],[57,8],[73,8],[90,8],[107,0],[123,0],[140,0],[157,0],[173,0],[190,0],[207,0],[223,0],[240,0],[257,3],[273,3],[290,3],[307,3],[323,3],[340,3],[357,3],[373,3],[390,3],[407,3],[423,3],[440,3],[457,3],[473,3],[490,3],[507,3],[523,4],[540,4],[557,4],[573,4],[590,4],[607,4],[623,4],[640,4],[657,4],[673,4],[690,4],[707,4],[723,4],[740,4],[757,4],[773,4],[790,4],[807,4],[823,4],[840,4],[857,4],[873,4],[890,4],[907,4],[923,9],[940,9],[957,9],[973,10],[990,10],[1007,10],[1023,7],[1040,7],[1057,7],[1073,7],[1090,7],[1107,7],[1123,7],[1140,7],[1157,7],[1173,7],[1190,7],[1207,7],[1223,7],[1240,7],[1257,7],[1273,7],[1290,7],[1307,7],[1323,7],[1340,7],[1357,7],[1373,7],[1390,7],[1407,7],[1423,7],[1440,7],[1457,0],[1473,0],[1490,0],[1507,0],[1523,0],[1540,0],[1557,0],[1573,0],[1590,0],[1607,0],[1623,0],[1640,0],[1657,0]]},{"shop":2,"scene":"same","span":320,"swap":1100,"breach":false,"restart":false,"quote":-86,"initial":105000,"resume":1415,"until":234,"closed":1714,"begin":435,"end":440,"price":105000,"fee":0,"stock":1,"killed":null,"restored":null,"samples":[[-150,0],[-148,0],[-132,0],[-115,0],[-99,0],[-82,0],[-65,1],[-49,1],[-32,1],[-15,1],[1,1],[19,8],[35,8],[52,8],[68,8],[85,8],[101,8],[118,8],[136,8],[151,8],[168,11],[185,12],[201,12],[218,12],[235,13],[251,13],[268,13],[285,13],[301,13],[318,13],[335,13],[351,13],[368,13],[385,13],[401,13],[418,13],[435,13],[451,13],[468,13],[485,13],[501,13],[518,14],[535,14],[551,14],[568,14],[585,14],[601,14],[618,14],[635,14],[651,14],[668,14],[685,14],[701,14],[718,14],[735,14],[751,14],[768,14],[785,14],[801,14],[818,14],[835,14],[851,14],[868,14],[885,14],[902,14],[918,15],[935,15],[951,15],[968,15],[985,15],[1001,15],[1018,7],[1035,7],[1051,7],[1068,7],[1085,7],[1101,7],[1118,7],[1135,7],[1151,7],[1168,7],[1185,7],[1201,7],[1218,7],[1235,7],[1251,7],[1268,7],[1285,7],[1301,7],[1318,7],[1335,7],[1351,7],[1368,7],[1385,7],[1401,7],[1418,7],[1435,7],[1451,1],[1468,1],[1485,1],[1501,1],[1518,1],[1535,1],[1551,1],[1568,1],[1585,1],[1601,1],[1618,1],[1635,1],[1651,1]]},{"shop":2,"scene":"feeEdge","span":0,"swap":680,"breach":false,"restart":false,"quote":-86,"initial":105000,"resume":1414,"until":-86,"closed":1714,"begin":275,"end":280,"price":105000,"fee":5000,"stock":1,"killed":null,"restored":null,"samples":[[-188,0],[-184,0],[-175,0],[-159,0],[-142,0],[-125,0],[-109,0],[-92,0],[-75,0],[-59,1],[-42,1],[-25,1],[-9,1],[8,17],[25,17],[41,17],[58,17],[75,17],[91,17],[109,17],[125,17],[141,17],[158,17],[175,13],[191,13],[208,13],[225,13],[241,13],[258,13],[275,13],[291,13],[308,13],[325,13],[341,13],[358,13],[375,13],[391,13],[408,13],[425,13],[441,13],[458,13],[474,13],[491,13],[508,13],[525,14],[541,14],[558,14],[575,14],[591,14],[608,6],[625,6],[641,6],[658,6],[677,6],[691,6],[708,6],[725,6],[741,6],[758,6],[775,6],[791,6],[808,6],[825,6],[841,6],[858,6],[875,6],[891,6],[908,6],[925,7],[941,7],[958,7],[975,7],[991,7],[1008,7],[1024,7],[1041,7],[1058,7],[1075,7],[1091,7],[1108,7],[1125,7],[1141,7],[1158,7],[1175,7],[1191,7],[1208,7],[1224,7],[1241,7],[1258,7],[1274,7],[1291,7],[1308,7],[1325,7],[1341,7],[1358,7],[1374,7],[1391,7],[1408,7],[1424,7],[1441,16],[1458,16],[1475,16],[1491,16],[1508,16],[1524,16],[1541,16],[1558,16],[1575,16],[1591,16],[1608,16],[1625,16],[1641,16],[1658,16]]},{"shop":2,"scene":"feeEdge","span":1100,"swap":320,"breach":true,"restart":false,"quote":-86,"initial":105000,"resume":1415,"until":1014,"closed":1714,"begin":265,"end":271,"price":105000,"fee":5000,"stock":1,"killed":null,"restored":null,"samples":[[-167,0],[-163,0],[-147,0],[-130,0],[-113,0],[-96,0],[-80,0],[-63,1],[-46,1],[-30,1],[-13,1],[3,1],[20,8],[37,8],[54,8],[70,8],[87,8],[104,8],[120,8],[137,8],[154,8],[170,11],[187,11],[204,11],[220,11],[237,3],[254,3],[270,3],[287,3],[303,3],[322,3],[337,3],[353,3],[370,3],[387,3],[403,3],[420,3],[437,3],[453,3],[470,3],[487,3],[503,3],[520,4],[537,4],[553,4],[570,4],[587,4],[603,4],[620,4],[637,4],[653,4],[670,4],[687,4],[703,4],[720,4],[737,4],[753,4],[770,4],[787,4],[803,4],[820,4],[837,4],[853,4],[870,4],[887,4],[903,4],[920,9],[937,9],[954,9],[970,10],[987,10],[1003,10],[1020,7],[1037,7],[1053,7],[1070,7],[1087,7],[1103,7],[1120,7],[1137,7],[1153,7],[1170,7],[1187,7],[1204,7],[1220,7],[1237,7],[1253,7],[1270,7],[1287,7],[1304,7],[1320,7],[1337,7],[1353,7],[1370,7],[1387,7],[1403,7],[1420,7],[1437,7],[1453,16],[1470,16],[1487,16],[1503,16],[1520,16],[1537,16],[1553,16],[1570,16],[1587,16],[1603,16],[1620,16],[1637,16],[1653,16]]},{"shop":2,"scene":"feeHigh","span":680,"swap":0,"breach":false,"restart":true,"quote":-85,"initial":105000,"resume":1416,"until":595,"closed":1715,"begin":786,"end":796,"price":105000,"fee":5001,"stock":1,"killed":99,"restored":249,"samples":[[-163,0],[-152,0],[-136,0],[-120,0],[-103,0],[-86,0],[-70,1],[-53,1],[-36,1],[-19,1],[-3,1],[14,2],[30,2],[47,2],[64,2],[80,2],[97,2],[114,0],[130,0],[147,0],[164,0],[180,0],[197,0],[214,0],[230,0],[247,0],[264,3],[280,3],[297,3],[314,3],[330,3],[347,3],[364,3],[380,3],[397,3],[414,3],[430,3],[447,3],[464,3],[480,3],[497,3],[514,3],[530,4],[547,5],[564,5],[581,5],[597,6],[614,6],[630,6],[647,6],[664,6],[680,6],[697,6],[714,6],[730,6],[747,6],[764,6],[780,6],[797,6],[814,6],[830,6],[847,6],[864,6],[880,6],[897,6],[914,6],[930,7],[947,7],[964,7],[980,7],[997,7],[1014,7],[1032,7],[1047,7],[1064,7],[1080,7],[1097,7],[1114,7],[1130,7],[1147,7],[1164,7],[1180,7],[1197,7],[1214,7],[1230,7],[1247,7],[1264,7],[1280,7],[1297,7],[1314,7],[1330,7],[1347,7],[1364,7],[1380,7],[1397,7],[1414,7],[1430,7],[1447,7],[1464,0],[1481,0],[1497,0],[1514,0],[1530,0],[1547,0],[1564,0],[1580,0],[1599,0],[1614,0],[1630,0],[1647,0],[1664,0]]},{"shop":2,"scene":"feeHigh","span":0,"swap":680,"breach":false,"restart":true,"quote":-86,"initial":105000,"resume":1415,"until":-86,"closed":1714,"begin":280,"end":286,"price":105000,"fee":5001,"stock":1,"killed":112,"restored":272,"samples":[[-162,0],[-149,0],[-133,0],[-116,0],[-100,0],[-83,0],[-66,1],[-50,1],[-33,1],[-16,1],[1,1],[17,17],[34,17],[51,17],[67,17],[84,17],[102,17],[117,0],[134,0],[150,0],[167,0],[184,0],[200,0],[217,0],[234,0],[251,0],[267,0],[284,13],[301,13],[317,13],[334,13],[350,13],[367,13],[384,13],[400,13],[417,13],[434,13],[450,13],[467,13],[484,13],[500,13],[517,14],[534,14],[551,14],[567,14],[584,14],[600,6],[617,6],[634,6],[650,6],[668,6],[684,6],[700,6],[717,6],[735,6],[750,6],[767,6],[784,6],[800,6],[819,6],[834,6],[850,6],[867,6],[884,6],[900,6],[917,7],[934,7],[950,7],[967,7],[984,7],[1000,7],[1017,7],[1034,7],[1050,7],[1067,7],[1084,7],[1101,7],[1117,7],[1134,7],[1151,7],[1167,7],[1184,7],[1200,7],[1217,7],[1234,7],[1250,7],[1267,7],[1284,7],[1300,7],[1317,7],[1334,7],[1350,7],[1367,7],[1384,7],[1401,7],[1417,7],[1434,7],[1450,7],[1467,0],[1484,0],[1500,0],[1517,0],[1535,0],[1550,0],[1567,0],[1584,0],[1601,0],[1617,0],[1634,0],[1650,0]]},{"shop":2,"scene":"same","span":1100,"swap":320,"breach":false,"restart":false,"quote":-85,"initial":105000,"resume":1415,"until":1015,"closed":1715,"begin":1291,"end":1297,"price":105000,"fee":0,"stock":1,"killed":null,"restored":null,"samples":[[-172,0],[-163,0],[-146,0],[-128,0],[-113,0],[-96,0],[-79,0],[-62,1],[-46,1],[-29,1],[-10,1],[4,1],[21,8],[37,8],[54,8],[71,8],[87,8],[104,8],[121,8],[137,8],[154,8],[171,11],[188,11],[204,11],[221,11],[237,3],[254,3],[272,3],[287,3],[304,3],[321,3],[339,3],[354,3],[371,3],[387,3],[404,3],[422,3],[437,3],[454,3],[471,3],[487,3],[504,3],[521,4],[537,4],[554,4],[572,4],[587,4],[604,4],[621,4],[637,4],[654,4],[671,4],[687,4],[704,4],[721,4],[737,4],[754,4],[771,4],[787,4],[804,4],[820,4],[837,4],[854,4],[871,4],[887,4],[904,4],[921,9],[938,9],[954,9],[971,10],[987,10],[1004,10],[1021,7],[1038,7],[1055,7],[1072,7],[1087,7],[1104,7],[1121,7],[1138,7],[1157,7],[1171,7],[1187,7],[1206,7],[1221,7],[1237,7],[1254,7],[1271,7],[1287,7],[1304,7],[1320,7],[1337,7],[1355,7],[1371,7],[1387,7],[1404,7],[1421,7],[1439,7],[1454,1],[1471,1],[1488,1],[1504,1],[1521,1],[1537,1],[1554,1],[1570,1],[1587,1],[1604,1],[1622,1],[1637,1],[1654,1]]},{"shop":2,"scene":"same","span":0,"swap":680,"breach":false,"restart":true,"quote":-85,"initial":105000,"resume":1416,"until":-85,"closed":1715,"begin":308,"end":316,"price":105000,"fee":0,"stock":1,"killed":101,"restored":252,"samples":[[-178,0],[-176,0],[-159,0],[-141,0],[-126,0],[-107,0],[-92,0],[-76,0],[-59,1],[-42,1],[-26,1],[-9,1],[10,17],[27,17],[41,17],[58,17],[76,17],[91,17],[108,0],[124,0],[141,0],[160,0],[174,0],[191,0],[209,0],[224,0],[241,0],[259,13],[274,13],[291,13],[308,13],[325,13],[342,13],[358,13],[377,13],[392,13],[408,13],[424,13],[442,13],[458,13],[476,13],[491,13],[508,13],[524,14],[541,14],[558,14],[575,14],[592,14],[608,6],[624,6],[642,6],[658,6],[676,6],[691,6],[707,6],[726,6],[741,6],[758,6],[775,6],[791,6],[807,6],[824,6],[841,6],[857,6],[874,6],[891,6],[908,6],[924,7],[941,7],[958,7],[974,7],[991,7],[1008,7],[1024,7],[1041,7],[1060,7],[1074,7],[1091,7],[1110,7],[1124,7],[1142,7],[1157,7],[1176,7],[1191,7],[1207,7],[1224,7],[1242,7],[1258,7],[1274,7],[1292,7],[1307,7],[1326,7],[1341,7],[1357,7],[1375,7],[1391,7],[1408,7],[1424,7],[1441,1],[1458,1],[1476,1],[1491,1],[1508,1],[1525,1],[1541,1],[1557,1],[1577,1],[1592,1],[1610,1],[1624,1],[1641,1],[1657,1]]},{"shop":2,"scene":"feeHigh","span":320,"swap":1100,"breach":false,"restart":false,"quote":-85,"initial":105000,"resume":1415,"until":235,"closed":1715,"begin":486,"end":495,"price":105000,"fee":5001,"stock":1,"killed":null,"restored":null,"samples":[[-183,0],[-178,0],[-161,0],[-141,0],[-128,0],[-111,0],[-95,0],[-78,0],[-61,1],[-45,1],[-28,1],[-12,1],[7,1],[22,8],[38,8],[55,8],[75,8],[89,8],[105,8],[122,8],[140,8],[155,8],[172,11],[188,12],[205,12],[224,12],[239,13],[255,13],[272,13],[291,13],[308,13],[322,13],[338,13],[358,13],[372,13],[388,13],[406,13],[425,13],[438,13],[456,13],[472,13],[488,13],[506,13],[523,14],[538,14],[556,14],[574,14],[590,14],[605,14],[622,14],[639,14],[655,14],[673,14],[688,14],[706,14],[724,14],[738,14],[755,14],[771,14],[791,14],[806,14],[822,14],[838,14],[856,14],[873,14],[891,14],[905,14],[922,15],[941,15],[956,15],[971,15],[990,15],[1008,15],[1022,7],[1038,7],[1057,7],[1072,7],[1088,7],[1108,7],[1122,7],[1138,7],[1159,7],[1172,7],[1188,7],[1205,7],[1225,7],[1241,7],[1255,7],[1271,7],[1288,7],[1305,7],[1323,7],[1338,7],[1356,7],[1372,7],[1388,7],[1405,7],[1421,7],[1441,7],[1455,0],[1474,0],[1488,0],[1505,0],[1524,0],[1539,0],[1555,0],[1571,0],[1591,0],[1607,0],[1621,0],[1639,0],[1655,0]]},{"shop":2,"scene":"feeHigh","span":1100,"swap":320,"breach":true,"restart":true,"quote":-85,"initial":105000,"resume":1415,"until":1015,"closed":1715,"begin":287,"end":293,"price":105000,"fee":5001,"stock":1,"killed":100,"restored":255,"samples":[[-171,0],[-159,0],[-143,0],[-127,0],[-110,0],[-90,0],[-76,0],[-60,1],[-43,1],[-25,1],[-9,1],[7,8],[23,8],[40,8],[56,8],[73,8],[90,8],[107,0],[123,0],[142,0],[158,0],[173,0],[190,0],[207,0],[223,0],[240,0],[256,3],[273,3],[290,3],[307,3],[323,3],[340,3],[356,3],[373,3],[390,3],[406,3],[423,3],[440,3],[456,3],[473,3],[490,3],[506,3],[523,4],[540,4],[556,4],[573,4],[590,4],[606,4],[623,4],[640,4],[656,4],[673,4],[690,4],[706,4],[723,4],[740,4],[756,4],[773,4],[790,4],[806,4],[823,4],[840,4],[856,4],[873,4],[890,4],[906,4],[923,9],[940,9],[956,9],[973,10],[990,10],[1006,10],[1023,7],[1040,7],[1056,7],[1073,7],[1090,7],[1106,7],[1123,7],[1140,7],[1156,7],[1173,7],[1190,7],[1207,7],[1223,7],[1240,7],[1257,7],[1273,7],[1290,7],[1306,7],[1323,7],[1340,7],[1356,7],[1373,7],[1390,7],[1406,7],[1423,7],[1440,0],[1456,0],[1473,0],[1490,0],[1506,0],[1523,0],[1540,0],[1556,0],[1573,0],[1590,0],[1606,0],[1623,0],[1640,0],[1656,0]]},{"shop":2,"scene":"same","span":1100,"swap":320,"breach":true,"restart":true,"quote":-86,"initial":105000,"resume":1415,"until":1014,"closed":1714,"begin":291,"end":296,"price":105000,"fee":0,"stock":1,"killed":99,"restored":273,"samples":[[-161,0],[-154,0],[-137,0],[-120,0],[-104,0],[-87,0],[-71,1],[-54,1],[-37,1],[-20,1],[-4,1],[13,8],[30,8],[46,8],[63,8],[80,8],[96,8],[113,0],[130,0],[146,0],[163,0],[180,0],[196,0],[213,0],[232,0],[246,0],[263,0],[280,3],[296,3],[313,3],[330,3],[346,3],[363,3],[380,3],[396,3],[413,3],[430,3],[446,3],[463,3],[480,3],[496,3],[513,3],[530,4],[546,4],[563,4],[580,4],[596,4],[613,4],[630,4],[646,4],[663,4],[680,4],[696,4],[713,4],[730,4],[746,4],[763,4],[780,4],[796,4],[813,4],[831,4],[846,4],[863,4],[880,4],[896,4],[913,4],[930,9],[946,9],[963,9],[980,10],[996,10],[1013,10],[1030,7],[1046,7],[1063,7],[1080,7],[1096,7],[1113,7],[1130,7],[1146,7],[1163,7],[1180,7],[1196,7],[1213,7],[1230,7],[1246,7],[1263,7],[1280,7],[1296,7],[1313,7],[1330,7],[1346,7],[1363,7],[1380,7],[1396,7],[1413,7],[1430,7],[1446,7],[1463,1],[1480,1],[1496,1],[1513,1],[1530,1],[1546,1],[1563,1],[1579,1],[1596,1],[1613,1],[1629,1],[1646,1],[1663,1]]},{"shop":2,"scene":"feeEdge","span":320,"swap":1100,"breach":false,"restart":true,"quote":-85,"initial":105000,"resume":1415,"until":235,"closed":1715,"begin":465,"end":470,"price":105000,"fee":5000,"stock":1,"killed":99,"restored":263,"samples":[[-171,0],[-166,0],[-150,0],[-133,0],[-117,0],[-100,0],[-83,0],[-67,0],[-50,1],[-33,1],[-17,1],[0,1],[17,8],[33,8],[50,8],[66,8],[83,8],[100,0],[117,0],[133,0],[150,0],[167,0],[183,0],[200,0],[218,0],[234,0],[250,0],[266,13],[283,13],[300,13],[316,13],[333,13],[350,13],[366,13],[383,13],[400,13],[416,13],[433,13],[450,13],[466,13],[483,13],[500,13],[517,14],[533,14],[550,14],[567,14],[583,14],[600,14],[616,14],[633,14],[650,14],[666,14],[683,14],[700,14],[716,14],[733,14],[750,14],[766,14],[783,14],[801,14],[817,14],[833,14],[850,14],[867,14],[883,14],[900,14],[916,15],[933,15],[950,15],[966,15],[983,15],[1000,15],[1016,7],[1033,7],[1050,7],[1066,7],[1083,7],[1100,7],[1116,7],[1133,7],[1150,7],[1167,7],[1183,7],[1200,7],[1216,7],[1233,7],[1250,7],[1266,7],[1283,7],[1300,7],[1316,7],[1333,7],[1350,7],[1366,7],[1383,7],[1400,7],[1416,7],[1433,7],[1450,7],[1466,16],[1483,16],[1500,16],[1516,16],[1533,16],[1550,16],[1566,16],[1583,16],[1600,16],[1616,16],[1635,16],[1651,16]]},{"shop":2,"scene":"sold","span":1100,"swap":320,"breach":true,"restart":false,"quote":-85,"initial":105000,"resume":1415,"until":1015,"closed":1715,"begin":274,"end":298,"price":105000,"fee":0,"stock":0,"killed":null,"restored":null,"samples":[[-163,0],[-152,0],[-135,0],[-118,0],[-102,0],[-85,0],[-69,1],[-52,1],[-35,1],[-19,1],[-2,1],[15,8],[32,8],[48,8],[65,8],[81,8],[98,8],[115,8],[131,8],[148,8],[165,11],[181,11],[198,11],[215,11],[231,11],[248,3],[265,3],[282,3],[298,3],[315,3],[331,3],[348,3],[365,3],[381,3],[398,3],[415,3],[431,3],[448,3],[465,3],[481,3],[498,3],[515,4],[531,4],[548,4],[565,4],[581,4],[598,4],[615,4],[632,4],[648,4],[665,4],[681,4],[698,4],[715,4],[731,4],[748,4],[765,4],[781,4],[798,4],[815,4],[831,4],[848,4],[865,4],[881,4],[898,4],[915,9],[931,9],[948,9],[965,10],[981,10],[998,10],[1015,7],[1031,7],[1048,7],[1065,7],[1081,7],[1098,7],[1115,7],[1131,7],[1148,7],[1165,7],[1181,7],[1198,7],[1215,7],[1231,7],[1248,7],[1265,7],[1282,7],[1299,7],[1315,7],[1331,7],[1348,7],[1365,7],[1381,7],[1398,7],[1415,7],[1431,7],[1448,0],[1465,0],[1481,0],[1498,0],[1515,0],[1532,0],[1548,0],[1565,0],[1581,0],[1598,0],[1615,0],[1631,0],[1648,0],[1665,0]]},{"shop":2,"scene":"same","span":680,"swap":0,"breach":false,"restart":true,"quote":-85,"initial":105000,"resume":1415,"until":595,"closed":1715,"begin":821,"end":827,"price":105000,"fee":0,"stock":1,"killed":100,"restored":258,"samples":[[-169,0],[-167,0],[-152,0],[-136,0],[-119,0],[-102,0],[-86,0],[-69,0],[-52,1],[-36,1],[-19,1],[-2,1],[14,2],[31,2],[48,2],[64,2],[81,2],[98,2],[114,0],[131,0],[148,0],[165,0],[181,0],[198,0],[214,0],[231,0],[248,0],[264,3],[281,3],[298,3],[314,3],[331,3],[348,3],[364,3],[381,3],[398,3],[414,3],[431,3],[448,3],[464,3],[481,3],[498,3],[514,3],[531,4],[548,5],[564,5],[581,5],[598,6],[614,6],[631,6],[648,6],[664,6],[681,6],[698,6],[714,6],[732,6],[748,6],[764,6],[781,6],[798,6],[814,6],[831,6],[848,6],[864,6],[881,6],[898,6],[914,6],[931,7],[948,7],[964,7],[981,7],[998,7],[1014,7],[1031,7],[1048,7],[1064,7],[1081,7],[1098,7],[1114,7],[1131,7],[1148,7],[1164,7],[1181,7],[1198,7],[1214,7],[1231,7],[1248,7],[1264,7],[1281,7],[1298,7],[1314,7],[1331,7],[1348,7],[1364,7],[1381,7],[1398,7],[1414,7],[1431,7],[1448,7],[1464,1],[1481,1],[1498,1],[1514,1],[1531,1],[1548,1],[1564,1],[1581,1],[1598,1],[1615,1],[1631,1],[1648,1],[1664,1]]}]}</script>
+    <script id="model">
+      window.dropLease = (() => {
+        const names = {
+          quiet: "즉시 숨김",
+          html: "행사 종료까지",
+          t250: "고정 250ms",
+          t600: "고정 600ms",
+          t1000: "고정 1초",
+          swap: "시한 바꿔 배정",
+          lease: "약속 · JSON",
+          guard: "약속 50ms 전",
+          markup: "약속 · HTML",
+        };
+        const rules = {
+          quiet:
+            "단절을 감지하면 표시를 멈춥니다. 연결을 끊은 직후부터 감지와 화면 갱신 사이에는 앞서 보인 금액이 남을 수 있습니다.",
+          html: "판매 조건이 유지된다는 보장 없이 행사 종료 시각까지 마지막 금액을 씁니다.",
+          t250: "카트 확인 후 250ms가 지나면 금액을 가립니다. 매장이 언제 바꿀지는 보지 않습니다.",
+          t600: "카트 확인 후 600ms가 지나면 금액을 가립니다. 매장이 언제 바꿀지는 보지 않습니다.",
+          t1000:
+            "카트 확인 후 1초가 지나면 금액을 가립니다. 매장이 언제 바꿀지는 보지 않습니다.",
+          swap: "보장 시간을 다른 사례와 바꿔 적용합니다. 약속을 지킨 사례 전체에서 보관 시간의 분포는 그대로입니다.",
+          lease:
+            "매장이 같은 조건을 지키겠다고 예고한 시각까지만 이전 금액을 보여 줍니다. 보장이 없으면 가립니다.",
+          markup:
+            "판매 조건을 유지하기로 한 시각을 HTML의 time 요소에서 읽습니다. JSON으로 같은 사실을 받는 방식과 비교하세요.",
+          guard:
+            "매장 약속이 끝나기 50ms 전에 미리 가립니다. 보장이 없으면 가립니다.",
+        };
+        const scenes = {
+          same: "조건 유지",
+          feeEdge: "수수료 +5,000원",
+          sold: "품절",
+          feeHigh: "수수료 +5,001원",
+        };
+        const outcomes = {
+          ok: "정확한 금액",
+          wrong: "오표시",
+          hidden: "유효 중 숨김",
+          off: "조건 밖 빈칸",
+          edit: "변경 중",
+          unknown: "미관측",
+        };
+        const fresh = () => ({
+          ok: 0,
+          wrong: 0,
+          hidden: 0,
+          off: 0,
+          mismatch: 0,
+          invalid: 0,
+        });
+        function expiry(c, k) {
+          switch (k) {
+            case "quiet":
+              return 0;
+            case "html":
+              return c.closed;
+            case "lease":
+            case "markup":
+              return c.until;
+            case "guard":
+              return c.until - 50;
+            case "swap":
+              return c.quote + c.swap;
+            default:
+              return c.quote + Number(k.slice(1));
+          }
+        }
+        function classify(target, value) {
+          if (value === null) return target === null ? "off" : "hidden";
+          return value === target ? "ok" : "wrong";
+        }
+        function score(c, views, modes, cap) {
+          const total = c.price + c.fee;
+          const after = c.stock > 0 && total <= cap ? total : null;
+          const counts = Object.fromEntries(modes.map((k) => [k, fresh()]));
+          const spans = [];
+          let eligible = 0,
+            observed = 0,
+            editing = 0,
+            unknown = 0;
+          const bounds = new Set([0, c.resume]);
+          const insert = (t) => {
+            if (t > 0 && t < c.resume) bounds.add(t);
+          };
+          insert(c.begin);
+          insert(c.end);
+          for (const [stamp] of c.samples) {
+            insert(stamp);
+            insert(stamp + 50);
+          }
+          const times = Array.from(bounds).sort((a, b) => a - b);
+          let j = -1;
+          for (let i = 0; i + 1 < times.length; ++i) {
+            const from = times[i],
+              to = times[i + 1],
+              length = to - from;
+            while (j + 1 < c.samples.length && c.samples[j + 1][0] <= from) j++;
+            const target = from < c.begin ? c.initial : after;
+            const key =
+              from >= c.begin && from < c.end
+                ? "edit"
+                : j < 0 || from - c.samples[j][0] >= 50
+                  ? "unknown"
+                  : null;
+            const values = key ? null : views[c.samples[j][1]];
+            spans.push({
+              from,
+              to,
+              target,
+              key,
+              values,
+              age: j >= 0 ? c.samples[j][0] - c.quote : null,
+            });
+            if (key === "edit") {
+              editing += length;
+              continue;
+            }
+            if (key === "unknown") {
+              unknown += length;
+              continue;
+            }
+            observed += length;
+            if (target !== null) eligible += length;
+            for (const [i, k] of modes.entries()) {
+              const name = classify(target, values[i]);
+              counts[k][name] += length;
+              if (name === "wrong")
+                counts[k][target === null ? "invalid" : "mismatch"] += length;
+            }
+          }
+          return {
+            ...c,
+            after,
+            counts,
+            eligible,
+            observed,
+            unknown,
+            editing,
+            spans,
+          };
+        }
+        function combine(cases, modes) {
+          const byMode = Object.fromEntries(modes.map((k) => [k, fresh()]));
+          const total = { eligible: 0, observed: 0, unknown: 0, editing: 0 };
+          for (const c of cases) {
+            for (const k of Object.keys(total)) total[k] += c[k];
+            for (const k of modes)
+              for (const stat of Object.keys(byMode[k]))
+                byMode[k][stat] += c.counts[k][stat];
+          }
+          return { ...total, byMode };
+        }
+        function split(c, i) {
+          const chunks = [];
+          for (const part of c.spans) {
+            const value = part.values?.[i],
+              name = part.key || classify(part.target, value);
+            const prev = chunks.at(-1);
+            if (prev && prev.name === name && prev.value === value)
+              prev.to = part.to;
+            else chunks.push({ from: part.from, to: part.to, name, value });
+          }
+          return chunks;
+        }
+        function analyze(d) {
+          const cases = d.cases.map((c) => score(c, d.views, d.modes, d.cap));
+          const groups = [false, true].map((b) =>
+            cases.filter((c) => c.breach === b),
+          );
+          return groups.map((entries) => ({
+            entries,
+            ...combine(entries, d.modes),
+          }));
+        }
+        function replay(group, modes) {
+          // The until-close lane distinguishes an active quote from an agent restart.
+          // The immediate-hide lane retains only the old sample before disconnect detection.
+          const untilClose = modes.indexOf("html"),
+            immediate = modes.indexOf("quiet");
+          const series = Array.from({ length: 1801 }, (_, ttl) => ({
+            ttl,
+            ok: 0,
+            wrong: 0,
+          }));
+          for (const c of group.entries)
+            for (const p of c.spans) {
+              if (!p.values || p.values[untilClose] === null) continue;
+              const first = p.values[immediate] !== null ? 0 : p.age + 1;
+              if (first < 0 || first >= series.length) continue;
+              series[first][
+                p.target === p.values[untilClose] ? "ok" : "wrong"
+              ] += p.to - p.from;
+            }
+          for (let i = 1; i < series.length; i++) {
+            series[i].ok += series[i - 1].ok;
+            series[i].wrong += series[i - 1].wrong;
+          }
+          const best = series.filter((p) => p.wrong === 0).at(-1);
+          const average =
+            group.entries.reduce((n, c) => n + c.span, 0) /
+            group.entries.length;
+          return { series, best, average };
+        }
+        return {
+          replay,
+          names,
+          scenes,
+          rules,
+          outcomes,
+          expiry,
+          classify,
+          score,
+          combine,
+          split,
+          analyze,
+        };
+      })();
+    </script>
+    <script>
+      (() => {
+        const $ = (id) => document.getElementById(id);
+        const put = (id, value) => ($(id).textContent = value);
+        function el(tag, cls, value) {
+          const node = document.createElement(tag);
+          if (cls) node.className = cls;
+          if (value != null) node.textContent = value;
+          return node;
+        }
+        const { analyze, names, rules, outcomes, scenes, expiry, split } =
+          window.dropLease;
+        const data = JSON.parse($("leaseData").textContent);
+        const groups = analyze(data),
+          { modes } = data;
+        const replays = groups.map((g) => window.dropLease.replay(g, modes));
+        const num = (n) => n.toLocaleString("ko-KR");
+        const ms = (n) => num(n) + "ms";
+        const won = (n) => num(n) + "원";
+        const gross = (m) => m.mismatch + m.invalid;
+        const percent = (m, g) => ((100 * m.ok) / g.eligible).toFixed(1) + "%";
+        const pair = [modes.indexOf("lease"), modes.indexOf("markup")];
+        const groupName = ["약속대로 대기", "시한 전 변경"];
+        let group = 0,
+          policy = "lease",
+          current,
+          lanes = [];
+        const base = groups[0];
+        put(
+          "intro",
+          "비서가 105,000원 할인을 확인한 뒤 매장과의 연결을 끊었습니다. 매장이 조건을 유지하겠다고 정한 시한과 비서가 정한 보관 시간을 비교하세요.",
+        );
+        put(
+          "headline",
+          "약속을 지킨 " + base.entries.length + "건 · 매장 시한 적용",
+        );
+        put("keyResult", "정확한 표시 " + percent(base.byMode.lease, base));
+        put(
+          "keyDetail",
+          "오표시는 " +
+            ms(gross(base.byMode.lease)) +
+            "였습니다. 같은 길이의 시한을 다른 할인에 바꿔 배정하면 오표시는 " +
+            ms(gross(base.byMode.swap)) +
+            "였습니다.",
+        );
+        put(
+          "seller",
+          "총액과 주문 가능한 수량을 함께 유지할 수 있는 동안만 시한을 제시하세요. 수수료·재고까지 바꾸는 모든 경로가 이를 지켜야 합니다. 시한까지 수정을 미루는 부담도 생깁니다.",
+        );
+        put(
+          "agent",
+          "다시 켜도 처음 확인한 시각에서 시한을 계산하세요. 사용할 수 있는 근거가 없거나 기한이 지났으면 숨기고, 연결이 돌아오면 새 카트를 확인하세요.",
+        );
+        put(
+          "caveat",
+          "두 WooCommerce 매장에서 실제 비회원 카트를 확인하고 로컬 HTTP 연결을 닫았습니다. 연결 재시도가 실패한 것을 확인했습니다. 기회별로 한쪽 매장의 비서는 중간에 종료한 뒤 저장된 장부로 재시작했습니다.",
+        );
+        put(
+          "restartNote",
+          "대기는 최초 검산 후 0·320·680·1,100ms 중 하나로 정했습니다. 0ms는 단절 후 보장하지 않는다는 뜻입니다. 행사 종료는 검산 후 1,800ms입니다. 시한 바꿔 배정은 0↔680ms, 320↔1,100ms를 교환합니다. 조기 변경은 전부 1,100ms 약속이므로 교환 전후의 분포가 다릅니다.",
+        );
+        const columns = modes.map((k) => {
+          const btn = el("button", "score");
+          btn.type = "button";
+          btn.addEventListener("click", () => {
+            policy = k;
+            describe();
+          });
+          $("ranking").append(btn);
+          return btn;
+        });
+        for (const [key, name] of Object.entries(outcomes)) {
+          $("laneKey").append(el("span", key, name));
+          if (!["edit", "unknown"].includes(key))
+            $("key").append(el("span", key, name));
+        }
+        function describe() {
+          const g = groups[group],
+            m = g.byMode[policy];
+          columns.forEach((b, i) =>
+            b.setAttribute("aria-pressed", String(modes[i] === policy)),
+          );
+          put("strategy", names[policy]);
+          put("rule", rules[policy]);
+          put("good", ms(m.ok));
+          put("miss", ms(m.hidden));
+          put("mismatch", ms(m.mismatch));
+          put("invalid", ms(m.invalid));
+          const alt = g.byMode[policy === "lease" ? "t600" : "lease"];
+          const altName = policy === "lease" ? names.t600 : names.lease;
+          put("compareTitle", altName + " 방식과 비교");
+          put(
+            "insight",
+            "정확한 표시 " +
+              percent(m, g) +
+              " 대 " +
+              percent(alt, g) +
+              ", 오표시 " +
+              ms(gross(m)) +
+              " 대 " +
+              ms(gross(alt)) +
+              "입니다.",
+          );
+          if (current) seek();
+        }
+        function simulate() {
+          const tt = Number($("ttl").value);
+          const { series, best, average } = replays[group];
+          const s = series[tt],
+            m = groups[group].byMode.lease;
+          put("fixedTime", ms(tt));
+          put("fixedLabel", "고정 " + ms(tt));
+          put("fixedGood", ms(s.ok));
+          put("fixedBad", ms(s.wrong));
+          put("leaseGood", ms(m.ok));
+          put("leaseBad", ms(m.wrong));
+          put(
+            "replayNote",
+            groupName[group] +
+              " " +
+              groups[group].entries.length +
+              "건의 보장 길이 평균은 " +
+              ms(average) +
+              "입니다. 연결 중단과 비서 재시작 시각을 고정한 채 보관 시간만 바꿔 보세요.",
+          );
+          put(
+            "simInfo",
+            "기록 전체를 본 뒤 고른 오표시 없는 가장 긴 고정 시간은 " +
+              ms(best.ttl) +
+              "였습니다. 이 기록에서만 성립하므로 다른 상품이나 다음 할인에 그대로 적용할 수 없습니다.",
+          );
+          $("ttl").setAttribute("aria-valuetext", ms(tt));
+        }
+        $("ttl").addEventListener("input", simulate);
+        for (const id of ["average", "best"])
+          $(id).addEventListener("click", () => {
+            $("ttl").value =
+              id === "average"
+                ? replays[group].average
+                : replays[group].best.ttl;
+            simulate();
+          });
+        function draw() {
+          $("ttl").value = replays[group].average;
+          simulate();
+          const g = groups[group];
+          put(
+            "denominator",
+            g.entries.length +
+              "건 · 채점 " +
+              ms(g.observed) +
+              " · 이 중 재고가 있고 한도 안인 시간 " +
+              ms(g.eligible) +
+              ". " +
+              (group
+                ? "약속을 기다리지 않고 수정을 시작했습니다. 같은 조건 재저장도 포함합니다."
+                : "약속한 시한보다 일찍 바꾸지 않았습니다."),
+          );
+          $("normal").setAttribute("aria-pressed", String(group === 0));
+          $("early").setAttribute("aria-pressed", String(group === 1));
+          put("counter", group ? "정상 대기 보기" : "조기 변경 보기");
+          put("selectedGroup", groupName[group]);
+          let different = 0;
+          for (const c of g.entries)
+            for (const p of c.spans)
+              if (p.values && p.values[pair[0]] !== p.values[pair[1]])
+                different += p.to - p.from;
+          put(
+            "parity",
+            "같은 시한을 담은 JSON과 HTML의 표시가 달랐던 시간은 " +
+              ms(different) +
+              "입니다. 전송 속도는 비교하지 않았습니다.",
+          );
+          columns.forEach((btn, i) => {
+            const k = modes[i],
+              m = g.byMode[k];
+            const strip = el("span", "stack");
+            strip.setAttribute("aria-hidden", "true");
+            for (const name of ["ok", "wrong", "hidden", "off"]) {
+              const part = el("i", name);
+              part.style.width = (100 * m[name]) / g.observed + "%";
+              strip.append(part);
+            }
+            btn.replaceChildren(
+              el("span", "method", names[k]),
+              strip,
+              el("b", "", percent(m, g)),
+              el("b", "err", num(m.wrong)),
+              el("span", "", num(m.hidden)),
+            );
+            btn.setAttribute(
+              "aria-label",
+              names[k] +
+                " · 정확 " +
+                percent(m, g) +
+                ", 오표시 " +
+                ms(m.wrong) +
+                ", 가림 " +
+                ms(m.hidden),
+            );
+          });
+          describe();
+        }
+        function option(value, title) {
+          const item = el("option", "", title);
+          item.value = String(value);
+          return item;
+        }
+        for (const [v, title] of Object.entries(scenes))
+          $("scene").append(option(v, title));
+        function rebuildShop() {
+          const opts = groups[group].entries
+            .filter(
+              (c) =>
+                c.scene === $("scene").value &&
+                c.span === Number($("span").value),
+            )
+            .sort((a, b) => a.shop - b.shop);
+          const prev = $("shop").value;
+          $("shop").replaceChildren(
+            ...opts.map((c) =>
+              option(
+                c.shop,
+                "매장 " + c.shop + " · " + (c.restart ? "재시작" : "계속 실행"),
+              ),
+            ),
+          );
+          if (opts.some((c) => String(c.shop) === prev)) $("shop").value = prev;
+          show();
+        }
+        function choose(which) {
+          group = which;
+          const span = group ? 1100 : 320;
+          $("span").replaceChildren(
+            ...(group ? [1100] : [0, 320, 680, 1100]).map((x) =>
+              option(x, x === 0 ? "보장 없음" : "보장 " + ms(x)),
+            ),
+          );
+          $("span").value = String(span);
+          $("span").disabled = group === 1;
+          $("scene").value = "feeHigh";
+          draw();
+          rebuildShop();
+        }
+        function pin(track, key, t) {
+          if (t < 0 || t >= current.resume) return;
+          const marker = el("span", key);
+          marker.style.left = (100 * t) / current.resume + "%";
+          track.append(marker);
+        }
+        function show() {
+          const c = groups[group].entries.find(
+            (x) =>
+              x.shop === Number($("shop").value) &&
+              x.scene === $("scene").value &&
+              x.span === Number($("span").value),
+          );
+          current = c;
+          const next =
+            c.stock === 0
+              ? "품절"
+              : won(c.price + c.fee) +
+                (c.after === null ? " · 한도 초과" : " · 한도 이내");
+          put(
+            "status",
+            "변경 전 " +
+              won(c.initial) +
+              " → 저장 후 " +
+              next +
+              " · 실제 연결 중단 " +
+              ms(c.resume) +
+              " · 저장 중 " +
+              ms(c.editing) +
+              " · 미관측 " +
+              ms(c.unknown),
+          );
+          put("length", ms(c.resume));
+          put(
+            "marks",
+            (c.until > 0
+              ? "보라 점선은 매장 시한, "
+              : "매장 보장이 없는 장면입니다. ") +
+              "갈색 선은 저장 완료, 짙은 선은 선택한 시점입니다.",
+          );
+          $("moment").max = String(c.resume - 1);
+          $("atQuote").disabled = c.until <= 0 || c.until >= c.resume;
+          $("atChange").disabled = c.end >= c.resume;
+          $("atRestore").disabled =
+            c.restored === null || c.restored >= c.resume;
+          lanes = modes.map((k, i) => {
+            const line = el("div", "lane"),
+              track = el("div", "rail"),
+              price = el("output");
+            track.setAttribute("aria-hidden", "true");
+            const spans = split(c, i);
+            for (const s of spans) {
+              const part = el("i", s.name);
+              part.style.left = (100 * s.from) / c.resume + "%";
+              part.style.width = (100 * (s.to - s.from)) / c.resume + "%";
+              part.title =
+                ms(s.from) + "~" + ms(s.to) + " · " + outcomes[s.name];
+              track.append(part);
+            }
+            pin(track, "limit", c.until);
+            pin(track, "write", c.end);
+            line.append(el("span", "method", names[k]), track, price);
+            return { k, price, line, spans };
+          });
+          $("lanes").replaceChildren(...lanes.map((x) => x.line));
+          const evidence = c.spans.find(
+            (s) =>
+              s.from >= c.end &&
+              s.values &&
+              s.values[pair[0]] !== s.values[modes.indexOf("html")],
+          );
+          $("moment").value = String(
+            group
+              ? Math.min(c.resume - 1, c.end + 50)
+              : (evidence?.from ?? Math.floor(c.resume / 2)),
+          );
+          seek();
+        }
+        function seek() {
+          const c = current,
+            t = Number($("moment").value),
+            source = c.spans.find((p) => p.from <= t && t < p.to);
+          const sleeping = c.restart && t >= c.killed && t < c.restored;
+          const label = expiry(c, policy);
+          put("elapsed", ms(t));
+          $("moment").setAttribute("aria-valuetext", "연결 중단 후 " + ms(t));
+          $("lanes").style.setProperty("--cursor", (100 * t) / c.resume + "%");
+          const describeAt = (v) => (v <= 0 ? "단절 시 남은 시간 없음" : ms(v));
+          for (const lane of lanes) {
+            const point = lane.spans.find((p) => p.from <= t && t < p.to);
+            const grade = outcomes[point.name];
+            const state =
+              point.value === undefined
+                ? grade
+                : point.value === null
+                  ? "빈칸"
+                  : won(point.value);
+            lane.price.textContent = state;
+            lane.price.className = point.name;
+            lane.price.title = grade;
+            lane.price.setAttribute("aria-label", state + " · " + grade);
+            lane.line.classList.toggle("active", lane.k === policy);
+            if (lane.k !== policy) continue;
+            put("current", names[policy] + " · " + ms(t));
+            const badge = $("grade");
+            badge.className = "badge " + point.name;
+            badge.textContent = grade;
+            put("screen", state);
+            $("screen").className = "active " + point.name;
+            const sale =
+              source.key === "edit"
+                ? "저장 중"
+                : source.target !== null
+                  ? won(source.target)
+                  : c.stock === 0
+                    ? "품절"
+                    : "예산 초과";
+            put("merchant", sale);
+            let reason;
+            if (source.key)
+              reason =
+                source.key === "edit"
+                  ? "변경을 쓰는 중입니다. 이 시간은 평가에서 뺐습니다."
+                  : "화면 기록이 이어지지 않아 이 시간은 평가에서 뺐습니다.";
+            else if (point.name === "wrong")
+              reason =
+                source.target === null
+                  ? "더 이상 살 수 없는 조건인데 이전 금액이 보입니다."
+                  : "구매 조건은 맞지만 현재 합계가 이전 금액과 다릅니다.";
+            else if (point.name === "ok")
+              reason = "매장의 유효한 합계와 화면에 보이는 금액이 일치합니다.";
+            else if (point.name === "off")
+              reason = "구매 조건을 벗어난 동안 화면이 비어 있습니다.";
+            else if (sleeping)
+              reason =
+                "비서가 종료돼 화면이 비었습니다. 재시작해도 최초 검산 시각은 유지합니다.";
+            else if (t >= label)
+              reason =
+                "판매 조건은 아직 맞지만 이 방식이 정한 시한은 지났습니다.";
+            else
+              reason = "매장 조건은 맞지만 이 시점에는 금액이 보이지 않습니다.";
+            put("reason", reason);
+          }
+          const lines = [
+            ["최초 검산 완료", "단절 " + ms(-c.quote) + " 전"],
+            ["매장 약속 종료", c.span ? describeAt(c.until) : "보장 없음"],
+            ["선택한 방식의 시한", describeAt(label)],
+            ["저장 완료", ms(c.end)],
+          ];
+          if (c.restart)
+            lines.push([
+              "비서 종료 → 재시작",
+              ms(c.killed) + " → " + ms(c.restored),
+            ]);
+          else lines.push(["비서 상태", "계속 실행"]);
+          lines.push(["재연결 시작", ms(c.resume)]);
+          $("timing").replaceChildren(
+            ...lines.flatMap(([term, value], i) => [
+              el("dt", "", term),
+              el("dd", i === 1 ? "urgent" : "", value),
+            ]),
+          );
+        }
+        $("moment").addEventListener("input", seek);
+        for (const id of ["scene", "span"])
+          $(id).addEventListener("change", rebuildShop);
+        $("shop").addEventListener("change", show);
+        $("normal").addEventListener("click", () => choose(0));
+        $("early").addEventListener("click", () => choose(1));
+        $("counter").addEventListener("click", () => choose(1 - group));
+        $("inspect").addEventListener("click", () => {
+          $("moment").focus();
+          $("explorerTitle").scrollIntoView({ block: "start" });
+        });
+        for (const [id, field] of [
+          ["atQuote", "until"],
+          ["atChange", "end"],
+          ["atRestore", "restored"],
+        ]) {
+          $(id).addEventListener("click", () => {
+            $("moment").value = String(current[field]);
+            seek();
+            $("moment").focus();
+          });
+        }
+        choose(0);
+      })();
+    </script>
+  </body>
+</html>

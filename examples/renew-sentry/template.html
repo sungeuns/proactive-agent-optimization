@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>가격이 올랐는데 알림이 남았다면? · OfferWatch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        font:
+          16px/1.65 system-ui,
+          sans-serif;
+        color: #172f34;
+        background: #f5f6f1;
+        --green: #006757;
+        --rule: #d7ded9;
+        --red: #a83317;
+      }
+      body {
+        margin: 0;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 1090px;
+        margin: auto;
+        padding: 0 29px 48px;
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        border-radius: 9px;
+        min-height: 45px;
+        border: 1px solid #a6b9b5;
+        background: white;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #bf6600;
+        outline-offset: 3px;
+      }
+      button:hover {
+        border-color: #006757;
+      }
+      h1,
+      h2,
+      p,
+      h3 {
+        margin: 0;
+      }
+      p {
+        color: #405959;
+      }
+      h1 {
+        font-size: clamp(28px, 4.4vw, 48px);
+        line-height: 1.23;
+        letter-spacing: -0.059em;
+        margin: 27px 0 10px;
+      }
+      h2 {
+        font-size: 20px;
+        letter-spacing: -0.03em;
+      }
+      h3 {
+        font-size: 17px;
+      }
+      .bar,
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .bar {
+        padding: 23px 0 17px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .brand {
+        color: #09584d;
+        font-size: 21px;
+        letter-spacing: -0.04em;
+      }
+      .eyebrow,
+      small {
+        color: #546b6b;
+        font-weight: 530;
+        font-size: 14px;
+      }
+      .brand:before {
+        content: "";
+        display: inline-block;
+        width: 15px;
+        height: 15px;
+        border: 4px solid #138366;
+        border-radius: 50% 50% 50% 3px;
+        margin-right: 10px;
+        vertical-align: -3px;
+      }
+      #download {
+        font-size: 14px;
+        border: 0;
+        background: var(--green);
+        padding: 9px 17px;
+        color: white;
+        font-weight: 700;
+      }
+      .intro {
+        font-size: 17px;
+        max-width: 830px;
+      }
+      label {
+        display: grid;
+        gap: 5px;
+        font-weight: 700;
+        font-size: 14px;
+        min-width: 0;
+      }
+      .selectors {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 14px;
+        margin: 24px 0 16px;
+      }
+      select {
+        width: 100%;
+        font-size: 16px;
+        padding: 9px 12px;
+      }
+      article,
+      .box {
+        background: #fff;
+        border: 1px solid var(--rule);
+        border-radius: 18px;
+        padding: 22px;
+      }
+      #detail {
+        background: #103938;
+        color: white;
+        border: 0;
+        margin-bottom: 16px;
+        padding: 24px 27px;
+      }
+      #detail p {
+        color: #e2efe8;
+      }
+      #detail small {
+        color: #b7d2cb;
+      }
+      #verdict {
+        color: #a8f2cd;
+        font-weight: 700;
+        font-size: 20px;
+      }
+      #detail[data-wrong="1"] #verdict {
+        color: #ffb6a1;
+      }
+      #detail h2 {
+        font-size: 23px;
+      }
+      .stat {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 8px;
+        padding-top: 15px;
+        margin-top: 9px;
+        border-top: 1px solid #52706e;
+      }
+      .stat b {
+        display: block;
+        font-size: 20px;
+      }
+      .track {
+        position: relative;
+        height: 54px;
+        background: #28514f;
+        border-radius: 9px;
+        margin: 15px 0 5px;
+        overflow: hidden;
+      }
+      .point,
+      .line {
+        position: absolute;
+        top: 10px;
+        height: 34px;
+        width: 3px;
+        background: #83e8c4;
+        transform: translateX(-1px);
+      }
+      .line {
+        top: 0;
+        height: 100%;
+        width: 1px;
+        background: #ecf9f4;
+        z-index: 1;
+      }
+      .point.bad,
+      .line.bad {
+        background: #ff9779;
+      }
+      .line.bad {
+        width: 2px;
+      }
+      .axis {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        color: #c3ddd4;
+      }
+      .key {
+        display: flex;
+        gap: 16px;
+        font-size: 13px;
+        color: #d0e4df;
+        margin: 9px 0;
+        flex-wrap: wrap;
+      }
+      .key span:before {
+        content: "";
+        display: inline-block;
+        background: #83e8c4;
+        width: 9px;
+        height: 9px;
+        margin-right: 6px;
+        border-radius: 2px;
+      }
+      .key span:nth-child(2):before {
+        background: #ff9779;
+      }
+      .key span:last-child:before {
+        background: #426966;
+      }
+      #story {
+        font-size: 15px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      #lines {
+        display: grid;
+        gap: 6px;
+        margin-top: 12px;
+      }
+      #lines button {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        text-align: left;
+        padding: 9px 13px;
+        border: 1px solid #d5dfd9;
+        font-size: 15px;
+      }
+      #lines button[aria-pressed="true"] {
+        background: #e2f4ea;
+        border-color: #01725b;
+        box-shadow: inset 4px 0 #01725b;
+        font-weight: bold;
+      }
+      #lines span {
+        font-size: 14px;
+        text-align: right;
+        font-weight: 600;
+        color: var(--green);
+      }
+      #lines .bad {
+        color: var(--red);
+      }
+      .note {
+        font-size: 14px;
+        margin: 8px 0;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: right;
+        border-bottom: 1px solid #dfe7e1;
+        padding: 9px 2px;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      thead {
+        color: #47605e;
+      }
+      tr.focus {
+        background: #e2f4ea;
+        font-weight: 700;
+      }
+      details {
+        margin-top: 20px;
+        border-top: 1px solid var(--rule);
+        padding-top: 16px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 700;
+      }
+      details p {
+        margin-top: 9px;
+        max-width: 900px;
+      }
+      code {
+        font-size: 14px;
+        overflow-wrap: anywhere;
+        color: #075b4f;
+      }
+      footer {
+        font-size: 13px;
+        margin-top: 22px;
+        color: #45605d;
+      }
+      @media (max-width: 815px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        main {
+          padding: 0 18px 32px;
+        }
+        .stat b {
+          font-size: 17px;
+        }
+      }
+      @media (max-width: 560px) {
+        main {
+          padding: 0 12px 28px;
+        }
+        #detail,
+        article,
+        .box {
+          padding: 15px;
+          border-radius: 14px;
+        }
+        .selectors {
+          grid-template-columns: 1fr;
+          gap: 8px;
+          margin: 15px 0;
+        }
+        .bar {
+          gap: 6px;
+          padding: 16px 0 10px;
+        }
+        .bar .eyebrow {
+          display: none;
+        }
+        #download {
+          padding: 8px 10px;
+          font-size: 13px;
+        }
+        .brand {
+          font-size: 18px;
+        }
+        .brand:before {
+          width: 11px;
+          height: 11px;
+          border-width: 3px;
+          margin-right: 6px;
+        }
+        h1 {
+          margin-top: 19px;
+        }
+        .intro {
+          font-size: 15px;
+        }
+        .stat {
+          grid-template-columns: 1fr;
+        }
+        .stat div {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 5px;
+        }
+        .key {
+          gap: 9px;
+        }
+        .row {
+          gap: 5px;
+        }
+        #detail h2 {
+          font-size: 19px;
+        }
+        table {
+          font-size: 13px;
+        }
+        #lines button {
+          padding: 9px;
+          font-size: 14px;
+        }
+      }
+
+      .track {
+        height: 39px;
+      }
+      .track.primary {
+        margin-top: 5px;
+      }
+      .track i,
+      .point {
+        top: 7px;
+        height: 25px;
+      }
+      .track i {
+        width: 3px;
+        position: absolute;
+        background: #83e8c4;
+        transform: translateX(-1px);
+      }
+      .track i.bad {
+        background: #ff9779;
+      }
+      .track .tag {
+        position: absolute;
+        left: 8px;
+        top: 9px;
+        color: #fff !important;
+        font-size: 12px;
+        letter-spacing: -0.03em;
+      }
+      .axis {
+        position: relative;
+        font-size: 12px;
+      }
+      .axis span:nth-child(2) {
+        position: absolute;
+        left: 28.846%;
+        transform: translateX(-50%);
+      }
+      @media (max-width: 360px) {
+        .track .tag {
+          font-size: 11px;
+          left: 4px;
+        }
+        .axis {
+          font-size: 11px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="bar">
+        <strong class="brand">OfferWatch</strong
+        ><span class="eyebrow">격리 매장 실험 · 화면 144개</span
+        ><button id="download">비서 실습 ZIP ↓</button>
+      </header>
+      <h1>가격이 올랐는데 알림이 남았다면?</h1>
+      <p class="intro">
+        비서가 배송비를 포함해 10만 원을 확인하고 알림을 대기열에 넣었습니다.
+        매장에서 배송비가 1원 오르면 언제까지 막을 수 있을까요?
+      </p>
+      <div class="selectors">
+        <label>매장에서 일어난 일<select id="scene"></select></label>
+        <label
+          >배송 구역<select id="zone">
+            <option value="63122">63122 · 첫째 구역</option>
+            <option value="04524" selected>04524 · 둘째 구역</option>
+          </select></label
+        >
+      </div>
+      <article id="detail" aria-live="polite">
+        <div class="row">
+          <h2 id="method"></h2>
+          <b id="verdict"></b>
+        </div>
+        <div id="timeline" role="img"></div>
+        <div class="key">
+          <span>유효한 금액</span><span>지난 금액</span><span>빈 화면</span>
+        </div>
+        <p id="story"></p>
+        <div class="stat">
+          <div><small>이 구역의 변경</small><b id="change"></b></div>
+          <div><small>닫기 요청</small><b id="close"></b></div>
+          <div><small>표시 확인 기록</small><b id="receipt"></b></div>
+        </div>
+      </article>
+      <div class="grid">
+        <article>
+          <h2>같은 상황에서 방식 바꾸기</h2>
+          <p class="note">
+            한 행을 누르면 위에 해당 화면의 관측 결과가 표시됩니다.
+          </p>
+          <div id="lines"></div>
+        </article>
+        <article>
+          <h2>12가지 상황을 모두 합치면</h2>
+          <p class="note">방식마다 2개 구역을 합쳐 24건입니다.</p>
+          <table>
+            <thead>
+              <tr>
+                <th>확인 방식</th>
+                <th>정확한<br />표시</th>
+                <th>대기 중<br />차단</th>
+                <th>오표시<br />후 확인</th>
+              </tr>
+            </thead>
+            <tbody id="totals"></tbody>
+          </table>
+          <p class="note">
+            화면이 뜬 뒤 가격이 오른 4건은 모든 방식에서 이전 가격이 잠깐
+            보였습니다. 마지막 열은 틀린 금액을 보여 준 뒤 표시 확인까지 남긴
+            건수입니다.
+          </p>
+        </article>
+      </div>
+      <details>
+        <summary>판정 기준과 실험의 한계</summary>
+        <p>
+          흰 선 0ms는 알림 대기열을 풀기 시작한 순간입니다. 점 하나는 화면을 한
+          번 읽은 결과입니다. 주황색 세로선은 이 구역의 매장 변경 처리
+          시각입니다. 끝나기 전에 원래 조건이 복구된 경우도 있습니다. 마지막
+          잘못된 표본과 그 뒤 빈 화면 사이의 실제 제거 시각은 알 수 없습니다.
+        </p>
+        <p>
+          알려야 하는 12건은 정확한 금액을 1초 이상 한 번만 표시하고 닫은 뒤
+          확인 기록이 있어야 성공입니다. 표본 간격은 최대 150ms입니다. 다른
+          8건은 대기 중 무효가 되어 표시되면 안 됩니다. 남은 4건은 화면에 나타난
+          뒤 바뀝니다. 실제로 읽은 사람이나 구매는 확인하지 않았습니다.
+        </p>
+        <p>
+          한 임시 매장에서 한 번에 12개의 가상 화면을 썼습니다. 표시되는 합계와
+          구매 가능 여부가 계속 맞으면 다른 구역의 변경만으로 취소하지 않습니다.
+          실제 서비스의 신호 지연과 보장 수준은 달라질 수 있습니다.
+        </p>
+      </details>
+      <details>
+        <summary>기기에서 1원 차이를 재현하기</summary>
+        <p>
+          상단에서 실습 ZIP을 내려받아 새 폴더에 풀고 Linux의 Python 3.12 또는
+          3.14에서 실행하세요.
+        </p>
+        <p><code>python3 -I -B -S OfferWatch-Sentry.pyz demo</code></p>
+        <p>
+          임시 가격표를 읽는 MCP 서버와 비서가 한 기기에서 따로 실행됩니다.
+          63122 구역은 취소, 04524 구역은 유지가 나와야 합니다. 실습은 모의
+          카트를 쓰며 화면 알림과 주문은 없습니다.
+        </p>
+        <p>ZIP SHA-256<br /><code id="sha"></code></p>
+      </details>
+      <footer>
+        OfferWatch · Sentry &nbsp; / &nbsp; 모든 판정은 저장된 실측 기록을
+        사용합니다. 인터넷 연결이 필요 없습니다.
+      </footer>
+    </main>
+    <script type="application/json" id="records">
+      SENTRY_DATA
+    </script>
+    <script type="application/octet-stream" id="binary">
+      SENTRY_BUNDLE
+    </script>
+    <script>
+      SENTRY_UI;
+    </script>
+  </body>
+</html>

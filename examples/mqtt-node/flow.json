@@ -1,0 +1,79 @@
+[
+  {
+    "id": "5bad76ce00000000",
+    "type": "tab",
+    "label": "OfferWatch · 로컬 MQTT 실습",
+    "disabled": true,
+    "info": "LAMP 합성 주제 전용입니다. 별도의 로컬 실습 브로커에서만 사용하세요. recheck는 개인 견적 재확인 후보입니다."
+  },
+  {
+    "id": "5bad76ce00000002",
+    "type": "mqtt in",
+    "z": "5bad76ce00000000",
+    "name": "LAMP 공지",
+    "topic": "offerwatch/demo/LAMP",
+    "qos": "1",
+    "datatype": "utf8",
+    "broker": "5bad76ce00000001",
+    "inputs": 0,
+    "x": 140,
+    "y": 120,
+    "wires": [
+      [
+        "5bad76ce00000003"
+      ]
+    ]
+  },
+  {
+    "id": "5bad76ce00000003",
+    "type": "function",
+    "z": "5bad76ce00000000",
+    "name": "최신 판과 마감 확인",
+    "func": "const last = context.get(\"lastRev\") || 0;\nconst output = (event, rev = last, amount) => {\n    const payload = {event, rev, retained: msg.retain === true};\n    if (amount !== undefined) payload.amount = amount;\n    return {payload};\n};\nif (msg.topic !== \"offerwatch/demo/LAMP\" || msg.qos !== 1) return output(\"invalid\");\nconst raw = msg.payload;\nif (raw === \"\") return output(\"unknown\");\nif (typeof raw !== \"string\" || raw.length > 512 || raw.includes(\"\\\\\") ||\n    (raw.match(/\"[^\"]*\"\\s*:/g) || []).length !== 5) return output(\"invalid\");\nlet offer;\ntry { offer = JSON.parse(raw); } catch { return output(\"invalid\"); }\nif (!offer || Object.keys(offer).sort().join(\",\") !== \"amount,end,rev,sku,state\") return output(\"invalid\");\nconst {sku, rev, state, amount, end} = offer;\nif (sku !== \"LAMP\" || !Number.isSafeInteger(rev) || rev < 1 ||\n    !Number.isSafeInteger(amount) || amount < 0 ||\n    !Number.isSafeInteger(end) || end < 0 || end >= 4102444800 ||\n    ![\"live\",\"withdrawn\"].includes(state) || (state === \"live\" && !amount)) return output(\"invalid\");\nif (rev <= last) return output(\"seen\");\ncontext.set(\"lastRev\", rev);\nif (state === \"withdrawn\") return output(\"withdrawn\", rev);\nif (Math.floor(Date.now()/1000) >= end) return output(\"expired\", rev);\nif (amount > 100000) return output(\"over\", rev);\nreturn output(\"recheck\", rev, amount);",
+    "outputs": 1,
+    "timeout": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 390,
+    "y": 120,
+    "wires": [
+      [
+        "5bad76ce00000004"
+      ]
+    ]
+  },
+  {
+    "id": "5bad76ce00000004",
+    "type": "debug",
+    "z": "5bad76ce00000000",
+    "name": "로컬 결과만 보기",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 660,
+    "y": 120,
+    "wires": []
+  },
+  {
+    "id": "5bad76ce00000001",
+    "type": "mqtt-broker",
+    "name": "OfferWatch · localhost",
+    "broker": "127.0.0.1",
+    "port": "1883",
+    "clientid": "owagentdemo",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "15",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "closeTopic": "",
+    "willTopic": ""
+  }
+]

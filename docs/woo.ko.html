@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-R3oqxz0zbapB+/jC+VYbroU8/uxXMRlmvCtSHwoOJi4='; style-src 'sha256-Lb8OSwaCjQ0N41jwZcxbQvjiLAuzoGgKxOeQHSrdT/4='; base-uri 'none'; form-action 'none'">
+<title>WooCommerce 할인 시간 검사 · OfferWatch</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f3;color:#153343;font:16px/1.6 system-ui,"Noto Sans CJK KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1120px;margin:auto;padding:0 clamp(16px,4vw,44px) 42px}
+header,.bar,.pair{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px}
+header{border-bottom:1px solid #c7d3ce;padding:20px 0 16px}
+header b{font-size:1.18rem;letter-spacing:-.04em}
+header span,.note,footer{font-size:.92rem;color:#455e69}
+header strong,h1 span,.eyebrow{color:#006855}
+h1,h2,p,dl,dd{margin:0}
+h1,h2{line-height:1.35;letter-spacing:-.04em}
+h1{font-size:clamp(1.9rem,4.3vw,2.95rem);margin:.68em 0 .2em;text-wrap:balance}
+h2{font-size:1.34rem}
+.intro{color:#345263;font-size:1.04rem}
+.eyebrow{font-size:.82rem;font-weight:750;letter-spacing:.02em;margin-bottom:5px}
+.grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:18px;margin:22px 0}
+section,aside{min-width:0;padding:clamp(16px,2.6vw,26px);border-radius:16px}
+.entry,aside{background:white;border:1px solid #cbd9d3}
+.note{margin:9px 0}
+code,textarea,.stamp{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+code{background:#e8f0ed;color:#155146;border-radius:5px;padding:.12em .35em}
+textarea,select,button{font-size:1rem;color:inherit;border:1px solid #9cafb3;background:white;border-radius:9px}
+textarea{display:block;width:100%;height:175px;resize:vertical;line-height:1.6;font-size:.91rem;background:#f5f8f7;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;margin:13px 0}
+textarea[aria-invalid=true]{border-color:#ab3307;background:#fff3ea}
+button,select{font-family:inherit;font-weight:650;cursor:pointer;min-height:43px;max-width:100%;padding:7px 14px}
+.bar{justify-content:flex-start}
+.bar button{font-size:.9rem;border-radius:23px}
+button:enabled:hover{background:#eaf6ef;border-color:#036956}
+:focus-visible{outline:3px solid #bd5608;outline-offset:3px}
+#error{font-weight:600;color:#9b330a;margin-top:10px}
+#error:empty{display:none}
+#result{display:flex;flex-direction:column;background:#143747;color:white;min-width:0}
+#result .eyebrow,#status{color:#99f1d5}
+#result[data-state=invalid] #status,#result[data-state=invalid] .eyebrow{color:#ffd0a1}
+#status{font-size:1.57rem}
+#change,#result label,dt{color:#d0e3ea;font-size:.91rem}
+#change{margin:6px 0 13px}
+select{display:block;width:100%;background:#234b5b;border-color:#77939e;padding:6px 10px;margin-top:4px}
+dl{margin:7px 0 18px}
+.pair{padding:9px 0;border-bottom:1px solid #426273;gap:2px 6px}
+dd{font-size:1.04rem;font-weight:600}
+#download{width:100%;background:#9df4d6;color:#123d38;border:0;padding:11px;margin-top:auto}
+#download:enabled:hover{background:#c3ffed}
+#download:disabled{cursor:default;background:#385869;color:#d1dfe5}
+#preflight{margin-bottom:18px}
+#batch{height:8rem;margin:9px 0 12px}
+#batchPick{width:auto;margin:0;background:white;color:#153343}
+#selectBatch{background:#006855;color:white;border-color:#006855}
+#selectBatch:hover{background:#075847}
+#explanation{margin:9px 0 15px}
+.timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.timeline p{display:grid;align-content:start;gap:4px;background:#edf3f2;border-radius:10px;padding:13px}
+.timeline p:nth-child(2){background:#fff0dd;color:#903907}
+.timeline p:last-child{background:#def5eb;color:#075847}
+.timeline b{font-size:.9rem}
+.timeline .stamp{font-size:clamp(.83rem,1.52vw,1.03rem)}
+details{margin-top:18px;padding-top:13px;border-top:1px solid #c7d3ce}
+summary{cursor:pointer;font-weight:650}
+details p,footer p{margin-top:7px}
+footer{margin-top:16px}
+noscript{color:#923a10}
+@media(max-width:830px){
+.grid{grid-template-columns:1fr;gap:12px;margin:16px 0}
+.timeline{grid-template-columns:1fr}
+.timeline p{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 9px}
+.timeline .stamp{font-size:.94rem}
+textarea{height:145px}
+}
+@media(max-width:480px){
+header{padding:14px 0;font-size:.78rem}
+header span{font-size:.8rem}
+.intro{font-size:.96rem}
+dd,.stamp{font-size:.92rem}
+textarea{font-size:.83rem}
+}
+</style>
+</head>
+<body>
+<main>
+<header><b>Offer<strong>Watch</strong></b><span>WooCommerce · 오프라인 CSV 검사</span></header>
+<h1>할인 시작 시각을 <span>UTC로 확인하세요</span></h1>
+<p class="intro">서울 오전 10시 할인도 가져오는 방식에 따라 9시간 일찍 시작할 수 있습니다. 매장에 반영하기 전에 시작과 종료 시각을 함께 확인하세요.</p>
+<noscript>이 파일에서 변환하려면 브라우저의 자바스크립트를 허용하세요.</noscript>
+<div class="grid">
+<section class="entry">
+  <p class="eyebrow">01 &nbsp; 원본 확인</p>
+  <h2><label for="source">상품 CSV에서 세 열만 붙여 넣기</label></h2>
+  <p class="note" id="format">첫 줄의 열 이름과 순서를 유지하세요. 두 시각에 모두 <code>Z</code> 또는 <code>+09:00</code>처럼 시간대 차이가 필요합니다.</p>
+  <textarea id="source" aria-describedby="format error" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="soft"></textarea>
+  <div class="bar"><button type="button" id="sample">예시 다시 보기</button><button type="button" id="clear">비우기</button></div>
+  <p id="error" role="alert"></p>
+  <p class="note">입력 내용은 브라우저에서만 처리합니다. 고객 정보와 다른 열은 제외하세요.</p>
+</section>
+<section id="result" aria-labelledby="status">
+  <p class="eyebrow">02 &nbsp; UTC 변환 결과</p>
+  <div aria-live="polite" aria-atomic="true"><h2 id="status">입력 대기</h2><p id="change"></p></div>
+  <div id="preview" hidden>
+    <label for="pick">시간을 확인할 SKU</label>
+    <select id="pick"></select>
+    <dl aria-live="polite">
+      <div class="pair"><dt>시작 UTC</dt><dd class="stamp" id="start"></dd></div>
+      <div class="pair"><dt>종료 UTC</dt><dd class="stamp" id="end"></dd></div>
+      <div class="pair"><dt>두 시각의 차이</dt><dd id="duration"></dd></div>
+    </dl>
+  </div>
+  <button type="button" id="download" disabled>전체 UTC CSV 내려받기</button>
+</section>
+</div>
+<section class="entry" id="preflight" aria-labelledby="preflightTitle" hidden>
+  <p class="eyebrow">03 &nbsp; 가져온 뒤 확인 · 선택 사항</p>
+  <h2 id="preflightTitle">계획한 시각과 매장에 저장된 시각 대조하기</h2>
+  <p class="note" id="batchHelp">시험 매장에 별도 플러그인을 설치했다면 <b>WooCommerce → OfferWatch</b>에서 확인하세요. 원래 계획을 변환한 아래 내용을 첫 줄까지 복사해 단순 상품 100개씩 붙여 넣으세요.</p>
+  <div class="bar">
+    <label for="batchPick">검사할 상품 범위</label>
+    <select id="batchPick" aria-controls="batch"></select>
+    <button type="button" id="selectBatch">이 묶음 전체 선택</button>
+  </div>
+  <textarea id="batch" aria-label="선택한 묶음의 UTC CSV" aria-describedby="batchHelp copyHelp" autocomplete="off" spellcheck="false" readonly></textarea>
+  <p class="note" id="copyHelp">전체 선택 후 Ctrl+C 또는 ⌘C로 복사하세요. 휴대폰에서는 선택한 텍스트의 복사 메뉴를 사용하세요.</p>
+</section>
+<aside aria-labelledby="why">
+<h2 id="why">기간은 같은데 시작이 9시간 빨랐습니다</h2>
+<p id="explanation">서울 시간으로 설정한 WooCommerce 11.4.1 실험 매장에서 오전 10시부터 정오까지의 행사 한 건을 가져왔습니다. 아래는 시작 시각입니다. 끝도 9시간 당겨져 행사 길이만 보면 오류를 놓칩니다.</p>
+<div class="timeline">
+  <p><b>입력한 서울 시각</b><span class="stamp">2030-01-02T10:00+09:00</span></p>
+  <p><b>가져온 뒤 저장된 UTC</b><span class="stamp">2030-01-01T16:00:00Z</span></p>
+  <p><b>의도한 UTC</b><span class="stamp">2030-01-02T01:00:00Z</span></p>
+</div>
+<p class="note">같은 매장에 의도한 UTC 표기를 넣자 두 시각이 모두 맞았습니다. 매장 버전과 설정에 따라 결과가 다를 수 있습니다.</p>
+</aside>
+<details id="help">
+<summary>입력 형식과 시간대가 빠진 경우</summary>
+<p>첫 줄은 <code>SKU,Date sale price starts,Date sale price ends</code>입니다. 일반 셀이나 큰따옴표 한 쌍으로 감싼 셀을 사용하세요. 빈 줄과 빈 값은 허용하지 않습니다. 상품은 최대 10,000개까지 검사합니다.</p>
+<p>SKU는 영문자나 숫자로 시작합니다. 영문자, 숫자, 마침표, 밑줄, 하이픈만 64자까지 허용하며 대소문자만 다른 값도 중복으로 처리합니다.</p>
+<p>시각은 <code>YYYY-MM-DDTHH:MM</code> 또는 초를 붙인 <code>YYYY-MM-DDTHH:MM:SS</code> 다음에 <code>Z</code>, <code>±HH:MM</code>, <code>±HHMM</code> 중 하나를 적습니다. UTC로 2000년부터 2099년 사이여야 합니다. 시간대 차이는 최대 14시간입니다. 시간대가 불명확한 <code>-00:00</code>은 거절합니다.</p>
+<p>날짜만 있거나 시간대가 없다면 매장의 기준 지역을 먼저 확인하세요. 저장소에서 <code>python3 -B -m tools.woo_dates sale.csv --zone Asia/Seoul</code>을 실행하면 서울 매장 기준으로 검사합니다. <code>--emit</code>을 추가하면 수정된 세 열을 표준 출력에 표시합니다.</p>
+</details>
+<footer>
+<p><b>반영 전 확인</b> &nbsp; 이 파일은 세 열만 변환합니다. 원본은 보관하고 시험 매장에서 SKU를 기준으로 날짜 열만 연결하세요. 다시 읽은 두 시각과 장바구니 가격이 의도대로인지 확인한 뒤 사용하세요.</p>
+<p>시험 매장은 없는 SKU를 오류 없이 건너뛰었고, 종료 칸을 비워도 예전 종료일이 남았습니다. 업데이트된 상품 수와 SKU를 모두 대조하세요.</p>
+<p>UTC 변환만으로 실제 할인 적용과 알림 도착 여부를 알 수는 없습니다. 이 도구는 매장을 수정하거나 알림을 보내지 않습니다.</p>
+</footer>
+</main>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const source = el("source"), pick = el("pick"), download = el("download");
+const header = "SKU,Date sale price starts,Date sale price ends";
+const example = [header,"Q-Seoul,2030-01-02T10:00+09:00,2030-01-02T12:00+09:00",
+  "M-UTC,2030-01-02T01:30:00Z,2030-01-02T04:30:00Z"].join("\n");
+const iso = date => date.toISOString().slice(0,19) + "Z";
+function cells(line, number) {
+  const parts = line.split(",");
+  if (parts.length !== 3) throw Error(number + "행에 세 열이 필요합니다. 쉼표와 빈 줄을 확인하세요.");
+  // None of the three supported fields may contain a comma, quote or line break.
+  return parts.map(cell => {
+    if (!cell.includes('"')) return cell;
+    if (!/^"[^"]*"$/.test(cell)) throw Error(number + "행의 큰따옴표를 확인하세요.");
+    return cell.slice(1,-1);
+  });
+}
+function instant(input, field) {
+  const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(?::(\d\d))?(Z|([+-])(\d\d):?(\d\d))$/.exec(input);
+  if (!m) throw Error(field + "에 날짜와 시각, UTC 차이를 모두 입력하세요. 현지 시각은 아래 안내를 확인하세요.");
+  const y = +m[1], month = +m[2], d = +m[3], h = +m[4], min = +m[5], s = +(m[6] || 0);
+  const oh = +(m[9] || 0), om = +(m[10] || 0);
+  if (oh > 14 || om > 59 || (oh === 14 && om) || (m[8] === "-" && !oh && !om))
+    throw Error(field + "의 UTC 차이를 확인하세요. -00:00과 14시간 초과는 허용하지 않습니다.");
+  const local = new Date(Date.UTC(y, month-1, d, h, min, s));
+  if (local.getUTCFullYear() !== y || local.getUTCMonth() !== month-1 || local.getUTCDate() !== d ||
+      h > 23 || min > 59 || s > 59) throw Error(field + "의 날짜 또는 시각이 올바르지 않습니다.");
+  const result = new Date(local.getTime() - (m[8] === "-" ? -1 : 1) * (oh*60 + om)*60000);
+  if (result.getUTCFullYear() < 2000 || result.getUTCFullYear() > 2099)
+    throw Error(field + "은 UTC 기준 2000~2099년으로 입력하세요.");
+  return result;
+}
+function read(text) {
+  if (text.length > 2000000) throw Error("입력이 너무 깁니다. 파일을 나누어 주세요.");
+  const lines = text.replace(/^\uFEFF/,"").replace(/\r\n?/g,"\n").split("\n");
+  if (lines.at(-1) === "") lines.pop();
+  if (!lines.length || cells(lines[0],1).join(",") !== header) throw Error("첫 줄의 열 이름과 순서를 예시대로 입력하세요.");
+  if (lines.length < 2 || lines.length > 10001) throw Error("상품을 1~10,000개 입력하세요.");
+  const seen = new Set();
+  return lines.slice(1).map((line,i) => {
+    const row = i+2, [sku,a,b] = cells(line,row);
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(sku))
+      throw Error(row + "행의 SKU를 확인하세요. 영문자나 숫자로 시작하는 1~64자를 사용하세요.");
+    if (seen.has(sku.toLowerCase())) throw Error(row + "행의 SKU가 중복됩니다.");
+    seen.add(sku.toLowerCase());
+    const start = instant(a,row+"행 시작"), end = instant(b,row+"행 종료");
+    if (end <= start) throw Error(row + "행의 종료 시각은 시작보다 늦어야 합니다.");
+    return {sku, start:iso(start), end:iso(end), seconds:(end-start)/1000, changed:a!==iso(start)||b!==iso(end)};
+  });
+}
+let rows = [];
+const batchPick = el("batchPick"), batch = el("batch");
+// The plugin accepts up to 100 ASCII rows. Even with 64-character SKUs
+// and CRLF endings, a full batch including the header fits within 16 KiB.
+const batchSize = 100;
+const csvText = list => [header,...list.map(r=>[r.sku,r.start,r.end].join(","))].join("\r\n")+"\r\n";
+function showBatch() {
+  const first = batchPick.selectedIndex * batchSize;
+  batch.value = first < 0 ? "" : csvText(rows.slice(first, first+batchSize));
+  batch.scrollTop = 0;
+}
+function resetBatches() {
+  batchPick.replaceChildren();
+  for (let first=0; first<rows.length; first+=batchSize) {
+    const last = Math.min(first+batchSize, rows.length);
+    const range = first+1 === last ? last+"번" : (first+1)+"–"+last+"번";
+    batchPick.add(new Option(range+" · "+(last-first)+"개", String(first)));
+  }
+  el("preflight").hidden = !rows.length;
+  showBatch();
+}
+function show() {
+  const r = rows[pick.selectedIndex];
+  for (const key of ["start","end"]) el(key).textContent = r ? r[key] : "";
+  el("duration").textContent = r ? Math.floor(r.seconds/3600)+"시간 "+Math.floor(r.seconds/60)%60+"분 "+r.seconds%60+"초" : "";
+}
+function update() {
+  rows = [];
+  pick.replaceChildren();
+  el("preview").hidden = download.disabled = true;
+  el("error").textContent = "";
+  const empty = !source.value;
+  let state = "empty";
+  if (!empty) {
+    try {
+      rows = read(source.value);
+      const choices = document.createDocumentFragment();
+      rows.forEach(r => choices.append(new Option(r.sku)));
+      pick.append(choices);
+      el("preview").hidden = download.disabled = false;
+      state = "ready";
+    } catch (err) {
+      state = "invalid";
+      el("error").textContent = err.message;
+    }
+  }
+  el("result").dataset.state = state;
+  source.setAttribute("aria-invalid", String(state === "invalid"));
+  el("status").textContent = rows.length ? rows.length.toLocaleString("ko-KR")+"개 상품 확인" : empty ? "입력 대기" : "입력 확인 필요";
+  el("change").textContent = rows.length ? "표기가 달라지는 상품 "+rows.filter(r=>r.changed).length.toLocaleString("ko-KR")+"개 · 내려받는 파일은 모두 UTC입니다."
+    : empty ? "CSV를 붙여 넣으면 바로 검사합니다." : "오류를 수정한 뒤 전체 파일을 내려받을 수 있습니다.";
+  show();
+  resetBatches();
+}
+source.oninput = update;
+pick.onchange = show;
+batchPick.onchange = showBatch;
+el("selectBatch").onclick = () => { batch.focus(); batch.select(); };
+el("sample").onclick = () => { source.value = example; update(); };
+el("clear").onclick = () => { source.value = ""; update(); source.focus(); };
+download.onclick = () => {
+  let current;
+  try { current = read(source.value); } catch { update(); return; }
+  const csv = csvText(current);
+  const a = document.createElement("a");
+  const url = URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  a.href = url;
+  a.download = "offerwatch-woo-utc.csv";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+source.value = example;
+update();
+</script>
+</body>
+</html>

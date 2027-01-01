@@ -1,0 +1,1042 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <title>가격 확인에 드는 전송량을 얼마나 줄일 수 있을까? · 오퍼워치</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #123f36;
+        --muted: #49655d;
+        --green: #006248;
+        --lime: #ccfb8d;
+        --rust: #934119;
+        --line: #d7e3d9;
+        --pale: #f5f6ef;
+      }
+      body {
+        margin: 0;
+        background: var(--pale);
+        color: var(--ink);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      main,
+      header,
+      footer {
+        width: min(1116px, 100% - 52px);
+        margin: auto;
+      }
+      header,
+      .brand,
+      .tag,
+      .top,
+      .claim,
+      .line,
+      .chips,
+      .metrics,
+      .cost-label,
+      .endpoint,
+      .summary,
+      .step {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      header,
+      .top,
+      .line,
+      .cost-label,
+      .endpoint,
+      .summary,
+      .step {
+        justify-content: space-between;
+      }
+      header {
+        padding: 20px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 13px;
+      }
+      .brand {
+        font-size: 19px;
+        font-weight: 760;
+      }
+      .tag:before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        background: var(--green);
+        border-radius: 50%;
+      }
+      p,
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.3;
+        letter-spacing: -0.04em;
+      }
+      h1 {
+        font-size: clamp(27px, 4.25vw, 42px);
+        margin: 24px 0 9px;
+      }
+      h2 {
+        font-size: 21px;
+      }
+      h3 {
+        font-size: 17px;
+      }
+      p,
+      small,
+      footer {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .lead {
+        font-size: 16px;
+        max-width: 940px;
+      }
+      .claim {
+        padding: 12px 15px;
+        border-radius: 12px;
+        background: #e6efe2;
+        color: var(--muted);
+        margin: 17px 0;
+        font-size: 14px;
+      }
+      .claim b {
+        color: var(--ink);
+      }
+      .claim span {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .claim span:before {
+        content: "";
+        display: inline-block;
+        background: #4c8469;
+        height: 5px;
+        width: 5px;
+        border-radius: 50%;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        min-width: 0;
+        cursor: pointer;
+      }
+      button,
+      select {
+        color: var(--ink);
+        border: 1px solid #b3cabc;
+        border-radius: 11px;
+        background: white;
+        font-weight: 650;
+        font-size: 14px;
+      }
+      button {
+        padding: 8px 12px;
+      }
+      select {
+        display: block;
+        width: 100%;
+        font-size: 14px;
+        padding: 8px;
+        margin-top: 5px;
+      }
+      :focus-visible {
+        outline: 3px solid #2d65b7;
+        outline-offset: 3px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.11fr) minmax(0, 1fr);
+        gap: 14px;
+        margin-top: 14px;
+      }
+      article,
+      section {
+        min-width: 0;
+        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: white;
+      }
+      #methodHint {
+        margin-top: 6px;
+      }
+      #screening {
+        margin-top: 5px;
+        color: var(--ink);
+      }
+      .matrix {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin: 15px 0;
+      }
+      .card {
+        padding: 14px;
+        text-align: left;
+        position: relative;
+        background: #f7f8f3;
+        border: 1px solid #ccd9ce;
+        border-radius: 14px;
+        font-weight: 500;
+        line-height: 1.4;
+      }
+      .card:hover {
+        border-color: #237852;
+      }
+      .card[aria-pressed="true"] {
+        border-color: #277a53;
+        box-shadow: inset 0 0 0 1px #277a53;
+        background: #edf8e7;
+      }
+      .card .kind {
+        display: flex;
+        gap: 7px;
+        font-size: 14px;
+        font-weight: 700;
+        align-items: center;
+      }
+      .card .kind:before {
+        content: "";
+        flex-shrink: 0;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        border: 1px solid #92aa9e;
+        background: white;
+      }
+      .card[aria-pressed="true"] .kind:before {
+        background: var(--green);
+        border-color: var(--green);
+        box-shadow: inset 0 0 0 2px white;
+      }
+      .card strong {
+        display: block;
+        font-size: clamp(21px, 2.15vw, 26px);
+        line-height: 1.25;
+        margin: 8px 0;
+        letter-spacing: -0.045em;
+      }
+      .card small {
+        display: block;
+        font-size: 13px;
+        margin-top: 7px;
+      }
+      .track {
+        height: 7px;
+        overflow: hidden;
+        background: #dce6db;
+        border-radius: 7px;
+      }
+      .track i {
+        display: block;
+        height: 100%;
+        background: #6a8f83;
+        border-radius: 7px;
+      }
+      .card[aria-pressed="true"] .track i {
+        background: var(--green);
+      }
+      #comparison {
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+        color: var(--ink);
+        font-weight: 700;
+      }
+      .note {
+        font-size: 13px;
+        margin-top: 7px;
+      }
+      .calculator {
+        background: var(--ink);
+        color: white;
+        border-color: var(--ink);
+      }
+      .calculator small,
+      .calculator p,
+      .calculator label {
+        color: #d6e8df;
+      }
+      .calculator :focus-visible {
+        outline-color: #e4ffba;
+      }
+      .calculator label {
+        font-size: 14px;
+        display: block;
+      }
+      .filters {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        gap: 10px;
+        margin: 12px 0;
+      }
+      .filters label {
+        min-width: 0;
+      }
+      .calculator select {
+        border-color: #6e9185;
+        background: #f5fbf2;
+      }
+      .measure {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 11px;
+        margin: 14px 0 8px;
+      }
+      .measure b {
+        display: block;
+        font-size: clamp(22px, 2.45vw, 30px);
+        color: var(--lime);
+        letter-spacing: -0.04em;
+      }
+      .measure small {
+        font-size: 13px;
+      }
+      #flag {
+        font-size: 12px;
+        color: #dcf6db;
+        border: 1px solid #759789;
+        border-radius: 30px;
+        padding: 4px 9px;
+      }
+      #verdict {
+        font-size: 16px;
+        font-weight: 710;
+        color: var(--lime);
+      }
+      #verdict.over {
+        color: #ffcfab;
+      }
+      .separator {
+        padding-top: 13px;
+        border-top: 1px solid #477268;
+        margin-top: 14px;
+      }
+      .line b {
+        color: white;
+      }
+      input[type="range"] {
+        width: 100%;
+        display: block;
+        margin: 1px 0;
+        height: 28px;
+        accent-color: var(--lime);
+      }
+      .chips {
+        gap: 7px;
+      }
+      .chips button {
+        font-size: 13px;
+        border: 1px solid #75978a;
+        color: white;
+        background: transparent;
+        padding: 7px 11px;
+        border-radius: 21px;
+      }
+      .chips button:hover,
+      .chips button[aria-pressed="true"] {
+        background: #d9f7c5;
+        color: var(--ink);
+        border-color: #d9f7c5;
+      }
+      #threshold {
+        margin-top: 11px;
+      }
+      #jump {
+        margin-top: 8px;
+        background: transparent;
+        border: none;
+        padding: 0;
+        color: var(--lime);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .summary {
+        margin: 12px 0 5px;
+        font-size: 14px;
+      }
+      .summary b {
+        font-size: 19px;
+      }
+      .stack {
+        display: flex;
+        height: 19px;
+        overflow: hidden;
+        background: #e3e8df;
+        border-radius: 7px;
+        margin: 15px 0 10px;
+      }
+      .stack i {
+        display: block;
+        height: 100%;
+      }
+      .public {
+        background: #5296b0;
+      }
+      .setup {
+        background: #c8753f;
+      }
+      .wire {
+        background: var(--green);
+      }
+      .cost-label,
+      .step {
+        padding: 9px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 14px;
+      }
+      .cost-label span {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .cost-label i {
+        height: 11px;
+        width: 11px;
+        border-radius: 3px;
+        flex-shrink: 0;
+      }
+      #external,
+      .stack-note {
+        font-size: 14px;
+        margin-top: 8px;
+      }
+      #budget {
+        font-weight: 690;
+        color: var(--ink);
+        margin-top: 11px;
+      }
+      #footprint {
+        font-size: 14px;
+        margin: 10px 0 5px;
+      }
+      .trace {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 10px;
+        margin: 13px 0;
+      }
+      .trace div {
+        padding: 13px;
+        border-radius: 12px;
+        background: #edf1ed;
+      }
+      .trace div:last-child {
+        background: #f6eee4;
+      }
+      .trace small {
+        display: block;
+        font-size: 13px;
+      }
+      .trace b {
+        font-size: clamp(21px, 2.1vw, 26px);
+      }
+      .trace i {
+        font-style: normal;
+        font-size: 23px;
+      }
+      #inside {
+        margin-top: 10px;
+        color: var(--ink);
+        font-weight: 660;
+      }
+      details {
+        margin: 18px 3px;
+      }
+      details p {
+        margin-top: 9px;
+      }
+      summary {
+        font-weight: 700;
+        cursor: pointer;
+      }
+      footer {
+        padding: 17px 0 28px;
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+      }
+      @media (max-width: 960px) {
+        .layout {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 13px;
+        }
+        article,
+        section {
+          padding: 18px;
+        }
+        .card strong {
+          font-size: 26px;
+        }
+      }
+      @media (max-width: 580px) {
+        header,
+        main,
+        footer {
+          width: calc(100% - 26px);
+        }
+        header {
+          padding: 14px 0;
+        }
+        h1 {
+          margin-top: 19px;
+        }
+        h2 {
+          font-size: 19px;
+        }
+        .lead {
+          font-size: 15px;
+        }
+        .claim {
+          gap: 5px;
+          padding: 10px 12px;
+          display: grid;
+        }
+        article,
+        section {
+          padding: 15px;
+          border-radius: 16px;
+        }
+        .matrix {
+          gap: 7px;
+          margin: 12px 0;
+        }
+        .card {
+          padding: 11px;
+        }
+        .card .kind {
+          font-size: 13px;
+          gap: 5px;
+        }
+        .card strong {
+          font-size: clamp(17px, 4.7vw, 24px);
+        }
+        .card small {
+          font-size: 12px;
+        }
+        .chips {
+          gap: 5px;
+        }
+        .chips button {
+          padding: 7px 9px;
+        }
+        .step,
+        .cost-label {
+          font-size: 13px;
+        }
+      }
+      @media (max-width: 420px) {
+        .card {
+          padding: 9px;
+        }
+        .card .kind {
+          font-size: 12px;
+        }
+        .filters {
+          grid-template-columns: 1fr;
+        }
+        .measure {
+          grid-template-columns: 1fr 1fr;
+        }
+        .measure b {
+          font-size: 19px;
+        }
+        .measure small {
+          font-size: 12px;
+        }
+        #flag {
+          padding: 3px 7px;
+        }
+        .trace {
+          gap: 6px;
+        }
+        .trace div {
+          padding: 9px;
+        }
+      }
+      @media (max-width: 359px) {
+        .card strong {
+          font-size: 16px;
+        }
+        .measure {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="brand"
+        ><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+          <rect x="1" y="1" width="26" height="26" rx="9" fill="#006449" />
+          <path
+            d="M7 11h4l3 7 6-10"
+            fill="none"
+            stroke="#c0f784"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="3"
+          /></svg
+        >오퍼워치</span
+      ><span class="tag">오프라인 계산기</span>
+    </header>
+    <main>
+      <h1>가격 확인에 드는 전송량, 10분의 1로 줄일 수 있을까요?</h1>
+      <p class="lead">
+        비서 100개가 공개 가격표를 함께 읽어요. 배송비로 후보를 먼저 거르고
+        매장이 짧은 견적을 돌려주면, 비서와 매장 사이를 오가는 데이터가 얼마나
+        줄어드는지 확인해 보세요.
+      </p>
+      <div class="claim">
+        <b>상한을 충족한 검산 168건 모두 유지</b
+        ><span>현재 배송비로 519건에서 168건으로 선별</span
+        ><span>개인 장바구니는 공유하지 않음</span>
+      </div>
+      <noscript>이 계산기를 쓰려면 자바스크립트를 켜 주세요.</noscript>
+      <div class="layout">
+        <article>
+          <h2>네 가지 방식의 실측 전송량</h2>
+          <p id="methodHint">
+            비교할 방식을 눌러 보세요. 아래쪽 두 방식은 현재 배송비까지 공개해
+            총액 상한을 먼저 대조해요.
+          </p>
+          <div
+            class="matrix"
+            id="matrix"
+            role="group"
+            aria-label="공개 가격 정보와 개인 검산 방식 선택"
+          >
+            <button class="card" type="button" id="cart">
+              <span class="kind">단가 · 장바구니</span>
+            </button>
+            <button class="card" type="button" id="quoteAll">
+              <span class="kind">단가 · 짧은 견적</span>
+            </button>
+            <button class="card" type="button" id="cartFee">
+              <span class="kind">배송비 · 장바구니</span>
+            </button>
+            <button class="card" type="button" id="quote">
+              <span class="kind">배송비 · 짧은 견적</span>
+            </button>
+          </div>
+          <p id="comparison"></p>
+          <p id="screening"></p>
+          <p class="note">
+            공개와 개인 통신을 합친 양방향 TLS 바이트(B)예요. 막대의 길이는 첫
+            번째 장바구니 방식의 실측값을 기준으로 해요.
+          </p>
+        </article>
+        <article class="calculator" aria-live="polite">
+          <div class="top">
+            <h2>목표까지 얼마나 남았나요?</h2>
+            <span id="flag"></span>
+          </div>
+          <div class="filters">
+            <label
+              >기준 실측값<select id="reference">
+                <option value="cart">장바구니 · 519건</option>
+                <option value="cartFee">배송비 선별 후 · 168건</option>
+              </select></label
+            >
+            <label
+              >전송량 목표<select id="factor">
+                <option value="3">3분의 1</option>
+                <option value="10" selected>10분의 1</option>
+                <option value="100">100분의 1</option>
+              </select></label
+            >
+          </div>
+          <div class="measure">
+            <div><small>선택한 방식의 전송량</small><b id="amount"></b></div>
+            <div><small>기준 ÷ 선택한 방식</small><b id="ratio"></b></div>
+          </div>
+          <p id="verdict"></p>
+          <p id="limit" class="note"></p>
+          <div class="separator">
+            <div class="line">
+              <label for="connections">새로 여는 개인 연결</label
+              ><b id="count"></b>
+            </div>
+            <input
+              type="range"
+              id="connections"
+              min="0"
+              max="168"
+              step="1"
+              value="30"
+            />
+            <div class="chips">
+              <button type="button" id="warm">기존 연결 유지</button
+              ><button type="button" id="measured">실측으로</button
+              ><button type="button" id="cold">매번 새 연결</button>
+            </div>
+            <p id="threshold"></p>
+            <button type="button" id="jump" hidden></button>
+          </div>
+        </article>
+      </div>
+      <div class="layout">
+        <section>
+          <h2>전송량을 어디에 썼나요?</h2>
+          <p id="external"></p>
+          <div class="stack" aria-hidden="true">
+            <i class="public" id="bar-public"></i
+            ><i class="setup" id="bar-setup"></i
+            ><i class="wire" id="bar-wire"></i>
+          </div>
+          <div class="cost-label">
+            <span><i class="public"></i><span id="published"></span></span
+            ><b id="publicCost"></b>
+          </div>
+          <div class="cost-label">
+            <span><i class="setup"></i>개인 연결 초기화</span
+            ><b id="setupCost"></b>
+          </div>
+          <div class="cost-label">
+            <span><i class="wire"></i>개인 요청과 응답</span
+            ><b id="wireCost"></b>
+          </div>
+          <p id="budget"></p>
+          <p class="note">
+            새 연결 수를 바꾸면 선택한 방식의 전송량을 추정해요. 비교 기준은
+            실측값으로 고정해요. 0개는 필요한 개인 연결을 이미 열어 두었다고
+            가정해요. 공개 자료의 전송량과 검산 건수는 그대로예요.
+          </p>
+        </section>
+        <section>
+          <h2>매장 안쪽에서는 무슨 일이 남나요?</h2>
+          <p id="footprint"></p>
+          <div class="trace">
+            <div><small>비서 → 매장 요청</small><b id="client"></b></div>
+            <i aria-hidden="true">→</i>
+            <div><small>매장 내부 호출</small><b id="calls"></b></div>
+          </div>
+          <p id="inside"></p>
+          <p class="note">
+            검산마다 새 게스트로 빈 장바구니 조회, 배송지 설정, 상품 추가를
+            실행해요. 짧은 견적은 매장이 그 세 단계를 처리하고 비서에 한 번만
+            응답해요.
+          </p>
+          <p class="note">
+            기존 방식에서는 매장 내부 통신량을 같은 방법으로 재지 않았어요. 내부
+            바이트를 외부 전송량에 더하거나 서버 운영비 절감으로 환산하지
+            않았어요.
+          </p>
+        </section>
+      </div>
+      <details>
+        <summary>기본 장바구니 응답도 줄여 봤나요?</summary>
+        <p>
+          같은 168건을 다시 검산한 별도 시험에서 인증 헤더를 줄이고 처음 두
+          요청에 필요한 필드만 지정하면 1,109,017바이트가 들었어요. 짧은 견적의
+          235,951바이트와 4.70배 차이예요. 상품 추가 요청에 필드까지 지정한
+          경우는 1,117,756바이트였어요. 이 추가 시험은 위의 네 실측 조건과
+          분리했어요.
+        </p>
+      </details>
+      <details>
+        <summary>기준과 한도는 어떻게 계산했나요?</summary>
+        <p id="method"></p>
+        <p>
+          세 판매 조건에서 비서마다 개인 연결을 따로 열고 유지했어요. 새 연결
+          수를 바꾸면 선택한 실험의 연결당 평균 초기화 바이트에 그 수를 곱해
+          반올림해요. 요청량과 공개 전송량은 그대로 둬요. 비교 기준은 항상 변경
+          전 실측값이에요.
+        </p>
+        <p>
+          목표는 기준 바이트를 3, 10 또는 100으로 나눈 값의 정수 부분이에요.
+          여기서 공개 통신과 개인 연결 초기화를 뺀 뒤 검산 수로 나누어 내리면
+          건당 요청과 응답에 쓸 수 있는 평균 상한이 나와요. 화면의 배수는 소수
+          둘째 자리까지 반올림하고 목표 달성 여부는 총 바이트로 판단해요.
+        </p>
+      </details>
+      <details>
+        <summary>판매자가 적용하기 전에 확인할 조건</summary>
+        <p>
+          격리된 우커머스 매장에서 가상의 한국 배송지에 단품 한 개를 보내는
+          조건을 사용했어요. 세 판매 조건과 세 확인 시점을 같은 관심 목록으로
+          재생했어요. 고객 수나 주문 건수로 해석할 수 없어요.
+        </p>
+        <p>
+          단가와 배송비를 같은 시점에 확인하고 배송 조건이 맞을 때만 후보를
+          제외해요. 첫 시점의 배송비를 계속 쓰면 이 자료에서는 상한 충족 168건
+          중 6건을 놓쳐요. 회원 혜택, 묶음, 쿠폰, 실제 주소별 요금은 별도 검증이
+          필요해요.
+        </p>
+        <p>
+          짧은 견적은 상품, 수량, 통화, 단가, 배송비와 합계를 대조한 결과예요.
+          재고를 예약하거나 주문하지 않아요. 일반 상품 목록, 네트워크 패킷 헤더,
+          연결 종료, 고객 알림과 기기 수신은 이 전송량에서 제외했어요.
+        </p>
+      </details>
+    </main>
+    <footer>
+      오퍼워치 · 격리된 매장의 시험 기록 · 화면에서 외부 접속과 실제 주문 없음
+    </footer>
+    <script id="observed" type="application/json">
+      {
+        "cart": {
+          "public": 18474,
+          "setup": 429204,
+          "connections": 94,
+          "wire": 3219807,
+          "checks": 519,
+          "requests": 1557,
+          "calls": 1557,
+          "internal": null
+        },
+        "quoteAll": {
+          "public": 18474,
+          "setup": 429204,
+          "connections": 94,
+          "wire": 248565,
+          "checks": 519,
+          "requests": 519,
+          "calls": 1557,
+          "internal": 3177768
+        },
+        "cartFee": {
+          "public": 18535,
+          "setup": 136980,
+          "connections": 30,
+          "wire": 1042206,
+          "checks": 168,
+          "requests": 504,
+          "calls": 504,
+          "internal": null
+        },
+        "quote": {
+          "public": 18535,
+          "setup": 136980,
+          "connections": 30,
+          "wire": 80436,
+          "checks": 168,
+          "requests": 168,
+          "calls": 504,
+          "internal": 1028598
+        }
+      }
+    </script>
+    <script id="model">
+      "use strict";
+      function estimate(data, kind, reference, factor, n) {
+        const fmt = (v) => v.toLocaleString("ko-KR");
+        const bytes = (v) => fmt(v) + " B";
+        const amount = (r) => r.public + r.setup + r.wire;
+        const q = data[kind],
+          screened = q.checks === data.cartFee.checks,
+          compact = q.internal !== null;
+        const cart = screened ? data.cartFee : data.cart,
+          quote = screened ? data.quote : data.quoteAll;
+        const original = n === q.connections;
+        const base = amount(data[reference]);
+        const limit = Math.floor(base / factor);
+        const setup = (k) => Math.round((k * q.setup) / q.connections);
+        const spent = q.public + setup(n) + q.wire;
+        const room = limit - q.public - setup(n);
+        const gap = limit - spent;
+        let ceiling = q.checks;
+        while (ceiling >= 0 && q.public + setup(ceiling) + q.wire > limit)
+          ceiling--;
+        const decision =
+          gap >= 0
+            ? "목표 달성 · " + bytes(gap) + " 여유"
+            : "목표 초과 · " + bytes(-gap) + " 더 줄여야 해요";
+        const fixed =
+          room < 0
+            ? "공개 통신과 연결 초기화만으로 목표를 " +
+              bytes(-room) +
+              " 넘어요."
+            : "검산 한 건당 요청과 응답에는 평균 " +
+              bytes(Math.floor(room / q.checks)) +
+              "까지 쓸 수 있어요.";
+        const threshold =
+          ceiling < 0
+            ? "기존 연결을 모두 유지해도 " +
+              bytes(q.public + q.wire - limit) +
+              " 초과해요. 이 조건에서 가능한 최대 배수는 " +
+              (base / (q.public + q.wire)).toFixed(2) +
+              "배예요."
+            : ceiling === q.checks
+              ? "검산마다 새 연결을 열어도 목표를 달성해요."
+              : "같은 요청량으로 목표를 맞추려면 새 연결이 " +
+                fmt(ceiling) +
+                "개 이하여야 해요.";
+        const fields = {
+          comparison:
+            "같은 " +
+            fmt(q.checks) +
+            "건을 검산할 때 장바구니 전송량은 짧은 견적의 " +
+            (amount(cart) / amount(quote)).toFixed(2) +
+            "배예요.",
+          screening:
+            (compact ? "짧은 견적" : "장바구니") +
+            " 방식을 유지하면 배송비 선별 전 전송량이 선별 후의 " +
+            (compact
+              ? amount(data.quoteAll) / amount(data.quote)
+              : amount(data.cart) / amount(data.cartFee)
+            ).toFixed(2) +
+            "배예요.",
+          flag: original ? "실측 합계" : "연결 수 추정",
+          amount: bytes(spent),
+          ratio: (base / spent).toFixed(2) + "배",
+          verdict: decision,
+          limit: "기준 " + bytes(base) + " · 목표 " + bytes(limit) + " 이하",
+          count: fmt(n) + "개",
+          measured: "실측 " + fmt(q.connections) + "개",
+          threshold,
+          external:
+            (screened ? "단가와 배송비" : "단가만") +
+            " 공개 · " +
+            (compact ? "짧은 견적" : "장바구니") +
+            " " +
+            fmt(q.checks) +
+            "건",
+          published: screened ? "공개 단가와 배송비" : "공개 단가",
+          publicCost: bytes(q.public),
+          setupCost: bytes(setup(n)),
+          wireCost: bytes(q.wire),
+          budget:
+            fixed +
+            " 실측 평균은 " +
+            (q.wire / q.checks).toFixed(1) +
+            " B예요.",
+          footprint:
+            fmt(q.checks) +
+            "건의 합계를 모두 확인했고 이 중 " +
+            fmt(data.cartFee.checks) +
+            "건이 상한을 충족했어요.",
+          client: fmt(q.requests) + "회",
+          calls: fmt(q.calls) + "회",
+          inside: compact
+            ? "매장 안에서 요청과 응답을 합쳐 " +
+              bytes(q.internal) +
+              "를 주고받았어요."
+            : "기존 방식의 내부 바이트는 측정하지 않았어요.",
+          method:
+            "선택한 방식은 새 개인 연결 한 개당 평균 " +
+            bytes(Math.round(q.setup / q.connections)) +
+            "를 썼어요. 현재 배송비를 포함한 공개 통신은 " +
+            bytes(data.cartFee.public) +
+            "로 기존 " +
+            bytes(data.cart.public) +
+            "보다 " +
+            bytes(data.cartFee.public - data.cart.public) +
+            " 늘었어요. 별도 실행에서 잰 차이예요.",
+        };
+        return {
+          fields,
+          ceiling,
+          over: gap < 0,
+          stacks: {
+            public: q.public / spent,
+            setup: setup(n) / spent,
+            wire: q.wire / spent,
+          },
+        };
+      }
+    </script>
+    <script>
+      "use strict";
+      const el = (id) => document.getElementById(id);
+      const data = JSON.parse(el("observed").textContent);
+      const range = el("connections"),
+        reference = el("reference"),
+        factor = el("factor");
+      const observed = (r) => r.public + r.setup + r.wire;
+      const fmt = (n) => n.toLocaleString("ko-KR");
+      let kind = "quote";
+      function render() {
+        const q = data[kind],
+          n = Number(range.value);
+        const { fields, ceiling, over, stacks } = estimate(
+          data,
+          kind,
+          reference.value,
+          Number(factor.value),
+          n,
+        );
+        for (const [key, value] of Object.entries(fields))
+          el(key).textContent = value;
+        for (const [key, value] of Object.entries(stacks))
+          el("bar-" + key).style.width = 100 * value + "%";
+        for (const name of Object.keys(data))
+          el(name).setAttribute("aria-pressed", String(kind === name));
+        for (const [key, value] of [
+          ["warm", 0],
+          ["measured", q.connections],
+          ["cold", q.checks],
+        ])
+          el(key).setAttribute("aria-pressed", String(n === value));
+        el("verdict").classList.toggle("over", over);
+        el("jump").hidden =
+          ceiling < 0 || ceiling === q.checks || ceiling === n;
+        el("jump").textContent =
+          ceiling >= 0 ? "경계 " + fmt(ceiling) + "개로 보기" : "";
+        el("jump").value = String(ceiling);
+        range.setAttribute("aria-valuetext", fields.count);
+      }
+      function setConnections(n) {
+        range.value = String(n);
+        render();
+      }
+      function selectKind(name) {
+        kind = name;
+        range.max = String(data[kind].checks);
+        setConnections(data[kind].connections);
+      }
+      for (const [id, q] of Object.entries(data)) {
+        const button = el(id),
+          total = document.createElement("strong"),
+          track = document.createElement("div"),
+          bar = document.createElement("i"),
+          caption = document.createElement("small");
+        total.textContent = fmt(observed(q)) + " B";
+        track.setAttribute("aria-hidden", "true");
+        track.className = "track";
+        track.append(bar);
+        bar.style.width = (100 * observed(q)) / observed(data.cart) + "%";
+        caption.textContent =
+          fmt(q.checks) + "건 · 연결 " + fmt(q.connections) + "개";
+        button.append(total, track, caption);
+        button.addEventListener("click", () => selectKind(id));
+      }
+      reference.addEventListener("change", render);
+      factor.addEventListener("change", render);
+      range.addEventListener("input", render);
+      el("warm").addEventListener("click", () => setConnections(0));
+      el("measured").addEventListener("click", () =>
+        setConnections(data[kind].connections),
+      );
+      el("cold").addEventListener("click", () =>
+        setConnections(data[kind].checks),
+      );
+      el("jump").addEventListener("click", (e) =>
+        setConnections(e.currentTarget.value),
+      );
+      selectKind("quote");
+    </script>
+  </body>
+</html>

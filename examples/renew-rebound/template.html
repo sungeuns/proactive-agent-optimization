@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <title>지금도 담을 수 있을까? · OfferWatch</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #1b2b42;
+        --teal: #006854;
+        --quiet: #4a5c6c;
+        --border: #d6dfe4;
+        --paper: #f4f6f9;
+        --yes: #038977;
+        --no: #c74734;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          16px/1.58 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        color: var(--ink);
+        background: var(--paper);
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 1040px;
+        padding: 24px clamp(12px, 3vw, 32px) 60px;
+        margin: auto;
+      }
+      nav,
+      .flex {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      nav {
+        border-bottom: 1px solid var(--border);
+        padding: 0 2px 14px;
+        color: var(--teal);
+        font-size: 0.9rem;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(1.65rem, 4.3vw, 2.6rem);
+        line-height: 1.25;
+        letter-spacing: -0.045em;
+        margin: 26px 0 8px;
+      }
+      h2 {
+        font-size: 1.21rem;
+        letter-spacing: -0.028em;
+      }
+      p,
+      small {
+        color: var(--quiet);
+      }
+      small {
+        display: block;
+        font-size: 0.875rem;
+      }
+      section {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: clamp(13px, 3vw, 26px);
+        margin: 18px auto;
+      }
+      section > p,
+      section > small {
+        margin-top: 12px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 12px;
+        margin: 15px 0;
+      }
+      label {
+        display: grid;
+        gap: 4px;
+        font-size: 0.88rem;
+        color: var(--quiet);
+        min-width: 0;
+      }
+      button,
+      select {
+        font: inherit;
+        font-weight: 600;
+        color: var(--ink);
+        padding: 8px 10px;
+        border: 1px solid #bbcbd1;
+        border-radius: 9px;
+        background: white;
+        min-height: 44px;
+        min-width: 0;
+        max-width: 100%;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid #8d45c5;
+        outline-offset: 3px;
+      }
+      #summary {
+        background: #e6f4f0;
+        padding: 12px 14px;
+        border-radius: 10px;
+        color: #17463f;
+        font-weight: 600;
+      }
+      .legend {
+        display: flex;
+        gap: 6px 20px;
+        flex-wrap: wrap;
+        color: var(--quiet);
+        font-size: 0.86rem;
+        margin: 16px 0;
+      }
+      i {
+        height: 10px;
+        width: 10px;
+        display: inline-block;
+        margin-right: 5px;
+        border-radius: 3px;
+      }
+      .ok {
+        background: var(--yes);
+      }
+      .stock {
+        background: var(--no);
+      }
+      .changing {
+        background: repeating-linear-gradient(
+          120deg,
+          #8b8e9d,
+          #8b8e9d 3px,
+          #caced6 3px,
+          #caced6 6px
+        );
+      }
+      .revoked {
+        background: #9547b2;
+      }
+      .unknown,
+      .wrong,
+      .wait {
+        background: #db971d;
+      }
+      .lane {
+        display: grid;
+        grid-template-columns: 144px minmax(60px, 1fr) 190px;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 0;
+        border-bottom: 1px solid #edf0f4;
+        font-size: 0.93rem;
+      }
+      .lane:last-child {
+        border-bottom: none;
+      }
+      .lane > span:last-child {
+        text-align: right;
+        color: var(--quiet);
+        font-size: 0.86rem;
+      }
+      .track {
+        height: 16px;
+        background: #f1f3f7;
+        position: relative;
+        overflow: hidden;
+        border-radius: 5px;
+      }
+      .track span {
+        position: absolute;
+        top: 0;
+        height: 100%;
+        min-width: 1px;
+      }
+      .axis {
+        font-size: 0.83rem;
+        color: var(--quiet);
+      }
+      .lane:first-child {
+        font-weight: 600;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 14px 0;
+        font-size: 0.94rem;
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 9px 6px;
+        border-bottom: 1px solid var(--border);
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      thead {
+        background: #f0f4f7;
+        color: var(--quiet);
+      }
+      #speeds {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 16px;
+      }
+      .speed {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+      }
+      .speed b {
+        display: block;
+        color: var(--teal);
+        font-size: 1.34rem;
+      }
+      footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 22px;
+        padding: 0 6px;
+      }
+      a {
+        color: var(--teal);
+        text-underline-offset: 3px;
+      }
+      @media (max-width: 675px) {
+        .lane {
+          grid-template-columns: minmax(80px, 1fr) auto;
+          gap: 5px;
+        }
+        .track {
+          grid-column: 1/-1;
+          grid-row: 2;
+        }
+        .controls,
+        #speeds {
+          grid-template-columns: 1fr;
+        }
+        .speed {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 5px;
+          flex-wrap: wrap;
+        }
+        .speed b {
+          font-size: 1.1rem;
+        }
+        table {
+          font-size: 0.825rem;
+        }
+        th,
+        td {
+          padding: 7px 2px;
+        }
+        th {
+          word-break: normal;
+        }
+        .lane > span:last-child {
+          font-size: 0.78rem;
+        }
+      }
+      @media (max-width: 370px) {
+        .lane {
+          grid-template-columns: 1fr;
+        }
+        .lane > span:last-child {
+          text-align: left;
+        }
+        .track {
+          grid-row: 3;
+        }
+        table {
+          font-size: 0.755rem;
+        }
+      }
+      details {
+        padding: 2px;
+      }
+      summary {
+        font-weight: 700;
+        cursor: pointer;
+        min-height: 44px;
+        font-size: 1.08rem;
+      }
+      details p {
+        margin: 10px 0;
+      }
+      textarea {
+        display: block;
+        resize: vertical;
+        width: 100%;
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        min-height: 110px;
+        padding: 10px;
+        margin: 5px 0 12px;
+        font: 14px/1.5 monospace;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+      #grade {
+        background: var(--teal);
+        color: white;
+      }
+      output {
+        display: block;
+        border-radius: 8px;
+        padding: 14px;
+        margin: 12px 0;
+        background: #e8f3f1;
+        font-weight: 600;
+      }
+      output:empty {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav><b>OfferWatch</b><span>격리 매장 · 실제 화면 기록</span></nav>
+      <h1>알림이 보일 때도 담을 수 있었을까?</h1>
+      <p>
+        다른 손님이 마지막 한 개를 잡는 순간을 바꿔 보세요. 같은 상품을 지켜보는
+        비서 여덟 가지가 언제 알리고 거두는지 비교합니다.
+      </p>
+      <section>
+        <div class="flex">
+          <h2>재고와 알림의 시간표</h2>
+          <small id="sku"></small>
+        </div>
+        <div class="controls">
+          <label>재고 변화<select id="scenario"></select></label>
+          <label
+            >반복 실험<select id="repeat">
+              <option value="0">첫 번째 실행</option>
+              <option value="1">두 번째 실행</option>
+            </select></label
+          >
+        </div>
+        <div id="summary" aria-live="polite"></div>
+        <div class="legend">
+          <span><i class="ok"></i>구매 가능</span
+          ><span><i class="stock"></i>보류 중</span
+          ><span><i class="changing"></i>변경 중</span
+          ><span><i class="revoked"></i>동의 철회</span
+          ><span><i class="unknown"></i>판독 불명</span>
+        </div>
+        <div id="lanes"></div>
+        <div class="flex axis">
+          <span>표시 직전부터 →</span><span id="axis"></span>
+        </div>
+        <small
+          >첫 줄은 매장의 상태입니다. 아래 여덟 줄은 알림이 실제 보인
+          구간입니다. 빈 곳은 알림이 확인되지 않은 구간입니다. 색은 그 순간의
+          재고와 동의 상태를 뜻합니다.</small
+        >
+      </section>
+      <section>
+        <div class="flex">
+          <h2>같은 32회에서 비교한 결과</h2>
+          <select id="rule" aria-label="유효 표시 기준">
+            <option value="hit">유효한 1초</option>
+            <option value="clean">잔류 없이 유효한 1초</option>
+          </select>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>비서 규칙</th>
+              <th>유효 표시</th>
+              <th>보류 중 노출</th>
+              <th>카트 확인</th>
+            </tr>
+          </thead>
+          <tbody id="totals"></tbody>
+        </table>
+        <p>
+          동의와 구매 가능 상태가 유지되는 동안 정확한 상품과 배송 포함 합계가
+          연속 1초 이상 보이면 유효 표시로 셌습니다. 이후 보류가 생기면 같은
+          회차가 두 열에 모두 포함될 수 있습니다. ‘잔류 없이’는 보류 중이거나
+          동의 철회 뒤에 남은 표시, 상태 변경 중의 표시, 판독 불명과 관측 공백이
+          있는 회차도 뺍니다.
+        </p>
+        <small
+          >각 규칙은 다섯 번의 동일한 공개 관측을 받았습니다. 앞의 여섯 방식은
+          개인 카트 확인이 최대 한 번, 마지막 둘은 최대 세 번입니다. 표본 간격은
+          150ms 이내여야 합니다.</small
+        >
+      </section>
+      <section>
+        <div class="flex">
+          <h2>이미 보인 알림을 거두는 시간</h2>
+          <select id="lag" aria-label="신호 지연">
+            <option value="direct">지연 추가 없음</option>
+            <option value="slow">180ms 지연</option>
+            <option value="late">500ms 지연</option>
+            <option value="lost">신호 유실</option>
+          </select>
+        </div>
+        <div id="speeds" aria-live="polite"></div>
+        <p>
+          보류가 확인된 뒤 처음 빈 화면을 관측하기까지 걸린 시간의 중앙값입니다.
+          각 조건을 여섯 번씩 별도 실행했습니다.
+        </p>
+        <small
+          >즉시 회수는 상품과 순번이 맞는 신호를 받으면 닫고, 신호가 오지 않으면
+          정기 확인으로 보완합니다. 표시는 가상 데스크톱에서 확인했습니다. 고객
+          열람이나 재고 확보를 보장하지 않습니다.</small
+        >
+      </section>
+      <section id="own">
+        <details>
+          <summary>내 기록으로 판정하기</summary>
+          <p>
+            한 상품의 상태와 표시 시각만 사용합니다. 예시를 불러온 뒤 내용을
+            바꿔 보세요. 기기에서만 계산합니다.
+          </p>
+          <label for="input">이름과 주소를 제외한 JSON 기록</label>
+          <textarea
+            id="input"
+            autocomplete="off"
+            spellcheck="false"
+            maxlength="1048576"
+          ></textarea>
+          <div class="flex">
+            <button id="load">실측 예시 넣기</button
+            ><button id="grade">판정하기</button
+            ><button id="clear">비우기</button>
+          </div>
+          <output id="assessment" aria-live="polite"></output>
+          <small
+            >until은 마감, states는 상태가 바뀐 시각, pixels는 화면을 관찰한
+            시각과 판독 결과입니다. 같은 시작점에서 경과한 밀리초를 사용합니다.
+            한 번만 관찰한 상태는 지속 시간이 0ms여도 노출로 셉니다.</small
+          >
+        </details>
+      </section>
+      <footer>
+        <a href="renew-vacancy.ko.html">해제 신호를 놓치면</a
+        ><a href="renew-acknowledge.ko.html">발송 회신이 끊기면</a
+        ><a href="renew-partition.ko.html">가격표를 나눠 받으면</a>
+      </footer>
+    </main>
+    <script id="records" type="application/json">
+      REBOUND_DATA
+    </script>
+    <script>
+      REBOUND_READER;
+      REBOUND_UI;
+    </script>
+  </body>
+</html>

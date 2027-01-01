@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>같은 할인일까? · OfferWatch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f5f6ef;
+        color: #142e33;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      main {
+        max-width: 1110px;
+        margin: auto;
+        padding: 32px 28px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #b9c6bd;
+        padding-bottom: 14px;
+        color: #21604e;
+        letter-spacing: 0.02em;
+      }
+      header b {
+        font-size: 21px;
+        letter-spacing: -0.04em;
+      }
+      header span {
+        font-size: 13px;
+      }
+      h1 {
+        font-size: clamp(29px, 4.2vw, 46px);
+        letter-spacing: -0.055em;
+        line-height: 1.24;
+        margin: 28px 0 10px;
+      }
+      h2 {
+        font-size: 20px;
+        margin: 0 0 10px;
+        letter-spacing: -0.04em;
+      }
+      p {
+        margin: 0 0 15px;
+        color: #445b5f;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 255px minmax(0, 1fr);
+        gap: 24px;
+        margin-top: 26px;
+        align-items: start;
+      }
+      aside,
+      article {
+        background: #fff;
+        border: 1px solid #d9dfd9;
+        border-radius: 18px;
+        padding: 22px;
+        min-width: 0;
+      }
+      aside {
+        background: #edf0e6;
+      }
+      label {
+        display: block;
+        font-weight: 650;
+        font-size: 14px;
+        margin: 12px 0 4px;
+      }
+      input,
+      select,
+      textarea,
+      button {
+        font: inherit;
+        color: inherit;
+        border-radius: 8px;
+        min-height: 44px;
+        padding: 8px 10px;
+        max-width: 100%;
+      }
+      input,
+      textarea,
+      select {
+        display: block;
+        border: 1px solid #98aba3;
+        background: white;
+        width: 100%;
+      }
+      textarea {
+        font:
+          16px/1.55 ui-monospace,
+          monospace;
+        resize: vertical;
+        height: 187px;
+        white-space: pre;
+      }
+      button {
+        cursor: pointer;
+        border: 1px solid #276954;
+        background: transparent;
+        font-size: 15px;
+        color: #155542;
+        font-weight: 650;
+      }
+      :focus-visible {
+        outline: 3px solid #a75d09;
+        outline-offset: 3px;
+      }
+      button:hover {
+        box-shadow: 0 0 0 1px #276954;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        margin: 20px 0 12px;
+      }
+      #run {
+        flex: 1;
+        background: #12614e;
+        color: white;
+      }
+      #error {
+        color: #922c16;
+        font-weight: 650;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+      .metrics div {
+        border-left: 3px solid #aebcb5;
+        padding-left: 12px;
+        font-size: 14px;
+        color: #415752;
+      }
+      .metrics strong {
+        display: block;
+        color: #162e33;
+        font-size: 34px;
+        line-height: 1.25;
+        font-variant-numeric: tabular-nums;
+      }
+      .metrics div:nth-child(2) {
+        border-color: #168364;
+      }
+      .metrics div:nth-child(2) strong {
+        color: #12614e;
+      }
+      #chart {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #f5f7f5;
+        border-radius: 10px;
+      }
+      .small,
+      #visits,
+      summary {
+        font-size: 14px;
+        color: #44595a;
+      }
+      #visits {
+        margin-top: 8px;
+        max-height: 100px;
+        overflow: auto;
+      }
+      #decision {
+        background: #e8f4eb;
+        color: #15473d;
+        padding: 14px 16px;
+        border-radius: 10px;
+        font-weight: 600;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 15px;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 8px 6px;
+        border-bottom: 1px solid #dce2df;
+      }
+      th:first-child {
+        text-align: left;
+      }
+      tbody th {
+        font-weight: 500;
+      }
+      thead th {
+        font-size: 14px;
+        color: #425657;
+      }
+      tr[data-key="origin"] {
+        background: #e8f4eb;
+        color: #125341;
+        font-weight: 700;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 700;
+        padding: 10px 0;
+      }
+      .signal {
+        border-top: 1px solid #c8d5ce;
+        padding-top: 18px;
+        margin-top: 12px;
+      }
+      .signal label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+        cursor: pointer;
+      }
+      .signal input {
+        width: 22px;
+        min-height: 22px;
+        flex: none;
+        accent-color: #12614e;
+      }
+      details p {
+        font-size: 14px;
+      }
+      footer {
+        padding: 18px 0;
+      }
+      @media (max-width: 760px) {
+        main {
+          padding: 18px 12px;
+        }
+        .layout {
+          grid-template-columns: 1fr;
+          gap: 14px;
+          margin-top: 14px;
+        }
+        aside,
+        article {
+          padding: 16px 12px;
+        }
+        .options {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 10px;
+        }
+        textarea {
+          height: 105px;
+        }
+        .metrics div {
+          font-size: 13px;
+          padding-left: 6px;
+        }
+        .metrics strong {
+          font-size: 27px;
+        }
+        th,
+        td {
+          padding: 7px 3px;
+          font-size: 13px;
+        }
+        thead th {
+          font-size: 12px;
+          white-space: nowrap;
+        }
+        tbody th {
+          max-width: 94px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header><b>OfferWatch</b><span>오프라인 실험실</span></header>
+      <h1>같은 할인일까, 새로 시작한 할인일까?</h1>
+      <p>
+        비서가 자리를 비운 사이 가격이 바뀌었다면 어떤 알림을 받아야 할까요? 한
+        상품의 배송비 포함 총액으로 비교해 보세요.
+      </p>
+      <div class="layout">
+        <aside>
+          <h2>내 조건</h2>
+          <label for="prices">하루 한 줄 · 첫날부터 순서대로</label>
+          <textarea
+            id="prices"
+            maxlength="520"
+            spellcheck="false"
+            autocomplete="off"
+            aria-describedby="help"
+          ></textarea>
+          <div class="small" id="help">
+            2~33일, 숫자만 입력하세요. 첫날은 예산을 초과해야 합니다.
+          </div>
+          <label for="cap">배송비 포함 예산 (원)</label>
+          <input
+            id="cap"
+            type="text"
+            inputmode="numeric"
+            maxlength="12"
+            autocomplete="off"
+          />
+          <div class="options">
+            <div>
+              <label for="stride">비서가 확인하는 간격</label>
+              <select id="stride">
+                <option value="1">매일</option>
+                <option value="3">3일마다</option>
+                <option value="7">7일마다</option>
+              </select>
+            </div>
+            <div>
+              <label for="retries">매번 추가 재시도</label>
+              <select id="retries">
+                <option value="0">없음</option>
+                <option value="1">1회</option>
+                <option value="4">4회</option>
+              </select>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="run" type="button">비교하기</button
+            ><button id="reset" type="button">예시 복원</button>
+          </div>
+          <div id="error" role="alert"></div>
+          <div class="small">
+            이 페이지는 입력을 전송하거나 따로 저장하지 않습니다. 알림 발송과
+            주문도 없습니다.
+          </div>
+        </aside>
+        <article id="report" hidden>
+          <div class="metrics">
+            <div>발생한 할인<strong id="started"></strong></div>
+            <div>확인 가능<strong id="open"></strong></div>
+            <div>방문 전 종료<strong id="expired"></strong></div>
+          </div>
+          <svg
+            id="chart"
+            viewBox="0 0 700 145"
+            role="img"
+            aria-label="일별 가격 추이. 녹색 영역은 예산 이내, 큰 점은 비서의 확인일입니다."
+          ></svg>
+          <p class="small">
+            녹색 영역은 예산 이내입니다. 큰 점은 비서가 확인한 날입니다.
+          </p>
+          <p id="visits"></p>
+          <p id="decision" role="status"></p>
+          <h2>중복을 가르는 여덟 가지 방법</h2>
+          <table aria-label="방식별 모의 알림 건수">
+            <thead>
+              <tr>
+                <th scope="col">판정 기준</th>
+                <th scope="col">제때</th>
+                <th scope="col">지연</th>
+                <th scope="col">누락</th>
+                <th scope="col">중복</th>
+                <th scope="col">표시</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <details open>
+            <summary>숫자를 읽는 법</summary>
+            <p>
+              총액이 예산을 넘었다가 예산 이하가 되면 새 할인입니다. 등록일 이후
+              정한 간격으로 확인하고 마지막 날에도 확인합니다. 방문 전에 끝난
+              할인은 표에서 제외합니다.
+            </p>
+            <p>
+              제때는 처음 확인할 수 있던 날, 지연은 이후의 첫 표시입니다. 누락은
+              한 번도 표시하지 못한 할인이고 중복은 이미 본 할인에 대한 추가
+              표시입니다. 전체 표시는 제때, 지연, 중복의 합입니다.
+            </p>
+          </details>
+          <details>
+            <summary>무엇을 가정했나요?</summary>
+            <p>
+              매일 가격표 번호가 바뀝니다. 가격 유지 구간은 총액이 바뀔 때마다
+              새로 시작합니다. 최근 두 가격은 현재 금액과 직전의 서로 다른 금액,
+              각 구간의 시작일입니다. 할인 시작일은 중간에 예산을 넘긴 마지막
+              날의 다음 날입니다.
+            </p>
+            <p>
+              할인이 유지되는 동안 방문할 때마다 같은 비서가 후보를 받고, 표시
+              후 응답이 사라지면 같은 요청을 다시 받습니다. 기록은 기기에
+              남는다고 가정합니다. 실제 앱 종료, 구매 자격, 재고, 장바구니,
+              사람의 수신은 측정하지 않습니다.
+            </p>
+          </details>
+          <section class="signal">
+            <h2>매장이 가격 변화를 알려 준다면?</h2>
+            <p class="small">
+              매장 신호를 받았을 때만 확인하는 방식과 정기 방문을 비교합니다.
+              여기서 당일은 할인 시작일입니다. 나중에 찾은 할인과 방문 전에 끝난
+              할인도 각각 셉니다.
+            </p>
+            <label
+              ><input id="lost" type="checkbox" />등록 후 8~14일간 매장 신호가
+              오지 않는다고 가정</label
+            >
+            <table aria-label="확인 계기별 시작일 발견과 누락">
+              <thead>
+                <tr>
+                  <th scope="col">확인 계기</th>
+                  <th scope="col">확인 수</th>
+                  <th scope="col">당일</th>
+                  <th scope="col">나중</th>
+                  <th scope="col">누락</th>
+                </tr>
+              </thead>
+              <tbody id="signals"></tbody>
+            </table>
+            <p id="change" class="small" role="status"></p>
+            <p class="small">
+              등록일과 중복 재시도는 확인 수에서 제외합니다. 신호가 없어도 정기
+              방문은 가능하며 같은 날의 확인을 합칩니다. 모든 방식이 할인
+              시작일을 안다고 가정합니다. 하락 신호만으로는 가격 인상이나 판매
+              종료를 알 수 없습니다.
+            </p>
+          </section>
+        </article>
+      </div>
+      <footer class="small">
+        예시는 가상의 원화 가격입니다. 실제 판매 자료가 있다면 같은 판매자와
+        같은 배송 조건의 금액만 비교하세요.
+      </footer>
+    </main>
+    <script>
+      function simulate(values, cap, stride, retries) {
+        const integer = (n) =>
+          Number.isSafeInteger(n) && n > 0 && n <= 999999999999;
+        if (
+          !Array.isArray(values) ||
+          values.length < 2 ||
+          values.length > 33 ||
+          !values.every(integer) ||
+          !integer(cap) ||
+          values[0] <= cap ||
+          ![1, 3, 7].includes(stride) ||
+          ![0, 1, 4].includes(retries)
+        ) {
+          throw new Error(
+            "첫날 총액은 예산을 넘어야 해요. 2~33일의 양의 정수 금액을 확인하세요.",
+          );
+        }
+        const keys = [
+          "none",
+          "sku",
+          "amount",
+          "revision",
+          "price_run",
+          "prior",
+          "two",
+          "origin",
+        ];
+        const policies = {},
+          seen = {},
+          shown = {};
+        for (const k of keys) {
+          seen[k] = new Set();
+          shown[k] = new Set();
+          policies[k] = {
+            first: 0,
+            late: 0,
+            missed: 0,
+            duplicates: 0,
+            displays: 0,
+          };
+        }
+        const visits = [],
+          peaks = [],
+          episodes = new Set();
+        let origin = 0,
+          started = 0,
+          prev = 0,
+          run = 0,
+          prior = 0,
+          two = 0;
+        for (const [day, value] of values.entries()) {
+          while (peaks.length && values[peaks.at(-1)] <= value) peaks.pop();
+          peaks.push(day);
+          if (!day) continue;
+          if (value !== values[day - 1]) run = day;
+          if (value <= cap && values[day - 1] > cap) {
+            started++;
+            origin = day;
+          }
+          if (day % stride && day < values.length - 1) continue;
+          const active = value <= cap;
+          const fresh = active && !episodes.has(origin);
+          visits.push({ day, active, fresh });
+          if (active) {
+            const outside = values[prev] > cap;
+            if (outside) prior = day;
+            if (outside || (run > prev && values[run - 1] > cap)) two = day;
+            const peak = [...peaks].reverse().find((i) => values[i] > cap);
+            const ids = {
+              sku: 0,
+              amount: value,
+              revision: day,
+              price_run: run,
+              prior,
+              two,
+              origin: peak + 1,
+            };
+            for (const k of keys) {
+              const p = policies[k];
+              for (let i = 0; i <= retries; i++) {
+                if (k !== "none" && seen[k].has(ids[k])) continue;
+                seen[k].add(ids[k]);
+                p.displays++;
+                if (shown[k].has(origin)) p.duplicates++;
+                else if (fresh) p.first++;
+                else p.late++;
+                shown[k].add(origin);
+              }
+            }
+            episodes.add(origin);
+          }
+          prev = day;
+        }
+        for (const k of keys)
+          policies[k].missed = episodes.size - shown[k].size;
+        return {
+          started,
+          open: episodes.size,
+          expired: started - episodes.size,
+          visits,
+          policies,
+        };
+      }
+
+      function compareSignals(values, cap, stride, offline) {
+        // Count one candidate check per day, even when a signal and a scheduled visit coincide.
+        const labels = [
+          "매일",
+          "설정한 간격",
+          "모든 총액 변경",
+          "총액 하락",
+          "총액 하락 + 정기 확인",
+          "전날 대비 5% 이상 하락",
+        ];
+        const rows = labels.map((label) => ({
+          label,
+          visits: 0,
+          same: 0,
+          delayed: 0,
+          missed: 0,
+        }));
+        const seen = rows.map(() => new Set());
+        let episode = 0,
+          started = 0;
+        for (let i = 1; i < values.length; i++) {
+          const active = values[i] <= cap;
+          if (active && values[i - 1] > cap) {
+            started++;
+            episode = i;
+          }
+          const due = i % stride === 0 || i === values.length - 1;
+          const live = !offline || i < 8 || i > 14;
+          const down = live && values[i] < values[i - 1];
+          const actions = [
+            true,
+            due,
+            live && values[i] !== values[i - 1],
+            down,
+            down || due,
+            live && values[i] * 100 <= values[i - 1] * 95,
+          ];
+          rows.forEach((row, key) => {
+            if (!actions[key]) return;
+            row.visits++;
+            if (!active || seen[key].has(episode)) return;
+            seen[key].add(episode);
+            if (episode === i) row.same++;
+            else row.delayed++;
+          });
+        }
+        rows.forEach((row, k) => {
+          row.missed = started - seen[k].size;
+        });
+        return rows;
+      }
+
+      if (typeof document !== "undefined") {
+        const el = (id) => document.getElementById(id);
+        const names = {
+          none: "매번 알림",
+          sku: "상품당 한 번",
+          amount: "같은 금액 제외",
+          revision: "가격표 번호",
+          price_run: "가격 유지 구간",
+          prior: "직전 방문과 비교",
+          two: "직전 방문과 최근 두 가격",
+          origin: "할인 시작일",
+        };
+        const demo = [
+          102000, 102000, 99000, 102000, 103000, 99500, 99000, 99000, 99000,
+          98000, 102000, 99000, 98500, 99000, 99000, 99000, 99000, 99000, 98500,
+          98000, 98000, 98000,
+        ];
+        function number(s) {
+          if (!/^[1-9]\d{0,11}$/.test(s.trim()))
+            throw new Error(
+              "원 단위 숫자만 입력하세요. 쉼표, 통화 기호, 빈 줄은 지워 주세요.",
+            );
+          return Number(s);
+        }
+        function draw(values, cap, visits) {
+          const low = Math.min(cap, ...values),
+            high = Math.max(cap, ...values);
+          const x = (i) => 18 + (i * 664) / (values.length - 1);
+          const y = (n) => 20 + (104 * (high - n)) / (high - low);
+          const chart = el("chart");
+          chart.replaceChildren();
+          function add(kind, attrs) {
+            const node = document.createElementNS(
+              "http://www.w3.org/2000/svg",
+              kind,
+            );
+            for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+            chart.append(node);
+            return node;
+          }
+          add("rect", {
+            x: 0,
+            y: y(cap),
+            height: 145 - y(cap),
+            width: 700,
+            fill: "#e0f2ea",
+          });
+          add("line", {
+            x1: 0,
+            x2: 700,
+            y1: y(cap),
+            y2: y(cap),
+            stroke: "#28765f",
+            "stroke-dasharray": "4 5",
+          });
+          const points = values.map((v, i) => x(i) + "," + y(v)).join(" ");
+          add("polyline", {
+            points,
+            fill: "none",
+            stroke: "#223e47",
+            "stroke-width": 2.5,
+          });
+          for (const [i, v] of values.entries()) {
+            const visit = visits.find((t) => t.day === i);
+            const color = !visit
+              ? "#223e47"
+              : visit.fresh
+                ? "#08715a"
+                : visit.active
+                  ? "#ad5006"
+                  : "#687683";
+            const dot = add("circle", {
+              cx: x(i),
+              cy: y(v),
+              r: visit ? 6 : 2.5,
+              fill: color,
+              stroke: "white",
+              "stroke-width": 1,
+            });
+            const title = document.createElementNS(dot.namespaceURI, "title");
+            title.textContent =
+              i + 1 + "일째 · " + v.toLocaleString("ko-KR") + "원";
+            dot.append(title);
+          }
+        }
+        function refresh() {
+          el("report").hidden = true;
+          el("error").textContent = "";
+          try {
+            const values = el("prices").value.trim().split(/\r?\n/).map(number);
+            const cap = number(el("cap").value);
+            const result = simulate(
+              values,
+              cap,
+              +el("stride").value,
+              +el("retries").value,
+            );
+            for (const key of ["started", "open", "expired"])
+              el(key).textContent = result[key];
+            const visits = result.visits.map(
+              (v) =>
+                v.day +
+                1 +
+                "일 " +
+                (v.fresh ? "새 할인" : v.active ? "진행 중" : "예산 초과"),
+            );
+            el("visits").textContent = visits.join("  ·  ");
+            draw(values, cap, result.visits);
+            const body = el("rows");
+            body.replaceChildren();
+            for (const [key, label] of Object.entries(names)) {
+              const row = body.insertRow();
+              row.dataset.key = key;
+              const header = document.createElement("th");
+              header.scope = "row";
+              header.textContent = label;
+              row.append(header);
+              for (const count of Object.values(result.policies[key]))
+                row.insertCell().textContent = count;
+            }
+            const { origin, prior, two, revision } = result.policies;
+            const gain = origin.first - two.first;
+            el("decision").textContent = !result.open
+              ? "확인한 날에 유효한 할인이 없어요. 방문 간격을 줄여 비교하세요."
+              : "직전 방문만 기억하면 " +
+                prior.missed +
+                "건, 최근 두 가격까지 기억하면 " +
+                two.missed +
+                "건을 놓쳐요. 할인 시작일을 복원하면 두 가격 방식보다 " +
+                gain +
+                "건 더 찾고, 가격표 번호를 쓸 때보다 중복 " +
+                (revision.duplicates - origin.duplicates) +
+                "건을 줄여요.";
+            const signals = compareSignals(
+              values,
+              cap,
+              +el("stride").value,
+              el("lost").checked,
+            );
+            el("signals").replaceChildren();
+            for (const { label, visits, same, delayed, missed } of signals) {
+              const row = el("signals").insertRow();
+              const header = document.createElement("th");
+              header.scope = "row";
+              header.textContent = label;
+              row.append(header);
+              for (const v of [visits, same, delayed, missed])
+                row.insertCell().textContent = v;
+            }
+            const [, steady, , , mix] = signals;
+            el("change").textContent =
+              "정기 방문에 하락 신호를 더하면 " +
+              (mix.visits - steady.visits) +
+              "일 더 확인하고, 누락 " +
+              (steady.missed - mix.missed) +
+              "건을 줄입니다.";
+            el("report").hidden = false;
+          } catch (error) {
+            el("error").textContent = error.message;
+          }
+        }
+        function reset() {
+          el("lost").checked = false;
+          el("prices").value = demo.join("\n");
+          el("cap").value = "100000";
+          el("stride").value = "7";
+          el("retries").value = "1";
+          refresh();
+        }
+        el("run").addEventListener("click", refresh);
+        el("reset").addEventListener("click", reset);
+        for (const id of ["prices", "cap", "stride", "retries", "lost"]) {
+          el(id).addEventListener("input", refresh);
+        }
+        reset();
+      }
+    </script>
+  </body>
+</html>

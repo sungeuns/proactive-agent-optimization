@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>저장 전에 알려 주면 달라질까? · Offer Watch</title>
+<style>
+*{box-sizing:border-box}body{margin:0;--text:#132f38;--dark:#103d3a;--ok:#04675f;--risk:#a62d17;--light:#d9e4df;background:#f8f8f3;color:var(--text);font:16px/1.66 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+main,header{width:min(1080px,92%);margin:auto}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #c6d4cf;padding:24px 0 16px;color:#335851;font-size:.86rem}header strong{letter-spacing:.09em}header a{color:inherit}
+h1,h2,h3,p{margin:0 0 16px}h1,h2{letter-spacing:-.05em;line-height:1.2}h1{font-size:clamp(2.3rem,5vw,3.75rem)}h2{font-size:clamp(1.55rem,3.1vw,2.3rem)}h3{margin-top:27px;font-size:1.18rem}section{margin:56px 0 68px}p{max-width:49em}
+.label{font-size:.82rem;font-weight:700;color:var(--ok);letter-spacing:.04em;margin-bottom:8px}small,.hint{display:block;color:#47645e;font-size:.88rem}small{margin:14px 0}
+button,select{font:inherit;border:1px solid #90a6a2;background:#fff;color:inherit;padding:9px 13px;border-radius:8px;max-width:100%;cursor:pointer}select{font-weight:400}button:hover,select:hover{border-color:#18403a}button[aria-pressed=true],#download{color:white;background:var(--dark);border-color:var(--dark)}:focus-visible{outline:3px solid #e37638;outline-offset:3px}
+.controls,label{display:flex;align-items:center;flex-wrap:wrap;gap:9px}label{font-weight:600}.controls{margin:18px 0;gap:12px}
+.card{border-radius:14px;background:white;overflow:hidden;border:1px solid var(--light)}.notice{background:#e2efe9;padding:15px 20px;font-weight:650}.good{color:var(--ok)}.bad{color:var(--risk)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:1px;background:var(--light)}.stat>div{padding:19px 20px;background:white}.stat b,.stat span{display:block}.stat b{font-size:1.8rem;letter-spacing:-.03em}.stat strong{display:block;font-size:.94rem}
+.line{display:grid;grid-template-columns:1.25fr 1fr 1.15fr 1.15fr;gap:12px;align-items:center;padding:14px 20px}.line+.line{border-top:1px solid var(--light)}.line b{font-size:1.03rem}.track{grid-column:1/-1;position:relative;margin:8px 0;background:#edf1ef;height:12px;border-radius:4px}.track i{position:absolute;width:4px;height:24px;top:-6px;background:var(--text);border-radius:2px}.track .fee{background:#b9492d}.track .address{height:12px;top:0;width:5px;background:#036b61}.track .first{background:#154f85;width:14px;height:14px;top:-1px;border-radius:50%;transform:translate(-50%,0)}.legend{display:flex;gap:13px;flex-wrap:wrap;font-size:.87rem;color:#415851;margin:16px 0}.legend i{display:inline-block;margin-right:6px;vertical-align:middle;width:5px;height:13px;background:#036b61}.legend .fee{background:#b9492d;height:20px}.legend .first{width:13px;border-radius:50%;background:#154f85}.result{padding:18px 20px;border-left:4px solid var(--ok);background:#e2efe9;margin:16px 0}.result strong{font-size:1.25rem}.example{background:var(--dark);color:white;border-radius:16px;padding:28px}.example button{margin:0 0 15px}#download{background:#ccf0d9;color:var(--dark)}code{display:block;color:#cef4db;white-space:normal}
+@media(max-width:685px){.line{grid-template-columns:1fr 1fr;gap:8px;padding:16px}.stat{grid-template-columns:1fr 1fr}.stat>div{padding:13px}.stat b{font-size:1.38rem}.stat .hint{font-size:.79rem}section{margin:34px 0 44px}.controls{gap:7px}.legend{gap:7px}header{font-size:.74rem}.example{padding:20px}select,button{font-size:.93rem}.notice{padding:13px}.line b{font-size:.98rem}}
+@media(max-width:360px){.stat b{font-size:1.22rem}.stat>div{padding:10px}.line{padding:12px}.line .hint{font-size:.8rem}}
+</style>
+<header><strong>OFFER WATCH</strong><a href="#volume">발행·전달 비용 계산 ↓</a></header>
+<main>
+<section>
+<div class="label">01　로컬 WooCommerce · 실제 화면 관측</div>
+<h1>포장비가 바뀌면<br>언제 알려 줘야 할까요?</h1>
+<p>나의 1순위는 A, 다음은 B와 C입니다. 세 상품은 각각 배송 포함 10만 원입니다. 포장비 2,200원이 붙으면 한도를 넘습니다. 카트 한 번으로 가장 원하는 상품을 고를 수 있는지 살펴봅니다.</p>
+<div class="controls"><button id="main" aria-pressed="true">기본 48건</button><button id="fast" aria-pressed="false">추가 지연 없이 16건</button><button id="window" aria-pressed="false">남은 시간에 맞춰 36건</button></div>
+<div class="card"><div class="notice" id="headline"></div><div class="stat" id="summary" aria-live="polite"></div></div>
+<small id="detail"></small>
+<h3>한 상황의 기록 펼쳐 보기</h3>
+<div class="controls"><label>상황 <select id="case"></select></label><button id="lost">예고 유실</button><button id="live">보는 도중 인상</button></div>
+<div class="legend"><span><i></i>배송지 전송 허용</span><span><i class="fee"></i>판매자 저장 확인</span><span><i class="first"></i>첫 상품 표본</span></div>
+<div class="card"><div id="goal" class="notice"></div><div id="lanes" aria-live="polite"></div></div>
+<small>선의 왼쪽은 기기가 준비된 순간, 오른쪽은 2초 뒤입니다. 저장 확인은 저장한 값을 다시 읽은 시각입니다. 실제 변경 순간은 호출과 회신 사이입니다. 해당 구간의 표시는 불확실로 둡니다. 노출 시간은 변경 확인 이후 틀린 상품의 첫 표본부터 마지막 표본까지입니다. 표본 하나는 오류 1회와 0ms로 셉니다.</small>
+<p id="readout" class="result"></p>
+<small>세 실험의 일정과 실행 코드는 일부 다릅니다. 각 조합을 한 번씩 시험했습니다. 알림은 승인한 앱의 격리 화면에 표시했고 실제 고객의 수신·열람·구매는 측정하지 않았습니다. 사용자 기기에는 알림을 보내지 않습니다.</small>
+</section>
+<section id="volume">
+<div class="label">02　독립 자료 · 말레이시아 일별 매장 가격으로 재생</div>
+<h2>어떤 상품의 변경을 받아야 할까요?</h2>
+<p>가격을 적어 둔 알림은 관련 변경을 하나라도 받으면 닫는다고 가정합니다. 10% 이상 가격이 내려간 후보를 한 개 정한 뒤 다음 날에도 그 금액과 순위가 맞는지 확인했습니다. 세 상품의 선호 순서 여섯 가지는 가상입니다.</p>
+<div class="controls">
+<label>관측 월 <select id="month"><option value="pooled">7개월 합계</option><option value="all">첫 비교 4개월</option><option value="summer">추가 검증 3개월</option></select></label>
+<label>변경 범위 <select id="scope"><option value="item">선택 상품만</option><option value="higher" selected>선택과 상위 후보</option><option value="direction">선택 변경과 상위 인하</option><option value="group">후보 셋 모두</option><option value="category">같은 분류·단위</option><option value="shop">매장 전체</option></select></label>
+</div>
+<div class="card"><div class="notice" id="history"></div><div class="stat" id="numbers" aria-live="polite"></div></div>
+<p class="result" id="loss"></p>
+<small>미상은 다음 날 가격이 일부 빠져 맞고 틀림을 확정할 수 없는 경우입니다. 순위와 현재 가격은 기기에서 판단할 수 있습니다. 서버에서 전달량을 줄이려면 구독 범위와 연관된 상품 번호가 노출될 수 있습니다.</small>
+<h3>10배 절감이 가능한 조건</h3>
+<div class="controls">
+<label>묶음당 기기 <select id="devices"><option>1</option><option>5</option><option>15</option><option selected>16</option><option>17</option><option>20</option><option>38</option><option>100</option><option>1000</option></select></label>
+<label>전송 <select id="batch"><option value="raw">상품별</option><option value="sent">매장별 하루 한 번</option></select></label>
+<label>공통 처리 <select id="fixed"><option value="0">제외</option><option value="1">알림당 1회</option></select></label>
+</div>
+<div class="card"><div id="ratio" class="notice" aria-live="polite"></div><div id="cost" class="line"></div></div>
+<p>기기 16개, 상품별 발행·전달, 공통 처리 제외로 고정하고 관측 월을 바꿔 보세요. 첫 4개월에서는 10.22배, 추가 검증한 3개월에서는 9.14배입니다. 기간에 따라 10배를 넘지 못했습니다.</p>
+<small>모든 변경의 발행 횟수에 구독 기기로 전달하는 횟수와 공통 처리를 더합니다. 기기 수를 여섯 가지 선호 순서에 균등 배분한 기대 횟수입니다. 묶으면 발행도 매장별 하루 한 번으로 셉니다. 한 번의 비용은 같다고 가정했습니다. 실제 가입자 수나 통신 바이트, 요금을 뜻하지 않습니다.</small>
+</section>
+<section class="example">
+<h2>직접 실행하기</h2>
+<p>Linux와 Python 3.12 이상에서 다섯 가지 모의 상황을 여섯 가지 방식으로 시험합니다. 내려받은 ZIP을 풀면 판매자와 기기 연결 예제, 기존 Handoff 실습판이 있습니다.</p>
+<button id="download">오프라인 실험 ZIP 저장</button>
+<code>python3 -I -B OfferWatch-Notice.zip demo</code>
+</section>
+</main>
+<script>
+"use strict";
+const data=NOTICE_PACKET;
+const $=k=>document.getElementById(k);
+const fmt=n=>Math.round(n).toLocaleString("ko-KR");
+const modes={plain:"기존 확인",after:"저장 후 신호",timer:"600ms 일괄 대기",notice:"시작과 완료",pace:"여유 확인 · 완료",room:"여유 확인 · 두 신호"};
+const names={steady:"가격 유지",urgent:"표시 여유 600ms",raise:"A 포장비 부과",waive:"A 포장비 면제",block:"모두 한도 초과",open:"모두 포장비 면제",lower:"3순위 C만 인상",cancel:"변경 취소",visible:"표시 중 A 인상","lost-open":"시작 신호 유실","lost-end":"완료 신호 유실",reorder:"완료보다 늦은 시작",slow:"저장이 늦은 A 인상",silent:"두 신호 유실과 늦은 저장",undo:"표시 중 예고 후 취소",middle:"A 인상 · 여유 950ms",edge:"가격 유지 · 여유 1,200ms",orphan:"미변경인데 완료 유실"};
+const explains={main:"준비 후 기기가 넘겨받는 과정에 150ms, 저장 후 완료 신호에 100ms를 추가했습니다. 일괄 대기는 완료 신호도 받습니다. 마감 전 최소 7초를 남기고 최우선 상품이 제때 나타나 3초 이상 유지돼야 적중입니다.",fast:"저장 완료와 기기 전달에 인위적으로 더한 시간을 모두 뺐습니다. 실제 처리 시간은 포함됩니다. 8가지 조건을 두 방법으로 확인한 별도 시험입니다.",window:"표시할 여유가 1,200ms 이상일 때만 최대 600ms를 기다리고 완료 신호가 오면 앞당깁니다. 두 신호를 쓰면 열린 편집이 끝날 때까지 더 기다립니다. 기존 12조건과 추가 반례 6조건을 함께 보여 줍니다."};
+let group="main";
+function cell(title,big,sub,style=""){return '<div><strong>'+title+'</strong><b class="'+style+'">'+big+'</b><span class="hint">'+sub+'</span></div>';}
+function draw(key){
+ group=key;
+ const tr=data.trials[key];
+ for(const k of Object.keys(data.trials))$(k).setAttribute("aria-pressed",String(k===key));
+ $("headline").textContent="정확한 첫 표시 / 기회　·　오류는 한 번이라도 잘못 보인 일정";
+ $("detail").textContent=explains[key];
+ $("summary").innerHTML=Object.entries(tr.total).map(([k,v])=>cell(modes[k],v.hit+" / "+v.opportunity,"오류 "+v.wrong+"건 · 요청 "+v.http+"회",v.wrong?"":"good")).join("");
+ const previous=$("case").value;
+ $("case").replaceChildren();
+ for(const k of Object.keys(tr.cases))$("case").add(new Option(names[k],k));
+ $("case").value=previous in tr.cases?previous:"raise";
+ scene();
+}
+function marker(at,style){
+ return at===null?"":'<i class="'+style+'" style="left:'+Math.max(0,Math.min(at/20,99.3))+'%"></i>';
+}
+function scene(){
+ const name=$("case").value,rows=data.trials[group].cases[name],one=Object.values(rows)[0];
+ $("goal").textContent=(one.goal?"최종 1순위는 "+one.goal+"입니다.":"모두 한도를 초과했습니다.")+"　새 표시 여유 "+fmt(one.window)+"ms";
+ $("lanes").innerHTML=Object.keys(modes).filter(k=>rows[k]).map(k=>{
+  const r=rows[k],status=r.hit?"적중":r.wrong?"잘못 표시":r.seen?"짧은 표시":r.goal?"보류":"정상 보류";
+  const time=r.first===null?"표시 없음":r.first+"ms";
+  const amount=r.wrong?"오류 "+r.stale_span+"ms":"저장 중 "+r.uncertain+"표본";
+  return '<div class="line" data-arm="'+k+'"><b>'+modes[k]+'</b><b class="'+(r.wrong?"bad":r.hit?"good":"")+'">'+(r.seen?r.seen+" · ":"")+status+'</b><span>'+time+'<span class="hint">준비 후 첫 관측</span></span><span>'+amount+'<span class="hint">신호 '+r.received.length+'건 · 요청 '+r.http+'회</span></span><div class="track">'+marker(r.request,"address")+marker(r.changed,"fee")+marker(r.first,"first")+'</div></div>';
+ }).join("");
+ const msgs={visible:"먼저 닫아도 다음 상품을 확인할 카트가 남아 있지 않습니다. 오표시를 피한 경우라도 첫 선택의 유지 시간이 짧으면 성공에 넣지 않습니다.",undo:"판매자가 예고를 취소해도 기기가 이미 닫은 정상 알림은 살아나지 않습니다.",orphan:"변경이 없더라도 완료 신호를 잃으면 기기가 저장을 확인하기 전에 표시 기한이 끝납니다.",silent:"두 신호를 모두 잃고 저장이 늦어지는 조건입니다. 기다리는 시간만으로 변경 시점을 보장할 수 없습니다.","lost-end":"시작을 받은 기기는 저장 결과를 확인하지 못하면 배송지를 보내지 않고 멈춥니다.",urgent:"모든 요청을 늦추는 방식은 짧은 표시 기회를 쓸 수 없습니다.",lower:"C의 요금이 바뀌어도 A가 여전히 첫 번째라면 이미 골라 둔 A를 취소할 필요가 없습니다."};
+ $("readout").textContent=msgs[name]||"저장 전후를 비교해 보세요. 잘못된 결과를 닫아도 이미 사용한 카트 하나로 다른 상품을 선택할 수는 없습니다.";
+}
+function showHistory(){
+ const r=data.history[$("month").value],v=r.scores[$("scope").value],shop=r.scores.shop;
+ $("history").textContent="가상 알림 "+fmt(r.n)+"건　·　판정 미상 "+fmt(r.unknown)+"건";
+ $("numbers").innerHTML=cell("정상 알림 유지",fmt(r.valid-v.lost),"정상 중 보류 "+fmt(v.lost)+"건","good")+cell("남은 오류",fmt(v.wrong_left),"관측된 오류 중 미차단",v.wrong_left?"bad":"good")+cell("건별 전달",fmt(v.raw),"합치면 "+fmt(v.sent)+"건")+cell("남은 미상",fmt(v.unknown_left),"판정 없이 유지");
+ $("loss").textContent=v.lost?"정상 알림을 보류한 건수는 매장 전체 방식에서 "+fmt(shop.lost)+"건, 선택한 범위에서 "+fmt(v.lost)+"건입니다. 두 값의 비율은 "+(shop.lost/v.lost).toFixed(2)+"배입니다.":"선택한 상품이 그대로여도 더 선호하는 상품의 가격이 낮아지면 1순위가 바뀔 수 있습니다.";
+ const devices=Number($("devices").value),method=$("batch").value,fixed=Number($("fixed").value);
+ const pub=method==="raw"?r.items:r.shops;
+ const cost=x=>pub+devices*(x[method]+fixed*r.n)/6;
+ const ratio=cost(shop)/cost(v);
+ $("ratio").textContent="매장 전체 처리량 ÷ 선택 범위 처리량　"+ratio.toFixed(2)+"배";
+ $("cost").innerHTML='<span>매장 전체</span><b>'+fmt(cost(shop))+'회</b><span>선택 범위</span><b>'+fmt(cost(v))+'회</b>';
+}
+for(const k of Object.keys(data.trials))$(k).onclick=()=>draw(k);
+$("case").onchange=scene;
+$("lost").onclick=()=>{$("case").value="lost-open";scene();};
+$("live").onclick=()=>{$("case").value="visible";scene();};
+for(const month of Object.keys(data.history))if(month.startsWith("20"))$("month").add(new Option(month,month));
+for(const id of ["month","scope","devices","batch","fixed"])$(id).onchange=showHistory;
+$("download").onclick=()=>{
+ const link=document.createElement("a");
+ link.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(data.kit),x=>x.charCodeAt(0))],{type:"application/zip"}));
+ link.download="OfferWatch-Notice.zip";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+};
+draw("main");showHistory();
+</script>
+</html>

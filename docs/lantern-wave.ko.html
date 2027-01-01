@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>공개 쿠폰을 함께 읽는 비용 · OfferWatch</title>
+    <script defer src="lantern-wave.js"></script>
+    <style>
+      :root {
+        --ink: #123847;
+        --muted: #415f68;
+        --line: #c9d7d0;
+        --leaf: #00634e;
+        --pale: #e0eee7;
+        color: var(--ink);
+        background: #f6f7f1;
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 1120px;
+        margin: auto;
+        padding: 0 clamp(14px, 4vw, 42px) 24px;
+      }
+      header,
+      footer,
+      .row,
+      .brand,
+      .choices,
+      .summary,
+      .keys,
+      .presets,
+      .check {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+      }
+      header,
+      footer,
+      .row,
+      .summary {
+        justify-content: space-between;
+      }
+      header,
+      footer {
+        padding-block: 15px;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-size: 1.18rem;
+        letter-spacing: -0.03em;
+        color: var(--ink);
+      }
+      .brand::before {
+        content: "";
+        width: 21px;
+        height: 21px;
+        border-radius: 55% 55% 3px 55%;
+        background: radial-gradient(circle, white 2px, var(--leaf) 3px);
+      }
+      h1,
+      h2,
+      p,
+      fieldset,
+      dl,
+      dd {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(1.65rem, 3.45vw, 2.45rem);
+        line-height: 1.26;
+        letter-spacing: -0.045em;
+        margin: 22px 0 8px;
+      }
+      h2 {
+        font-size: 1.14rem;
+        letter-spacing: -0.025em;
+        margin-bottom: 10px;
+      }
+      label,
+      legend,
+      button,
+      summary {
+        font-weight: 650;
+        cursor: pointer;
+      }
+      legend {
+        cursor: auto;
+        padding: 0;
+        margin-bottom: 8px;
+      }
+      p,
+      small {
+        color: var(--muted);
+      }
+      small,
+      .note {
+        font-size: 0.89rem;
+        display: block;
+      }
+      fieldset {
+        padding: 0;
+        border: 0;
+        min-width: 0;
+      }
+      :focus-visible {
+        outline: 3px solid #235bc3;
+        outline-offset: 4px;
+      }
+      input {
+        accent-color: var(--leaf);
+        margin: 0;
+        cursor: pointer;
+      }
+      input[type="range"] {
+        width: 100%;
+        height: 26px;
+        display: block;
+      }
+      input:not([type="range"]) {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+      }
+      button,
+      .choices label {
+        background: white;
+        padding: 8px 12px;
+        min-height: 44px;
+        color: var(--leaf);
+        border-radius: 9px;
+        border: 1px solid #829c99;
+        font-size: 0.92rem;
+      }
+      button {
+        font-family: inherit;
+        font-weight: 650;
+      }
+      button:hover,
+      .choices label:hover {
+        background: #daf4e8;
+      }
+      button:disabled {
+        background: #edf2ef;
+        color: #657375;
+        cursor: default;
+        border-color: var(--line);
+      }
+      button[aria-pressed="true"],
+      .choices label:has(:checked) {
+        background: #d1f4e6;
+        box-shadow: inset 0 0 0 1px var(--leaf);
+        border-color: var(--leaf);
+      }
+      .grid,
+      .example {
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 18px;
+      }
+      .grid {
+        margin-block: 18px;
+      }
+      .grid > *,
+      .example > *,
+      #decisions {
+        min-width: 0;
+      }
+      .panel {
+        padding: clamp(15px, 2.1vw, 24px);
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background: white;
+      }
+      #settings {
+        background: var(--pale);
+      }
+      #settings .row {
+        margin-top: 16px;
+        font-size: 0.98rem;
+      }
+      #settings .row b {
+        color: var(--leaf);
+        font-size: 1.17rem;
+      }
+      .presets {
+        gap: 6px;
+        margin: 5px 0 14px;
+      }
+      .presets button {
+        flex: 1 1 auto;
+        padding-inline: 9px;
+      }
+      .check,
+      .choices label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+      }
+      .check {
+        flex-wrap: nowrap;
+        border-top: 1px solid #b5cec1;
+        padding-top: 12px;
+        font-size: 0.94rem;
+      }
+      #compact {
+        display: none;
+      }
+      .report {
+        background: var(--ink);
+        color: white;
+        border-color: var(--ink);
+      }
+      .report h2 {
+        color: #b7efe0;
+        font-size: 1rem;
+        margin-bottom: 2px;
+      }
+      .summary {
+        padding-bottom: 12px;
+        border-bottom: 1px solid #54717c;
+      }
+      #factor {
+        font-size: clamp(1.8rem, 4vw, 2.65rem);
+        line-height: 1.19;
+        color: #ffdc87;
+        letter-spacing: -0.045em;
+      }
+      .report .row {
+        gap: 0 10px;
+      }
+      .report dd {
+        margin-left: auto;
+        text-align: right;
+        font-weight: 650;
+      }
+      .report .label {
+        margin: 13px 0 4px;
+      }
+      svg {
+        display: block;
+        height: 17px;
+        width: 100%;
+        border-radius: 4px;
+        background: #2b5160;
+      }
+      .public {
+        fill: #75e0c2;
+        background: #75e0c2;
+      }
+      .own {
+        fill: #ffdc87;
+        background: #ffdc87;
+      }
+      .list {
+        fill: #e6dbff;
+        background: #e6dbff;
+      }
+      .keys {
+        font-size: 0.84rem;
+        margin-block: 11px 15px;
+      }
+      .keys i {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        margin-right: 5px;
+      }
+      .report dl {
+        font-size: 0.93rem;
+      }
+      .report dl .row {
+        padding: 4px 0;
+      }
+      .report details {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid #54717c;
+        font-size: 0.91rem;
+      }
+      .report p {
+        color: #e5f2f2;
+        margin-top: 6px;
+      }
+      #expression {
+        white-space: pre-line;
+      }
+      .breaks {
+        margin-top: 16px;
+        border-radius: 11px;
+        padding: 12px 14px;
+        background: white;
+      }
+      #settings .breaks .row {
+        margin-top: 2px;
+      }
+      .breaks strong {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .breaks [data-met="true"] strong {
+        color: var(--leaf);
+      }
+      .choices {
+        gap: 7px;
+        margin: 12px 0;
+      }
+      .choices label {
+        justify-content: center;
+        flex: 1 1 auto;
+      }
+      .example {
+        align-items: start;
+      }
+      .guide {
+        padding: 14px;
+        border-radius: 12px;
+        background: #edf3ee;
+      }
+      .guide .row {
+        padding-block: 3px;
+        gap: 0 6px;
+        font-size: 0.94rem;
+      }
+      .guide dd {
+        font-weight: 700;
+        margin-left: auto;
+      }
+      .guide .row:last-child {
+        margin-top: 6px;
+        padding-top: 8px;
+        border-top: 1px dashed #829c99;
+      }
+      #reason {
+        margin-top: 12px;
+        color: var(--ink);
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 0.95rem;
+      }
+      th,
+      td {
+        padding: 8px 4px;
+        text-align: right;
+        border-bottom: 1px solid var(--line);
+      }
+      th:first-child {
+        text-align: left;
+      }
+      thead {
+        color: var(--muted);
+      }
+      tfoot {
+        font-weight: 750;
+        color: var(--leaf);
+      }
+      .different {
+        color: #913f22;
+        background: #fff0e3;
+        font-weight: 700;
+      }
+      .note {
+        margin-top: 14px;
+      }
+      a {
+        color: var(--leaf);
+        font-weight: 650;
+        text-underline-offset: 4px;
+      }
+      @media (max-width: 800px) {
+        #compact {
+          display: block;
+          font-size: 0.96rem;
+          background: var(--ink);
+          padding: 10px;
+          border-radius: 10px;
+          color: white;
+          text-align: center;
+          margin-bottom: 10px;
+        }
+        .grid,
+        .example {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 12px;
+        }
+        header {
+          padding-block: 10px;
+        }
+        h1 {
+          margin-top: 17px;
+        }
+        .choices label {
+          flex-basis: 46%;
+        }
+      }
+      @media (max-width: 460px) {
+        .report dl,
+        .guide .row,
+        .choices label {
+          font-size: 0.86rem;
+        }
+        .choices label {
+          padding-inline: 4px;
+          gap: 5px;
+        }
+        .keys {
+          font-size: 0.8rem;
+        }
+        table {
+          font-size: 0.81rem;
+        }
+        th,
+        td {
+          padding-inline: 2px;
+        }
+        #settings .breaks .row {
+          font-size: 0.92rem;
+        }
+        .presets button {
+          padding-inline: 6px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b class="brand">OfferWatch</b><span>에이전트 실습 · 오프라인 계산</span>
+    </header>
+    <main>
+      <h1>같은 쿠폰 공지를 함께 읽으면 얼마나 줄어들까요?</h1>
+      <p>
+        한 에이전트 호스트가 여러 사용자의 요청을 맡았습니다. 등록할 때와 변경
+        후 돌아올 때, 이미 함께 대기 중인 요청끼리 같은 공개 공지를 한 번씩
+        읽습니다.
+      </p>
+      <noscript>이 실습에는 자바스크립트가 필요합니다.</noscript>
+      <div class="grid">
+        <section class="panel" id="settings" aria-labelledby="inputs">
+          <h2 id="inputs">1. 동시에 맡긴 요청 수를 정하세요</h2>
+          <div class="row">
+            <label for="total">전체 위임 수</label><b id="total-value"></b>
+          </div>
+          <input
+            type="range"
+            id="total"
+            min="1"
+            max="100"
+            value="100"
+            autocomplete="off"
+          />
+          <div class="row">
+            <label for="size">한 묶음에 최대</label><b id="size-value"></b>
+          </div>
+          <input
+            type="range"
+            id="size"
+            min="1"
+            max="100"
+            value="100"
+            aria-describedby="groups"
+            autocomplete="off"
+          />
+          <small id="groups"></small>
+          <div class="row">
+            <label for="eligible">개인 카트를 확인할 위임 수</label
+            ><b id="eligible-value"></b>
+          </div>
+          <input
+            type="range"
+            id="eligible"
+            min="0"
+            max="100"
+            value="1"
+            autocomplete="off"
+          />
+          <div
+            class="presets"
+            id="presets"
+            role="group"
+            aria-label="카트를 확인할 위임 수 예시"
+          >
+            <button type="button" value="0">0건</button
+            ><button type="button" value="1">1건</button
+            ><button type="button" value="5">5건</button
+            ><button type="button" value="10">10건</button
+            ><button type="button" value="all">전부</button>
+          </div>
+          <b id="compact" aria-hidden="true"></b>
+          <label class="check"
+            ><input type="checkbox" id="catalog" autocomplete="off" />처음 상품
+            목록을 한 번 받는 비용 포함</label
+          >
+          <small
+            >기본값은 목록을 이미 저장한 경우입니다. 체크하면 두 방식에 각각
+            요청 1회가 더해집니다.</small
+          >
+          <div class="breaks">
+            <small>전체 요청 수가 목표에 도달하는 카트 확인 건수</small>
+            <div class="row" id="ten">
+              <span>10배 차이</span><strong id="ten-value"></strong>
+            </div>
+            <div class="row" id="hundred">
+              <span>100배 차이</span><strong id="hundred-value"></strong>
+            </div>
+          </div>
+        </section>
+        <section class="panel report" aria-labelledby="summary">
+          <h2 id="summary">매장에 보내는 HTTP 요청 수 비교</h2>
+          <div role="status" aria-atomic="true">
+            <div class="summary">
+              <strong id="factor"></strong><b id="saved"></b>
+            </div>
+            <div class="row label">
+              <span>개별 조회</span><b id="direct"></b>
+            </div>
+            <svg
+              viewBox="0 0 100 10"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <rect class="public" id="solo-public" height="10"></rect>
+              <rect class="own" id="solo-own" height="10"></rect>
+              <rect class="list" id="solo-list" height="10"></rect>
+            </svg>
+            <div class="row label">
+              <span>묶음 조회</span><b id="merged"></b>
+            </div>
+            <svg
+              viewBox="0 0 100 10"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <rect class="public" id="group-public" height="10"></rect>
+              <rect class="own" id="group-own" height="10"></rect>
+              <rect class="list" id="group-list" height="10"></rect>
+            </svg>
+          </div>
+          <div class="keys" aria-hidden="true">
+            <span><i class="public"></i>첫 공지 조회</span>
+            <span><i class="own"></i>개인별 확인</span>
+            <span><i class="list"></i>상품 목록</span>
+          </div>
+          <dl>
+            <div class="row">
+              <dt>등록·복귀 때 첫 공지 조회</dt>
+              <dd id="first"></dd>
+            </div>
+            <div class="row">
+              <dt>개인 카트 조회와 적용</dt>
+              <dd id="carts"></dd>
+            </div>
+            <div class="row">
+              <dt>카트 직후 공지 재확인</dt>
+              <dd id="last"></dd>
+            </div>
+            <div class="row">
+              <dt>첫 상품 목록</dt>
+              <dd id="items"></dd>
+            </div>
+          </dl>
+          <p class="note">
+            개인별로 카트 조회에 한 번, 상품과 쿠폰을 함께 적용하는 데 한 번,
+            직후에 최신 공지를 읽는 데 한 번을 씁니다. 두 방식 모두 이 세 요청을
+            따로 보냅니다.
+          </p>
+          <details>
+            <summary>계산 과정 보기</summary>
+            <p id="expression"></p>
+            <p>
+              위임 수를 묶음 크기로 나눈 뒤 올림합니다. 같은 조건을 두 시점에
+              적용하며 카트 확인은 복귀 때만 합니다. 비율은 개별 요청 수를 묶음
+              요청 수로 나눠 소수 둘째 자리까지 표시합니다.
+            </p>
+          </details>
+          <p class="note">
+            가정에 따른 계산입니다. 응답 크기, 처리 시간, 내부 전달, 재시도와
+            실제 알림 성공률은 포함하지 않습니다.
+          </p>
+        </section>
+      </div>
+      <section id="decisions" class="panel" aria-labelledby="exercise">
+        <h2 id="exercise">2. 이전 공지를 썼을 때 생기는 오류를 확인하세요</h2>
+        <p>
+          한 사람의 별도 예시입니다. 세 개를 합쳐 <b>297,700원</b> 이하로 처음
+          살 수 있을 때만 알려 달라고 했습니다. 최신 조회는 매 시점의 매장
+          조건을 곧바로 읽는다고 가정합니다.
+        </p>
+        <fieldset id="choices" class="choices" aria-label="할인 개수 변경 시점">
+          <label
+            ><input
+              type="radio"
+              name="moment"
+              id="normal"
+              value="normal"
+              checked
+              autocomplete="off"
+            />정상 반영</label
+          >
+          <label
+            ><input
+              type="radio"
+              name="moment"
+              value="enroll"
+              autocomplete="off"
+            />등록 직전 해제</label
+          >
+          <label
+            ><input
+              type="radio"
+              name="moment"
+              value="wake"
+              autocomplete="off"
+            />복귀 직전 해제</label
+          >
+          <label
+            ><input
+              type="radio"
+              name="moment"
+              value="after"
+              autocomplete="off"
+            />카트 직후 복구</label
+          >
+        </fieldset>
+        <div class="example">
+          <div>
+            <dl class="guide">
+              <div class="row">
+                <dt>할인 전 · 무료배송</dt>
+                <dd>312,700원</dd>
+              </div>
+              <div class="row">
+                <dt>두 개까지만 할인</dt>
+                <dd>302,700원</dd>
+              </div>
+              <div class="row">
+                <dt>세 개 모두 할인</dt>
+                <dd>297,700원</dd>
+              </div>
+            </dl>
+            <p id="reason" role="status"></p>
+          </div>
+          <table aria-label="같은 구매 요청에서 확인한 배송 포함 금액과 판단">
+            <thead>
+              <tr>
+                <th scope="col">확인 단계</th>
+                <th scope="col">최신 조회</th>
+                <th scope="col">이전 공지 허용</th>
+              </tr>
+            </thead>
+            <tbody id="timeline">
+              <tr>
+                <th scope="row">등록</th>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <th scope="row">복귀</th>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <th scope="row">개인 카트</th>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <th scope="row">마지막 공지</th>
+                <td></td>
+                <td></td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">판단</th>
+                <td id="fresh"></td>
+                <td id="reused"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p class="note">
+          판매자가 함께 읽도록 허용한 공개 정보만 그때 대기한 묶음에 적용합니다.
+          다음 묶음은 새로 읽습니다. 개인 예산과 카트는 공유하지 않습니다.
+          마지막 조회 뒤의 변경은 놓칠 수 있습니다.
+        </p>
+      </section>
+      <p class="note">
+        이 화면은 매장에 접속하거나 요청을 저장하지 않습니다. 실제 주문이나 알림
+        발송은 없습니다.
+      </p>
+    </main>
+    <footer>
+      <a href="lantern-limit.ko.html">할인 개수 공지 실습</a
+      ><button id="reset" type="button">처음으로 되돌리기</button>
+    </footer>
+  </body>
+</html>

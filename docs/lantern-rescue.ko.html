@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>할인 예고의 실제 가치 · OfferWatch</title>
+    <script defer src="lantern-rescue.js"></script>
+    <script defer src="lantern-rescue-merchant.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #182f3c;
+        --muted: #50646e;
+        --dark: #112f39;
+        --leaf: #046656;
+        --lime: #d7faab;
+        --line: #d1dcd8;
+        color: var(--ink);
+        background: #f3f5ef;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 1150px;
+        padding: 0 26px 52px;
+      }
+      p,
+      h1,
+      h2 {
+        margin: 0;
+      }
+      p {
+        color: var(--muted);
+      }
+      header,
+      .brand,
+      .actions,
+      .split,
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      header,
+      .split {
+        justify-content: space-between;
+      }
+      header {
+        padding: 25px 0;
+      }
+      .brand {
+        font-weight: 850;
+        letter-spacing: -0.5px;
+        font-size: 19px;
+      }
+      .brand:before {
+        content: "";
+        width: 14px;
+        height: 14px;
+        border: 5px solid var(--leaf);
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 2px #f3f5ef;
+        background: var(--leaf);
+      }
+      header span {
+        font-size: 14px;
+        font-weight: 650;
+        color: var(--leaf);
+      }
+      main {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+        align-items: start;
+      }
+      .hero {
+        grid-column: 1/-1;
+        padding: 30px 32px 34px;
+        background: var(--dark);
+        border-radius: 22px;
+        display: grid;
+        grid-template-columns: 1fr 220px;
+        align-items: center;
+        gap: 24px;
+        color: #fff;
+      }
+      .eyebrow {
+        font-size: 13px;
+        letter-spacing: 1px;
+        color: var(--lime);
+        font-weight: 750;
+      }
+      h1 {
+        font-size: clamp(25px, 3vw, 38px);
+        line-height: 1.35;
+        letter-spacing: -0.04em;
+        margin: 7px 0 10px;
+      }
+      .hero p {
+        color: #deebe6;
+        max-width: 655px;
+      }
+      .hero aside {
+        padding: 9px 0 9px 23px;
+        border-left: 1px solid #59787d;
+        font-size: 14px;
+        color: #deebe6;
+      }
+      .hero strong {
+        color: var(--lime);
+        display: block;
+        font-size: 29px;
+      }
+      .panel {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 24px;
+        min-width: 0;
+      }
+      h2 {
+        font-size: 21px;
+        line-height: 1.45;
+        letter-spacing: -0.04em;
+      }
+      .split {
+        margin-bottom: 14px;
+      }
+      .index {
+        font-size: 14px;
+        color: var(--leaf);
+        font-weight: 750;
+        margin-right: 8px;
+      }
+      small,
+      .sub,
+      details,
+      button,
+      label,
+      .note {
+        font-size: 14px;
+      }
+      button,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        font-size: 14px;
+        cursor: pointer;
+        font-weight: bold;
+        padding: 8px 12px;
+        border: 1px solid #b7cac2;
+        border-radius: 9px;
+        background: #f1f6f2;
+        color: #145449;
+      }
+      button:hover {
+        background: #d7efd9;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #1e72a1;
+        outline-offset: 3px;
+      }
+      textarea,
+      input {
+        border: 1px solid #baccc6;
+        border-radius: 9px;
+        background: #fafcf9;
+        width: 100%;
+        padding: 9px 11px;
+        margin-top: 6px;
+        font-size: 16px;
+      }
+      label {
+        font-weight: 650;
+        display: block;
+        min-width: 0;
+      }
+      .controls,
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .controls {
+        margin: 14px 0;
+      }
+      textarea {
+        display: block;
+        resize: vertical;
+        font:
+          14px/1.52 ui-monospace,
+          monospace;
+        min-height: 96px;
+        margin-bottom: 10px;
+        white-space: pre;
+      }
+      summary {
+        color: var(--leaf);
+        font-weight: 750;
+        cursor: pointer;
+      }
+      details {
+        margin-top: 14px;
+      }
+      details p,
+      li {
+        margin-top: 7px;
+      }
+      ul {
+        padding-left: 19px;
+      }
+      .actions {
+        margin-top: 16px;
+      }
+      .stats {
+        background: #eaf5eb;
+        border-radius: 12px;
+        padding: 16px 12px;
+        color: var(--leaf);
+        text-align: center;
+        margin: 16px 0;
+      }
+      .stats strong {
+        display: block;
+        font-size: clamp(20px, 3vw, 30px);
+        letter-spacing: -0.03em;
+        line-height: 1.3;
+      }
+      .stats span {
+        font-size: 13px;
+      }
+      #decision {
+        color: var(--ink);
+        font-weight: bold;
+        margin: 10px 0;
+      }
+      table {
+        font-size: 14px;
+        width: 100%;
+        border-collapse: collapse;
+        margin: 12px 0 16px;
+      }
+      tr {
+        border-bottom: 1px solid #e2e9e5;
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 10px 5px;
+      }
+      thead {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      th:first-child {
+        text-align: left;
+      }
+      td:nth-child(2) {
+        width: 36%;
+      }
+      progress {
+        width: 100%;
+        height: 15px;
+        display: block;
+        accent-color: #648299;
+      }
+      .both {
+        background: #e9f6eb;
+        color: var(--leaf);
+        font-weight: bold;
+      }
+      .both progress {
+        accent-color: var(--leaf);
+      }
+      .retry progress {
+        accent-color: #a65712;
+      }
+      .alert {
+        color: #973617;
+      }
+      .alert:empty {
+        display: none;
+      }
+      .detail {
+        padding-left: 13px;
+        border-left: 3px solid #a7c2b6;
+      }
+      .merchant {
+        grid-column: 1/-1;
+      }
+      #advice .controls {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .merchant label {
+        margin-top: 14px;
+      }
+      .merchant textarea {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        height: 120px;
+      }
+      #advice code {
+        display: block;
+        font-size: 14px;
+        margin: 5px 0;
+        padding: 10px;
+        border-radius: 9px;
+        color: #154f46;
+        background: #edf6ef;
+      }
+      #notice {
+        font-weight: bold;
+        color: #28494e;
+        margin-top: 12px;
+      }
+      #use-local,
+      #inspect {
+        background: #006651;
+        color: white;
+      }
+      .note {
+        color: var(--muted);
+        grid-column: 1/-1;
+        padding: 0 8px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 850px) {
+        .merchant .controls,
+        #advice .controls {
+          grid-template-columns: 1fr;
+        }
+        main {
+          grid-template-columns: 1fr;
+        }
+        .hero {
+          padding: 24px;
+          grid-template-columns: 1fr;
+          gap: 13px;
+        }
+        .hero aside {
+          border-left: none;
+          padding: 0;
+          border-top: 1px solid #4f7375;
+          padding-top: 10px;
+        }
+        .hero strong {
+          display: inline;
+          margin-right: 7px;
+          font-size: 22px;
+        }
+        textarea {
+          height: 115px;
+        }
+      }
+      @media (max-width: 540px) {
+        body {
+          padding: 0 12px 28px;
+        }
+        header {
+          padding: 16px 2px;
+        }
+        .panel,
+        .hero {
+          padding: 17px;
+          border-radius: 15px;
+        }
+        main {
+          gap: 12px;
+        }
+        .controls {
+          gap: 6px;
+        }
+        .controls label {
+          font-size: 13px;
+        }
+        .stats {
+          gap: 6px;
+          padding: 13px 5px;
+        }
+        .stats span {
+          font-size: 12px;
+        }
+        td:nth-child(2) {
+          width: 22%;
+        }
+        table {
+          font-size: 13px;
+        }
+        td,
+        th {
+          padding: 8px 3px;
+        }
+        header span {
+          font-size: 12px;
+        }
+        .brand {
+          font-size: 17px;
+        }
+        textarea {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">OfferWatch</div>
+      <span>오프라인 · 판매자 실험실</span>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <div class="eyebrow">쿠폰 적용 수량 변경 　/　 기한 내 확인</div>
+          <h1>한 번 더 볼 시간을 옮기면 어떨까요?</h1>
+          <p>
+            두 개까지만 할인되던 차를 세 개 모두 할인하는 순간, 배송 포함
+            297,700원에 살 수 있습니다. 변경 신호를 놓쳤을 때 예고 덕분에 찾은
+            기회와 놓친 기회를 함께 비교하세요.
+          </p>
+        </div>
+        <aside>
+          <strong>14개 상황</strong>격리 매장에서 얻은 예시입니다. 아래 숫자는
+          입력한 시각으로 다시 계산합니다.
+        </aside>
+      </section>
+      <section class="panel">
+        <div class="split">
+          <h2><span class="index">01</span>확인 시각 정하기</h2>
+          <button id="reset" type="button">예시 복원</button>
+        </div>
+        <p class="sub">
+          첫 확인을 3차에서 2차로 바꾸고 결과를 보세요. 예고를 받지 못하면 고정
+          시각을 씁니다.
+        </p>
+        <div class="controls">
+          <label
+            >고정 시각<input
+              id="fixed"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="86400"
+              value="3"
+          /></label>
+          <label
+            >예고 오차 ±<input
+              id="margin"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              max="86400"
+              value="1"
+          /></label>
+          <label
+            >학습할 앞 행<input
+              id="train"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              max="9999"
+              value="0"
+          /></label>
+        </div>
+        <label for="records">관심 등록별 관측 시각 · CSV</label
+        ><textarea
+          id="records"
+          rows="7"
+          autocomplete="off"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          wrap="off"
+        ></textarea>
+        <p class="sub">
+          개인 정보와 상품 번호를 빼고 숫자만 넣으세요. 이 페이지는 기록을
+          서버에 보내거나 파일로 저장하지 않습니다.
+        </p>
+        <div class="actions">
+          <button type="button" id="earlier">2차로 확인해 보기</button
+          ><button type="button" id="clear">비우기</button>
+        </div>
+        <details>
+          <summary>우리 매장 기록으로 검증하려면</summary>
+          <p>
+            모든 행에 같은 길이의 시간 단위를 씁니다. 관심 등록 후 첫 구간은
+            1입니다. 0은 해당 사건이 없었다는 뜻입니다. 알 수 없는 값은 0으로
+            추측하지 마세요.
+          </p>
+          <ul>
+            <li>
+              <b>open, close</b>는 독립적인 매장 기록으로 확인한 유효 구간의
+              시작과 끝입니다. 끝은 포함하지 않습니다. 취소한 행사는 둘 다
+              0입니다.
+            </li>
+            <li>
+              <b>hint</b>는 사용자가 등록할 때 이미 보였던 권장 확인 시각입니다.
+            </li>
+            <li>
+              <b>live, retry</b>는 첫 신호와 재전송본이 도착한 시각입니다. 둘 다
+              못 받은 행사도 꼭 넣으세요.
+            </li>
+            <li>
+              <b>stop</b>은 동의 철회 또는 관심 종료로 확인을 멈춘 첫
+              시각입니다. 0이면 관찰 기간 내내 허용합니다.
+            </li>
+          </ul>
+          <p>
+            시간은 최대 86,400차입니다. 한 행에 유효 구간 하나만 허용합니다.
+            같은 행사를 중복해서 넣지 마세요. 최대 1만 행입니다.
+          </p>
+          <p>
+            앞 행 수가 양수이면 그 행에서 두 신호가 놓친 기회를 가장 많이 잡는
+            고정 시각을 찾아 나머지 행만 평가합니다. 동률이면 가장 이른 시각, 더
+            잡은 기회가 없으면 입력한 고정 시각을 씁니다. 지난 행사와 이후
+            행사가 겹치지 않도록 나누세요. 예시는 시험용 순서입니다.
+          </p>
+        </details>
+      </section>
+      <section class="panel" aria-live="polite">
+        <h2><span class="index">02</span>재전송에 예고를 더한 효과</h2>
+        <p id="error" class="alert" role="alert"></p>
+        <div id="report" hidden>
+          <div class="stats">
+            <div>
+              <strong id="count"></strong><span id="denominator"></span>
+            </div>
+            <div><strong id="delta"></strong><span>포착 순증</span></div>
+            <div>
+              <strong id="requests"></strong><span>매장 요청 증감</span>
+            </div>
+          </div>
+          <p id="decision"></p>
+          <p class="sub" id="scope"></p>
+          <table aria-label="방법별 유효 기회와 매장 요청">
+            <thead>
+              <tr>
+                <th scope="col">확인 방법</th>
+                <th scope="col">포착 비율</th>
+                <th scope="col">포착</th>
+                <th scope="col">HTTP</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="live">
+                <th scope="row">변경 신호만</th>
+                <td>
+                  <progress
+                    id="live-bar"
+                    aria-label="변경 신호만 포착 수"
+                  ></progress>
+                </td>
+                <td id="live-hits"></td>
+                <td id="live-http"></td>
+              </tr>
+              <tr class="fixed">
+                <th scope="row">신호 + 고정</th>
+                <td>
+                  <progress
+                    id="fixed-bar"
+                    aria-label="신호 + 고정 포착 수"
+                  ></progress>
+                </td>
+                <td id="fixed-hits"></td>
+                <td id="fixed-http"></td>
+              </tr>
+              <tr class="plan">
+                <th scope="row">신호 + 예고</th>
+                <td>
+                  <progress
+                    id="plan-bar"
+                    aria-label="신호 + 예고 포착 수"
+                  ></progress>
+                </td>
+                <td id="plan-hits"></td>
+                <td id="plan-http"></td>
+              </tr>
+              <tr class="retry">
+                <th scope="row">재전송 + 고정</th>
+                <td>
+                  <progress
+                    id="retry-bar"
+                    aria-label="재전송 + 고정 포착 수"
+                  ></progress>
+                </td>
+                <td id="retry-hits"></td>
+                <td id="retry-http"></td>
+              </tr>
+              <tr class="both">
+                <th scope="row">재전송 + 예고</th>
+                <td>
+                  <progress
+                    id="both-bar"
+                    aria-label="재전송 + 예고 포착 수"
+                  ></progress>
+                </td>
+                <td id="both-hits"></td>
+                <td id="both-http"></td>
+              </tr>
+              <tr class="guard">
+                <th scope="row">재전송 + 오차 고려</th>
+                <td>
+                  <progress
+                    id="guard-bar"
+                    aria-label="재전송 + 오차 고려 포착 수"
+                  ></progress>
+                </td>
+                <td id="guard-hits"></td>
+                <td id="guard-http"></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="detail">
+            <p class="sub" id="saved"></p>
+            <p class="sub" id="lost"></p>
+            <p class="sub" id="guardnote"></p>
+          </div>
+          <details>
+            <summary>포착과 요청을 세는 방법</summary>
+            <p>
+              모든 방법이 변경 신호를 이용합니다. 재전송은 별도의 매장
+              작업입니다. 같은 시각의 도착과 정기 확인을 한 번으로 합치고 유효
+              구간에 처음 확인하면 멈춥니다. 등록 1회, 다시 읽을 때마다 1회,
+              포착 시 카트 검증과 마지막 공지 3회를 더합니다. 신호 전송과 판매자
+              작업은 HTTP 수에 넣지 않습니다.
+            </p>
+            <p>
+              오차를 고려하는 방식은 예고 오차 범위에 고정 시각이 있으면 그대로
+              둡니다. 고정 시각이 더 이르면 예고 시각을, 더 늦으면 오차 범위의
+              끝을 씁니다. 실제 개시가 범위 밖이면 보호할 수 없습니다.
+            </p>
+          </details>
+        </div>
+        <noscript>계산하려면 브라우저에서 자바스크립트를 켜세요.</noscript>
+      </section>
+      <p class="note">
+        이 계산은 할인 중에 확인하면 즉시 검증에 성공한다고 가정합니다. 실제
+        고객에게 표시된 알림, 주문 또는 매출을 측정하지 않습니다. 판매자 예고는
+        가격 보증이 아닙니다.
+      </p>
+      <section class="panel merchant">
+        <div class="split">
+          <h2><span class="index">03</span>쿠폰 예고 한 줄 만들기</h2>
+          <div class="actions">
+            <button type="button" id="use-example">예제 복원</button
+            ><button type="button" id="use-local">비우고 내 자료 넣기</button>
+          </div>
+        </div>
+        <p>
+          승인된 일정이 있는 판매자용입니다. 예제의 열과 순서를 그대로
+          사용하세요. 매장 내 별칭과 쿠폰 번호만 대조하며 결과에는 시각만
+          남깁니다. 전체 원본 파일, 쿠폰 코드나 고객 정보는 넣지 마세요.
+        </p>
+        <p class="sub" id="seller-mode"></p>
+        <div class="controls">
+          <label
+            >현재 쿠폰<textarea
+              id="state"
+              rows="4"
+              autocomplete="off"
+              spellcheck="false"
+              autocorrect="off"
+              autocapitalize="off"
+            ></textarea>
+          </label>
+          <label
+            >예약한 변경<textarea
+              id="change"
+              rows="4"
+              autocomplete="off"
+              spellcheck="false"
+              autocorrect="off"
+              autocapitalize="off"
+            ></textarea>
+          </label>
+          <label
+            >공개 승인<textarea
+              id="approval"
+              rows="4"
+              autocomplete="off"
+              spellcheck="false"
+              autocorrect="off"
+              autocapitalize="off"
+            ></textarea>
+          </label>
+        </div>
+        <p class="sub">
+          할인 개수 제한 해제는 판매자가 직접 확인하고 예약과 승인 자료 모두에
+          unlimited라고 적습니다. 이 표기는 검사용입니다. 빈칸이나 0으로
+          추측하지 않습니다. 실제 쿠폰 가져오기 파일에는 이 값을 넣지 마세요.
+        </p>
+        <div class="actions">
+          <button id="inspect" type="button">세 자료 대조하기</button>
+        </div>
+        <p id="notice" role="status"></p>
+        <div id="advice" hidden>
+          <p class="sub">
+            승인한 기존 쿠폰 공지의 마지막 줄에 한 형식만 사용합니다. 이 도구는
+            게시·발송하지 않으며 실제 승인의 진위와 원본의 최신성은 별도로
+            확인해야 합니다.
+          </p>
+          <div class="controls">
+            <div><b>한국어 HTML</b><code id="line-html"></code></div>
+            <div><b>JSON을 담은 HTML</b><code id="line-json"></code></div>
+          </div>
+        </div>
+      </section>
+      <section class="panel merchant">
+        <div class="split">
+          <h2><span class="index">04</span>재전송으로 얼마나 줄어들까요?</h2>
+          <button id="restore-model" type="button">조건 복원</button>
+        </div>
+        <p>
+          위에 입력한 CSV와 별개로, REES46 화장품의 2019년 11월~2020년 2월
+          기록을 재생합니다. 관심 556만여 건 중 단가가 5% 이상 내린 첫 구간이
+          46,183건이었습니다. 합성 신호는 5초 뒤 도착하고 10% 확률로 사라집니다.
+        </p>
+        <div class="controls">
+          <label
+            >확인 응답 소실률 (%)<input
+              id="ack-loss"
+              type="number"
+              min="0"
+              max="100"
+              value="10"
+          /></label>
+          <label
+            >응답 1회 비용 (조회 대비)<input
+              id="ack-weight"
+              type="number"
+              min="0"
+              max="100"
+              step="any"
+              value="1"
+          /></label>
+          <label
+            >공동 장애에 속한 관심 (%)<input
+              id="correlated"
+              type="number"
+              min="0"
+              max="100"
+              step="any"
+              value="0"
+          /></label>
+        </div>
+        <p class="sub">
+          상태를 기존 전송 결과에서 받으면 응답 비용을 0으로, 별도 조회 한 번과
+          같으면 1로 둡니다. 공동 장애에서는 같은 변경을 세 번 보내도 모두 함께
+          성공하거나 모두 함께 실패합니다.
+        </p>
+        <div aria-live="polite">
+          <p id="invalid-ack" class="alert"></p>
+          <div id="expense">
+            <div class="stats">
+              <div>
+                <strong id="ratio"></strong><span>추가 작업량 비율</span>
+              </div>
+              <div>
+                <strong id="full-ratio"></strong><span>전체 작업량 비율</span>
+              </div>
+              <div>
+                <strong id="net"></strong><span>점검 대비 포착 증감</span>
+              </div>
+            </div>
+            <p id="cost-detail"></p>
+            <p id="tradeoff"></p>
+          </div>
+        </div>
+        <details>
+          <summary>두 방식의 비용과 한계</summary>
+          <p>
+            첫 신호만으로 41,502건을 잡습니다. 점검 방식은 이전 달의 누락
+            기록으로 고른 등록 23시간 45분 뒤에 아직 감시 중이면 한 번 더
+            묻습니다. 재전송은 응답이 없을 때 30초와 60초 뒤에 한 번씩 더
+            시도합니다. 공동 장애 비중만큼 전체 관측을 함께 소실된 모형과
+            섞습니다. 나머지는 발송마다 독립적으로 소실됩니다.
+          </p>
+          <p>
+            각 비율은 점검 작업량을 재전송 작업량으로 나눈 값입니다. 발송·조회는
+            한 번당 1로 두고 응답만 가중치를 바꿉니다. 전체에는 공통
+            등록·구독·해지와 최초 경로를 넣습니다. 첫 인하 뒤 다른 가격이 보일
+            때까지 계속 유효하다고 가정했습니다. 매장 비용이나 실제 알림률을
+            측정한 값은 아닙니다.
+          </p>
+        </details>
+      </section>
+    </main>
+  </body>
+</html>

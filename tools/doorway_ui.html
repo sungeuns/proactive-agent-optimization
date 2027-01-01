@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src 'none';base-uri 'none';form-action 'none'">
+<title>페이지를 닫은 뒤의 할인 알림 · OfferWatch</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<header><div class="wrap bar">
+<a href="#lab" class="brand"><svg aria-hidden="true" viewBox="0 0 40 40" width="37" height="37"><rect width="40" height="40" rx="10" fill="#113c46"/><path d="M11 30V10h17v20H11Zm6 0V15l11-5" fill="none" stroke="#bcf0db" stroke-width="2.4" stroke-linejoin="round"/><circle cx="24" cy="21" r="1.8" fill="#ffbc79"/></svg>OfferWatch <span>Doorway</span></a>
+<nav><a href="#lab">화면 실측</a><a href="#walk">상품별 기록</a><a href="#history">열람 기록 재생</a><a href="#budget">카트 배분</a></nav>
+</div></header>
+<main class="wrap">
+<section id="lab" aria-labelledby="labtitle">
+<p class="overline">로컬 매장 2곳　/　관심 상품 12개　/　조회 방법 6가지</p>
+<h1 id="labtitle">페이지를 닫은 뒤, 할인을 제때 알렸을까요?</h1>
+<p class="lead">브라우저를 닫고 감시 프로그램을 다시 시작했습니다. 할인 상품의 순서를 하나씩 바꾸며 정확한 상품과 배송 포함 금액이 0.5초 이상 표시됐는지 확인했습니다.</p>
+<div class="panel">
+<div class="row">
+<div class="switch" role="group" aria-label="표시 판정 시점">
+<button type="button" id="early" aria-pressed="true">첫 확인까지</button>
+<button type="button" id="final" aria-pressed="false">두 번째 확인까지</button>
+</div>
+<label class="check"><input id="outside" type="checkbox">가격표에서 빠진 할인 4건도 포함</label>
+</div>
+<div class="split">
+<div class="score" role="status">
+<div class="tag" id="when"></div>
+<div class="metric"><span id="mainValue"></span><span id="denom"></span></div>
+<b>미리 알아 둔 가격표로 정확히 표시</b>
+<p id="delta"></p>
+<p id="nativeNote"></p>
+</div>
+<div>
+<div class="row summary"><span>조회 방법</span><span>표시 성공 건수</span></div>
+<div id="bars"></div>
+</div>
+</div>
+<p class="caption" id="takeaway"></p>
+<details><summary>무엇이 같고 무엇이 달랐나요?</summary>
+<p>관심 상품과 매장, 개인 한도 10만 원, 쿠폰 1만 원, 배송 조건을 고정했습니다. 3.6초마다 공개 조회 한 번과 별도 비회원 카트 한 개를 허용했습니다. 카트 한 개는 내부 REST 요청 5회를 사용합니다. 첫 방문은 공통 비용입니다.</p>
+<p>일반 HTML은 현재 단가를, JSON-LD는 같은 상품의 기본 구조화 데이터를 읽습니다. 재방문 방식은 첫 상품을 보면서 가격표를 발견하면 다음에 묶어 읽습니다. 설명 문서 방식은 첫 기회를 조회 방법 확인에 씁니다. 사전 안내와 기존 Store API는 처음부터 묶어 읽습니다.</p>
+<p>행사 중 측정 구간은 총 7.2초입니다. 첫 확인은 같은 구간의 앞 3.6초를 따로 집계한 값입니다. 운영체제의 푸시 수신이나 사람이 알림을 확인했는지는 측정하지 않았습니다.</p>
+</details>
+</div>
+</section>
+<section id="walk" aria-labelledby="walktitle">
+<p class="overline">한 상품의 두 번의 확인 기회</p>
+<h2 id="walktitle">어느 단계에서 차이가 났는지 확인하세요</h2>
+<div class="panel">
+<div class="row inputs">
+<label>시험 매장<select id="shop"><option value="0">A · 기본 주소</option><option value="1">B · 고정 주소</option></select></label>
+<label>판매 조건<select id="event"><option value="sale">정상 할인</option><option value="fee">배송료로 한도 초과</option><option value="out">품절</option><option value="omitted/0">목록 제외 · 첫 상품</option><option value="omitted/9">목록 제외 · 열 번째</option><option value="revoked">동의 철회</option></select></label>
+<label>할인 상품 순서<select id="position"></select></label>
+</div>
+<div id="fact" role="status"></div>
+<div id="steps"></div>
+<p class="caption">시각은 첫 확인 시작부터 화면에 보이기까지의 경과 시간입니다. 모든 수치는 저장된 실험 결과이며 브라우저에서 실제 요청을 보내지 않습니다.</p>
+</div>
+</section>
+<section id="history" aria-labelledby="historytitle">
+<p class="overline">별도 분석　/　REES46 전자기기와 화장품</p>
+<h2 id="historytitle">실제 열람 기록에 같은 조건을 적용하면</h2>
+<p class="lead">6시간마다 기기가 확인할 수 있었다고 가정했습니다. 첫 적격 시점에 찾은 건수와 나중에 만회한 건수를 구분합니다. 여기서는 알림을 전송하거나 화면을 관측하지 않았습니다.</p>
+<div class="panel">
+<div class="row inputs">
+<label>자료<select id="dataset"><option value="electronics">전자기기 · 5개 기간</option><option value="cosmetics">화장품 · 4개월</option></select></label>
+<label class="e">행사 조건<select id="campaign"><option value="week">일주일간 10% 할인</option><option value="day">하루 동안 10% 할인</option><option value="slot">6시간 10% 할인</option><option value="immediate">등록 즉시 6시간 할인</option><option value="unchanged">가상 할인 없음</option></select></label>
+<label class="e">가상 참여율<select id="rate"><option value="100">전원 참여</option><option value="10">10% 참여</option></select></label>
+<label class="c" hidden>관심 상품 수<select id="group"><option value="all">전체</option><option value="one">1개</option><option value="two_to_four">2~4개</option><option value="five_to_sixteen">5~16개</option><option value="larger">17개 이상</option></select></label>
+<label class="c" hidden>회차별 허용량<select id="quota"><option value="one">조회 1회 · 카트 1개</option><option value="two">조회 2회 · 카트 1개</option><option value="open">조회 1회 · 필요한 카트 모두</option><option value="two_open">조회 2회 · 필요한 카트 모두</option></select></label>
+</div>
+<p id="scope"></p>
+<div id="table"></div>
+<p id="compare" class="caption" role="status"></p>
+<details><summary>집계 방식과 한계</summary>
+<p>처음 열흘에 이틀 이상 보고 구매하지 않은 상품에 가상 관심을 등록했습니다. 한도는 마지막 열람일 배송 포함 가격의 95%입니다. 전자기기는 6시간마다 한 번에 최대 50개를 읽고 단품 1개를 확인합니다. 화장품은 최대 16개씩 읽고 가상 참여율은 10%입니다. 할인과 동의, 쇼핑몰별 기능은 가정한 조건입니다.</p>
+<p>단건 확인과 묶음 확인의 상품 순서와 카트 경합이 결과에 영향을 미칩니다. 두 자료의 할인 시점과 비교 기간도 다릅니다. 두 자료에서 기존 API와 미리 알아 둔 가격표에는 같은 내용을 넣어 두 방법의 동률을 확인했습니다.</p>
+</details>
+</div>
+</section>
+<section id="budget" aria-labelledby="budtitle">
+<p class="overline">화장품　/　개인별 단품 카트 한도</p>
+<h2 id="budtitle">조용한 날 아낀 확인 횟수를 모아 쓰면</h2>
+<p class="lead">6시간마다 한 번씩 단품 카트를 확인할 수 있습니다. 한 번도 쓰지 않았다면 다음 회차에는 두 상품을 따로 확인할 수 있게 했습니다.</p>
+<div class="panel">
+<div class="row inputs">
+<label>기간<select id="month"><option value="all">4개월 전체</option><option value="later">11월을 제외한 3개월</option><option value="2019-Nov">2019년 11월</option><option value="2019-Dec">2019년 12월</option><option value="2020-Jan">2020년 1월</option><option value="2020-Feb">2020년 2월</option></select></label>
+<label>관심 상품 수<select id="band"><option value="all">전체</option><option value="larger">17개 이상</option></select></label>
+<label>확인 횟수 사용 방법<select id="rule"><option value="burst4">최대 4개 모으기</option><option value="burst8" selected>최대 8개 모으기</option><option value="fresh8">8개 · 새 가격 우선</option><option value="busy8">8개 · 배송료 확인 제한</option></select></label>
+</div>
+<p id="budgetScope" class="caption"></p>
+<div id="quotaTable"></div>
+<p id="change" class="caption" role="status"></p>
+<p id="caveat" class="subnote"></p>
+<details><summary>실제 사용량과 주의점</summary>
+<p>한 사람의 한 회차에 단건은 한 상품, 묶음은 최대 16개 상품을 읽습니다. 공개 조회는 회차당 최대 한 번입니다. 이용 가능한 카트는 0개에서 시작하며 6시간에 하나씩 생깁니다. 실제 사용량은 다를 수 있습니다. 하나의 카트에서 여러 상품의 합계로 판단하지 않습니다.</p>
+<p>새 가격 우선은 현재 요금 조건에서 처음 보거나 이전보다 낮아진 예상 하한을 우선 확인합니다. 배송료 확인 제한은 관심 상품 17개 이상일 때 배송비 면제 여부에 따라 결과가 달라지는 일부 확인을 하루 한 번으로 제한합니다. 자료를 본 뒤 추가한 실험입니다. 11월을 제외한 세 달의 결과도 함께 비교하세요.</p>
+</details>
+</div>
+</section>
+</main>
+<footer class="wrap">OfferWatch · 오프라인 연구 도구　/　구독, 주문, 외부 전송 없음</footer>
+<script type="application/json" id="data">{{DATA}}</script>
+<script>{{JS}}</script>
+</body></html>

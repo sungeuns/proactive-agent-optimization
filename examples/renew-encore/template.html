@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>다시 알릴 할인 찾기 · OfferWatch</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f0;color:#172e2b;font:16px/1.65 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}main{width:min(100% - 32px,950px);margin:0 auto;padding:32px 0 50px}header,footer,.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}header{justify-content:space-between;margin-bottom:26px;border-bottom:1px solid #cbd3c9;padding-bottom:16px}header b{letter-spacing:.12em;font-size:.92rem}small,.note,footer{color:#49635d;font-size:.9rem}h1{font-size:clamp(1.9rem,4vw,2.8rem);line-height:1.24;letter-spacing:-.055em;margin:0 0 14px}h2{font-size:1.25rem;margin:0 0 10px;letter-spacing:-.03em}p{margin:8px 0 14px}section,details{background:white;border:1px solid #d0d9ce;border-radius:18px;padding:clamp(16px,3vw,28px);margin:16px 0}summary{font-weight:700;cursor:pointer}label{font-size:.93rem;display:grid;gap:5px;font-weight:650;flex:1 1 160px;min-width:0}select,input,button{border:1px solid #8fa59c;border-radius:9px;color:inherit;padding:11px 13px;background:white;font:inherit;font-size:1rem;max-width:100%;min-height:46px}input,select{width:100%}button{cursor:pointer;font-weight:650}button:hover{background:#e0eee6}button:disabled{opacity:.55;cursor:default}button.active,#kit{background:#005849;border-color:#005849;color:#fff}#kit:hover,button.active:hover{background:#083b33}:focus-visible{outline:3px solid #ae4d19;outline-offset:3px}.choices{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}#status{color:#9a330c;font-weight:600}#status:empty{display:none}.spot{background:#103f38;color:white;border:none}.spot h2{font-size:1.05rem;color:#bce5d7}.spot p{margin:0}#number{font-size:2.25rem;font-weight:760;letter-spacing:-.035em;color:#dafa91}#matrix{margin:18px 0 8px;display:grid;gap:10px}.bar{display:grid;gap:6px;align-items:center;grid-template-columns:minmax(115px,1.5fr) 3fr 45px}.track{border-radius:6px;background:#35645c;height:10px}.fill{height:100%;border-radius:6px;background:#96dbc7}.bar:last-child .fill{background:#dafa91}.bar strong{text-align:right}.spot small{color:#bfdad3}#items{max-height:410px;overflow:auto}.item{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px;border-top:1px solid #dce3df;padding:10px 0;align-items:center}.item b,.positive{color:#006252}#timeline{display:flex;gap:12px;overflow-x:auto;padding:14px 0 8px}.step{background:#e9f0eb;min-width:108px;flex:1;padding:12px;border-radius:10px}.step.high{background:#ffe0b8;color:#6c3009}.step b{display:block}.step small{color:inherit}#result[hidden]{display:none}footer{margin-top:22px}a{color:#005849}code{word-break:break-all}#title{font-weight:700;color:#006051}#file{padding:7px}
+@media(max-width:540px){main{padding-top:17px}.item{grid-template-columns:1fr 1fr}.item span:last-child{grid-column:1/-1}.bar{font-size:.88rem;grid-template-columns:minmax(100px,1.5fr) 1fr 44px}.step{min-width:102px}.choices button{flex:1 1 auto}header{margin-bottom:20px}}
+h1{text-wrap:balance}#rate{display:block;font-size:1.5rem;letter-spacing:-.03em;color:#005849;margin:10px 0}
+</style>
+</head>
+<body>
+<main>
+<header><b>OFFERWATCH</b><small>오프라인 실험 · 발송 및 주문 없음</small></header>
+<h1>같은 가격인데, 다시 알려 줄까요?</h1>
+<p>이미 본 할인이라면 조용히 넘어갑니다. 그 뒤 배송비를 더한 값이 예산을 넘었다가 다시 내려온 상품만 골라 보세요.</p>
+<section>
+<div class="choices"><button id="shop">실험 매장 16개 상품</button><button id="pair">하루와 이틀 인상 비교</button><button id="clear">비우기</button></div>
+<p id="title"></p>
+<div class="row">
+<label>이미 봤다고 가정할 판<input id="anchor" type="number" min="1" step="1" value="2"></label>
+<label>배송 포함 예산 (원)<input id="cap" type="number" min="1" max="99999999999" value="100000"></label>
+<label>예산을 넘은 횟수<select id="rule"><option value="one">한 판 이상</option><option value="two">두 판 연속</option></select></label>
+</div>
+<p class="note">당시 재고가 있고 예산 이내인 상품을 모두 봤다고 가정합니다. 판은 매장이 가격을 기록한 순서입니다. 두 판 사이의 시간은 매장마다 다릅니다.</p>
+<details id="own"><summary>내 매장 가격 이력으로 바꾸기</summary>
+<p>매장 한 곳과 배송 구역 하나의 공개용 ShelfStart 누적 CSV를 선택하세요. 1~128개 상품, 상품당 같은 수의 판, 합계 2만 행, 최대 4 MiB입니다. 예산과 고객 정보는 넣지 마세요.</p>
+<label>가격 이력 CSV<input id="file" type="file" accept=".csv,text/csv"></label>
+<p class="note">자료는 이 탭에서만 읽습니다. 영문 머리글과 예시는 아래 실습 ZIP에 있습니다.</p>
+</details><p id="status" role="alert"></p>
+</section>
+<div id="result" hidden>
+<section class="spot" aria-live="polite">
+<h2>다시 장바구니를 확인할 상품</h2>
+<p id="number"></p><p id="why"></p>
+<div id="matrix"></div><small>현재가와 각 이력을 HTML 표와 JSON으로 각각 읽습니다. 두 형식이 일치하는 경우에만 결과를 보여 줍니다.</small>
+</section>
+<section>
+<h2>내 비서가 놓친 구간</h2>
+<label>가격 흐름을 볼 상품<select id="product"></select></label>
+<div id="timeline" tabindex="0" aria-label="최근 가격 기록"></div><small id="range"></small>
+<div id="items" tabindex="0" aria-label="판정과 근거"></div>
+</section>
+<section>
+<h2>매장에서 한 번만 만들 자료</h2>
+<p id="description"></p>
+<p>두 조건에 필요한 최근 가격 기록을 담습니다. 비서마다 다른 예산과 마지막으로 본 판은 파일에 쓰지 않습니다. <strong>상품 코드와 과거 가격 일부는 들어갑니다.</strong> 공유 범위를 확인하세요.</p>
+<div class="row"><button id="json">공개용 JSON 받기</button><button id="html">HTML 표 받기</button><button id="csv">입력 CSV 받기</button></div>
+</section>
+</div>
+<section>
+<h2>일주일에 한 번, 언제 확인할까요?</h2>
+<p class="note">위 CSV와 별개인 공개 자료 실험입니다. 말레이시아 PriceCatcher의 2024년 2분기 가격으로 모의 검산했습니다. 첫 관측가의 95%를 예산으로 잡고 첫 회차를 이미 봤다고 가정합니다.</p>
+<div class="row">
+<label>주간 검산을 앞당길 신호<select id="policy"><option value="drop">가격 하락</option><option value="five">5% 이상 하락</option><option value="cross">내 예산 이내로 복귀</option><option value="changed">가격 변동</option><option value="observed">관측 자료 도착</option></select></label>
+<label>신호 도착<select id="delay"><option value="">같은 날</option><option value="_late">하루 뒤</option></select></label>
+</div>
+<div aria-live="polite"><strong id="rate"></strong><p id="trade"></p><p id="signals" class="note"></p></div>
+<p class="note">7일 중 처음 신호가 온 날에 한 번만 검산합니다. 신호가 없으면 마지막 날에 씁니다. 검산 기회 총 418,536회가 같아도 신호를 받는 비용은 추가됩니다. 실제 수신과 구매는 측정하지 않았습니다.</p>
+</section>
+<section>
+<h2>다음 행사에서도 같은 설정 쓰기</h2>
+<p>실습 ZIP에 매장 CSV와 기기용 예산 예시, 개인 비서의 표시 기록을 다음 실행에서 불러오는 도구가 있습니다. 이 실험은 과거의 확인 후보를 계산합니다. 실제로 알리려면 새 장바구니, 기한, 재고, 동의와 화면 표시를 따로 확인하세요.</p>
+<button id="kit">실습 ZIP 받기</button>
+</section>
+<footer><a href="index.html">실험실로</a><a href="renew-shelfstart.ko.html">매장 파일 준비</a><a href="renew-honour.ko.html">카트 합계 확인</a></footer>
+</main>
+<script>
+/* DATA */
+/* ENGINE */
+/* CLIENT */
+</script>
+</body></html>

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Replay two offer feeds on the same clock. Measure timely, missed and incorrect price alerts against an independent checkout history.">
+  <title>OfferWatch Replay · Proactive Agent Optimization</title>
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="replay.css">
+</head>
+<body id="top">
+<a class="skip" href="#player" data-ko="재생 도구로 이동">Skip to replay</a>
+<header>
+  <a class="brand back" href="index.html">
+    <svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true">
+      <rect x="1" y="1" width="38" height="38" rx="11" fill="#244cf4"/>
+      <path d="M9 23V16a11 11 0 0 1 22 0v2M15 24v-8a5 5 0 1 1 10 0v5a5 5 0 0 1-5 5M15 30v3" fill="none" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="31" cy="25" r="3.2" fill="#ffd04b"/>
+    </svg>
+    <span>Proactive Agent Optimization</span>
+  </a>
+  <nav>
+    <a class="back" href="index.html" data-ko="← 실험실로">← Back to lab</a>
+    <a href="#summary" data-ko="전체 결과">Results</a>
+    <a href="#input" data-ko="데이터 입력">Input</a>
+  </nav>
+  <button id="lang" lang="ko">한국어</button>
+</header>
+<main>
+  <section class="intro">
+    <div>
+      <div class="tag">OfferWatch Replay</div>
+      <h1><span data-ko="알림이 뜰 때도">Will the deal</span><br><span data-ko="할인 중일까요?">still be valid?</span></h1>
+    </div>
+    <div>
+      <p data-ko="조회 시각은 그대로 두고 알림이 뜨기까지 걸리는 시간을 바꿔 보세요. 수정 전후의 상품 정보를 결제 기록과 대조해, 알림이 표시되는 순간에도 그 가격에 살 수 있는지 모의실험합니다.">Keep the checks fixed and change how long an alert takes to appear. Compare your original and revised offers against checkout at the moment each alert would appear.</p>
+      <a href="#input" data-ko="내 데이터로 재생하기 ↓">Replay my own data ↓</a>
+    </div>
+  </section>
+  <noscript>Enable JavaScript to replay alerts. 자바스크립트를 켜면 알림을 재생할 수 있습니다.</noscript>
+  <details id="offer" class="white">
+    <summary data-ko="내 상품 페이지 검사하기 · HTML 또는 JSON-LD">Check a product page · HTML or JSON-LD</summary>
+    <p class="note" data-ko="저장한 페이지에서 Product 정보를 읽습니다. 국내 고정 배송비와 세금 등 필수 비용을 모두 확인한 상품을 사용하세요. 회원·쿠폰 조건과 지역별 추가 요금은 지원하지 않습니다.">Read Product data from a saved page. Use a fixed domestic shipping rate and include taxes and all mandatory charges. Exclude member rates, coupons and regional surcharges.</p>
+    <div class="buttons">
+      <label for="o-mode" data-ko="검사 대상">Input</label>
+      <select id="o-mode">
+        <option value="1" data-ko="예시 · 잘못된 무료 배송">Example · incorrect free shipping</option>
+        <option value="0" data-ko="예시 · 배송비 미공개">Example · missing shipping</option>
+        <option value="usd" data-ko="달러 예시 · 1센트 초과">USD example · one cent over</option>
+        <option value="expiry" data-ko="달러 예시 · 종료 시각 누락">USD example · missing expiry</option>
+        <option value="own" data-ko="내 상품 · 빈 양식">My product · blank form</option>
+      </select>
+      <button id="o-new" data-ko="내 자료로 시작하기">Start with my data</button>
+      <label for="o-scope" data-ko="배송 범위">Shipping</label>
+      <select id="o-scope">
+        <option value="KRW" data-ko="한국 · 원화">Korea · KRW</option>
+        <option value="USD" data-ko="미국 · 달러">United States · USD</option>
+      </select>
+    </div>
+    <div id="o-confirm" hidden>
+      <label><input id="o-tax" type="checkbox" autocomplete="off">
+        <span data-ko="미국 내 해당 구매 조건의 세금과 필수 비용을 전부 반영했습니다. 금액은 달러로 입력합니다.">US taxes and mandatory charges for this buyer scope are fully included. Amounts are in dollars.</span>
+      </label>
+    </div>
+    <div class="offer-grid">
+      <section>
+        <h3 data-ko="1. 현재 페이지">1. Current page</h3>
+        <p data-ko="개인정보와 키를 지우세요. 최대 1 MiB입니다. 스크립트는 실행하지 않습니다. 날짜에는 시간대가 필요합니다.">Remove personal data and keys. Up to 1 MiB. Scripts stay inactive. Include a time zone in each date.</p>
+        <label for="o-html" data-ko="페이지 소스 또는 JSON-LD">Page source or JSON-LD</label>
+        <textarea id="o-html" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" dir="ltr"></textarea>
+        <label for="o-sku" data-ko="옵션 코드 (SKU)">Variant SKU</label>
+        <input id="o-sku" autocomplete="off" placeholder="Q2">
+        <label for="o-at" data-ko="페이지 조회 시각">Page observation</label>
+        <input id="o-at" autocomplete="off" placeholder="2030-01-01T09:00+09:00">
+        <button id="o-read" data-ko="현재 정보 검사">Inspect current offer</button>
+        <p id="o-info" role="status"></p>
+        <button id="o-fill" hidden data-ko="현재 값으로 수정안 채우기">Fill proposal from page</button>
+      </section>
+      <section>
+        <h3 data-ko="2. 판매자 수정안">2. Proposed terms</h3>
+        <p data-ko="공개할 상품 원장 값을 입력하세요. 일부 필드만 담은 시험용 JSON-LD를 생성합니다.">Use the proposed catalog values. The generated JSON-LD contains only the fields for this test.</p>
+        <label for="o-price" data-ko="상품 가격">Item price</label>
+        <input id="o-price" inputmode="numeric" autocomplete="off" placeholder="680000">
+        <label for="o-fee" data-ko="필수 배송비 (무료는 0)">Delivery fee (0 if free)</label>
+        <input id="o-fee" inputmode="numeric" autocomplete="off" placeholder="30000">
+        <label for="o-stock" data-ko="판매 상태">Availability</label>
+        <select id="o-stock">
+          <option value="" data-ko="선택">Select</option>
+          <option value="yes" data-ko="재고 있음">In stock</option>
+          <option value="no" data-ko="품절">Sold out</option>
+        </select>
+        <label for="o-end" data-ko="수정 가격 종료 시각">Proposed expiry</label>
+        <input id="o-end" autocomplete="off" placeholder="2030-01-01T09:30+09:00">
+        <label for="o-cap" data-ko="시험 상한">Test limit</label>
+        <input id="o-cap" inputmode="numeric" autocomplete="off" placeholder="700000">
+      </section>
+      <section>
+        <h3 data-ko="3. 독립 결제 기록">3. Checkout evidence</h3>
+        <p data-ko="조회부터 24시간 동안 이 옵션의 구매 조건을 별도로 확인하세요. 금액이 여러 번 변하거나 일부만 알면 미확인으로 둡니다.">Verify this variant separately for 24 hours from the check. Leave unknown if the total varies or coverage is incomplete.</p>
+        <label for="o-proof" data-ko="24시간 내 구매 가능 구간">Availability over 24 hours</label>
+        <select id="o-proof">
+          <option value="unknown" data-ko="미확인">Unknown</option>
+          <option value="yes" data-ko="조회부터 종료 직전까지만 가능">From check until end only</option>
+          <option value="no" data-ko="종일 구매 불가">Unavailable throughout</option>
+        </select>
+        <div id="o-record">
+          <label for="o-total" data-ko="결제 총액">Checkout total</label>
+          <input id="o-total" inputmode="numeric" autocomplete="off" placeholder="710000">
+          <label for="o-until" data-ko="구매 가능 종료 시각">Checkout end</label>
+          <input id="o-until" autocomplete="off" placeholder="2030-01-01T09:30+09:00">
+        </div>
+        <label for="o-delay" data-ko="표시 지연 (초)">Display delay (s)</label>
+        <input id="o-delay" inputmode="numeric" autocomplete="off" value="15">
+        <button id="o-run" class="primary" data-ko="두 가격 대조하기">Compare offers</button>
+      </section>
+    </div>
+    <p id="o-error" role="alert"></p>
+    <div id="o-result" hidden>
+      <h3 id="o-score" role="status"></h3>
+      <p id="o-note"></p>
+      <div class="buttons">
+        <button id="o-transfer" class="primary" data-ko="한 건을 아래 재생기에 넣기">Load this case below</button>
+        <button id="o-save" data-ko="수정안 JSON-LD 내려받기">Download proposed JSON-LD</button>
+      </div>
+      <p class="note" data-ko="재생기로 보내면 아래의 기존 입력이 교체됩니다. 한 번의 가상 알림 결과입니다. 내려받은 파일에는 SKU와 공개할 가격 조건이 들어갑니다. 실제 페이지에 적용하기 전에 기존 상품 정보와 대조하세요.">Loading replaces the replay input below. This simulates one alert. The file includes the SKU and proposed public terms. Review alongside existing product information before deployment.</p>
+    </div>
+  </details>
+  <section id="player" class="lab" aria-labelledby="source">
+    <div class="controls">
+      <h2><label id="source" for="preset" data-ko="재생할 데이터">Replay a dataset</label></h2>
+      <select id="preset" aria-describedby="provenance">
+        <option value="demo" data-ko="표시 지연 예시 · 10건">Delay example · 10 rows</option>
+        <option value="markup" data-ko="HTML과 JSON-LD 비교 · 11건">HTML vs JSON-LD · 11 rows</option>
+        <option value="qwen3-0.6b" data-ko="Qwen3 0.6B 예측 · 24건">Qwen3 0.6B · 24 rows</option>
+        <option value="qwen3-1.7b" data-ko="Qwen3 1.7B 예측 · 24건">Qwen3 1.7B · 24 rows</option>
+        <option value="catalog" data-ko="판매자 TSV 예시 · 2건">Merchant TSV · 2 rows</option>
+        <option value="local" id="custom" hidden data-ko="내 데이터">Local input</option>
+      </select>
+      <p id="provenance"></p>
+      <label for="pick" data-ko="살펴볼 요청">Inspect a request</label>
+      <select id="pick"></select>
+      <div class="row">
+        <label for="delay" id="delay-label" data-ko="표시 지연 시간(초)">Display delay (seconds)</label>
+        <input type="number" min="0" step="1" value="15" id="delay" aria-describedby="range-note delay-error">
+      </div>
+      <input type="range" id="range" min="0" max="120" value="15" aria-labelledby="delay-label">
+      <div class="row" id="ticks" aria-hidden="true"><span>0</span><span>60</span><span>120</span></div>
+      <p id="range-note" class="note" data-ko="모든 요청에 적용됩니다. 숫자로 최대 86,400초까지 입력할 수 있습니다.">Applies to every request. Type up to 86,400 seconds for longer delays.</p>
+      <p id="delay-error" role="alert"></p>
+      <button id="edge" data-ko="25초로 바꿔 만료 시점 확인 →">Try 25 seconds at the expiry boundary →</button>
+    </div>
+    <div class="result">
+      <div id="timeline" role="status" aria-atomic="true">
+        <div class="row">
+          <h3 id="selected"></h3>
+          <span id="permission"></span>
+        </div>
+        <div id="plot"></div>
+        <div id="reasons"></div>
+      </div>
+      <p id="pending"></p>
+    </div>
+  </section>
+  <section id="summary" class="block" aria-labelledby="results-title" hidden>
+    <div class="row">
+      <h2 id="results-title" data-ko="전체 요청 비교">All requests</h2>
+      <button id="export" disabled data-ko="결과 내려받기">Download report</button>
+    </div>
+    <p id="scope"></p>
+    <div class="white">
+      <div>
+        <table aria-labelledby="results-title">
+          <thead><tr>
+            <th scope="col" data-ko="모의 알림">Simulated alerts</th>
+            <th scope="col" data-ko="수정 전">Before</th>
+            <th scope="col" data-ko="수정 후">After</th>
+          </tr></thead>
+          <tbody id="metrics"></tbody>
+        </table>
+        <p id="changes" class="note"></p>
+      </div>
+      <div id="gate">
+        <h3 id="status"></h3>
+        <p id="requirements"></p>
+        <p id="evidence"></p>
+        <button id="inspect" hidden></button>
+      </div>
+    </div>
+    <p class="note" data-ko="각 요청에서 처음 표시된 알림을 판정합니다. 구매 기회가 있었는데 잘못 알리면 오알림과 놓친 기회에 모두 포함됩니다. 비교 불가 행은 표에서 제외합니다. 실제 기기 수신은 별도 관찰이 필요합니다.">Each request uses its first displayed alert. A wrong alert on an eligible request also counts as a miss. The table excludes unpaired rows. Device delivery needs separate observation.</p>
+  </section>
+  <section id="input" class="block white" aria-labelledby="input-title">
+    <div class="buttons">
+      <h2 id="input-title" data-ko="재생 데이터">Replay data</h2>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <button class="primary" id="load" data-ko="JSON 파일 열기">Open JSON file</button>
+      <button id="template" data-ko="예시 내려받기">Download example</button>
+      <button id="reset" data-ko="예시로 초기화">Reset example</button>
+    </div>
+    <p class="note" id="privacy" data-ko="이 탭에서만 처리합니다. 실제 고객 정보와 가격 한도, 비밀 키를 제거하세요. UTF-8 JSON 배열로 최대 1 MiB, 1,000행까지 지원합니다. 결과 파일에는 집계, 행 번호, 판정, 원인과 경과 시간이 포함됩니다.">Processing stays in this tab. Remove customer details, real budgets and secrets. Use a UTF-8 JSON array up to 1 MiB and 1,000 rows. Reports include counts, row numbers, outcomes, reasons and elapsed times.</p>
+    <details id="editor">
+      <summary data-ko="JSON 붙여넣기 또는 편집">Paste or edit JSON</summary>
+      <label for="raw" class="sr" data-ko="재생할 요청">Requests to replay</label>
+      <textarea id="raw" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-describedby="privacy state"></textarea>
+      <div class="buttons">
+        <button id="run" class="primary" data-ko="재생하기">Run replay</button>
+        <button id="clear" data-ko="입력 지우기">Clear input</button>
+      </div>
+    </details>
+    <p id="state" role="status"></p>
+    <details>
+      <summary data-ko="입력 형식과 판정 기준">Input and scoring rules</summary>
+      <p data-ko="행마다 고유한 id, 옵션 sku, 통화 currency와 시험 상한 ceiling을 넣습니다. 금액은 배송비와 필수 비용을 포함한 통화 최소 단위의 양의 정수입니다. 시각은 0초부터 시작하며 끝 시각은 제외합니다.">Each row needs a unique id, exact sku, currency and test ceiling. Use positive integer amounts in minor units including shipping and all charges. Times start at zero seconds. End times are exclusive.</p>
+      <p data-ko="intent가 watch인 경우에만 until과 revoked_at 중 이른 시각 전까지 조회와 표시가 허용됩니다. 철회가 없으면 revoked_at은 null입니다. browse와 interest는 알림 권한이 없는 대조군입니다.">Only intent watch allows checks and displays until the earlier of until and revoked_at. Use null for no revocation. Use browse and interest for controls without permission.</p>
+      <p data-ko="windows에는 해당 옵션을 재고와 자격 조건에 맞게 살 수 있었던 독립 결제 기록을 넣습니다. start, end, total을 시간순으로 겹치지 않게 최대 64개 입력합니다. 기회가 없었다면 [], 기록이 없다면 null입니다.">Supply independent checkout windows when this variant was in stock and available to the shopper. Give up to 64 nonoverlapping start, end and total entries in time order. Use [] for confirmed absence or null for missing history.</p>
+      <p data-ko="checks에는 서로 다른 조회 시각 at과 전후 견적 before, after를 시간순으로 1~64개 넣습니다. 각 견적에 sku, currency, total, stock, valid_until을 씁니다. 총액 미공개는 total에 null, 판독 실패는 견적에 &quot;unreadable&quot;, 기록 누락은 견적에 null을 넣습니다.">Provide 1–64 checks in strictly increasing time order. Each at pairs before and after quotes with sku, currency, total, stock and valid_until. Use a null total for undisclosed charges, &quot;unreadable&quot; for a failed reader or a null quote for missing evidence.</p>
+    </details>
+  </section>
+</main>
+<footer>
+  <span>Proactive Agent Optimization</span>
+  <a class="back" href="index.html" data-ko="실험실로 돌아가기">Back to lab</a>
+  <a href="#top" data-ko="맨 위로 ↑">Back to top ↑</a>
+</footer>
+<script src="audit-core.js"></script>
+<script src="replay-core.js"></script>
+<script src="replay-data.js"></script>
+<script src="offer.js"></script>
+<script src="offer-ui.js"></script>
+<script src="replay-ui.js"></script>
+</body>
+</html>

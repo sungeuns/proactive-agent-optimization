@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>짧은 할인을 놓치는 이유 · OfferWatch</title>
+    <script defer src="lantern-flare.js"></script>
+    <style>
+      :root {
+        --navy: #113947;
+        --muted: #46636a;
+        --leaf: #006449;
+        --mint: #e1f3e9;
+        --line: #c8d8d1;
+        --rust: #8c3d19;
+        --peach: #fee8d9;
+        color: var(--navy);
+        background: #f6f7f1;
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 1020px;
+        margin: auto;
+        padding: 0 clamp(12px, 4vw, 40px) 26px;
+      }
+      header,
+      .brand,
+      .selector,
+      .out-head,
+      .legend,
+      .headline,
+      .review {
+        display: flex;
+        gap: 8px 14px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      header,
+      .out-head,
+      .headline,
+      .review {
+        justify-content: space-between;
+      }
+      header {
+        padding: 15px 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        gap: 8px;
+        font-size: 1.16rem;
+        letter-spacing: -0.035em;
+        color: var(--navy);
+      }
+      .brand::before {
+        content: "";
+        width: 21px;
+        height: 21px;
+        background: radial-gradient(circle, white 2px, var(--leaf) 3px);
+        border-radius: 55% 55% 3px 55%;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      ol,
+      ul {
+        margin: 0;
+        padding: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.35;
+        letter-spacing: -0.04em;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(1.53rem, 3.25vw, 2.22rem);
+        margin: 22px 0 7px;
+      }
+      h2 {
+        font-size: 1.17rem;
+      }
+      p,
+      small {
+        color: var(--muted);
+      }
+      p b,
+      a,
+      button {
+        color: var(--leaf);
+      }
+      a,
+      button {
+        text-underline-offset: 4px;
+      }
+      .selector {
+        margin: 18px 0 14px;
+      }
+      .selector label {
+        font-weight: 700;
+      }
+      .selector select,
+      #reset,
+      #totals summary {
+        cursor: pointer;
+        font: inherit;
+        min-height: 44px;
+      }
+      .selector select {
+        min-width: 0;
+        padding: 7px 10px;
+        border: 1px solid #75928d;
+        border-radius: 10px;
+        background: white;
+        color: var(--navy);
+        font-weight: 670;
+        flex: 1;
+      }
+      #reset {
+        border: 0;
+        background: transparent;
+        padding: 0;
+        text-decoration: underline;
+      }
+      :focus-visible {
+        outline: 3px solid #ac4c13;
+        outline-offset: 3px;
+      }
+      .episode {
+        background: var(--navy);
+        color: white;
+        padding: 16px 20px;
+        border-radius: 15px;
+      }
+      .headline small {
+        color: #c5e1e7;
+        font-size: 0.88rem;
+      }
+      #timeline,
+      .moments {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        list-style: none;
+        gap: 6px;
+      }
+      #timeline {
+        margin: 13px 0 11px;
+      }
+      #timeline li {
+        background: #29505a;
+        border-radius: 9px;
+        text-align: center;
+        padding: 7px 2px;
+      }
+      #timeline li.eligible {
+        color: #08372a;
+        background: #a3ebc2;
+      }
+      #timeline span {
+        display: block;
+        font-size: 0.87rem;
+      }
+      #timeline strong {
+        display: block;
+        font-size: 1.06rem;
+      }
+      #timeline .state {
+        font-size: 0.87rem;
+      }
+      #timeline .unit {
+        display: inline;
+        font-size: inherit;
+      }
+      #explain {
+        color: #fff2c9;
+        font-size: 0.97rem;
+      }
+      .out-head {
+        margin: 21px 0 10px;
+      }
+      .legend {
+        font-size: 0.87rem;
+        color: var(--muted);
+      }
+      .legend span {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+      }
+      .legend span::before {
+        content: "";
+        border-radius: 3px;
+        width: 12px;
+        height: 12px;
+        box-shadow: inset 0 0 0 1px #0002;
+      }
+      .legend .hit::before,
+      .moments .hit,
+      .pill.hit {
+        background: var(--leaf);
+        color: white;
+      }
+      .legend .read::before,
+      .moments .read {
+        background: #d6e5ed;
+        color: var(--navy);
+      }
+      .legend .idle::before,
+      .moments .idle {
+        background: #f1f4f2;
+        color: #566961;
+      }
+      #outcomes,
+      #totals,
+      .context {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 0 18px;
+        list-style: none;
+      }
+      #outcomes > li {
+        display: grid;
+        grid-template-columns: minmax(170px, 1fr) minmax(275px, 2.4fr) minmax(
+            135px,
+            1fr
+          );
+        align-items: center;
+        gap: 8px 18px;
+        padding: 12px 0;
+      }
+      #outcomes > li + li {
+        border-top: 1px solid var(--line);
+      }
+      .method b {
+        display: block;
+      }
+      .method small,
+      .review small {
+        display: block;
+        font-size: 0.83rem;
+      }
+      .moments li {
+        text-align: center;
+        font-size: 0.87rem;
+        font-weight: 600;
+        border-radius: 7px;
+        padding: 7px 1px;
+      }
+      .moments li span {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 500;
+      }
+      .review {
+        display: block;
+        text-align: right;
+      }
+      .review small {
+        margin-top: 3px;
+      }
+      .pill {
+        display: inline-block;
+        border-radius: 7px;
+        padding: 2px 10px;
+        font-size: 0.9rem;
+        font-weight: 710;
+        background: #eaf0ef;
+      }
+      .pill.miss {
+        background: var(--peach);
+        color: var(--rust);
+      }
+      #status {
+        margin: 10px 0 4px;
+        font-size: 0.95rem;
+        font-weight: 670;
+        color: var(--navy);
+      }
+      .count-note,
+      .context p,
+      #totals p {
+        font-size: 0.89rem;
+      }
+      #totals {
+        margin: 14px 0;
+        padding-block: 4px;
+      }
+      #totals summary {
+        font-weight: 700;
+        padding: 10px 0;
+      }
+      #summary {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 6px 0 10px;
+        text-align: right;
+        font-size: 0.94rem;
+      }
+      #summary th,
+      #summary td {
+        padding: 7px 4px;
+        border-top: 1px solid var(--line);
+      }
+      #summary th:first-child {
+        text-align: left;
+      }
+      #summary thead {
+        color: var(--muted);
+      }
+      #totals p {
+        margin: 4px 0 10px;
+      }
+      .context {
+        background: transparent;
+        padding: 14px 18px;
+        margin-top: 14px;
+      }
+      .context h2 {
+        font-size: 1rem;
+        margin-bottom: 5px;
+      }
+      @media (max-width: 740px) {
+        #outcomes > li {
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 7px 10px;
+        }
+        .moments {
+          grid-row: 2;
+          grid-column: 1 / -1;
+        }
+        .moments li {
+          padding: 5px 1px;
+        }
+        .moments li span {
+          display: inline;
+          margin-right: 5px;
+        }
+        .out-head {
+          margin-top: 16px;
+        }
+      }
+      @media (max-width: 540px) {
+        .selector {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 0 8px;
+          margin-top: 6px;
+        }
+        .selector select {
+          grid-column: 1 / -1;
+          width: 100%;
+          grid-row: 2;
+        }
+        .selector,
+        #reset {
+          font-size: 0.94rem;
+        }
+        .episode,
+        .context {
+          padding: 13px 11px;
+        }
+        #outcomes,
+        #totals {
+          padding-inline: 10px;
+        }
+        #timeline,
+        .moments {
+          gap: 4px;
+        }
+        #timeline span,
+        #timeline .state {
+          font-size: 0.79rem;
+        }
+        #timeline strong {
+          font-size: 0.94rem;
+        }
+        #timeline .unit {
+          display: none;
+        }
+        .legend,
+        .review small,
+        .method small {
+          font-size: 0.8rem;
+        }
+        .method,
+        #status,
+        #explain,
+        .moments li,
+        .pill {
+          font-size: 0.9rem;
+        }
+        #summary {
+          font-size: 0.83rem;
+          table-layout: fixed;
+        }
+        #summary th:first-child {
+          width: 38%;
+        }
+        #summary th,
+        #summary td {
+          padding: 5px 1px;
+        }
+        .count-note,
+        .context p,
+        #totals p {
+          font-size: 0.85rem;
+        }
+      }
+      @media (max-width: 410px) {
+        .moments li span {
+          display: block;
+          margin-right: 0;
+        }
+        #timeline strong {
+          font-size: 0.77rem;
+        }
+        .moments li {
+          font-size: 0.84rem;
+        }
+        #timeline span,
+        #timeline .state,
+        .moments li span {
+          font-size: 0.76rem;
+        }
+        #outcomes > li {
+          grid-template-columns: minmax(0, 1fr) minmax(116px, auto);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b class="brand">OfferWatch</b><span>변경 알림 · 오프라인 실습</span>
+    </header>
+    <main>
+      <h1>5초 동안만 예산에 맞는다면?</h1>
+      <p>
+        차 세 개를 <b>배송 포함 297,700원 이하</b>로 사고 싶습니다. 두 개만
+        할인하면 합계가 302,700원이고 세 개 모두 할인하면 예산에 딱 맞습니다.
+      </p>
+      <div class="selector">
+        <label for="scenario">어떤 상황을 비교할까요?</label>
+        <select id="scenario"></select>
+        <button type="button" id="reset">처음으로</button>
+      </div>
+      <section class="episode" aria-labelledby="price-title">
+        <div class="headline">
+          <h2 id="price-title">매장의 할인 조건</h2>
+          <small>5초 간격 · 교육용 모형</small>
+        </div>
+        <ol id="timeline"></ol>
+        <p id="explain"></p>
+      </section>
+      <div class="out-head">
+        <h2 id="agent-title">에이전트가 확인한 시점</h2>
+        <div class="legend">
+          <span class="idle">확인 안 함</span><span class="read">공지 조회</span
+          ><span class="hit">카트 확인 후 안내</span>
+        </div>
+      </div>
+      <ul id="outcomes" aria-labelledby="agent-title"></ul>
+      <p id="status" role="status" aria-atomic="true"></p>
+      <p class="count-note" id="counter"></p>
+      <details id="totals">
+        <summary>10가지 상황을 모두 합치면?</summary>
+        <p id="scope"></p>
+        <table id="summary" aria-label="다섯 방식의 합계">
+          <thead>
+            <tr>
+              <th scope="col">확인 방식</th>
+              <th scope="col">안내</th>
+              <th scope="col">공지</th>
+              <th scope="col">카트</th>
+            </tr>
+          </thead>
+          <tbody id="counts"></tbody>
+        </table>
+        <p>
+          미리 정한 상황을 한 번씩 비교했습니다. 실제 매장의 할인 빈도나 고객의
+          구매율을 보여 주는 수치는 아닙니다.
+        </p>
+      </details>
+      <section class="context">
+        <h2>웹훅은 언제 도움이 될까요?</h2>
+        <p>
+          웹훅은 매장에 변화가 생기면 다른 시스템에 소식을 보내는 기능입니다.
+          여기서는 WooCommerce가 쿠폰 번호를 보내면 매장 쪽에서 현재 조건을 다시
+          봅니다. 에이전트는 변경 소식만으로 가격을 확정하지 않습니다. 실습 중
+          외부 접속, 알림 발송, 주문은 없습니다.
+        </p>
+      </section>
+      <noscript>실습을 보려면 자바스크립트를 켜 주세요.</noscript>
+    </main>
+  </body>
+</html>

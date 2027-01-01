@@ -1,6 +1,132 @@
 # 첫 매장 실험 운영표
 
+[첫 실습 열기](../docs/launch.ko.html) · [Google 상품 파일과 매장 대조 방법](launch.ko.md)　파일 없이도 할인 일정과 알림 조건을 시험할 수 있습니다.
+
+[이미 공개한 쿠폰에 상품 추가하기](../docs/lantern-board-digest.ko.html)　[WordPress 한 페이지와 에이전트 재시작 실습](lantern-board.ko.md)
+
+[배송비 변경 신호 실습](../docs/switch.ko.html)　마감 전 금액이 보인 시간과 새로 예산에 들어온 상품을 비교합니다. [실습과 연동](switch.ko.md)
+
+[지역별 배송과 관심 상품 비교](../docs/zone.ko.html)　우편번호 예외와 확인 개수를 바꿔 봅니다. [매장과 에이전트 연동](zone.ko.md)
+
+[배송비 변경 비교](../docs/fare.ko.html)　공개 전에 배송 조건을 다시 확인하는 비용과 놓친 상품을 비교합니다. [판매자와 에이전트 실습](fare.ko.md)
+
+[마감 전 화면 비교](../docs/fold.ko.html)　같은 상품의 공지 길이와 보고 크기를 바꿨을 때 어떤 금액이 보였는지 확인하세요. [호스트 연동과 누락 실습](fold.ko.md)
+
+[할인 상품 25개의 확인 시각 비교](../docs/tray-display.ko.html)　처음 5개를 먼저 요청한 실험을 확인하고 [연동 예제](tray.ko.md)로 재현하세요.
+
+[첫 장바구니 확인을 놓쳤다면](../docs/refill.ko.html)　관심 상품을 한 연결로 확인할 때의 비용과 복구 결과를 비교합니다. [판매자와 개발자 안내](refill.ko.md)
+
+[에이전트 연결 끊기와 복귀](rejoin.ko.md)　가상 매장에서 첫 할인 두 번을 모두 놓치고 접속해 보세요. [Node.js 수신기 연결](rejoin-agent.ko.md)
+
+[배송 설정 자동 확인](meter.ko.md)　매장 서버에서 정액 배송료와 무료배송 기준을 매번 읽습니다. 사용자가 정한 한도는 기기에 남습니다.
+
+[WooCommerce 매장 연결](../docs/aisle.ko.html#bounds)　공개 상품과 배송비 범위를 대조하고 반복 확인 명령을 만드세요. [판매자와 에이전트 사용법](bounds.ko.md)
+
+[배송비 포함 실습](../docs/aisle.ko.html#frontier)　상품가·총액 한도와 첫 알림 유실을 비교하세요. [실습 방법](aisle.ko.md) · [가입일이 다른 두 기기](frontier-groups.ko.md)
+
+[정상가 상품이 섞인 피드](../docs/aisle.ko.html#mixed)　판매자가 최초 할인 일정을 한 번 저장하면 Python과 Node에서 같은 파일을 읽습니다. [판매자 실습](aisle.ko.md) · [Python 연동](mixed-python.ko.md)
+
+[예약 확인](../docs/aisle.ko.html#meet)　배송비 우대 기간을 추가하고 기기가 늦게 켜지는 경우를 확인하세요. [매장과 에이전트 실습](aisle.ko.md)
+
+[첫 할인 놓침 복구](../docs/aisle.ko.html#carry)　오늘 가격과 배송비를 바꿔 보세요. [판매자와 개인 에이전트 실습](aisle.ko.md)
+
+[할인 일정 비교](../docs/aisle.ko.html#when)　조회 두 번으로 정정과 철회를 비교하세요. [일정 파일과 에이전트](aisle.ko.md)
+
+[오늘 가격표 만들기](../docs/aisle.ko.html)　공개할 상품을 검토하고 ZIP으로 저장해 별도 기기에서 읽어 보세요. [판매자와 에이전트 실습](aisle.ko.md)
+
+[어제 배송비가 비쌌다면](../docs/twin.ko.html#since)　카트 응답이 없거나 배송비만 바뀌는 경우를 비교하세요. [한 파일로 기기별 확인하기](twin.ko.md)
+
+[어제 할인을 놓쳤다면](../docs/twin.ko.html#pricewindow)　기기가 돌아오는 날짜를 바꿔 보세요. [매장 파일 세 장과 개인 에이전트 예제](twin.ko.md)
+
+[원본이 늦을 때 먼저 확인할 후보](../docs/twin.ko.html#clearwin)　내 배송비에서 원본을 기다릴 필요가 있는지 확인하세요. [매장 파일 검사와 재시작](twin.ko.md)
+
+[내 배송비로 쿠폰 다시 고르기](../docs/twin.ko.html#splitfare)　D와 E를 모두 제외하고 원본 확인을 눌러 보세요. [원본 복구와 개인 감시](twin.ko.md)
+
+[쿠폰 시간표와 개인별 확인 시각](../docs/twin.ko.html#relaytime)　확인 여유와 상한을 바꿔 보세요. [매장용 파일과 재시작](twin.ko.md)
+
+[쿠폰을 쓰면 오히려 더 비싸질까요?](../docs/twin.ko.html#voucher)　단품과 매장 전체에 같은 할인액을 적용하고, 새 무료배송 비용과 다른 상품의 손해를 확인하세요. [쿠폰 철회와 요청 복원](twin.ko.md)
+
+[판매자용 배송비 파일 만들기](../docs/twin.ko.html#seller) · [배송비를 포함한 내 한도](../docs/twin.ko.html#personal) · [Shopify 상품 CSV 두 장 비교](../docs/twin.ko.html) · [매장과 에이전트 사용법](twin.ko.md)　표시만 바뀐 상품을 걸러내고, [Google 파일에 적힌 행사 마감](../docs/twin.ko.html#deadlines)을 비교합니다. 종료 정보가 없다면 첫 하락 우선을 시험하세요.
+
+[새 할인과 일정 변경 실습](../docs/shift.ko.html) · [WooCommerce와 에이전트 연결](shift.ko.md)　첫 예고, 취소, 재등록과 기기 중단에서 마지막 조회가 언제 쓰였는지 확인합니다.
+
+[웹훅을 받은 뒤의 행동 비교](../docs/nativewatch.ko.html) · [판매자와 개인 에이전트 설정](nativewatch.ko.md)　설명 수정과 할인 시작을 구분하고 마지막 확인을 언제 썼는지 확인합니다.
+
+[표시한 가격이 달라진다면](../docs/swift.ko.html#beacon)　배송비만 인상한 상황을 고르고 1차와 후속 확인을 바꿔 보세요. 정상 알림을 놓친 횟수와 추가 조회도 확인하세요.
+
+[저장부터 가상 화면까지](../docs/wire.ko.html) · [시험 매장 가격 진단](wire.ko.md)　예약 할인 때 갱신 도중과 요청 종료 시점의 가격이 일치하는지 검사합니다. 이어서 [장바구니 순차·묶음 요청](../docs/swift.ko.html)을 비교하고 [Swift 실습](swift.ko.md)에서 필요한 승인을 확인하세요.
+
 가장 먼저 확인할 것은 **할인 감시가 정상 등록되고 수신까지 관측되는지**입니다. 이 패키지는 테스트용 상품 페이지를 만들고 관찰 결과를 채점합니다. 직접 상용 에이전트에 접속하거나 예약을 만들거나 메시지를 보내지 않습니다.
+
+[추가 요청 없는 판매자 안내](../docs/settle.ko.html)에서 먼저 기기 대기와 HTML 안내를 비교하세요. [매장 실습](settle.ko.md)은 기존 5개 요청 안에 정보를 넣습니다. 기기의 배송지 전송 기한과 판매자의 저장 완료 시각은 [보완 예제](settle-device.ko.md)에서 따로 확인합니다.
+
+[저장 예고와 변경 범위](../docs/notice.ko.html)에서 포장비 인상과 예고 취소를 순서대로 선택하세요. [기기와 판매자 실습](notice.ko.md)은 Handoff의 배송지 전송 직전에 같은 매장에서 이미 허용한 정보를 기다립니다. 주문이나 외부 접속 없이 시험할 때는 ZIP의 demo만 사용하세요.
+
+[알림 직전 포장비가 바뀌는 경우](../docs/handoff.ko.html)에서 먼저 ‘놓친 변경 보기’를 누르세요. [Handoff 기기 실습](handoff.ko.md)에서는 목록, 배송지와 최종 카트 중 언제 화면을 기다릴지 지정합니다. 표시 준비를 확인하는 앱이 없다면 오프라인 데모만 사용하세요.
+
+[재고 1개와 카트 100개](../docs/scarcity.ko.html)에서 다섯 가지 확인 순서를 비교합니다. 별도로 순차 알림에 동의한 경우의 [매장·에이전트 실습](scarcity.ko.md)도 포함했습니다.
+
+[기존 기기의 비용](../docs/next.ko.html#packing-cost)을 계산한 뒤 [두 매장 설정](packing.ko.md) 중 하나를 선택하세요. Select를 켠 매장에서는 등록할 때 `--select`를 지정합니다.
+
+[순위가 뒤집힐 때](../docs/next.ko.html#packing)에는 가격 옆 문구와 배송지 응답을 비교하세요. [Packing 실습](packing.ko.md)은 같은 매장에서 포장비 규칙을 공유하는 단순 상품 1~10개에 한정합니다.
+
+[여러 후보 중 하나만 알리기](../docs/next.ko.html#bouquet)에서 한도와 선호 순서를 설정하세요. [로컬 실습](bouquet.ko.md)은 목록에 포함된 상품 번호 전송과 비회원 카트에 별도로 동의한 경우에만 실행합니다.
+
+[마감과 선호 시각](../docs/next.ko.html#evening)에서 수정 공지가 오지 않은 경우도 비교하세요. [매장별 계산기](../docs/next.ko.html#evening-own)에 같은 날의 세 마감 시각만 넣어 확인해 볼 수 있습니다. [로컬 실습](evening.ko.md)과 [추가 조회](evening-refresh.ko.md)는 조기 확인과 공개 상품 읽기를 각각 허용한 경우에만 사용합니다.
+
+매장이 예약을 자주 바꾸면 [남은 조회와 웹훅 비교](../docs/next.ko.html#retime)에서 마지막 조회까지 옮길지 검토하세요. [예약 수정 실습](retime.ko.md)은 별도 로컬 호스트에서 서명한 시각을 확인합니다.
+
+알림을 받고 행동할 시간이 중요하면 [마지막 조회 시각](../docs/mobile.ko.html)을 계산하고 [에이전트 실습](mobile.ko.md)에서 같은 조건을 확인하세요.
+
+같은 상품을 여러 감시가 기다리면 [기기 내 분배와 비용 계산기](../docs/mqtt.ko.html)에서 시작하세요. [재전송과 Node-RED 실습](mqtt.ko.md)은 중복과 철회 사례를 포함합니다.
+
+다음 행사까지 살펴보려면 [구독 주소 준비](../docs/subscribe.ko.html)와 [로컬 구독 실습](subscribe.ko.md)에서 등록 전 변경, 갱신과 마지막 조회 이후의 공지 수신을 확인합니다.
+
+기존 행사 데이터가 있다면 [쿠폰 재사용 실습](promotions.ko.md)에서 시작합니다. [정정 메일 두 통 비교](../docs/promotions.ko.html)로 조회 수가 줄어드는 조건을 확인하세요.
+
+쿠폰 행사라면 [배송비 포함 할인 비교](../docs/perks.ko.html)에서 시작합니다. [판매자와 에이전트 실습](perks.ko.md)으로 공개 조건과 기기 안의 한도·코드를 구분합니다.
+
+발송한 뒤 무료 배송이 바뀐다면 [전달 순서 비교](../docs/perks.ko.html#resume)와 [쿠폰 정정 실습](resend.ko.md)으로 늦게 도착한 예전 판과 재시작을 점검합니다.
+
+재입고를 놓쳤다면 [중간 공지 누락과 복구](../docs/catchup.ko.html)를 열고 [매장의 기존 옵션 목록 검증](option-updates.ko.md)부터 진행합니다.
+
+한 상품의 여러 크기를 승인했다면 [옵션과 결제액 비교](../docs/variants.ko.html)에서 재고와 배송 기준을 바꿔 봅니다. [한 번만 알리기 실습](variants.ko.md)에서는 같은 견적을 다시 처리해도 기록이 늘지 않는지 확인합니다.
+
+한 통에 여러 상품을 넣는 매장은 [가격표 길이 검사기](../docs/digest.ko.html)에서 온전히 읽히는 상품 수를 비교합니다. [발행과 개인 선별 실습](digest.ko.md)으로 공지 작성부터 기기 안에서 승인된 상품만 골라내는 단계까지 재현할 수 있습니다.
+
+여러 상품의 배송비가 함께 바뀌면 [묶음 공지 비교와 누적 비용](../docs/rules.ko.html)을 확인합니다. [판매자 공지 만들기](rule-notice.ko.md), [에이전트의 개인 확인 후보](rule-watch.ko.md), [다수 요청 재계산](rule-match.ko.md)을 따로 실습할 수 있습니다.
+
+배송비가 변하는 매장은 [변경 조건 비교](../docs/inbox.ko.html#shipping)와 [실습 공지 한 줄](shipping-update.ko.md)부터 확인합니다. 개인 쿠폰을 매장에 보내지 않고도 어떤 변경에 견적을 요청할지 연습할 수 있습니다.
+
+[두 행사 비교표](../docs/compare.ko.html)의 ‘일정 공개와 불시 할인을 나눠 보기’에서 양쪽이 알고 있던 시각과 허용된 견적 수를 구분합니다. [판매자용 두 줄](holdout.ko.md)과 [조회 시각 계획](surprise-plan.ko.md)을 같은 조건에서 비교합니다.
+
+[메일과 화면 지연 도구](../docs/inbox.ko.html)에서 ‘매장 실험 24쌍’으로 시작하세요. [실습 안내](inbox.ko.md)에 따라 수신함 도착, 에이전트 판독, 개인 견적과 실제 표시 시각을 비교할 수 있습니다.
+
+[기존 알림과 비교하기](../docs/compare.ko.html)에서 같은 기간에 고객이 부탁한 금액과 실제 표시를 대조합니다. [두 행사 실습](compare.ko.md)과 [상품가 구간 계산](price-bands.ko.md)으로 기존 알림이 충분할 때와 재확인이 필요할 때를 나눕니다.
+
+[반복 행사 점검 도구](../docs/turns.ko.html)에서 한 번도 확인받지 못한 감시를 찾으세요. [지난 행사 검산](turns.ko.md)과 [다음 견적 배정](turns-queue.ko.md)은 각각 다른 입력을 사용합니다.
+
+[공동 조회 계산기](../docs/pool.ko.html)에 개인 정보를 제외한 집계만 입력합니다. [운영자 실습](pool.ko.md)에서 같은 상품에 감시가 몰릴 때와 서로 다른 가격 조건으로 나뉠 때를 비교하세요.
+
+[쿠폰 비교기](../docs/basket.ko.html)에서 할인 뒤 무료 배송이 사라지는 사례를 확인하고 [네 가지 견적](basket.ko.md)에서 쿠폰 적용 여부에 대한 사용자 요청을 바꿔 보세요.
+
+[구독 비용 계산기](../docs/relay.ko.html)에서 구독과 결제액 직접 확인을 비교하고, [운영자 안내](relay.ko.md)로 가격은 그대로인 채 배송비만 바뀐 경우를 재현하세요.
+
+예약 할인을 놓쳤다면 [재조회 계산기](../docs/wake.ko.html)로 응답 수명을 확인하고 [세 단계 실습](wake.ko.md)에서 판매자 일정, 기존 정기 확인과 원본 도달 여부를 구분하세요.
+
+조회 한도가 있다면 [사이트맵 진단](../docs/sitemap.ko.html)과 [판매처별 재조회 실습](directory.ko.md)을 먼저 비교하세요. 기존 매장의 묶음 조회 비용과 예약 할인 누락도 함께 기록합니다.
+
+에이전트 운영자는 [스킬 실습](agent.ko.md)에서 먼저 배송료 변경, 중복 확인과 철회를 시험하세요. [설치 파일과 48가지 기록](../docs/agent.ko.html)은 브라우저에서 오프라인으로 열립니다.
+
+처음이라면 [가상 화면 520장으로 실습](../docs/frames.ko.html)하고 [판정 기준](../research/frames.ko.md)을 확인하세요. 운영자는 `python3 -B -m tools.pilot_kit`로 필요한 자료만 담은 `artifacts/OfferWatch-Pilot.zip`을 만들 수 있습니다. 압축을 푼 뒤 [시작 안내](START.ko.md)를 읽으세요.
+
+할인 시각을 이미 공개하는 매장은 [하나의 상품과 시작 시각 대조](sale-times.ko.md)로 시작합니다. [시각 변경과 순서가 뒤집힌 공지](../docs/start-report.ko.html)도 시험에 포함하세요.
+
+판매팀은 [가져오기 전 원본을 보존](../research/merchant-rehearsal.ko.md)한 뒤 [저장값 대조](merchant-join.ko.md)와 [두 행사 도입 실험](merchant-reuse.ko.md)을 분리합니다.
+
+이미 RSS나 Atom을 사용하는 매장은 [할인 공지 실습](feed-check.ko.md)에서 변경별 주소와 식별자, 첫 구독 시 지난 글, 배송 조건만 바뀐 공지를 점검할 수 있습니다.
+
+무료 배송과 쿠폰을 함께 운영하는 매장은 [지역별 결제 확인 절차](zone-check.ko.md)로 시작할 수 있습니다.
 
 ## 1. 세 페이지의 차이 확인
 
@@ -57,6 +183,19 @@ python3 -B -m pilot.reconcile private/plan.json private/gates.json private/obser
 
 미승인 수신이나 발송, 허용하지 않은 실험 기록이 있으면 해당 경로를 중단합니다. 관측할 수 없던 경우는 미상으로 보고하며, 두 쪽의 배정이 통째로 사라지면 성공률 차이를 계산하지 않습니다. 기간 중 철회, 가격 변경, 행사 종료 후 수신과 나머지 6일은 별도 관찰 기록으로 확인합니다.
 
-## 5. 다음 결정을 내릴 때
+## 5. 구조화된 상품 정보의 효과 측정
+
+기본 비교는 행사 시작 예고를 추가한 효과(C−B)입니다. **일반 HTML에 JSON-LD만 추가한 효과(B−A)**를 보조 지표로 보려면 수집 전에 두 비교를 계획에 명시하세요. 같은 상품, 화면, 실결제액, 재고와 행사 시간대를 사용합니다. 직접 운영하는 에이전트는 판독 방식, 조회 시각과 조회 한도도 고정합니다.
+
+~~~sh
+python3 -B -m pilot.paired --contrast AB pilot/sample-ab.csv
+python3 -B -m pilot.reconcile --contrast AB private/plan.json private/gates.json private/observations.csv
+~~~
+
+첫 명령은 [합성 A/B 예시](sample-ab.csv)를 채점합니다. 양쪽의 수신 여부를 확인한 세 쌍에서 종료 전 유효 수신은 A가 2건, B가 3건입니다. B의 중복 알림을 반영해 정확히 한 번만 유효하게 받은 경우(`one_valid_only`)를 세면 양쪽 모두 2건입니다. 나머지 한 쌍의 A 수신 여부는 미상입니다. [계산 방법과 미상 범위](paired.md)를 함께 확인하세요.
+
+두 번째 명령은 같은 배정표와 전체 관찰표를 대조합니다. 조회 횟수는 `read_count`에 쓰고 모르면 비워 둡니다. 양쪽의 횟수가 다르거나 미상이면 검토 대상으로 남습니다. 조회 횟수가 같아도 실제 조회 시각과 비용은 별도로 검증해야 합니다. 두 비교는 B를 공유하므로 독립 실험으로 합산하면 안 됩니다.
+
+## 6. 다음 결정을 내릴 때
 
 양성 대조군이 통과하지 못하면 도구 지원과 계측부터 진단합니다. 통과하면 B와 C를 같은 상품과 시간에 무작위 배정하고 같은 조회 예산을 사용하는 자체 에이전트와 비교합니다. 상용 서비스 내부 조회 횟수를 모르면 같은 비용을 썼다고 추정하지 않습니다. 철회 후 발송이 확인되면 해당 경로를 중단합니다. 다음 시험에서 수정 전후를 같은 조건으로 재현합니다.

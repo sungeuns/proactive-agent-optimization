@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>장바구니 확인 시간 비교 · OfferWatch</title>
+<style>@SWIFT_CSS@</style>
+</head>
+<body>
+<header><b>OfferWatch　<span>/ 장바구니 실험</span></b><nav aria-label="실습 이동"><a href="#cost">매장 비용</a><a href="#beacon">확인 뒤 변경</a><a href="#demo">직접 실행</a></nav></header>
+<main>
+<h1>카트 요청을 묶으면 마감 전에 알릴 수 있을까요?</h1>
+<p class="intro">“배송비까지 10만 원 이하면 한 번 알려줘.” 같은 할인 소식을 받은 네 에이전트가 상품 조회 두 번과 비회원 카트 한 번을 어떻게 썼는지 비교하세요.</p>
+<noscript>이 실습은 JavaScript가 필요합니다. 외부 접속 없이 동작합니다.</noscript>
+<section id="trial" aria-label="네 가지 조합의 실측 기록">
+<div class="choose">
+<label>매장 상황<select id="scenario"></select></label>
+<div id="condition" role="status"><b id="budget"></b><small id="explain"></small></div>
+</div>
+<div class="split">
+<div>
+<h2>궁금한 조합을 고르세요</h2>
+<div class="matrix" aria-label="상품 읽기와 카트 요청 방식">
+<span class="corner">상품</span><b>순차 요청</b><b>묶음 요청</b>
+<b>HTML</b><button type="button" data-mode="html"></button><button type="button" data-mode="htmlbatch"></button>
+<b>API</b><button type="button" data-mode="api"></button><button type="button" data-mode="batch"></button>
+</div>
+<p class="small" id="marginNote">여유는 확인 마감에서 카트 확인 완료 시각을 뺀 값입니다. 마감을 넘기면 알림을 띄울 시간이 부족합니다.</p>
+<div id="pair" role="status"></div>
+</div>
+<div class="clock">
+<h2 id="selection"></h2>
+<div class="timesHead"><span>진행 단계</span><span>실험 시각</span><span>직전과 차이</span></div>
+<ol id="times"></ol>
+<p id="conclusion"></p>
+</div>
+</div>
+<p><b>알림 예시</b>　“카트 응답 시점에 배송비 포함 100,000원이었습니다. 결제 전에 총액을 다시 확인하세요.”</p>
+<p class="small">별도 시험에서 응답 직후 상품 가격이 1원 올라도 알림 후보에는 100,000원이 남았습니다. 이후 결제 금액은 보장되지 않습니다. <b>배송지만 적용되고 상품 추가가 실패했다면 묶음 요청을 다시 보내지 마세요.</b></p>
+<div id="stressBox">
+<h3>신호가 더 늦었다면?</h3>
+<p class="small">HTTP 요청마다 200ms를 더하고 신호도 늦췄습니다. 마감까지 남도록 설정한 시간을 고르면 네 방식의 결과가 바뀝니다. 각 조건은 한 번씩만 시험했습니다.</p>
+<div id="stress"></div>
+</div>
+<details><summary>같은 매장에서 무엇을 바꿨나요?</summary>
+<p>상품은 가격 HTML이나 상품 API에서 읽습니다. 카트는 먼저 빈 상태를 확인하고 배송지 설정과 상품 한 개 추가를 순서대로 처리합니다. 순차 방식은 두 작업을 각각 보내고 묶음 방식은 한 요청 안에 함께 보냅니다. 두 작업 모두 확인해야 합니다.</p>
+<p>모두 격리된 OpenClaw Gateway로 예약하고, 상주 작업자가 HTTPS로 확인합니다. 방식별로 별도 WooCommerce 11.4.1 시험 서버를 씁니다. 첫 조회 14초 뒤로 재조회를 예약합니다. 실제로 할인이 시작되고 저장이 끝나면 네 방식에 동시에 신호를 보냅니다. 예약을 바꿔도 조회를 추가하지 않습니다.</p>
+<p>10초짜리 할인입니다. 단가 97,500원과 배송비 2,500원을 확인하고 정확한 화면이 3초 이상 연속 보인 뒤 종료 1초 전까지 사라져야 합니다. 닫기와 전달 여유 400ms까지 포함해 종료 4.4초 전이 카트 확인 마감입니다. 음수 시차는 해당 단계가 앞선 시각으로 기록됐다는 뜻입니다.</p>
+</details>
+</section>
+<section id="cost">
+<h2>매장에 남는 요청과 처리량</h2>
+<div class="choose">
+<label>비교할 기록<select id="group"></select></label>
+<label>한 가지만 바꿔 비교하기<select id="factor"><option value="cart">카트 요청 · 순차 → 묶음</option><option value="product">상품 읽기 · HTML → API</option></select></label>
+</div>
+<p class="small" id="groupNote"></p>
+<div id="costs"></div>
+<div id="contrast" role="status"><b id="contrastTitle"></b><p id="trade"></p><p id="paired"></p></div>
+<details><summary>서버 수치를 읽는 법</summary>
+<p>HTTP는 에이전트의 매장 요청 수이고 REST는 워드프레스 내부의 REST 콜백 수입니다. 묶음 안에서도 배송지 설정과 상품 추가가 각각 실행됩니다. SQL은 데이터베이스 질의 수이며 CPU는 PHP가 처리에 쓴 시간입니다. 요청을 기다린 시간과 다릅니다. 응답 크기는 본문만 합했습니다.</p>
+<p>같은 시험 조건의 기록을 합한 값입니다. 운영 환경의 트래픽, 요금이나 구매율을 예측할 수 없습니다. 짧은 실험에서 우연히 마감을 넘긴 한 사례만으로 특정 방식이 항상 더 빠르다고 판단하지 마세요.</p>
+</details>
+</section>
+<section id="beacon" aria-labelledby="beaconTitle">
+<small>후속 실험 · 카트 한 건과 가상 화면 다섯 개</small>
+<h2 id="beaconTitle">확인 뒤 가격이 바뀌면</h2>
+<p>배송비 포함 10만 원을 확인한 뒤 배송비만 올라도 같은 알림을 계속 보여 줘도 될까요? 같은 상황을 두 차례 독립적으로 시험했습니다. 매번 새 카트 한 건의 응답을 다섯 방식에 주고 실제 화면에 남은 알림을 측정했습니다.</p>
+<div id="beaconRounds" role="group" aria-label="독립 시험 선택">
+<button type="button" data-round="first" aria-pressed="true">1차</button>
+<button type="button" data-round="review" aria-pressed="false">후속 확인</button>
+</div>
+<p class="small" id="beaconGuide" role="status"></p>
+<div class="choose">
+<label>어떤 일이 생겼나요?<select id="beaconCase"></select></label>
+<label>막대로 비교할 값<select id="beaconMetric"><option value="stale_ms">무효가 된 뒤의 표시 시간</option><option value="valid_ms">유효한 표시 시간</option><option value="http">추가 HTTP 요청</option><option value="bytes">추가 응답 크기</option></select></label>
+</div>
+<div id="beaconNote" role="status"></div>
+<div id="beaconRows"></div>
+<p class="small">무효 표시는 변경 명령이 끝난 뒤 이전 알림이 화면에서 처음 관측된 시점부터 마지막으로 관측된 시점까지의 간격입니다. 0ms여도 한 번만 보였거나 관측 사이에 지나갔을 수 있습니다. ‘미표시’는 화면에서 한 번도 확인하지 못한 경우입니다. 막대 눈금은 선택한 시험 안에서 해당 항목의 최댓값에 맞춥니다.</p>
+<h3>맞는 알림까지 놓쳤을까요?</h3>
+<p id="beaconScope" class="small"></p>
+<table id="beaconSummary">
+<thead><tr><th scope="col">확인 방식</th><th scope="col">정상 기회 놓침</th><th scope="col">무효 표시 관측</th><th scope="col">추가 HTTP 합계</th></tr></thead>
+<tbody id="beaconTotals"></tbody>
+</table>
+<p class="small"><strong>변경 번호가 멈추면 어떻게 될까요?</strong> 별도 시험에서 번호 서버가 이전 번호를 정상 응답으로 보내자, 번호가 달라지거나 오류가 날 때만 조건을 읽는 방식은 변경 7건을 모두 놓쳤습니다. 500ms마다 조건을 직접 확인하면 표시 전 변경 4건을 막았고, 표시 중 바뀐 3건에는 이전 금액이 328~367ms 남았습니다.</p>
+<p id="beaconCompare" class="small"></p>
+<details><summary>매장에서 어떤 정보를 제공할까요?</summary>
+<p>상품 변경 신호만 기다리면 유실이나 배송비 변경에 대응하기 어렵습니다. 가격 HTML만 다시 읽으면 배송 설정이 바뀌었는지 알 수 없습니다. 상품과 배송 설정을 저장할 때마다 각각 번호를 올려 두면 둘 중 하나가 바뀌었을 때 알림을 중단할 수 있습니다. 같은 가격으로 다시 저장해도 알림을 놓칠 수 있습니다.</p>
+<p>다섯 방식을 독립적으로 비교했습니다. 상품 신호 방식은 신호를 받으면 중단합니다. 사용자가 중지를 요청하면 모든 방식에 직접 전달합니다. 나머지 네 방식은 카트 응답 후 표시 직전부터 500ms마다 최대 8번 확인하고 중단하면 더 읽지 않습니다. 번호를 읽는 세 방식에는 카트 직전의 기준 조회 1회도 포함됩니다. 추가 요청과 응답 본문 크기에서 공통 카트 비용은 뺐습니다.</p>
+<p>후속 확인에서는 시험 매장의 단일 배송 조건에서 단가, 배송비, 재고, 할인 여부와 행사 기간을 카트 응답과 대조합니다. ‘매번 조건 조회’는 매 주기 확인합니다. ‘선택 조회’는 두 변경 번호 중 하나라도 바뀌면 조건을 확인하고, 번호 조회 오류가 나면 이후 매번 조건을 읽습니다. ‘선택 조회 + 신호’는 상품 변경 신호도 받으면 즉시 거둡니다. 조건을 확인할 수 없거나 다르면 표시를 중단합니다. 새 카트나 결제 금액을 만들지 않습니다.</p>
+<p>일부러 만든 상황별 기록입니다. 실제 매장에서 발생할 비율이나 사용자가 알림을 읽은 시간은 확인하지 않았습니다. 아래 ZIP에는 이 후속 실험의 알림 제어기가 들어 있지 않습니다.</p>
+</details>
+</section>
+<section id="demo">
+<h2>우리 매장에서는 무엇부터 확인할까요?</h2>
+<p>먼저 위에서 같은 상품 정보로 순차와 묶음을 번갈아 보세요. 마감 여유가 늘었는지, SQL과 CPU도 줄었는지 따로 확인합니다. 신호 자체가 늦는다면 <a href="wire.ko.html">저장부터 알림까지 실습</a>에서 전달 경로를 살펴보세요.</p>
+<button id="download" type="button">OfferWatch-Swift.zip 저장</button>
+<pre>python3 -I -B OfferWatch-Swift.zip demo</pre>
+<p>Linux에서 Python 3.12 이상으로 실행하세요. 모의 응답 <code>207</code> 안에 두 결과 <code>200</code>과 <code>201</code>이 있고, 총액 <code>100000</code>과 실제 발송 <code>0</code>이 나오는지 확인하면 됩니다.</p>
+<small>데모는 오프라인으로 작동하며 Gateway를 설치하지 않습니다. 매장 연결은 격리한 시험 환경에서만 별도 승인 후 진행하세요. 두 작업을 함께 보내려면 별도 동의가 필요합니다. 중간에 철회할 수 없고, 일부 작업만 성공해도 카트에 남을 수 있습니다. 결과가 불확실하면 자동 재전송하지 마세요.</small>
+<details><summary>검증용 지문과 자료 위치</summary>
+<code id="sha"></code>
+<p>저장소에서 <code>pilot/swift.ko.md</code>와 <code>research/swift.ko.md</code>를 참고하세요.</p>
+</details>
+</section>
+</main>
+<footer><a href="#trial">조합 선택으로 돌아가기 ↑</a><span>OfferWatch　·　오프라인 실험 기록</span></footer>
+<script id="data" type="application/json">@SWIFT_DATA@</script>
+<script id="beaconData" type="application/json">@SWIFT_BEACON@</script>
+<script id="beaconReview" type="application/json">@SWIFT_REVIEW@</script>
+<script id="archive" type="application/octet-stream">@SWIFT_ZIP@</script>
+<script>@SWIFT_JS@</script>
+</body>
+</html>

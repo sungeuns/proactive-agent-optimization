@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>어느 날에 다시 확인할까요? · OfferWatch</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4f9;color:#152542;font:16px/1.56 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}main{width:min(980px,94vw);margin:0 auto;padding:32px 0 50px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(1.6rem,4.9vw,2.6rem);letter-spacing:-.04em;margin:10px 0}h2{font-size:1.21rem;margin-bottom:8px}p{margin:.43rem 0}small,.hint{color:#425675;font-size:.91rem}strong{font-variant-numeric:tabular-nums}a{color:#214ba9}button,select,input,textarea{font:inherit;max-width:100%;border-radius:9px;background:white;padding:8px 12px;border:1px solid #b4bed0;color:inherit}button,summary,select{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #ee803a;outline-offset:3px}
+button{font-weight:650;min-height:44px}button:hover{border-color:#1656dd}button.action{background:#2154bf;color:white;border-color:#2154bf}header b{color:#31539a;font-size:.9rem}
+header{margin-bottom:18px}.box{border:1px solid #dfe3ea;border-radius:16px;background:white;margin:14px 0;padding:clamp(14px,2.4vw,22px)}
+.filters,.tools,.head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}.filters label{flex:1 1 180px;font-size:.89rem;font-weight:650}.filters select{display:block;width:100%;margin-top:5px}
+.head{justify-content:space-between}.tools{margin-top:12px}.tools button{flex:1 1 auto}
+.comp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 0}
+.mode{padding:12px;text-align:left;min-width:0}.mode span,.mode strong{display:block}.mode strong{font-size:clamp(1.2rem,3vw,1.7rem);margin:8px 0}.mode[aria-pressed=true]{color:white;background:#1e3572;border-color:#1e3572}.mode[aria-pressed=true] small{color:#e1ecff}.mode i{display:block;height:7px;margin:12px 0 8px;border-radius:10px;background:#d8e2f0}.mode i b{display:block;height:100%;background:#088272;border-radius:10px}.mode[aria-pressed=true] i{background:#455785}.mode[aria-pressed=true] i b{background:#58e7c1}
+#explain{margin:16px 0 0}#detail{padding:15px;border-radius:12px;background:#ecf2fe;margin:14px 0 0}#scale{width:100%;min-height:32px;accent-color:#234fb6;padding:0}#day{font-size:1.65rem;letter-spacing:-.04em}
+.record{display:grid;grid-template-columns:1fr 1.8fr 1.2fr;gap:10px;margin-top:10px;align-items:center;border-top:1px solid #c7d4ec;padding-top:10px}.record b{font-size:.95rem}.record strong{color:#095f53}.record strong.muted{color:#74401b}.record small{display:block}details{margin-top:14px}summary{font-weight:680}textarea,pre{display:block;width:100%;font:13px/1.6 ui-monospace,monospace;word-break:break-all;margin:12px 0;white-space:pre-wrap;overflow:auto}pre{padding:12px;background:#14254a;color:#e8f3ff;border-radius:10px;max-height:210px}#error{color:#98240f}footer{display:flex;gap:16px;flex-wrap:wrap}#kit:disabled{opacity:.55}
+@media(max-width:680px){.comp{grid-template-columns:1fr 1fr}.record{grid-template-columns:1fr 1.1fr}.record span{grid-column:1/-1;grid-row:2}.mode{padding:10px}.filters label{flex-basis:140px}.tools button{font-size:.92rem}main{padding-top:18px}}@media(max-width:360px){.record{display:block}.mode{font-size:.91rem}.mode small{font-size:.81rem}}
+</style></head><body><main>
+<header><b>OfferWatch &nbsp; / &nbsp; 재할인 실험실</b><h1>어느 날에 다시 확인할까요?</h1>
+<p>장바구니에서 할인 가격을 확인할 기회가 상품당 매주 한 번 생깁니다. 이번 주에 쓰지 않은 기회를 다음 할인 때 쓸 수 있다면, 몇 건을 더 찾을까요?</p>
+</header>
+<section class="box"><div class="filters">
+<label>매장이 가격을 공개한 시점<select id="source"><option value="settled">변경 완료 후</option><option value="early">변경 도중</option><option value="custom" disabled>직접 입력한 기록</option></select></label>
+<label>판매자의 전후 가격표<select id="format"><option value="html">HTML 표</option><option value="json" selected>JSON 배열</option></select></label></div>
+<p class="hint" id="origin"></p>
+<div class="comp" id="modes" aria-label="검산 기회 사용 방법"></div>
+<p id="explain" aria-live="polite"></p>
+<p class="hint" id="fails"></p>
+</section>
+<section class="box">
+<div class="head"><h2>하루씩 비교하기</h2><strong id="day"></strong></div>
+<input type="range" id="scale" min="1" max="28" value="14" aria-label="계약 시작 뒤 지난 일수">
+<div class="tools"><button id="more">이월이 도움 된 날</button><button id="missing">잔액이 떨어진 날</button><button id="problem">검산에 실패한 날</button></div>
+<p class="hint" id="jump" role="status"></p>
+<div id="detail"><b id="ledger"></b><div id="marks" aria-live="polite"></div></div>
+<details><summary>비서가 받은 인하 기록 보기</summary><p class="hint" id="traffic"></p><pre id="raw"></pre>
+<small>첫 행에는 형식 버전, 실습 매장, 배송 구역, 날짜와 통화가 있습니다. 각 인하 행은 상품 번호와 배송비를 포함한 직전 및 현재 금액입니다. 비서의 개인 한도와 검산 장부는 보내지 않습니다.</small></details>
+</section>
+<section class="box">
+<h2>기록을 읽는 법</h2>
+<p>카트에서 한도를 넘었던 상품이 다시 한도 안에 들어온 경우를 셉니다. 같은 할인은 한 번만 인정합니다. 카드의 큰 숫자는 그중 실제 카트 금액과 맞게 찾은 건수입니다. 카트가 거절되거나 가격이 다르면 기회만 소진합니다.</p>
+<p class="hint">사후 검증에는 매일 모든 상품을 확인한 별도 기록을 썼습니다. 비서는 선택한 날의 응답만 읽습니다. 중간에만 가격이 오른 경우 실제로 새 할인이 없어도 비서가 후보를 낼 수 있습니다. 모든 결과는 로컬 재생이며 주문이나 알림 발송은 없습니다.</p>
+<details id="editor"><summary>내 매장 기록을 붙여 넣어 비교하기</summary>
+<p>한 매장·배송 구역의 원화 단품입니다. 매일 같은 상품을 같은 순서로 입력하세요. 첫날 이전에는 모두 한도 안에서 이미 본 상품으로 가정합니다. 0은 카트 거절에만 사용합니다. 고객 정보는 입력하지 마세요.</p>
+<label>배송비 포함 개인 한도(원) <input id="limit" type="number" min="1" value="100000" step="1"></label>
+<textarea id="csv" aria-label="day,sku,total,cart 형식의 CSV" rows="7" spellcheck="false" autocomplete="off"></textarea>
+<small>day는 1부터 연속 7~366일, sku는 영문·숫자·밑줄·붙임표로 최대 48자, total은 공개 합계, cart는 별도 검산 합계입니다. 하루 256상품, 전체 32,768행 이내입니다.</small>
+<div class="tools"><button class="action" id="run">이 기록으로 비교</button><button id="reset">실습 자료 복원</button></div>
+<p id="error" role="alert"></p></details>
+</section>
+<section class="box" id="download"><div class="head"><h2>기기에서 이어서 시험하기</h2><button id="kit" class="action">실습 ZIP 저장</button></div>
+<p>오프라인 화면과 공개 가격표 예제, 검산 도구, Node.js 24용 로컬 비서를 담았습니다. 비서는 다시 실행해도 사용한 기회를 기억합니다.</p></section>
+<footer><a href="renew-doorbell.ko.html">탭을 닫은 뒤의 알림</a><a href="index.html">다른 실험 보기</a></footer>
+</main><script>
+/* DATA */
+/* ENGINE */
+/* REPLAY */
+/* UI */
+</script></body></html>

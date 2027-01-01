@@ -2,9 +2,11 @@
 
 The most useful contribution is a small case where two implementations disagree on whether the shopper should have been notified. We welcome failed runs and unsupported paths.
 
+For the separate weekly recovery experiment, run `node examples/resume/check.cjs` from the root. Compare your implementation against the [seller and reader cases](examples/resume/START.ko.md) using the [millisecond contract](examples/resume/CONTRACT.md). The snapshot exercise ends at a candidate for a fresh cart check.
+
 ## Reproduce first
 
-1. Record the commit, runtime versions, system and role under test. Use a fresh copy and run `python3 -B verify.py`. The main suite needs Python 3.10+, Node 20+ and loopback access. The [browser tests](research/bindings.md) are optional.
+1. Record the commit, runtime versions, system and role under test. Use a fresh copy and run `python3 -B verify.py`. The main suite needs Python 3.12+, Node 20+ and loopback access. The [browser tests](research/bindings.md) are optional.
 2. Run [the cases](examples/vectors.json) against your own state machine. The [profile](PROFILE.md) defines the clock, update order, receipt counts and comparison command. Identify the exact implementation and upstream revision. A document parser, a connected transport and verified device delivery are different evidence.
 3. Reduce a disagreement to a synthetic case. State what the user allowed, the actual offer, clock boundaries, observed decision and expected result. Add one positive and one silent control. Use the [replay template](.github/ISSUE_TEMPLATE/replay.md) for observations and the [adapter template](.github/ISSUE_TEMPLATE/adapter.md) for integration reports.
 
@@ -19,4 +21,4 @@ The most useful contribution is a small case where two implementations disagree 
 
 A profile change should name its user benefit, include the smallest counterexample, cite the upstream contract and explain compatibility. Preserve the old fixture version if decisions change. Add a regression test for every resolved discrepancy. Seek a second maintainer's implementation before proposing an upstream extension. Document dissent and failures alongside the result.
 
-This is a local research preview. The owner has yet to select licenses and approve external distribution. Preserve attribution and verify rights to any contributed material before accepting external code or data.
+This public research preview has no project-wide license grant. Preserve attribution and verify rights to any contributed material before accepting external code or data.

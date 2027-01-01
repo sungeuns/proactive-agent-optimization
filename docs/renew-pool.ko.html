@@ -1,0 +1,1304 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';connect-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';object-src 'none';base-uri 'none';form-action 'none'"
+    />
+    <title>공개 가격표를 함께 읽는 비용 · OfferWatch</title>
+    <style>
+      :root {
+        --ink: #102f3a;
+        --slate: #486373;
+        --line: #d6e3e6;
+        --navy: #122f3a;
+        --blue: #4f5597;
+        --green: #006755;
+        --mint: #dcf5ec;
+        --contrast: #83f1d0;
+        --warn: #913c13;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        background: #f2f6f6;
+        color: var(--ink);
+        margin: 0 auto;
+        width: min(1080px, 94%);
+        font:
+          16px/1.55 system-ui,
+          -apple-system,
+          "Noto Sans KR",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(1.65rem, 4vw, 2.42rem);
+        line-height: 1.28;
+        letter-spacing: -0.045em;
+        margin: 1.1rem 0 0.5rem;
+        text-wrap: balance;
+      }
+      h2 {
+        font-size: 1.23rem;
+        letter-spacing: -0.03em;
+        line-height: 1.4;
+      }
+      h3 {
+        font-size: 1rem;
+      }
+      p,
+      small,
+      footer {
+        color: var(--slate);
+      }
+      .small,
+      small,
+      footer {
+        font-size: 0.895rem;
+      }
+      header {
+        padding: 1.4rem 0 1.15rem;
+      }
+      .row,
+      .brand,
+      .switch {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+      }
+      .row {
+        justify-content: space-between;
+      }
+      .brand {
+        color: var(--green);
+        font-weight: 820;
+      }
+      .brand small {
+        font-weight: 550;
+        padding-left: 0.64rem;
+        border-left: 1px solid #b8cacf;
+      }
+      .switch {
+        gap: 0.4rem;
+      }
+      button,
+      select {
+        color: var(--ink);
+        font: inherit;
+        background: white;
+        border: 1px solid #92a9b2;
+        border-radius: 10px;
+        min-height: 44px;
+        line-height: 1.35;
+        cursor: pointer;
+        padding: 0.55rem 0.78rem;
+      }
+      button {
+        font-size: 0.9rem;
+        font-weight: 690;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--green);
+        background: var(--mint);
+      }
+      button[aria-pressed="true"] {
+        background: var(--green);
+        color: white;
+        border-color: var(--green);
+      }
+      :focus-visible {
+        outline: 3px solid #2b63e4;
+        outline-offset: 3px;
+      }
+      label {
+        display: grid;
+        gap: 0.28rem;
+        font-weight: 700;
+        font-size: 0.91rem;
+      }
+      select {
+        font-size: 1rem;
+        font-weight: 570;
+        width: 100%;
+      }
+      #controls {
+        display: grid;
+        gap: 0.85rem;
+        grid-template-columns: 1fr 1fr 0.67fr 0.8fr;
+      }
+      section,
+      details {
+        background: white;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        padding: clamp(1rem, 2.2vw, 1.45rem);
+        margin-bottom: 1rem;
+      }
+      section > * + *,
+      details > * + * {
+        margin-top: 1rem;
+      }
+      #presets button {
+        border-radius: 100px;
+      }
+      #baselineLabel {
+        color: var(--blue);
+      }
+      #candidateLabel {
+        color: var(--green);
+      }
+      #metrics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        background: var(--navy);
+        color: white;
+        border-radius: 14px;
+        padding: 1.1rem 0;
+      }
+      #metrics div {
+        padding: 0 1.05rem;
+      }
+      #metrics div + div {
+        border-left: 1px solid #47636f;
+      }
+      #metrics span {
+        color: #dfedf2;
+        font-size: 0.9rem;
+      }
+      #metrics b {
+        display: block;
+        font-size: clamp(1.1rem, 2.1vw, 1.48rem);
+        letter-spacing: -0.035em;
+        margin: 0.16rem 0;
+      }
+      #metrics small {
+        font-weight: 650;
+        color: var(--contrast);
+      }
+      #metrics .more {
+        color: #ffce91;
+      }
+      #readout {
+        border-left: 3px solid var(--green);
+        padding-left: 0.85rem;
+        color: var(--ink);
+        font-size: 0.95rem;
+      }
+      #readout.warning {
+        border-color: var(--warn);
+        color: var(--warn);
+      }
+      #measures {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+      }
+      #chart {
+        display: grid;
+        gap: 0.45rem;
+      }
+      .strategy {
+        padding: 0.82rem 0.9rem;
+        display: grid;
+        align-items: center;
+        grid-template-columns: 1fr 2.6fr;
+        background: #f5f8f9;
+        border-radius: 11px;
+        gap: 1rem;
+      }
+      .strategy small {
+        display: block;
+        font-size: 0.84rem;
+        font-weight: 700;
+      }
+      .reference {
+        background: #f0f1fb;
+      }
+      .reference small {
+        color: var(--blue);
+      }
+      .chosen {
+        background: #e9f8f1;
+      }
+      .chosen small {
+        color: var(--green);
+      }
+      .lane {
+        display: grid;
+        grid-template-columns: 3.4rem 1fr minmax(8rem, auto);
+        gap: 0.8rem;
+        align-items: center;
+        font-size: 0.9rem;
+        color: var(--slate);
+      }
+      .lane + .lane {
+        margin-top: 0.25rem;
+      }
+      .active {
+        color: var(--ink);
+        font-weight: 740;
+      }
+      .lane span:last-child {
+        text-align: right;
+      }
+      .track {
+        height: 9px;
+        border-radius: 6px;
+        overflow: hidden;
+        background: #dae4ea;
+      }
+      .track i {
+        display: block;
+        height: 100%;
+        background: #6d8594;
+        border-radius: 6px;
+      }
+      .active .track i {
+        background: var(--green);
+      }
+      .options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+      }
+      .options div {
+        padding: 0.94rem;
+        border-radius: 11px;
+        background: #f3f7f8;
+      }
+      .options p {
+        font-size: 0.92rem;
+        margin-top: 0.28rem;
+      }
+      #timingChart div {
+        padding: 1rem;
+      }
+      #timingChart div:first-child {
+        background: #f0f1fb;
+        color: var(--blue);
+      }
+      #timingChart div:last-child {
+        background: #e9f8f1;
+        color: var(--green);
+      }
+      #timingChart b {
+        display: block;
+        font-size: 1.7rem;
+      }
+      summary {
+        font-size: 1.03rem;
+        font-weight: 700;
+        cursor: pointer;
+        padding: 0.25rem 0;
+      }
+      summary::marker {
+        color: var(--green);
+      }
+      footer {
+        margin: 0.25rem 0 2rem;
+      }
+      @media (max-width: 880px) {
+        #metrics {
+          grid-template-columns: 1fr 1fr;
+          row-gap: 1rem;
+        }
+        #metrics div:nth-child(3) {
+          border-left: 0;
+        }
+        #metrics b {
+          font-size: 1.28rem;
+        }
+        .strategy {
+          grid-template-columns: 1fr 2.15fr;
+        }
+      }
+      @media (max-width: 700px) {
+        #measures {
+          grid-template-columns: repeat(2, 1fr);
+          width: 100%;
+        }
+        #controls {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .strategy,
+        .options {
+          grid-template-columns: 1fr;
+          gap: 0.6rem;
+        }
+        .strategy h3 {
+          display: flex;
+          align-items: baseline;
+          gap: 0.5rem;
+          flex-wrap: wrap;
+        }
+        .lane {
+          gap: 0.45rem;
+        }
+      }
+      @media (max-width: 510px) {
+        body {
+          width: calc(100% - 24px);
+        }
+        header {
+          padding-top: 1rem;
+        }
+        #controls,
+        #formatLabel {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 0.43rem;
+        }
+        .switch {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          width: 100%;
+        }
+        button {
+          font-size: 0.86rem;
+          padding: 0.5rem 0.34rem;
+        }
+        #metrics {
+          grid-template-columns: 1fr;
+          padding: 0.92rem;
+          gap: 0.55rem;
+        }
+        #metrics div {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          gap: 0 0.45rem;
+          align-items: center;
+          padding: 0;
+        }
+        #metrics div + div {
+          border-left: 0;
+          border-top: 1px solid #47636f;
+          padding: 0.56rem 0 0;
+        }
+        #metrics small {
+          grid-column: 1/-1;
+        }
+        #metrics b {
+          font-size: 1.04rem;
+        }
+        #metrics span {
+          font-size: 0.85rem;
+        }
+        #metrics small {
+          font-size: 0.84rem;
+        }
+        .lane {
+          grid-template-columns: 3rem 1fr auto;
+          gap: 0.37rem;
+          font-size: 0.84rem;
+        }
+        .lane span:last-child {
+          min-width: 6rem;
+        }
+        .strategy {
+          padding: 0.7rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="row">
+        <div class="brand">
+          <svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32">
+            <rect width="32" height="32" rx="9" fill="#006755" />
+            <path
+              d="M8 22V14M16 22V8M24 22V17"
+              stroke="white"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+          </svg>
+          OfferWatch <small>오프라인 실험실</small>
+        </div>
+        <div class="switch">
+          <button id="reset">처음으로</button>
+          <button id="save">결과 JSON 저장</button>
+        </div>
+      </div>
+      <h1>가격표를 함께 읽으면 얼마나 아낄까?</h1>
+      <p>
+        상품 12개를 지켜보는 가상 구독 1,200건을 두 번 재생했습니다. 판매자
+        요청, 기기 수신량, 마감 전에 찾은 할인 후보를 비교하세요.
+      </p>
+    </header>
+    <noscript
+      >이 파일의 비교 도구를 쓰려면 브라우저에서 자바스크립트를
+      켜세요.</noscript
+    >
+    <main>
+      <section aria-label="두 방식 비교">
+        <div
+          id="presets"
+          class="switch"
+          role="group"
+          aria-label="빠른 비교"
+        ></div>
+        <div id="controls">
+          <label id="baselineLabel"
+            >기준 방식<select id="baseline"></select
+          ></label>
+          <label id="candidateLabel"
+            >비교 방식<select id="candidate"></select
+          ></label>
+          <label id="formatLabel"
+            >가격표 형식<select id="format">
+              <option value="json">JSON</option>
+              <option value="html">HTML</option>
+            </select></label
+          >
+          <label
+            >매장 상태<select id="scenario">
+              <option value="clean">정상</option>
+              <option value="outage">장애 2회</option>
+            </select></label
+          >
+        </div>
+        <div id="metrics" aria-live="polite" aria-atomic="true"></div>
+        <p id="readout" role="status"></p>
+        <p id="cost" class="small"></p>
+        <p class="small">
+          같은 간격에서 HTML과 JSON, 전체 가격표와 변경분이 찾아낸 후보 수는
+          같았습니다. 짧은 할인 후보가 늘어난 이유는 조회 간격을 500ms에서
+          50ms로 줄였기 때문입니다.
+        </p>
+      </section>
+      <section aria-labelledby="chartTitle">
+        <div class="row">
+          <h2 id="chartTitle">HTML과 JSON의 차이</h2>
+          <div
+            class="switch"
+            id="measures"
+            role="group"
+            aria-label="막대그래프 지표"
+          ></div>
+        </div>
+        <p id="legend" class="small" role="status"></p>
+        <div id="chart"></div>
+        <p class="small" id="note">
+          매장 HTTP 합계는 로컬에서 측정한 HTTP/1.1 요청·응답 전체입니다. 헤더를
+          포함하며 TCP와 TLS는 제외합니다. 기기 수신량은 각 기기에 압축 전
+          본문을 보낸다고 가정한 합계입니다.
+        </p>
+      </section>
+      <section aria-labelledby="timing">
+        <div class="row">
+          <h2 id="timing">확인이 더 걸려도 짧은 할인에 늦지 않을까?</h2>
+          <label
+            >최종 확인 지연
+            <select id="delay">
+              <option value="0">없음</option>
+              <option value="100">100ms</option>
+              <option value="250" selected>250ms</option>
+              <option value="500">500ms</option>
+            </select>
+          </label>
+        </div>
+        <p>
+          상단에서 선택한 매장 상태로 두 조회 간격을 비교합니다. 할인 후보를
+          찾은 뒤 최종 확인에 걸리는 시간을 바꿔 보세요.
+        </p>
+        <div class="options" id="timingChart"></div>
+        <p id="timingResult" role="status"></p>
+        <p class="small">
+          별도 계산입니다. 두 차례 재생에서 각각 1초 이하인 행사 6개를
+          사용했습니다. 조회 시작점을 1ms씩 바꿔 모든 경우에 같은 가중치를
+          주었습니다. 행사와 시작점의 조합 중 마감 전에 확인을 마칠 비율입니다.
+          구독 수, 공지 형식, 실제 사용자 수와 무관합니다.
+        </p>
+      </section>
+      <details id="guide">
+        <summary>누가 어떤 가격을 읽을까?</summary>
+        <div id="methods" class="options"></div>
+        <p>
+          기기별·상품별 방식은 관심 상품에 해당하는 본문만 기기에 보낸다고
+          가정합니다. 매장 단위의 세 방식은 관심 상품과 목표가를 각 기기에 두고
+          모든 기기에 같은 본문을 보냅니다. 매장의 요청이 줄어도 각 기기가 더
+          많이 받을 수 있습니다.
+        </p>
+        <p>
+          WooCommerce 시험 매장 두 곳에서 각각 한 상품의 기록을 가져와 상품
+          12개로 나눴습니다. 여섯 행사는 0.15~0.95초로 단축했습니다. 두 번의
+          재생은 각각 10초입니다. 장애 조건에서는 재생마다 0.5초씩 두 번 모든
+          방식에 HTTP 503을 돌려줍니다. 503 응답 수는 요청 단위로 셉니다.
+        </p>
+        <p>
+          구독이 유효하고 재고가 있는 상품이 목표가보다 비싸다가 할인으로 목표가
+          이하가 된 경우를 셌습니다. 가상 시계에서 미리 정한 시각에 조회해 마감
+          전에 찾은 할인 후보입니다. 실제 통신 지연과 조회 시작 시점에 따라
+          결과가 달라질 수 있습니다. 장바구니 재확인, 화면 표시, 구매와 재사용은
+          측정하지 않았습니다.
+        </p>
+      </details>
+      <footer>
+        OfferWatch · 이 파일은 인터넷에 연결하지 않습니다. 선택값은 새로고침하면
+        초기화됩니다.
+      </footer>
+    </main>
+    <script id="sample" type="application/json">
+      {
+        "products": 12,
+        "watchers": 1200,
+        "trials": 2,
+        "intervalMs": 500,
+        "fastMs": 50,
+        "rows": [
+          {
+            "scenario": "clean",
+            "format": "html",
+            "route": "direct",
+            "gets": 48000,
+            "bodyBytes": 1179400,
+            "wireBytes": 13776400,
+            "fullFallbacks": 0,
+            "downstreamBytes": 1179400,
+            "eligible": 1200,
+            "hits": 960,
+            "shortEligible": 720,
+            "shortHits": 480,
+            "incorrect": 0,
+            "missed503": 0
+          },
+          {
+            "scenario": "clean",
+            "format": "html",
+            "route": "sku",
+            "gets": 480,
+            "bodyBytes": 11794,
+            "wireBytes": 137764,
+            "fullFallbacks": 0,
+            "downstreamBytes": 1179400,
+            "eligible": 1200,
+            "hits": 960,
+            "shortEligible": 720,
+            "shortHits": 480,
+            "incorrect": 0,
+            "missed503": 0
+          },
+          {
+            "scenario": "clean",
+            "format": "html",
+            "route": "full",
+            "gets": 40,
+            "bodyBytes": 19462,
+            "wireBytes": 30960,
+            "fullFallbacks": 0,
+            "downstreamBytes": 23354400,
+            "eligible": 1200,
+            "hits": 960,
+            "shortEligible": 720,
+            "shortHits": 480,
+            "incorrect": 0,
+            "missed503": 0
+          },
+          {
+            "scenario": "clean",
+            "format": "html",
+            "route": "changes",
+            "gets": 40,
+            "bodyBytes": 7752,
+            "wireBytes": 13450,
+            "fullFallbacks": 2,
+            "downstreamBytes": 9302400,
+            "eligible": 1200,
+            "hits": 960,
+            "shortEligible": 720,
+            "shortHits": 480,
+            "incorrect": 0,
+            "missed503": 0
+          },
+          {
+            "scenario": "clean",
+            "format": "html",
+            "route": "fast",
+            "gets": 400,
+            "bodyBytes": 9907,
+            "wireBytes": 56583,
+            "fullFallbacks": 0,
+            "downstreamBytes": 11888400,
+            "eligible": 1200,
+            "hits": 1200,
+            "shortEligible": 720,
+            "shortHits": 720,
+            "incorrect": 0,
+            "missed503": 0
+          },
+          {
+            "scenario": "clean",
+            "format": "json",
+            "route": "direct",
+            "gets": 48000,
+            "bodyBytes": 678800,
+            "wireBytes": 13226200,
+            "fullFallbacks": 0,
+            "downstreamBytes": 678800,
+            "eligible": 1200,
+            "hits": 960,
+            "shortEligible": 720,
+            "shortHits": 480,
+            "incorrect": 0,
+            "missed503": 0
+          },
+          {
+            "scenario": "clean",
+            "format": "json",
+            "route": "sku",
+            "gets": 480,
+            "bodyBytes": 6788,
+            "wireBytes": 132262,
+            "fullFallbacks": 0,
+            "downstreamBytes": 678800,
+            "eligible": 1200,
+            "hits": 960,
+            "shortEligible": 720,
+            "shortHits": 480,
+            "incorrect": 0,
+            "missed503": 0
+          },
+          {
+            "scenario": "clean",
+            "format": "json",
+            "route": "full",
+            "gets": 40,
+            "bodyBytes": 18094,
+            "wireBytes": 29400,
+            "fullFallbacks": 0,
+            "downstreamBytes": 21712800,
+            "eligible": 1200,
+            "hits": 960,
+            "shortEligible": 720,
+            "shortHits": 480,
+            "incorrect": 0,
+            "missed503": 0
+          },
+          {
+            "scenario": "clean",
+            "format": "json",
+            "route": "changes",
+            "gets": 40,
+            "bodyBytes": 5936,
+            "wireBytes": 11442,
+            "fullFallbacks": 2,
+            "downstreamBytes": 7123200,
+            "eligible": 1200,
+            "hits": 960,
+            "shortEligible": 720,
+            "shortHits": 480,
+            "incorrect": 0,
+            "missed503": 0
+          },
+          {
+            "scenario": "clean",
+            "format": "json",
+            "route": "fast",
+            "gets": 400,
+            "bodyBytes": 6324,
+            "wireBytes": 52640,
+            "fullFallbacks": 0,
+            "downstreamBytes": 7588800,
+            "eligible": 1200,
+            "hits": 1200,
+            "shortEligible": 720,
+            "shortHits": 720,
+            "incorrect": 0,
+            "missed503": 0
+          },
+          {
+            "scenario": "outage",
+            "format": "html",
+            "route": "direct",
+            "gets": 48000,
+            "bodyBytes": 1179400,
+            "wireBytes": 13546000,
+            "fullFallbacks": 0,
+            "downstreamBytes": 1179400,
+            "eligible": 1200,
+            "hits": 960,
+            "shortEligible": 720,
+            "shortHits": 480,
+            "incorrect": 0,
+            "missed503": 4800
+          },
+          {
+            "scenario": "outage",
+            "format": "html",
+            "route": "sku",
+            "gets": 480,
+            "bodyBytes": 11794,
+            "wireBytes": 135460,
+            "fullFallbacks": 0,
+            "downstreamBytes": 1179400,
+            "eligible": 1200,
+            "hits": 960,
+            "shortEligible": 720,
+            "shortHits": 480,
+            "incorrect": 0,
+            "missed503": 48
+          },
+          {
+            "scenario": "outage",
+            "format": "html",
+            "route": "full",
+            "gets": 40,
+            "bodyBytes": 16234,
+            "wireBytes": 27336,
+            "fullFallbacks": 0,
+            "downstreamBytes": 19480800,
+            "eligible": 1200,
+            "hits": 960,
+            "shortEligible": 720,
+            "shortHits": 480,
+            "incorrect": 0,
+            "missed503": 4
+          },
+          {
+            "scenario": "outage",
+            "format": "html",
+            "route": "changes",
+            "gets": 40,
+            "bodyBytes": 7998,
+            "wireBytes": 13596,
+            "fullFallbacks": 4,
+            "downstreamBytes": 9597600,
+            "eligible": 1200,
+            "hits": 960,
+            "shortEligible": 720,
+            "shortHits": 480,
+            "incorrect": 0,
+            "missed503": 4
+          },
+          {
+            "scenario": "outage",
+            "format": "html",
+            "route": "fast",
+            "gets": 400,
+            "bodyBytes": 9729,
+            "wireBytes": 57101,
+            "fullFallbacks": 2,
+            "downstreamBytes": 11674800,
+            "eligible": 1200,
+            "hits": 1080,
+            "shortEligible": 720,
+            "shortHits": 600,
+            "incorrect": 0,
+            "missed503": 40
+          },
+          {
+            "scenario": "outage",
+            "format": "json",
+            "route": "direct",
+            "gets": 48000,
+            "bodyBytes": 678800,
+            "wireBytes": 12995800,
+            "fullFallbacks": 0,
+            "downstreamBytes": 678800,
+            "eligible": 1200,
+            "hits": 960,
+            "shortEligible": 720,
+            "shortHits": 480,
+            "incorrect": 0,
+            "missed503": 4800
+          },
+          {
+            "scenario": "outage",
+            "format": "json",
+            "route": "sku",
+            "gets": 480,
+            "bodyBytes": 6788,
+            "wireBytes": 129958,
+            "fullFallbacks": 0,
+            "downstreamBytes": 678800,
+            "eligible": 1200,
+            "hits": 960,
+            "shortEligible": 720,
+            "shortHits": 480,
+            "incorrect": 0,
+            "missed503": 48
+          },
+          {
+            "scenario": "outage",
+            "format": "json",
+            "route": "full",
+            "gets": 40,
+            "bodyBytes": 15102,
+            "wireBytes": 26044,
+            "fullFallbacks": 0,
+            "downstreamBytes": 18122400,
+            "eligible": 1200,
+            "hits": 960,
+            "shortEligible": 720,
+            "shortHits": 480,
+            "incorrect": 0,
+            "missed503": 4
+          },
+          {
+            "scenario": "outage",
+            "format": "json",
+            "route": "changes",
+            "gets": 40,
+            "bodyBytes": 6542,
+            "wireBytes": 11980,
+            "fullFallbacks": 4,
+            "downstreamBytes": 7850400,
+            "eligible": 1200,
+            "hits": 960,
+            "shortEligible": 720,
+            "shortHits": 480,
+            "incorrect": 0,
+            "missed503": 4
+          },
+          {
+            "scenario": "outage",
+            "format": "json",
+            "route": "fast",
+            "gets": 400,
+            "bodyBytes": 6842,
+            "wireBytes": 53918,
+            "fullFallbacks": 2,
+            "downstreamBytes": 8210400,
+            "eligible": 1200,
+            "hits": 1080,
+            "shortEligible": 720,
+            "shortHits": 600,
+            "incorrect": 0,
+            "missed503": 40
+          }
+        ]
+      }
+    </script>
+    <script id="sensitivity" type="application/json">
+      {
+        "clean-500": {
+          "0": {
+            "found": 4400,
+            "total": 6000
+          },
+          "100": {
+            "found": 3600,
+            "total": 6000
+          },
+          "250": {
+            "found": 2600,
+            "total": 6000
+          },
+          "500": {
+            "found": 1400,
+            "total": 6000
+          }
+        },
+        "clean-50": {
+          "0": {
+            "found": 600,
+            "total": 600
+          },
+          "100": {
+            "found": 600,
+            "total": 600
+          },
+          "250": {
+            "found": 400,
+            "total": 600
+          },
+          "500": {
+            "found": 200,
+            "total": 600
+          }
+        },
+        "outage-500": {
+          "0": {
+            "found": 2812,
+            "total": 6000
+          },
+          "100": {
+            "found": 2357,
+            "total": 6000
+          },
+          "250": {
+            "found": 2000,
+            "total": 6000
+          },
+          "500": {
+            "found": 1400,
+            "total": 6000
+          }
+        },
+        "outage-50": {
+          "0": {
+            "found": 455,
+            "total": 600
+          },
+          "100": {
+            "found": 400,
+            "total": 600
+          },
+          "250": {
+            "found": 200,
+            "total": 600
+          },
+          "500": {
+            "found": 200,
+            "total": 600
+          }
+        }
+      }
+    </script>
+    <script id="model">
+      const methods = {
+        direct: [
+          "기기별 조회",
+          "기기가 0.5초마다 관심 상품을 직접 조회합니다. 같은 상품에 대한 요청도 따로 보냅니다.",
+        ],
+        sku: [
+          "상품별 조회",
+          "0.5초마다 같은 상품의 요청을 모아 상품마다 한 번씩 조회합니다. 관심 상품별로 기기를 구분합니다.",
+        ],
+        full: [
+          "매장 전체",
+          "0.5초마다 매장을 한 번 조회합니다. 가격표가 바뀌면 모든 상품을 다시 받습니다.",
+        ],
+        changes: [
+          "변경분 · 500ms",
+          "매장 전체를 한 번 받은 뒤 0.5초마다 새 변경분을 요청합니다. 변경 순번 차이가 2보다 크면 전체 가격표로 복구합니다. 첫 조회는 복구 횟수에서 제외합니다.",
+        ],
+        fast: [
+          "변경분 · 50ms",
+          "같은 변경분을 0.05초마다 요청합니다. 조회가 잦아지면 짧은 할인에 미치는 영향과 추가 수신량을 함께 봅니다.",
+        ],
+      };
+      const routes = Object.keys(methods);
+      const formats = ["json", "html"];
+      const scenarios = ["clean", "outage"];
+      const presets = [
+        ["상품별 → 매장별", "sku", "changes"],
+        ["상품별 → 빠른 조회", "sku", "fast"],
+        ["전체 → 변경분", "full", "changes"],
+        ["500ms → 50ms", "changes", "fast"],
+      ];
+      const measures = {
+        gets: ["매장 요청", "회"],
+        wireBytes: ["매장 HTTP 합계", " B"],
+        bodyBytes: ["매장 응답 본문", " B"],
+        downstreamBytes: ["기기 수신 추정", " B"],
+        hits: ["할인 후보", "건", "eligible"],
+        shortHits: ["짧은 할인", "건", "shortEligible"],
+        missed503: ["503 응답", "회"],
+        fullFallbacks: ["전체 복구", "회"],
+      };
+      const n = (value) =>
+        value.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
+      const pair = (a, b) => n(a) + " → " + n(b);
+      function magnitude(a, b) {
+        if (a === b) return "동일";
+        if (!a) return "+" + n(b);
+        if (b >= 2 * a) return "기준의 " + n(b / a) + "배";
+        if (b > 0 && a % b === 0) return "기준의 1/" + n(a / b);
+        const pct = (b / a) * 100;
+        return pct > 0 && pct < 0.01
+          ? "기준의 0.01% 미만"
+          : "기준의 " + n(pct) + "%";
+      }
+      function difference(a, b) {
+        return a === b
+          ? "동일"
+          : n(Math.abs(a - b)) + "건 " + (a < b ? "증가" : "감소");
+      }
+      function metric(row, key) {
+        const [, unit, denom] = measures[key];
+        return n(row[key]) + (denom ? " / " + n(row[denom]) : "") + unit;
+      }
+      function sensitivityAt(matrix, scenario, delayMs) {
+        return [500, 50].map((interval) => {
+          const { found, total } = matrix[scenario + "-" + interval][delayMs];
+          return { interval, found, total, pct: (100 * found) / total };
+        });
+      }
+      function compare(
+        data,
+        { baseline, candidate, scenario, format, measure },
+      ) {
+        if (
+          !routes.includes(baseline) ||
+          !routes.includes(candidate) ||
+          baseline === candidate ||
+          !scenarios.includes(scenario) ||
+          !formats.includes(format) ||
+          !Object.hasOwn(measures, measure)
+        ) {
+          throw Error("비교 조건을 확인하세요.");
+        }
+        const rows = data.rows.filter((r) => r.scenario === scenario);
+        const find = (route, kind = format) =>
+          rows.find((row) => row.route === route && row.format === kind);
+        const before = find(baseline),
+          after = find(candidate);
+        const max = Math.max(...rows.map((row) => row[measure]));
+        const bars = routes.map((route) => ({
+          route,
+          lanes: formats.map((kind) => {
+            const row = find(route, kind);
+            return {
+              kind,
+              value: metric(row, measure),
+              width: max ? (row[measure] / max) * 100 : 0,
+            };
+          }),
+        }));
+        const metrics = ["gets", "wireBytes", "downstreamBytes", "hits"].map(
+          (key) => ({
+            key,
+            delta:
+              key === "hits"
+                ? difference(before[key], after[key])
+                : magnitude(before[key], after[key]),
+            label: pair(before[key], after[key]) + measures[key][1],
+            worse:
+              key === "hits"
+                ? before[key] > after[key]
+                : before[key] < after[key],
+          }),
+        );
+        return { before, after, bars, metrics, max };
+      }
+    </script>
+    <script>
+      const at = (id) => document.getElementById(id);
+      const data = JSON.parse(at("sample").textContent);
+      const shortByDelayMs = JSON.parse(at("sensitivity").textContent);
+      const delay = at("delay");
+      const baseline = at("baseline"),
+        candidate = at("candidate"),
+        format = at("format"),
+        scenario = at("scenario");
+      const make = (tag, text = "", className = "") => {
+        const el = document.createElement(tag);
+        el.textContent = text;
+        if (className) el.className = className;
+        return el;
+      };
+      let measure = "gets",
+        selection;
+      function render() {
+        selection = {
+          baseline: baseline.value,
+          candidate: candidate.value,
+          scenario: scenario.value,
+          format: format.value,
+          measure,
+          delayMs: Number(delay.value),
+        };
+        const {
+          before: a,
+          after: b,
+          bars,
+          metrics,
+          max,
+        } = compare(data, selection);
+        for (const [index, button] of [...at("presets").children].entries()) {
+          const [, base, other] = presets[index];
+          button.setAttribute(
+            "aria-pressed",
+            String(base === a.route && other === b.route),
+          );
+        }
+        for (const button of at("measures").children)
+          button.setAttribute("aria-pressed", String(button.value === measure));
+        at("metrics").replaceChildren(
+          ...metrics.map(({ key, delta, label, worse }) => {
+            const block = make("div");
+            block.append(
+              make("span", measures[key][0]),
+              make("b", delta),
+              make("small", label, worse ? "more" : ""),
+            );
+            return block;
+          }),
+        );
+        at("readout").textContent =
+          "1초 이내에 끝나는 할인 " +
+          n(b.shortEligible) +
+          "건 중 " +
+          pair(a.shortHits, b.shortHits) +
+          "건을 찾았습니다. 전체 대상 " +
+          n(b.eligible) +
+          "건 중 놓친 기회는 " +
+          pair(a.eligible - a.hits, b.eligible - b.hits) +
+          "건, 잘못 고른 후보는 " +
+          pair(a.incorrect, b.incorrect) +
+          "건입니다.";
+        at("readout").classList.toggle(
+          "warning",
+          Boolean(
+            a.incorrect ||
+            b.incorrect ||
+            a.hits > b.hits ||
+            a.shortHits > b.shortHits,
+          ),
+        );
+        at("cost").textContent =
+          "기준 → 비교 순입니다. 503 응답 " +
+          pair(a.missed503, b.missed503) +
+          "회 · 변경 이력 부족으로 전체 복구 " +
+          pair(a.fullFallbacks, b.fullFallbacks) +
+          "회. 기기 수신량은 모든 기기의 합계입니다.";
+        const samples = sensitivityAt(
+          shortByDelayMs,
+          selection.scenario,
+          selection.delayMs,
+        );
+        at("timingChart").replaceChildren(
+          ...samples.map(({ interval, found, total, pct }) => {
+            const block = make("div");
+            block.append(
+              make("h3", n(interval) + "ms 간격"),
+              make("b", n(pct) + "%"),
+              make("small", n(total) + "가지 조합 중 " + n(found) + "개"),
+            );
+            return block;
+          }),
+        );
+        const gain = samples[1].pct - samples[0].pct;
+        at("timingResult").textContent =
+          scenario.selectedOptions[0].textContent +
+          " · 확인에 " +
+          n(selection.delayMs) +
+          "ms가 걸리면 " +
+          (gain === 0
+            ? "두 조회 간격의 마감 전 확인 비율이 같습니다."
+            : "50ms 간격의 마감 전 확인 비율이 " +
+              n(Math.abs(gain)) +
+              "%p " +
+              (gain > 0 ? "높습니다." : "낮습니다."));
+        const [title, unit, denom] = measures[measure];
+        at("legend").textContent =
+          scenario.selectedOptions[0].textContent +
+          " · " +
+          title +
+          " · 초록색은 선택한 " +
+          format.value.toUpperCase() +
+          "입니다. " +
+          (max
+            ? "막대 길이는 최댓값 " + n(max) + unit + "을 기준으로 합니다."
+            : "모든 방식에서 0입니다.") +
+          (denom ? " 숫자는 찾은 건수와 전체 대상 수입니다." : "");
+        at("chart").replaceChildren(
+          ...bars.map(({ route, lanes }) => {
+            const base = route === a.route,
+              other = route === b.route;
+            const group = make(
+              "div",
+              "",
+              "strategy" + (base ? " reference" : other ? " chosen" : ""),
+            );
+            const heading = make("h3", methods[route][0]);
+            if (base || other)
+              heading.append(make("small", base ? "기준" : "비교"));
+            const lines = make("div");
+            for (const { kind, value, width } of lanes) {
+              const lane = make(
+                "div",
+                "",
+                "lane" + (format.value === kind ? " active" : ""),
+              );
+              const track = make("div", "", "track");
+              track.setAttribute("aria-hidden", "true");
+              const fill = make("i");
+              fill.style.width = width + "%";
+              track.append(fill);
+              lane.append(
+                make("span", kind.toUpperCase()),
+                track,
+                make("span", value),
+              );
+              lines.append(lane);
+            }
+            group.append(heading, lines);
+            return group;
+          }),
+        );
+      }
+      function setPair(a, b) {
+        baseline.value = a;
+        candidate.value = b;
+        render();
+      }
+      function reset() {
+        measure = "gets";
+        format.value = "json";
+        scenario.value = "clean";
+        delay.value = "250";
+        at("guide").open = false;
+        setPair(presets[0][1], presets[0][2]);
+      }
+      for (const [route, [label, explain]] of Object.entries(methods)) {
+        baseline.add(new Option(label, route));
+        candidate.add(new Option(label, route));
+        const info = make("div");
+        info.append(make("h3", label), make("p", explain));
+        at("methods").append(info);
+      }
+      for (const [label, base, choice] of presets) {
+        const button = make("button", label);
+        button.onclick = () => setPair(base, choice);
+        at("presets").append(button);
+      }
+      for (const [key, [label]] of Object.entries(measures)) {
+        const button = make("button", label);
+        button.value = key;
+        button.onclick = () => {
+          measure = key;
+          render();
+        };
+        at("measures").append(button);
+      }
+      baseline.onchange = () => {
+        if (baseline.value === candidate.value)
+          candidate.value = selection.baseline;
+        render();
+      };
+      candidate.onchange = () => {
+        if (candidate.value === baseline.value)
+          baseline.value = selection.candidate;
+        render();
+      };
+      scenario.onchange = format.onchange = delay.onchange = render;
+      at("reset").onclick = reset;
+      at("save").onclick = () => {
+        const file = new Blob(
+          [
+            JSON.stringify(
+              { selection, summary: data, shortByDelayMs },
+              null,
+              2,
+            ) + "\n",
+          ],
+          { type: "application/json" },
+        );
+        const link = make("a");
+        link.download = "offerwatch-pool.json";
+        link.href = URL.createObjectURL(file);
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+      };
+      reset();
+    </script>
+  </body>
+</html>

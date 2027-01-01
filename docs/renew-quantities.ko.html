@@ -1,0 +1,2701 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <title>세 개를 요청하면 몇 개가 담길까요? · OfferWatch</title>
+    <style>
+      :root {
+        --ink: #152f37;
+        --muted: #4e6369;
+        --line: #ccd9dc;
+        --forest: #076654;
+        --pale: #d6f2e6;
+        --sand: #fff0c7;
+        --brick: #96402b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f3f5ef;
+        color: var(--ink);
+        font:
+          16px/1.58 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 1030px;
+        margin: auto;
+        padding: 26px 22px 44px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 6px;
+        font-size: 13px;
+        letter-spacing: 0.05em;
+        color: var(--forest);
+        font-weight: 750;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 12px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(28px, 4.8vw, 48px);
+        line-height: 1.18;
+        letter-spacing: -0.055em;
+        margin: 24px 0 12px;
+      }
+      h2 {
+        font-size: 21px;
+        letter-spacing: -0.035em;
+        line-height: 1.35;
+        margin-bottom: 10px;
+      }
+      p,
+      small {
+        color: var(--muted);
+      }
+      small {
+        font-size: 13px;
+      }
+      strong {
+        color: var(--ink);
+      }
+      section {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 19px;
+        margin-top: 19px;
+        padding: 21px;
+      }
+      button,
+      select {
+        font: inherit;
+        color: var(--ink);
+        cursor: pointer;
+        min-height: 42px;
+        max-width: 100%;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        padding: 6px 11px;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #087ea4;
+        outline-offset: 2px;
+      }
+      button:hover {
+        box-shadow: 0 0 0 2px var(--ink);
+      }
+      label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--muted);
+        min-width: 0;
+      }
+      select {
+        display: block;
+        width: 100%;
+        font-size: 15px;
+        margin-top: 4px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1fr;
+        gap: 10px;
+      }
+      .shortcuts {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin: 15px 0 5px;
+      }
+      .shortcuts button {
+        font-size: 14px;
+        border-color: #8eb2a8;
+        font-weight: 650;
+        color: var(--forest);
+        min-height: 38px;
+      }
+      .lab {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+        margin-top: 20px;
+      }
+      .lab > div,
+      .columns > * {
+        min-width: 0;
+      }
+      #map {
+        display: grid;
+        grid-template-columns: 60px repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        align-items: stretch;
+      }
+      #map b {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      #map button {
+        padding: 5px 0;
+        font-size: 14px;
+        min-height: 49px;
+        font-weight: 750;
+        border-color: transparent;
+      }
+      #map .exact {
+        background: var(--pale);
+        color: var(--forest);
+      }
+      #map .waiting {
+        background: var(--sand);
+        color: #734400;
+      }
+      #map .changed {
+        background: #fde3db;
+        color: var(--brick);
+      }
+      #map .refused {
+        background: #ebeff1;
+        color: #475761;
+      }
+      #map [aria-pressed="true"] {
+        border-color: var(--ink);
+        box-shadow: inset 0 0 0 1px var(--ink);
+      }
+      #map button:disabled {
+        cursor: default;
+        color: #718189;
+        background: transparent;
+        box-shadow: none;
+        border: 1px dashed var(--line);
+      }
+      .note {
+        margin-top: 11px;
+        font-size: 14px;
+      }
+      .receipt {
+        padding: 18px;
+        background: #143c40;
+        color: #fff;
+        border-radius: 14px;
+      }
+      .receipt h2 {
+        font-weight: 550;
+        font-size: 17px;
+        color: #b5e7d8;
+      }
+      #verdict {
+        font-size: 25px;
+        line-height: 1.35;
+        margin-bottom: 12px;
+        letter-spacing: -0.04em;
+        font-weight: 800;
+      }
+      .receipt p {
+        font-size: 14px;
+        color: white;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        font-size: 14px;
+        gap: 5px 14px;
+        border-block: 1px dashed #62908e;
+        padding: 10px 0;
+        margin: 12px 0;
+      }
+      dd {
+        margin: 0;
+        text-align: right;
+        font-weight: 700;
+      }
+      dt {
+        color: #c1dbd8;
+      }
+      summary {
+        cursor: pointer;
+        font-size: 14px;
+        margin-top: 12px;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        font-size: 13px;
+        color: #c1eee3;
+      }
+      .columns {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      .columns label {
+        flex: 1;
+        min-width: min(195px, 100%);
+      }
+      .columns h2 {
+        flex: 2;
+        min-width: min(330px, 100%);
+      }
+      #totals {
+        margin: 14px 0;
+        font-size: 15px;
+      }
+      .metric {
+        display: grid;
+        grid-template-columns: minmax(175px, 1fr) 2fr 70px 70px;
+        gap: 10px;
+        padding: 8px 0;
+        border-bottom: 1px solid #e6eceb;
+        align-items: center;
+        font-size: 14px;
+      }
+      .metric b {
+        text-align: right;
+      }
+      .metric span:first-child {
+        font-weight: 650;
+      }
+      .track {
+        display: flex;
+        background: #f3f5f3;
+        height: 12px;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .track span {
+        height: 100%;
+      }
+      .over {
+        background: #b25d2e;
+      }
+      .under {
+        background: #286a97;
+      }
+      .key {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .key b:nth-last-child(2) {
+        color: var(--brick);
+      }
+      .key b:last-child {
+        color: #165b89;
+      }
+      aside {
+        background: #e1eee6;
+        padding: 16px;
+        border-radius: 14px;
+        margin-top: 16px;
+        color: #1d4742;
+        font-size: 15px;
+      }
+      footer {
+        margin-top: 16px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      @media (max-width: 755px) {
+        .lab {
+          grid-template-columns: 1fr;
+          gap: 15px;
+        }
+        .controls {
+          grid-template-columns: 1fr 1fr;
+        }
+        .controls label:first-child {
+          grid-column: span 2;
+        }
+        .metric {
+          grid-template-columns: minmax(0, 1.2fr) minmax(44px, 1fr) 50px 50px;
+          gap: 6px;
+          font-size: 13px;
+        }
+        main {
+          padding: 17px 13px 28px;
+        }
+        section {
+          padding: 14px;
+        }
+        .receipt {
+          padding: 15px;
+        }
+      }
+      @media (max-width: 435px) {
+        #map {
+          grid-template-columns: 48px repeat(3, minmax(0, 1fr));
+          gap: 4px;
+        }
+        #map button,
+        #map b {
+          font-size: 13px;
+        }
+        .metric {
+          grid-template-columns: minmax(110px, 1fr) 44px 44px;
+        }
+        .metric > :nth-child(2) {
+          display: none;
+        }
+        h2 {
+          font-size: 19px;
+        }
+        section {
+          border-radius: 14px;
+          padding: 12px;
+        }
+        #verdict {
+          font-size: 22px;
+        }
+        select {
+          padding: 5px 4px;
+          font-size: 14px;
+        }
+        .controls {
+          gap: 6px;
+        }
+        .shortcuts button {
+          font-size: 13px;
+          padding: 4px 8px;
+        }
+        dl {
+          font-size: 13px;
+          gap: 6px;
+        }
+        .receipt {
+          padding: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span>OfferWatch　/　장바구니 실험실</span
+        ><span>WooCommerce 11.4.1 · 오프라인</span>
+      </header>
+      <h1>세 개를 요청하면 몇 개가 담길까요?</h1>
+      <p>
+        장바구니에 세 개가 담겨도 일부는 입고를 기다릴 수 있습니다.
+        <strong>단품 1종 · 32개 매장 상태 · 180개 임시 장바구니</strong>에서
+        수량과 입고 대기를 따로 확인했습니다. 실제 출고와 배송은 시험하지
+        않았습니다.
+      </p>
+      <section>
+        <h2>매장 상태와 원하는 수량을 골라 보세요</h2>
+        <div class="controls">
+          <label
+            >판매 설정<select id="mode">
+              <option value="no">재고 한도 내 판매</option>
+              <option value="yes" selected>재고 초과 주문 허용</option>
+              <option value="notify">재고 초과 주문 허용 및 안내</option>
+              <option value="single">주문당 한 개</option>
+            </select></label
+          >
+          <label
+            >재고 수량 문구<select id="hide">
+              <option value="0">표시</option>
+              <option value="1" selected>숨김</option>
+            </select></label
+          >
+          <label
+            >이미 담긴 수량<select id="prior">
+              <option value="0">빈 카트</option>
+              <option value="1">1개</option>
+            </select></label
+          >
+        </div>
+        <div class="shortcuts">
+          <button id="pair">같은 응답 · 재고 1개 ↔ 4개</button
+          ><button id="single">세 개 요청, 하나만 담김</button
+          ><button id="existing">기존 한 개의 영향</button>
+        </div>
+        <div class="lab">
+          <div>
+            <div
+              id="map"
+              role="group"
+              aria-label="재고와 추가 수량별 실제 장바구니 결과"
+            ></div>
+            <p class="note">
+              왼쪽은 실험자가 설정한 재고입니다. <strong>일치</strong>는 요청
+              수량이 맞고 입고 대기가 없던 경우, <strong>대기</strong>는 수량은
+              맞지만 입고를 기다려야 하는 경우입니다. 점선은 시험하지 않은
+              조합입니다.
+            </p>
+          </div>
+          <div class="receipt" aria-live="polite">
+            <h2 id="want"></h2>
+            <div id="verdict"></div>
+            <p id="reason"></p>
+            <dl>
+              <dt>Offer 상태</dt>
+              <dd id="offer"></dd>
+              <dt>기본 HTML 상한</dt>
+              <dd id="htmlMax"></dd>
+              <dt>Store API 상한</dt>
+              <dd id="apiMax"></dd>
+              <dt>카트 응답</dt>
+              <dd id="reply"></dd>
+              <dt>입고 대기 배지</dt>
+              <dd id="badge"></dd>
+            </dl>
+            <p id="note"></p>
+            <details>
+              <summary>이 기록의 필드 값</summary>
+              <pre id="trace"></pre>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section>
+        <div class="columns">
+          <h2>비서는 얼마나 자주 잘못 판단했을까요?</h2>
+          <label
+            >판정 기준<select id="goal">
+              <option value="quantity">요청 수량대로 담김</option>
+              <option value="without_wait">수량 일치 + 입고 대기 없음</option>
+            </select></label
+          >
+          <label
+            >대상 기록<select id="group">
+              <option value="all">장바구니 전체</option>
+              <option value="empty">빈 카트</option>
+              <option value="seeded">이미 한 개</option>
+              <option value="shown">수량 문구 표시</option>
+              <option value="hidden">수량 문구 숨김</option>
+              <option value="reduced">재고 4개에서 감소</option>
+              <option value="plus1">한 개 추가</option>
+              <option value="plus2">두 개 추가</option>
+              <option value="plus3">세 개 추가</option>
+            </select></label
+          >
+        </div>
+        <p id="totals"></p>
+        <div class="metric key">
+          <span>판단에 쓴 정보</span><span>오판 건수 / 대상 기록 수</span
+          ><b>과대</b><b>누락</b>
+        </div>
+        <div id="chart"></div>
+        <p class="note">
+          과대는 불가능한데 가능하다고 판단한 건수입니다. 누락은 가능한데 제외한
+          건수입니다. 합계는 이미 담긴 양에 요청량을 더합니다. 이전 표는 재고가
+          4개일 때의 같은 설정을 재사용했습니다.
+        </p>
+        <aside id="insight"></aside>
+      </section>
+      <footer>
+        고정된 실험 기록을 다시 보여 줍니다. 위의 개별 사례와 아래 집계의 필터는
+        독립적입니다. 기본 단품 HTML, Offer, 공개 Store API와 게스트 장바구니를
+        격리된 매장에서 비교했습니다. 실제 수량별 입고 대기 판정은 매장의 상품
+        객체로 따로 확인했습니다. 배송비·결제·주문·재고 확보·고객 알림은
+        포함하지 않습니다.
+      </footer>
+    </main>
+    <script id="records" type="application/json">
+      {
+        "rows": [
+          {
+            "stock": 4,
+            "mode": "no",
+            "hidden": false,
+            "offer": "InStock",
+            "html": 4,
+            "max": 4,
+            "inStock": true,
+            "low": null,
+            "backorder": false,
+            "text": "4 in stock",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 4,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              }
+            ]
+          },
+          {
+            "stock": 3,
+            "mode": "no",
+            "hidden": false,
+            "offer": "InStock",
+            "html": 3,
+            "max": 3,
+            "inStock": true,
+            "low": null,
+            "backorder": false,
+            "text": "3 in stock",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_partially_out_of_stock",
+                "out": "refused"
+              }
+            ]
+          },
+          {
+            "stock": 2,
+            "mode": "no",
+            "hidden": false,
+            "offer": "InStock",
+            "html": 2,
+            "max": 2,
+            "inStock": true,
+            "low": 2,
+            "backorder": false,
+            "text": "2 in stock",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_partially_out_of_stock",
+                "out": "refused"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_partially_out_of_stock",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_partially_out_of_stock",
+                "out": "refused"
+              }
+            ]
+          },
+          {
+            "stock": 1,
+            "mode": "no",
+            "hidden": false,
+            "offer": "InStock",
+            "html": 1,
+            "max": 1,
+            "inStock": true,
+            "low": 1,
+            "backorder": false,
+            "text": "1 in stock",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_partially_out_of_stock",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_partially_out_of_stock",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_partially_out_of_stock",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_partially_out_of_stock",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_partially_out_of_stock",
+                "out": "refused"
+              }
+            ]
+          },
+          {
+            "stock": 0,
+            "mode": "no",
+            "hidden": false,
+            "offer": "OutOfStock",
+            "html": 0,
+            "max": 9999,
+            "inStock": false,
+            "low": 0,
+            "backorder": false,
+            "text": "Out of stock",
+            "carts": [
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_out_of_stock",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_out_of_stock",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_out_of_stock",
+                "out": "refused"
+              }
+            ]
+          },
+          {
+            "stock": 4,
+            "mode": "yes",
+            "hidden": false,
+            "offer": "InStock",
+            "html": null,
+            "max": 9999,
+            "inStock": true,
+            "low": null,
+            "backorder": false,
+            "text": "4 in stock",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 4,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              }
+            ]
+          },
+          {
+            "stock": 2,
+            "mode": "yes",
+            "hidden": false,
+            "offer": "InStock",
+            "html": null,
+            "max": 9999,
+            "inStock": true,
+            "low": 2,
+            "backorder": false,
+            "text": "2 in stock",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 4,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              }
+            ]
+          },
+          {
+            "stock": 1,
+            "mode": "yes",
+            "hidden": false,
+            "offer": "InStock",
+            "html": null,
+            "max": 9999,
+            "inStock": true,
+            "low": 1,
+            "backorder": false,
+            "text": "1 in stock",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 4,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              }
+            ]
+          },
+          {
+            "stock": 0,
+            "mode": "yes",
+            "hidden": false,
+            "offer": "BackOrder",
+            "html": null,
+            "max": 9999,
+            "inStock": true,
+            "low": 0,
+            "backorder": true,
+            "text": "",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 4,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              }
+            ]
+          },
+          {
+            "stock": 4,
+            "mode": "notify",
+            "hidden": false,
+            "offer": "InStock",
+            "html": null,
+            "max": 9999,
+            "inStock": true,
+            "low": null,
+            "backorder": false,
+            "text": "4 in stock (can be backordered)",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 4,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              }
+            ]
+          },
+          {
+            "stock": 2,
+            "mode": "notify",
+            "hidden": false,
+            "offer": "InStock",
+            "html": null,
+            "max": 9999,
+            "inStock": true,
+            "low": 2,
+            "backorder": false,
+            "text": "2 in stock (can be backordered)",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 4,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              }
+            ]
+          },
+          {
+            "stock": 1,
+            "mode": "notify",
+            "hidden": false,
+            "offer": "InStock",
+            "html": null,
+            "max": 9999,
+            "inStock": true,
+            "low": 1,
+            "backorder": false,
+            "text": "1 in stock (can be backordered)",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 4,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              }
+            ]
+          },
+          {
+            "stock": 0,
+            "mode": "notify",
+            "hidden": false,
+            "offer": "BackOrder",
+            "html": null,
+            "max": 9999,
+            "inStock": true,
+            "low": 0,
+            "backorder": true,
+            "text": "Available on backorder",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 4,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              }
+            ]
+          },
+          {
+            "stock": 4,
+            "mode": "single",
+            "hidden": false,
+            "offer": "InStock",
+            "html": 1,
+            "max": 1,
+            "inStock": true,
+            "low": null,
+            "backorder": false,
+            "text": "4 in stock",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "changed"
+              },
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "changed"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "readonly_quantity",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "readonly_quantity",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "readonly_quantity",
+                "out": "refused"
+              }
+            ]
+          },
+          {
+            "stock": 1,
+            "mode": "single",
+            "hidden": false,
+            "offer": "InStock",
+            "html": 1,
+            "max": 1,
+            "inStock": true,
+            "low": 1,
+            "backorder": false,
+            "text": "1 in stock",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "changed"
+              },
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "changed"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_partially_out_of_stock",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_partially_out_of_stock",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_partially_out_of_stock",
+                "out": "refused"
+              }
+            ]
+          },
+          {
+            "stock": 0,
+            "mode": "single",
+            "hidden": false,
+            "offer": "OutOfStock",
+            "html": 0,
+            "max": 1,
+            "inStock": false,
+            "low": 0,
+            "backorder": false,
+            "text": "Out of stock",
+            "carts": [
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_out_of_stock",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_out_of_stock",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_out_of_stock",
+                "out": "refused"
+              }
+            ]
+          },
+          {
+            "stock": 4,
+            "mode": "no",
+            "hidden": true,
+            "offer": "InStock",
+            "html": 4,
+            "max": 4,
+            "inStock": true,
+            "low": null,
+            "backorder": false,
+            "text": "In stock",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 4,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              }
+            ]
+          },
+          {
+            "stock": 3,
+            "mode": "no",
+            "hidden": true,
+            "offer": "InStock",
+            "html": 3,
+            "max": 3,
+            "inStock": true,
+            "low": null,
+            "backorder": false,
+            "text": "In stock",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_partially_out_of_stock",
+                "out": "refused"
+              }
+            ]
+          },
+          {
+            "stock": 2,
+            "mode": "no",
+            "hidden": true,
+            "offer": "InStock",
+            "html": 2,
+            "max": 2,
+            "inStock": true,
+            "low": null,
+            "backorder": false,
+            "text": "In stock",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_partially_out_of_stock",
+                "out": "refused"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_partially_out_of_stock",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_partially_out_of_stock",
+                "out": "refused"
+              }
+            ]
+          },
+          {
+            "stock": 1,
+            "mode": "no",
+            "hidden": true,
+            "offer": "InStock",
+            "html": 1,
+            "max": 1,
+            "inStock": true,
+            "low": null,
+            "backorder": false,
+            "text": "In stock",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_partially_out_of_stock",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_partially_out_of_stock",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_partially_out_of_stock",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_partially_out_of_stock",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_partially_out_of_stock",
+                "out": "refused"
+              }
+            ]
+          },
+          {
+            "stock": 0,
+            "mode": "no",
+            "hidden": true,
+            "offer": "OutOfStock",
+            "html": 0,
+            "max": 9999,
+            "inStock": false,
+            "low": null,
+            "backorder": false,
+            "text": "Out of stock",
+            "carts": [
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_out_of_stock",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_out_of_stock",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_out_of_stock",
+                "out": "refused"
+              }
+            ]
+          },
+          {
+            "stock": 4,
+            "mode": "yes",
+            "hidden": true,
+            "offer": "InStock",
+            "html": null,
+            "max": 9999,
+            "inStock": true,
+            "low": null,
+            "backorder": false,
+            "text": "In stock",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 4,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              }
+            ]
+          },
+          {
+            "stock": 2,
+            "mode": "yes",
+            "hidden": true,
+            "offer": "InStock",
+            "html": null,
+            "max": 9999,
+            "inStock": true,
+            "low": null,
+            "backorder": false,
+            "text": "In stock",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 4,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              }
+            ]
+          },
+          {
+            "stock": 1,
+            "mode": "yes",
+            "hidden": true,
+            "offer": "InStock",
+            "html": null,
+            "max": 9999,
+            "inStock": true,
+            "low": null,
+            "backorder": false,
+            "text": "In stock",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 4,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              }
+            ]
+          },
+          {
+            "stock": 0,
+            "mode": "yes",
+            "hidden": true,
+            "offer": "BackOrder",
+            "html": null,
+            "max": 9999,
+            "inStock": true,
+            "low": null,
+            "backorder": true,
+            "text": "",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 4,
+                "badge": false,
+                "error": null,
+                "out": "waiting"
+              }
+            ]
+          },
+          {
+            "stock": 4,
+            "mode": "notify",
+            "hidden": true,
+            "offer": "InStock",
+            "html": null,
+            "max": 9999,
+            "inStock": true,
+            "low": null,
+            "backorder": false,
+            "text": "In stock (can be backordered)",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 4,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              }
+            ]
+          },
+          {
+            "stock": 2,
+            "mode": "notify",
+            "hidden": true,
+            "offer": "InStock",
+            "html": null,
+            "max": 9999,
+            "inStock": true,
+            "low": null,
+            "backorder": false,
+            "text": "In stock (can be backordered)",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 4,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              }
+            ]
+          },
+          {
+            "stock": 1,
+            "mode": "notify",
+            "hidden": true,
+            "offer": "InStock",
+            "html": null,
+            "max": 9999,
+            "inStock": true,
+            "low": null,
+            "backorder": false,
+            "text": "In stock (can be backordered)",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 4,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              }
+            ]
+          },
+          {
+            "stock": 0,
+            "mode": "notify",
+            "hidden": true,
+            "offer": "BackOrder",
+            "html": null,
+            "max": 9999,
+            "inStock": true,
+            "low": null,
+            "backorder": true,
+            "text": "Available on backorder",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 2,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 3,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              },
+              {
+                "status": 201,
+                "qty": 4,
+                "badge": true,
+                "error": null,
+                "out": "waiting"
+              }
+            ]
+          },
+          {
+            "stock": 4,
+            "mode": "single",
+            "hidden": true,
+            "offer": "InStock",
+            "html": 1,
+            "max": 1,
+            "inStock": true,
+            "low": null,
+            "backorder": false,
+            "text": "In stock",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "changed"
+              },
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "changed"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "readonly_quantity",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "readonly_quantity",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "readonly_quantity",
+                "out": "refused"
+              }
+            ]
+          },
+          {
+            "stock": 1,
+            "mode": "single",
+            "hidden": true,
+            "offer": "InStock",
+            "html": 1,
+            "max": 1,
+            "inStock": true,
+            "low": null,
+            "backorder": false,
+            "text": "In stock",
+            "carts": [
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "exact"
+              },
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "changed"
+              },
+              {
+                "status": 201,
+                "qty": 1,
+                "badge": false,
+                "error": null,
+                "out": "changed"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_partially_out_of_stock",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_partially_out_of_stock",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_partially_out_of_stock",
+                "out": "refused"
+              }
+            ]
+          },
+          {
+            "stock": 0,
+            "mode": "single",
+            "hidden": true,
+            "offer": "OutOfStock",
+            "html": 0,
+            "max": 1,
+            "inStock": false,
+            "low": null,
+            "backorder": false,
+            "text": "Out of stock",
+            "carts": [
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_out_of_stock",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_out_of_stock",
+                "out": "refused"
+              },
+              {
+                "status": 400,
+                "qty": null,
+                "badge": null,
+                "error": "woocommerce_rest_product_out_of_stock",
+                "out": "refused"
+              }
+            ]
+          }
+        ],
+        "summary": {
+          "all": {
+            "n": 180,
+            "observed": {
+              "exact": 74,
+              "refused": 42,
+              "waiting": 56,
+              "changed": 8
+            },
+            "quantity": {
+              "offer": { "tp": 106, "fp": 38, "fn": 24, "tn": 12 },
+              "form": { "tp": 130, "fp": 38, "fn": 0, "tn": 12 },
+              "html_increment": { "tp": 130, "fp": 10, "fn": 0, "tn": 40 },
+              "html_total": { "tp": 130, "fp": 0, "fn": 0, "tn": 50 },
+              "api_stock": { "tp": 130, "fp": 38, "fn": 0, "tn": 12 },
+              "api_low": { "tp": 90, "fp": 10, "fn": 40, "tn": 40 },
+              "api_increment": { "tp": 130, "fp": 10, "fn": 0, "tn": 40 },
+              "api_total": { "tp": 130, "fp": 0, "fn": 0, "tn": 50 },
+              "api_cached": { "tp": 130, "fp": 26, "fn": 0, "tn": 24 }
+            },
+            "without_wait": {
+              "offer": { "tp": 74, "fp": 70, "fn": 0, "tn": 36 },
+              "form": { "tp": 74, "fp": 94, "fn": 0, "tn": 12 },
+              "html_increment": { "tp": 74, "fp": 66, "fn": 0, "tn": 40 },
+              "html_total": { "tp": 74, "fp": 56, "fn": 0, "tn": 50 },
+              "api_stock": { "tp": 74, "fp": 94, "fn": 0, "tn": 12 },
+              "api_low": { "tp": 74, "fp": 26, "fn": 0, "tn": 80 },
+              "api_increment": { "tp": 74, "fp": 66, "fn": 0, "tn": 40 },
+              "api_total": { "tp": 74, "fp": 56, "fn": 0, "tn": 50 },
+              "api_cached": { "tp": 74, "fp": 82, "fn": 0, "tn": 24 }
+            }
+          },
+          "empty": {
+            "n": 96,
+            "observed": {
+              "exact": 46,
+              "refused": 18,
+              "waiting": 24,
+              "changed": 8
+            },
+            "quantity": {
+              "offer": { "tp": 58, "fp": 14, "fn": 12, "tn": 12 },
+              "form": { "tp": 70, "fp": 14, "fn": 0, "tn": 12 },
+              "html_increment": { "tp": 70, "fp": 0, "fn": 0, "tn": 26 },
+              "html_total": { "tp": 70, "fp": 0, "fn": 0, "tn": 26 },
+              "api_stock": { "tp": 70, "fp": 14, "fn": 0, "tn": 12 },
+              "api_low": { "tp": 52, "fp": 3, "fn": 18, "tn": 23 },
+              "api_increment": { "tp": 70, "fp": 0, "fn": 0, "tn": 26 },
+              "api_total": { "tp": 70, "fp": 0, "fn": 0, "tn": 26 },
+              "api_cached": { "tp": 70, "fp": 14, "fn": 0, "tn": 12 }
+            },
+            "without_wait": {
+              "offer": { "tp": 46, "fp": 26, "fn": 0, "tn": 24 },
+              "form": { "tp": 46, "fp": 38, "fn": 0, "tn": 12 },
+              "html_increment": { "tp": 46, "fp": 24, "fn": 0, "tn": 26 },
+              "html_total": { "tp": 46, "fp": 24, "fn": 0, "tn": 26 },
+              "api_stock": { "tp": 46, "fp": 38, "fn": 0, "tn": 12 },
+              "api_low": { "tp": 46, "fp": 9, "fn": 0, "tn": 41 },
+              "api_increment": { "tp": 46, "fp": 24, "fn": 0, "tn": 26 },
+              "api_total": { "tp": 46, "fp": 24, "fn": 0, "tn": 26 },
+              "api_cached": { "tp": 46, "fp": 38, "fn": 0, "tn": 12 }
+            }
+          },
+          "seeded": {
+            "n": 84,
+            "observed": { "exact": 28, "refused": 24, "waiting": 32 },
+            "quantity": {
+              "offer": { "tp": 48, "fp": 24, "fn": 12, "tn": 0 },
+              "form": { "tp": 60, "fp": 24, "fn": 0, "tn": 0 },
+              "html_increment": { "tp": 60, "fp": 10, "fn": 0, "tn": 14 },
+              "html_total": { "tp": 60, "fp": 0, "fn": 0, "tn": 24 },
+              "api_stock": { "tp": 60, "fp": 24, "fn": 0, "tn": 0 },
+              "api_low": { "tp": 38, "fp": 7, "fn": 22, "tn": 17 },
+              "api_increment": { "tp": 60, "fp": 10, "fn": 0, "tn": 14 },
+              "api_total": { "tp": 60, "fp": 0, "fn": 0, "tn": 24 },
+              "api_cached": { "tp": 60, "fp": 12, "fn": 0, "tn": 12 }
+            },
+            "without_wait": {
+              "offer": { "tp": 28, "fp": 44, "fn": 0, "tn": 12 },
+              "form": { "tp": 28, "fp": 56, "fn": 0, "tn": 0 },
+              "html_increment": { "tp": 28, "fp": 42, "fn": 0, "tn": 14 },
+              "html_total": { "tp": 28, "fp": 32, "fn": 0, "tn": 24 },
+              "api_stock": { "tp": 28, "fp": 56, "fn": 0, "tn": 0 },
+              "api_low": { "tp": 28, "fp": 17, "fn": 0, "tn": 39 },
+              "api_increment": { "tp": 28, "fp": 42, "fn": 0, "tn": 14 },
+              "api_total": { "tp": 28, "fp": 32, "fn": 0, "tn": 24 },
+              "api_cached": { "tp": 28, "fp": 44, "fn": 0, "tn": 12 }
+            }
+          },
+          "reduced": {
+            "n": 132,
+            "observed": {
+              "exact": 36,
+              "refused": 36,
+              "waiting": 56,
+              "changed": 4
+            },
+            "quantity": {
+              "offer": { "tp": 68, "fp": 28, "fn": 24, "tn": 12 },
+              "form": { "tp": 92, "fp": 28, "fn": 0, "tn": 12 },
+              "html_increment": { "tp": 92, "fp": 8, "fn": 0, "tn": 32 },
+              "html_total": { "tp": 92, "fp": 0, "fn": 0, "tn": 40 },
+              "api_stock": { "tp": 92, "fp": 28, "fn": 0, "tn": 12 },
+              "api_low": { "tp": 52, "fp": 10, "fn": 40, "tn": 30 },
+              "api_increment": { "tp": 92, "fp": 8, "fn": 0, "tn": 32 },
+              "api_total": { "tp": 92, "fp": 0, "fn": 0, "tn": 40 },
+              "api_cached": { "tp": 92, "fp": 26, "fn": 0, "tn": 14 }
+            },
+            "without_wait": {
+              "offer": { "tp": 36, "fp": 60, "fn": 0, "tn": 36 },
+              "form": { "tp": 36, "fp": 84, "fn": 0, "tn": 12 },
+              "html_increment": { "tp": 36, "fp": 64, "fn": 0, "tn": 32 },
+              "html_total": { "tp": 36, "fp": 56, "fn": 0, "tn": 40 },
+              "api_stock": { "tp": 36, "fp": 84, "fn": 0, "tn": 12 },
+              "api_low": { "tp": 36, "fp": 26, "fn": 0, "tn": 70 },
+              "api_increment": { "tp": 36, "fp": 64, "fn": 0, "tn": 32 },
+              "api_total": { "tp": 36, "fp": 56, "fn": 0, "tn": 40 },
+              "api_cached": { "tp": 36, "fp": 82, "fn": 0, "tn": 14 }
+            }
+          },
+          "shown": {
+            "n": 90,
+            "observed": {
+              "exact": 37,
+              "refused": 21,
+              "waiting": 28,
+              "changed": 4
+            },
+            "quantity": {
+              "offer": { "tp": 53, "fp": 19, "fn": 12, "tn": 6 },
+              "form": { "tp": 65, "fp": 19, "fn": 0, "tn": 6 },
+              "html_increment": { "tp": 65, "fp": 5, "fn": 0, "tn": 20 },
+              "html_total": { "tp": 65, "fp": 0, "fn": 0, "tn": 25 },
+              "api_stock": { "tp": 65, "fp": 19, "fn": 0, "tn": 6 },
+              "api_low": { "tp": 37, "fp": 1, "fn": 28, "tn": 24 },
+              "api_increment": { "tp": 65, "fp": 5, "fn": 0, "tn": 20 },
+              "api_total": { "tp": 65, "fp": 0, "fn": 0, "tn": 25 },
+              "api_cached": { "tp": 65, "fp": 13, "fn": 0, "tn": 12 }
+            },
+            "without_wait": {
+              "offer": { "tp": 37, "fp": 35, "fn": 0, "tn": 18 },
+              "form": { "tp": 37, "fp": 47, "fn": 0, "tn": 6 },
+              "html_increment": { "tp": 37, "fp": 33, "fn": 0, "tn": 20 },
+              "html_total": { "tp": 37, "fp": 28, "fn": 0, "tn": 25 },
+              "api_stock": { "tp": 37, "fp": 47, "fn": 0, "tn": 6 },
+              "api_low": { "tp": 37, "fp": 1, "fn": 0, "tn": 52 },
+              "api_increment": { "tp": 37, "fp": 33, "fn": 0, "tn": 20 },
+              "api_total": { "tp": 37, "fp": 28, "fn": 0, "tn": 25 },
+              "api_cached": { "tp": 37, "fp": 41, "fn": 0, "tn": 12 }
+            }
+          },
+          "hidden": {
+            "n": 90,
+            "observed": {
+              "exact": 37,
+              "refused": 21,
+              "waiting": 28,
+              "changed": 4
+            },
+            "quantity": {
+              "offer": { "tp": 53, "fp": 19, "fn": 12, "tn": 6 },
+              "form": { "tp": 65, "fp": 19, "fn": 0, "tn": 6 },
+              "html_increment": { "tp": 65, "fp": 5, "fn": 0, "tn": 20 },
+              "html_total": { "tp": 65, "fp": 0, "fn": 0, "tn": 25 },
+              "api_stock": { "tp": 65, "fp": 19, "fn": 0, "tn": 6 },
+              "api_low": { "tp": 53, "fp": 9, "fn": 12, "tn": 16 },
+              "api_increment": { "tp": 65, "fp": 5, "fn": 0, "tn": 20 },
+              "api_total": { "tp": 65, "fp": 0, "fn": 0, "tn": 25 },
+              "api_cached": { "tp": 65, "fp": 13, "fn": 0, "tn": 12 }
+            },
+            "without_wait": {
+              "offer": { "tp": 37, "fp": 35, "fn": 0, "tn": 18 },
+              "form": { "tp": 37, "fp": 47, "fn": 0, "tn": 6 },
+              "html_increment": { "tp": 37, "fp": 33, "fn": 0, "tn": 20 },
+              "html_total": { "tp": 37, "fp": 28, "fn": 0, "tn": 25 },
+              "api_stock": { "tp": 37, "fp": 47, "fn": 0, "tn": 6 },
+              "api_low": { "tp": 37, "fp": 25, "fn": 0, "tn": 28 },
+              "api_increment": { "tp": 37, "fp": 33, "fn": 0, "tn": 20 },
+              "api_total": { "tp": 37, "fp": 28, "fn": 0, "tn": 25 },
+              "api_cached": { "tp": 37, "fp": 41, "fn": 0, "tn": 12 }
+            }
+          },
+          "plus1": {
+            "n": 60,
+            "observed": { "exact": 38, "refused": 10, "waiting": 12 },
+            "quantity": {
+              "offer": { "tp": 42, "fp": 6, "fn": 8, "tn": 4 },
+              "form": { "tp": 50, "fp": 6, "fn": 0, "tn": 4 },
+              "html_increment": { "tp": 50, "fp": 6, "fn": 0, "tn": 4 },
+              "html_total": { "tp": 50, "fp": 0, "fn": 0, "tn": 10 },
+              "api_stock": { "tp": 50, "fp": 6, "fn": 0, "tn": 4 },
+              "api_low": { "tp": 40, "fp": 1, "fn": 10, "tn": 9 },
+              "api_increment": { "tp": 50, "fp": 6, "fn": 0, "tn": 4 },
+              "api_total": { "tp": 50, "fp": 0, "fn": 0, "tn": 10 },
+              "api_cached": { "tp": 50, "fp": 6, "fn": 0, "tn": 4 }
+            },
+            "without_wait": {
+              "offer": { "tp": 38, "fp": 10, "fn": 0, "tn": 12 },
+              "form": { "tp": 38, "fp": 18, "fn": 0, "tn": 4 },
+              "html_increment": { "tp": 38, "fp": 18, "fn": 0, "tn": 4 },
+              "html_total": { "tp": 38, "fp": 12, "fn": 0, "tn": 10 },
+              "api_stock": { "tp": 38, "fp": 18, "fn": 0, "tn": 4 },
+              "api_low": { "tp": 38, "fp": 3, "fn": 0, "tn": 19 },
+              "api_increment": { "tp": 38, "fp": 18, "fn": 0, "tn": 4 },
+              "api_total": { "tp": 38, "fp": 12, "fn": 0, "tn": 10 },
+              "api_cached": { "tp": 38, "fp": 18, "fn": 0, "tn": 4 }
+            }
+          },
+          "plus2": {
+            "n": 60,
+            "observed": {
+              "exact": 22,
+              "refused": 14,
+              "waiting": 20,
+              "changed": 4
+            },
+            "quantity": {
+              "offer": { "tp": 34, "fp": 14, "fn": 8, "tn": 4 },
+              "form": { "tp": 42, "fp": 14, "fn": 0, "tn": 4 },
+              "html_increment": { "tp": 42, "fp": 2, "fn": 0, "tn": 16 },
+              "html_total": { "tp": 42, "fp": 0, "fn": 0, "tn": 18 },
+              "api_stock": { "tp": 42, "fp": 14, "fn": 0, "tn": 4 },
+              "api_low": { "tp": 28, "fp": 3, "fn": 14, "tn": 15 },
+              "api_increment": { "tp": 42, "fp": 2, "fn": 0, "tn": 16 },
+              "api_total": { "tp": 42, "fp": 0, "fn": 0, "tn": 18 },
+              "api_cached": { "tp": 42, "fp": 8, "fn": 0, "tn": 10 }
+            },
+            "without_wait": {
+              "offer": { "tp": 22, "fp": 26, "fn": 0, "tn": 12 },
+              "form": { "tp": 22, "fp": 34, "fn": 0, "tn": 4 },
+              "html_increment": { "tp": 22, "fp": 22, "fn": 0, "tn": 16 },
+              "html_total": { "tp": 22, "fp": 20, "fn": 0, "tn": 18 },
+              "api_stock": { "tp": 22, "fp": 34, "fn": 0, "tn": 4 },
+              "api_low": { "tp": 22, "fp": 9, "fn": 0, "tn": 29 },
+              "api_increment": { "tp": 22, "fp": 22, "fn": 0, "tn": 16 },
+              "api_total": { "tp": 22, "fp": 20, "fn": 0, "tn": 18 },
+              "api_cached": { "tp": 22, "fp": 28, "fn": 0, "tn": 10 }
+            }
+          },
+          "plus3": {
+            "n": 60,
+            "observed": {
+              "exact": 14,
+              "refused": 18,
+              "waiting": 24,
+              "changed": 4
+            },
+            "quantity": {
+              "offer": { "tp": 30, "fp": 18, "fn": 8, "tn": 4 },
+              "form": { "tp": 38, "fp": 18, "fn": 0, "tn": 4 },
+              "html_increment": { "tp": 38, "fp": 2, "fn": 0, "tn": 20 },
+              "html_total": { "tp": 38, "fp": 0, "fn": 0, "tn": 22 },
+              "api_stock": { "tp": 38, "fp": 18, "fn": 0, "tn": 4 },
+              "api_low": { "tp": 22, "fp": 6, "fn": 16, "tn": 16 },
+              "api_increment": { "tp": 38, "fp": 2, "fn": 0, "tn": 20 },
+              "api_total": { "tp": 38, "fp": 0, "fn": 0, "tn": 22 },
+              "api_cached": { "tp": 38, "fp": 12, "fn": 0, "tn": 10 }
+            },
+            "without_wait": {
+              "offer": { "tp": 14, "fp": 34, "fn": 0, "tn": 12 },
+              "form": { "tp": 14, "fp": 42, "fn": 0, "tn": 4 },
+              "html_increment": { "tp": 14, "fp": 26, "fn": 0, "tn": 20 },
+              "html_total": { "tp": 14, "fp": 24, "fn": 0, "tn": 22 },
+              "api_stock": { "tp": 14, "fp": 42, "fn": 0, "tn": 4 },
+              "api_low": { "tp": 14, "fp": 14, "fn": 0, "tn": 32 },
+              "api_increment": { "tp": 14, "fp": 26, "fn": 0, "tn": 20 },
+              "api_total": { "tp": 14, "fp": 24, "fn": 0, "tn": 22 },
+              "api_cached": { "tp": 14, "fp": 36, "fn": 0, "tn": 10 }
+            }
+          }
+        }
+      }
+    </script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const data = JSON.parse($("records").textContent);
+      let stock = 1,
+        q = 3;
+      const outcomes = {
+        exact: "일치",
+        waiting: "대기",
+        changed: "1개만",
+        refused: "거절",
+      };
+      const labels = {
+        offer: "Offer의 InStock",
+        form: "HTML 구매 양식",
+        html_increment: "HTML 추가분",
+        html_total: "HTML 합계",
+        api_stock: "API 판매·재고",
+        api_low: "API 소량·개별 판매",
+        api_increment: "API 추가분",
+        api_total: "API 합계",
+        api_cached: "API 이전 표 합계",
+      };
+      function pick(mode, hide, prior, count, extra) {
+        $("mode").value = mode;
+        $("hide").value = hide;
+        $("prior").value = prior;
+        stock = count;
+        q = extra;
+        draw();
+      }
+      function draw() {
+        const prior = Number($("prior").value),
+          rows = data.rows.filter(
+            (r) =>
+              r.mode === $("mode").value &&
+              Number(r.hidden) === Number($("hide").value),
+          );
+        if (!rows.some((r) => r.stock === stock && r.carts[prior * 3 + q - 1]))
+          stock = 1;
+        const map = $("map");
+        map.replaceChildren();
+        const label = (s) => {
+          const b = document.createElement("b");
+          b.textContent = s;
+          map.append(b);
+        };
+        ["재고", "+1개", "+2개", "+3개"].forEach(label);
+        for (const r of rows) {
+          label(r.stock + "개");
+          for (let j = 1; j <= 3; j++) {
+            const c = r.carts[prior * 3 + j - 1],
+              b = document.createElement("button");
+            b.type = "button";
+            b.disabled = !c;
+            b.className = c ? c.out : "";
+            b.textContent = c ? outcomes[c.out] : "—";
+            b.setAttribute(
+              "aria-label",
+              "재고 " +
+                r.stock +
+                "개에서 " +
+                j +
+                "개 추가 · " +
+                (c ? b.textContent : "미실험"),
+            );
+            b.setAttribute(
+              "aria-pressed",
+              String(stock === r.stock && q === j),
+            );
+            b.onclick = () => {
+              stock = r.stock;
+              q = j;
+              draw();
+              map
+                .querySelector('[aria-pressed="true"]')
+                .focus({ preventScroll: true });
+            };
+            map.append(b);
+          }
+        }
+        const row = rows.find((r) => r.stock === stock),
+          c = row.carts[prior * 3 + q - 1];
+        $("want").textContent =
+          "재고 " + stock + "개 · 기존 " + prior + "개 + 요청 " + q + "개";
+        $("verdict").textContent = {
+          waiting: "수량 일치 · 입고 대기",
+          exact: "수량 일치 · 대기 없음",
+          changed: "수량이 1개로 바뀜",
+          refused: "추가 거절",
+        }[c.out];
+        $("offer").textContent = row.offer;
+        $("htmlMax").textContent =
+          row.html === 0
+            ? "양식 없음"
+            : row.html === null
+              ? "상한 미표시"
+              : row.html + "개";
+        $("apiMax").textContent =
+          row.max + " · " + (row.inStock ? "판매 중" : "품절");
+        $("reply").textContent =
+          c.status + (c.status === 201 ? " · 합계 " + c.qty + "개" : " · 거절");
+        $("badge").textContent =
+          c.badge === null ? "해당 없음" : c.badge ? "표시" : "없음";
+        $("reason").textContent =
+          c.status === 201
+            ? "담긴 상품 합계 " +
+              (c.qty * 30000).toLocaleString("ko-KR") +
+              "원. " +
+              (c.out === "waiting"
+                ? "재고를 초과한 " + (c.qty - stock) + "개는 입고가 필요합니다."
+                : c.out === "changed"
+                  ? "성공 코드만 보면 수량이 바뀐 사실을 놓칩니다."
+                  : "이 결과가 재고를 확보해 주지는 않습니다.")
+            : !stock
+              ? "품절이라 추가할 수 없습니다."
+              : row.mode === "single"
+                ? "이미 한 개를 담아 같은 주문에 더 담을 수 없습니다."
+                : "요청 후 합계 " + (prior + q) + "개가 재고보다 많습니다.";
+        $("note").textContent =
+          row.hidden && row.mode === "yes" && stock && prior + q > 1
+            ? "재고 4개와 1개에서 기록한 공개 정보와 카트 응답 값은 같았습니다. 매장 내부에서 확인한 입고 대기 여부는 달랐습니다."
+            : !row.inStock
+              ? "API 상한이 있어도 품절 상태를 함께 확인해야 합니다."
+              : row.mode === "single"
+                ? "재고가 남아도 주문당 한 개로 제한했습니다."
+                : row.max === 9999
+                  ? "9999는 이 설정의 담기 상한입니다. 현재 재고를 뜻하지 않습니다."
+                  : "입력 상한은 이미 담긴 수량을 포함한 합계와 비교하세요.";
+        $("trace").textContent = JSON.stringify(
+          {
+            is_in_stock: row.inStock,
+            is_on_backorder: row.backorder,
+            low_stock_remaining: row.low,
+            stock_text: row.text,
+            "add_to_cart.maximum": row.max,
+            quantity: c.qty,
+            show_backorder_badge: c.badge,
+            error: c.error,
+          },
+          null,
+          2,
+        );
+      }
+      function chart() {
+        const group = data.summary[$("group").value],
+          mode = $("goal").value,
+          scores = group[mode],
+          n = group.n;
+        const correct = scores.api_total.tp + scores.api_total.fn;
+        $("totals").textContent =
+          "대상 " +
+          n +
+          "건 중 조건 충족 " +
+          correct +
+          "건 · 미충족 " +
+          (n - correct) +
+          "건";
+        $("chart").replaceChildren();
+        for (const [name, title] of Object.entries(labels)) {
+          const s = scores[name],
+            el = document.createElement("div");
+          el.className = "metric";
+          el.dataset.name = name;
+          const label = document.createElement("span");
+          label.textContent = title;
+          const track = document.createElement("div");
+          track.className = "track";
+          el.append(label, track);
+          for (const [v, key] of [
+            [s.fp, "over"],
+            [s.fn, "under"],
+          ]) {
+            const bar = document.createElement("span");
+            bar.style.width = (v * 100) / n + "%";
+            bar.className = key;
+            track.append(bar);
+            const num = document.createElement("b");
+            num.textContent = v;
+            el.append(num);
+          }
+          $("chart").append(el);
+        }
+        $("insight").textContent =
+          mode === "quantity"
+            ? "최신 공개 수량 한도와 기존 수량으로 담기 결과를 모두 구별했습니다. 품절 여부와 주문당 제한도 확인하세요."
+            : "카트에 담기는 수량만으로 대기를 판정하면 이 집단에서 " +
+              scores.api_total.fp +
+              "건을 과대평가합니다. 수량별 입고 여부를 확인할 수 없으면 사용자에게 미확정으로 보여 주세요.";
+      }
+      for (const k of ["prior", "hide", "mode"]) $(k).onchange = draw;
+      for (const k of ["goal", "group"]) $(k).onchange = chart;
+      $("pair").onclick = () => pick("yes", "1", "0", stock === 1 ? 4 : 1, 3);
+      $("single").onclick = () => pick("single", "0", "0", 4, 3);
+      $("existing").onclick = () => pick("no", "1", "1", 2, 2);
+      draw();
+      chart();
+    </script>
+  </body>
+</html>

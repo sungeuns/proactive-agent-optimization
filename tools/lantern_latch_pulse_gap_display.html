@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '__SCRIPT__'; style-src '__STYLE__'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>알림 표시 검산 · OfferWatch</title>
+<style>
+:root{color-scheme:light;--ink:#19332f;--green:#096d59;--paper:#f3f4ee;--muted:#576b66;--line:#d9e2d9;--orange:#ae4b27;color:var(--ink);background:var(--paper);font-family:system-ui,"Noto Sans CJK KR",sans-serif}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,fieldset{margin:0}
+body{line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+main{margin:auto;max-width:1136px;padding:0 28px}
+header,nav,.brand,.line,.actions,.oneline,.legend,.pair{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.line,header{justify-content:space-between}
+header{padding:21px 0}
+a{color:var(--green);text-underline-offset:4px}
+nav a{font-size:15px;font-weight:670;color:var(--ink);text-decoration:none}
+.brand{font-size:22px;letter-spacing:-.7px;font-weight:800;gap:9px}
+.brand:before{content:"";width:16px;height:16px;border:7px solid var(--green);border-radius:50% 50% 50% 4px;transform:rotate(-45deg)}
+section{margin-bottom:18px;border-radius:22px;border:1px solid var(--line);background:white;padding:28px 30px}
+h1,h2,h3{letter-spacing:-.04em;line-height:1.38}
+h1{text-wrap:balance;font-size:clamp(28px,3.7vw,40px);margin:6px 0 10px}
+h2{font-size:clamp(23px,2.9vw,29px);margin-bottom:8px}
+h3{font-size:20px}
+.kicker{color:#bbebd2;font-weight:720;font-size:14px}
+label,small,.note,.pill,.caption,footer{font-size:14px}
+label{font-weight:680;min-width:0}
+select,button{font:inherit;font-size:15px;font-weight:650;min-height:46px;max-width:100%;border:1px solid #9ab3a9;color:var(--ink);border-radius:10px;padding:9px 12px;cursor:pointer;background:white}
+select{margin-top:5px;display:block;width:100%}
+button{background:var(--green);border:0;color:#fff}
+button:hover{background:#07493b}
+button.light{background:#e7f1e8;color:#0c4d42}
+button.light:hover{background:#c6e6d3}
+:focus-visible{outline:3px solid #e17a29;outline-offset:3px}
+[hidden]{display:none!important}
+#check{padding:30px;background:#123f39;color:white;border:none}
+.lead,.explain{color:#def0e7}
+.picker,.cells,.compare,.lower,.numbers,.delays{display:grid;gap:15px;align-items:stretch}
+.picker{grid-template-columns:minmax(0,1fr) minmax(160px,0.45fr) auto;align-items:end;margin-top:20px}
+.picker button{padding:10px 19px;background:#ffda98;color:#3f2908}
+.picker button:hover{background:#ffca6b}
+.compare,.delays,.lower{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:17px}
+.card{background:#fcfcf8;padding:18px 20px;color:var(--ink);border-radius:15px;min-width:0}
+.pill{background:#e1ede3;color:#195d50;font-weight:760;padding:3px 9px;border-radius:8px}
+.score{font-size:clamp(30px,4vw,45px);font-weight:760;letter-spacing:-.045em;font-variant-numeric:tabular-nums;line-height:1.35;margin:8px 0 10px}
+.score small{font-size:17px;letter-spacing:-.015em;font-weight:550;color:var(--muted)}
+.bar{display:block;height:15px;border-radius:5px;background:#e5e7e4;width:100%;overflow:hidden}
+.legend{margin-top:8px;gap:6px 16px;font-size:14px}
+.legend span:before{display:inline-block;content:"";height:10px;width:10px;margin-right:5px;border-radius:2px;background:var(--green)}
+.legend span:nth-child(2):before{background:#ca6539}
+.legend span:nth-child(3):before{background:#abb9bd}
+.caption,.note,.muted,small,footer{color:var(--muted)}
+.caption{margin-top:10px}
+.verdict{margin-top:17px;font-size:18px;font-weight:720;color:#ffe1ac}
+.explain{margin-top:7px;font-size:15px}
+#check summary{color:white}
+#reasons{background:#fcfcf8;color:var(--ink);margin:10px 0 0;padding:13px 18px;border-radius:12px}
+.values{display:grid;grid-template-columns:1fr repeat(2,minmax(52px,0.18fr));padding:7px 0;border-bottom:1px solid var(--line);align-items:center;font-size:15px;gap:6px}
+.values:first-child{font-weight:740}
+.values span:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
+.actions{gap:9px;margin-top:17px}
+#delta{margin-top:14px;font-weight:690}
+.actions button{min-height:41px;font-size:14px}
+details{margin-top:13px}
+summary{font-weight:680;color:var(--green);cursor:pointer}
+.explain strong{color:#fff3d2}
+#notice{font-weight:640;color:#ffe1ac;margin-top:12px}
+#load{background:#215049;padding:13px 16px;border-radius:12px;margin-top:14px}
+#load p{font-size:14px;color:#dfefe6}
+#load button{min-height:38px;font-size:14px}
+dl{margin:12px 0 0}dt{font-weight:710}dd{margin:0 0 10px;color:var(--muted)}
+.cells{grid-template-columns:repeat(auto-fit,minmax(156px,1fr));gap:10px 14px;margin-top:18px}
+.tile{background:#eef4ee;padding:17px 18px;border-radius:14px}
+.tile:nth-child(2){background:#ffefd7}
+.number{font-size:clamp(22px,3vw,30px);line-height:1.36;letter-spacing:-.04em;font-weight:740;font-variant-numeric:tabular-nums;margin:4px 0}
+.tile .bar{height:9px;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-bottom:1px solid var(--line);padding:10px 4px;font-size:15px}
+th:first-child,td:first-child{text-align:left}
+thead{color:var(--muted)}
+p+p,.note{margin-top:10px}
+code{display:block;background:#f0f4ef;padding:12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;margin-top:13px}
+footer{padding:0 6px 24px}
+@media(max-width:820px){main{padding:0 16px}section,#check{padding:23px 20px}.picker{grid-template-columns:1fr 1fr}.picker label:first-child{grid-column:1/-1}.picker button{width:100%}.compare,.delays{gap:10px}.card{padding:17px 15px}.legend{gap:7px}}
+@media(max-width:645px){.compare,.delays,.lower{grid-template-columns:1fr}main{padding:0 10px}section,#check{padding:18px 15px;border-radius:16px}header{padding:15px 5px;gap:9px}.picker,.cells{gap:10px}.picker button{padding:8px 6px}h1{max-width:15em}select{padding:8px 5px}th,td{font-size:14px}.actions button{flex:1 1 140px}.picker>*{min-width:0}.line{gap:7px}.score{margin:4px 0}.card{padding:14px}.cells{grid-template-columns:1fr 1fr}.oneline{gap:6px}.line h3{font-size:18px}}
+@media(max-width:370px){.cells,.picker{grid-template-columns:1fr}th,td{font-size:13px;padding:7px 2px}.card{padding:12px}nav{gap:10px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">OfferWatch</div><nav aria-label="바로 가기"><a href="#shop">화면 실험</a><a href="#time">표시 여유</a><a href="#files">내 기록 준비</a></nav></header>
+<section id="check">
+<div class="kicker">알림 표시 검산　/　오프라인 A·B 비교</div>
+<h1>할인 한 번에 알림도 한 번이었나요?</h1>
+<p class="lead">가격과 재고 기록에서 새 할인을 찾고, 배송비를 포함한 정확한 금액이 종료 전에 한 번만 보였는지 확인합니다.</p>
+<div class="picker">
+<label>비교할 기록<select id="source"></select></label>
+<label>최소 표시 시간<select id="dwell"><option value="1">1밀리초</option><option value="420" selected>420밀리초</option><option value="3000">3초</option></select></label>
+<button id="choose">내 CSV 3개 열기</button>
+</div>
+<input type="file" id="upload" accept=".csv" multiple hidden>
+<div id="load" hidden><p>등록·가격·화면 기록을 함께 고르세요. 파일명 대신 첫 행으로 구별합니다. 이 탭에서만 계산하며 결과를 외부로 보내지 않습니다.</p><button id="cancel" class="light">예시로 돌아가기</button></div>
+<p id="notice" role="status" hidden></p>
+<div id="result">
+<div class="compare" aria-live="polite">
+<article id="A" class="card"></article>
+<article id="B" class="card"></article>
+</div><p class="verdict" id="verdict"></p>
+<p class="explain" id="context"></p>
+<details><summary>실패와 확인 불가 사유 보기</summary>
+<div id="reasons"></div></details>
+<div class="actions"><button class="light" id="save">집계 JSON 받기</button><button class="light" id="reset">기록 지우고 처음으로</button></div>
+</div>
+</section>
+<section id="shop">
+<h2>같은 장바구니에 어떤 정보를 줄까?</h2>
+<p class="muted">임시 WooCommerce 매장의 같은 상품과 배송 조건을 네 가지 방식으로 보여 줬습니다. 개인 비서는 할인 이력을 확인한 뒤 실제 장바구니 총액을 다시 읽었습니다.</p>
+<table><thead><tr><th>판매자가 제공한 정보</th><th>변경 행</th><th>화면 포착</th><th>본문</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="screenNote" class="note"></p>
+<details><summary>화면 포착과 전체 기간 검산의 차이</summary>
+<p>첫 실험은 할인 중인 짧은 관찰 구간에서 실제 화면에 무엇이 보였는지를 셉니다. 전체 기간에 중복이 없었다고 확인하려면 시작부터 종료까지 화면 기록이 필요합니다. 상단에서 관찰이 끊긴 예시와 전체를 관찰한 예시를 비교하세요.</p>
+<p>가상 화면의 픽셀 표본을 사용합니다. 사람이 읽었는지, 실제 구독자가 구매했는지는 알 수 없습니다. 본문은 등록과 재확인의 원문 또는 gzip 중 작은 바이트 수의 합입니다. 전송 헤더는 제외합니다.</p>
+</details>
+</section>
+<section id="time">
+<h2>표시가 1초 늦어진다면?</h2>
+<p class="muted">할인 시작 후 3시간 이내에 표시하는 상황을 모의 실험했습니다. 판매자가 가격 하락을 모으는 시간에 신호 도착 10분과 화면 표시까지 걸리는 시간을 더해 보세요.</p>
+<div class="cells">
+<label>목록 크기<select id="size"><option>100</option><option>500</option></select></label>
+<label>발행 전 대기(분)<select id="wait"><option>60</option><option>150</option><option selected>160</option><option>169</option><option>170</option></select></label>
+<label>표본<select id="years"><option value="main">기본 6개 연도</option><option value="extra">추가 2개 연도</option></select></label>
+<label>마지막 가격 확인<select id="refresh"><option value="yes">한 번 더 조회</option><option value="no">처음 확인한 금액</option></select></label>
+</div>
+<div class="delays" id="delays" aria-live="polite"></div>
+<p id="delta"></p>
+<p id="cost" class="note"></p>
+<details><summary>어떻게 계산했나요?</summary>
+<p>같은 가격 구간을 매시간 조회로 제때 발견한 건수와 비교합니다. 공개 발행과 모든 가격 확인을 각각 1건으로 셉니다. 마지막 재조회는 지연 없이 정확한 값을 돌려준다고 가정했습니다. 실제 기기 표시 시각은 측정하지 않았습니다.</p>
+<p>프랑스 경제부 <a href="https://www.prix-carburants.gouv.fr/rubrique/opendata/">경유 가격 공시</a>를 <a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">공개 라이선스</a>에 따라 가상 상품 가격으로 바꿨습니다. 기본 2019·2021~2025년과 추가 2018·2020년에서 각 20주를 평가했습니다. 기준보다 18~22단위 낮은 총액을 통과한 하락을 공개하고 개인 한도는 20단위 낮게 뒀습니다. 주간 마감 조회 이외에 최대 56번 조회할 수 있습니다.</p>
+</details>
+</section>
+<section id="files">
+<h2>내 기록으로 비교하기</h2>
+<p class="muted">예시를 내려받아 첫 줄과 열 순서를 확인하세요. 앱의 전송 수락만 확인했다면 화면에 보인 것으로 입력하지 마세요.</p>
+<div class="lower">
+<div><h3>세 가지 CSV</h3>
+<dl><dt>watch.csv　등록</dt><dd>상품 코드, 개인 한도, 관찰 종료, 철회 시각과 마지막 회차</dd>
+<dt>prices.csv　가격</dt><dd>시작 가격, 모든 변경 회차의 배송 포함 총액과 재고</dd>
+<dt>screen.csv　화면</dt><dd>방법별 관찰 구간, 수락과 표시 시각, 근거 회차와 보인 금액</dd></dl>
+</div>
+<div><h3>로컬 실행 도구</h3><p class="note">안내서와 예시 CSV, Node.js 검산기, 7일·35일 가격표 변환기가 들어 있습니다. 원본은 기기에 보관하세요.</p>
+<div class="actions"><button id="bundle">검산 도구 ZIP 받기</button><button id="manual" class="light">한국어 안내서</button></div>
+<code>node OfferWatch-Display.cjs demo 420</code>
+</div>
+</div>
+<p class="note">가명 코드와 공통 밀리초 시계를 사용하세요. 집계 결과에서도 활동량을 짐작할 수 있습니다. 이 페이지는 예약·발송·주문을 하지 않습니다.</p>
+</section>
+<footer>OfferWatch · <a href="lantern-latch-pulse-gap-window.ko.html">가격 인상 전 알림이 닫히는지 확인하기</a></footer>
+</main>
+<script>
+__ENGINE__
+(() => {
+const data = __DATA__;
+const grader = OfferWatchDisplay;
+const $ = id => document.getElementById(id);
+const n = value => value.toLocaleString("ko-KR");
+const labels = {
+  current:["전체 관찰 · 현재가와 하락 이력","현재가 HTML","공개 하락 JSON"],
+  format:["전체 관찰 · 같은 이력의 형식 비교","공개 하락 HTML","공개 하락 JSON"],
+  history:["전체 관찰 · 모든 변경과 공개 하락","전체 이력 HTML","공개 하락 JSON"],
+  long:["표시 설정 · 시간이 충분한 행사","570밀리초 요청","3.5초 요청"],
+  short:["표시 설정 · 2초 행사","570밀리초 요청","3.5초 요청"],
+  adaptive:["시간 조절 · 마감까지 994밀리초","3.5초 고정","남은 시간에 맞춤"],
+  surprise:["시간 조절 · 예고 없는 가격 인상","3.5초 고정","남은 시간에 맞춤"],
+  guard:["가격 인상 전 · 취소 신호 도착","자동 소멸","미리 닫기"],
+  lost:["가격 인상 전 · 취소 신호 누락","자동 소멸","미리 닫기"],
+  partial_current:["일부 관찰 · 현재가와 하락 이력","현재가 HTML","공개 하락 JSON"],
+  partial_format:["일부 관찰 · 같은 이력의 형식 비교","공개 하락 HTML","공개 하락 JSON"],
+  sample:["합성 예시 · 중복 및 철회","비교 방법 A","비교 방법 B"],
+  local:["내 CSV 3개","내 기록 A","내 기록 B"]
+};
+const reason = {revoked:"철회 뒤까지 표시",stale:"할인 종료 뒤까지 표시",origin:"잘못된 근거 회차",amount:"금액 불일치",duplicate:"중복 표시",brief:"최소 시간 미달",unlinked:"근거 회차 미상",gap:"관찰 구간 누락",open:"할인 종료 미확인",miss:"표시 누락"};
+function add(root,tag,content,cls) {
+  const e = document.createElement(tag);
+  if (content !== undefined) e.textContent = content;
+  if (cls) e.className = cls;
+  root.append(e);return e;
+}
+function bar(parent,parts,total) {
+  const svg = tag => document.createElementNS("http://www.w3.org/2000/svg",tag);
+  const plot=svg("svg");
+  plot.setAttribute("viewBox","0 0 1000 10");plot.setAttribute("class","bar");
+  plot.setAttribute("preserveAspectRatio","none");plot.setAttribute("aria-hidden","true");
+  let at=0;
+  if(total)parts.forEach((amount,i)=>{
+    const rect=svg("rect"),w=1000*amount/total;
+    for(const [key,value] of Object.entries({x:at,y:0,width:w,height:10,fill:["#096d59","#ca6539","#abb9bd"][i]}))rect.setAttribute(key,value);
+    plot.append(rect);at+=w;
+  });
+  parent.append(plot);
+}
+let report=null,files=null,ticket=0;
+function card(key,label) {
+  const item=$(key),r=report.arms[key],total=report.episodes;
+  item.replaceChildren();
+  const line=add(item,"div",undefined,"line");
+  add(line,"h3",key+"　"+label);
+  add(line,"span",total?(r.unknown?"성공 하한 ":"성공률 ")+(100*r.hits/total).toFixed(1)+"%":"진입 없음","pill");
+  const score=add(item,"div",n(r.hits), "score");
+  add(score,"small"," / "+n(total)+"건 성공");
+  const vals=[r.hits,r.failed,r.unknown];
+  bar(item,vals,total);
+  const legend=add(item,"div",undefined,"legend");
+  vals.forEach((v,i)=>add(legend,"span",["성공 ","실패 ","확인 불가 "][i]+n(v)));
+  add(item,"p","전송 수락 "+n(r.accepted)+"건　화면 포착 "+n(r.visible)+"건","caption");
+}
+function clear() {
+  report=null;
+  $("result").hidden=true;$("save").disabled=true;$("notice").hidden=true;
+  for(const id of ["A","B","verdict","context","reasons"])$(id).replaceChildren();
+}
+function hold(message) {
+  clear();files=null;
+  $("notice").textContent=message;
+  $("notice").hidden=false;
+}
+function show(){
+  clear();
+  if(!files)return;
+  const key=$("source").value;
+  try{report={source:key,...grader.compare(...files,Number($("dwell").value))};}
+  catch{hold("처리할 수 없습니다. 안내서에서 열 순서, 금액, 회차, 시각과 관찰 종료를 확인하세요.");return;}
+  card("A",labels[key][1]);card("B",labels[key][2]);
+  const {A,B}=report.arms;
+  const diff=report.B_minus_A_count_bounds;
+  const signed=v=>(v>0?"+":"")+n(v);
+  $("verdict").textContent=!diff?"새로 한도에 들어온 상품이 없어 성공률을 계산하지 않았습니다.":diff[0]!==diff[1]?
+    "확인 불가를 감안한 성공 건수 차이 (B − A)　"+signed(diff[0])+" ~ "+signed(diff[1])+"건":
+    diff[0]===0?"두 방법의 성공 건수가 같습니다.":"정확히 한 번 표시한 건수는 "+(diff[0]>0?"B":"A")+"가 "+n(Math.abs(diff[0]))+"건 더 많습니다.";
+  const note=key.startsWith("partial_")?"별도 실험에서 두 상품을 할인 중 잠시 관찰했습니다. 전체 관찰과 종료 근거가 빠져 표시 횟수를 확정하기 어렵습니다.":
+  key==="long"?"같은 공개 하락 JSON과 같은 두 상품을 사용했습니다. 가격은 6초 넘게 유지됐습니다. 최소 시간을 3초로 바꾸면 표시 설정의 차이가 보입니다.":
+  key==="short"?"같은 공개 하락 JSON을 사용했습니다. 긴 표시는 마감까지 시간이 부족해 보류했습니다. 짧은 표시는 실제 가격 복귀보다 이른 예정 마감 전 사라졌습니다.":
+  key==="adaptive"?"마감까지 994밀리초가 남았습니다. A는 보류했고 B는 짧게 표시했습니다. B가 실제로 보인 시간은 551밀리초였습니다.":
+  key==="surprise"?"표시할 때는 행사 마감까지 11초 이상 남아 있었습니다. 매장이 가격을 올린 뒤에도 이전 금액이 두 화면에 3초 넘게 남아 양쪽 모두 실패했습니다.":
+  key==="guard"?"A는 가격 인상 뒤에도 이전 총액이 2.43초 넘게 남았습니다. B는 인상 전 신호를 받아 700밀리초 표시하고 닫았습니다. 한 컴퓨터 안에서 비교한 결과입니다.":
+  key==="lost"?"가격 인상 전 취소 신호를 누락했습니다. 두 화면 모두 인상 뒤에도 2.44초 넘게 이전 금액이 남았습니다.":
+  key==="local"?"내 기기에서 선택한 기록입니다. 관찰이 끊기거나 할인 종료를 확인하지 못한 기회도 분모에 포함합니다.":
+  key==="sample"?"합성 예시입니다. 같은 금액으로 돌아온 상품과 가격이 더 떨어진 상품, 철회와 중복을 포함합니다.":
+  "임시 매장 8개 조건 중 두 상품이 동시에 원래 할인가로 돌아온 1개 조건입니다. 실제 재인상까지 관찰했고 가상 화면의 표본 간격은 최대 39밀리초였습니다.";
+  const risks=A.outside+B.outside+A.after_revoke+B.after_revoke;
+  $("context").textContent=note+(risks?" 기회 밖 또는 철회 뒤 표시가 있습니다. 아래 건수를 확인하세요.":"");
+  const box=$("reasons");
+  function row(...cells){const line=add(box,"div",undefined,"values");for(const cell of cells)add(line,"span",cell);}
+  row("주된 이유 (건)","A","B");
+  for(const [code,label] of Object.entries(reason))row(label,n(A.primary[code]),n(B.primary[code]));
+  row("기회 밖에서 시작한 표시",n(A.outside),n(B.outside));
+  row("철회 뒤까지 보인 표시",n(A.after_revoke),n(B.after_revoke));
+  add(box,"p","기회당 주된 이유를 하나만 표시합니다. 마지막 두 행은 따로 센 화면 건수이며 서로 겹칠 수 있습니다. 차이의 범위는 미확인 건을 반영하며 통계적 신뢰구간이 아닙니다.","note");
+  $("save").disabled=false;$("result").hidden=false;
+}
+for(const [key,[caption]] of Object.entries(labels))add($("source"),"option",caption).value=key;
+function select(key){
+  ticket++;files=null;clear();
+  $("source").value=key;
+  $("upload").value="";$("load").hidden=key!=="local";
+  if(key==="local")return;
+  files=key==="sample"?grader.sample():data.examples[key];show();
+}
+$("source").onchange=()=>select($("source").value);
+$("dwell").onchange=()=>{if(files)show()};
+$("choose").onclick=()=>{select("local");$("upload").click()};
+$("reset").onclick=$("cancel").onclick=()=>{$("dwell").value="420";select("current");$("source").focus()};
+$("upload").onchange=async()=>{
+  const chosen=Array.from($("upload").files);
+  select("local");const token=ticket;
+  if(chosen.length!==3||chosen.some(f=>!f.size||f.size>grader.LIMIT)){
+    hold("각각 8MiB 이하인 등록, 가격, 화면 CSV 파일 세 개를 함께 선택하세요.");return;
+  }
+  try{
+    const text=await Promise.all(chosen.map(async f=>new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(await f.arrayBuffer())));
+    if(ticket!==token)return;
+    files=grader.headers.map(h=>text.find(t=>t.replace(/^\uFEFF/,"").split(/\r?\n/,1)[0]===h));
+    if(files.includes(undefined))throw new Error();
+    $("load").hidden=true;show();
+    if(!files)$("load").hidden=false;
+  }catch{if(ticket===token)hold("제목 행과 인코딩을 확인하세요. 서로 다른 세 양식이 필요합니다.");}
+};
+function download(name,body,type){
+  const url=URL.createObjectURL(new Blob([body],{type}));
+  const a=document.createElement("a");a.download=name;a.href=url;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+$("save").onclick=()=>{if(report)download("OfferWatch-counts.json",JSON.stringify(report,null,2)+"\n","application/json")};
+$("bundle").onclick=()=>download("OfferWatch-Display.zip",decode("__KIT__"),"application/zip");
+$("manual").onclick=()=>download("START.ko.md",decode("__GUIDE__"),"text/markdown");
+for(const [key,label] of Object.entries({current_html:"현재가 HTML",event_html:"전체 이력 HTML",band_html:"공개 하락 HTML",band_json:"공개 하락 JSON"})) {
+  const row=add($("rows"),"tr"),s=data.shop[key];
+  for(const field of [label,n(s.rows),s.single+" / "+s.eligible,n(s.body)+" B"])add(row,"td",field);
+}
+const side=data.shop.band_json;
+$("screenNote").textContent="첫 실험 13개 조건 · 420밀리초 이상 보인 상품을 셌습니다. 각 방식에서 알리지 않아야 할 "+side.controls+"건은 모두 조용했습니다. 같은 하락 이력을 HTML과 JSON으로 제공했을 때 표시 건수는 같았습니다.";
+function timings(){
+  const panel=data.timing[$("years").value+"_"+$("size").value];
+  const series=panel[$("wait").value][$("refresh").value];
+  const root=$("delays");root.replaceChildren();
+  series.forEach(({paired_hourly:count,operations},i)=>{
+    const card=add(root,"div",undefined,"tile");
+    add(card,"h3",i?"10분 1초 뒤 표시":"10분 뒤 표시");
+    add(card,"div",n(count)+" / "+n(panel.timely)+"건","number");
+    add(card,"div","같은 기회 중 "+(100*count/panel.timely).toFixed(2)+"%가 3시간 이내");
+    bar(card,[count],panel.timely);
+    add(card,"p","발행과 조회 "+n(operations)+"회","caption");
+  });
+  const loss=series[0].paired_hourly-series[1].paired_hourly;
+  $("delta").textContent=loss?"1초가 늘면 "+n(Math.abs(loss))+"건이 "+(loss>0?"3시간 기준에서 빠집니다.":"추가됩니다."):"이 조건에서는 1초가 늘어도 기준을 충족하는 건수가 같습니다.";
+  if($("wait").value==="160")$("delta").textContent+=" 발행 전 대기를 150분으로 바꿔 비교해 보세요.";
+  $("cost").textContent="10분 지연 가정에서 매시간 조회 "+n(panel.calls)+"회와 비교하면 처리 횟수가 약 "+(panel.calls/series[0].operations).toFixed(2)+"분의 1입니다. 실제 비용과 알림 성공률은 별도 측정이 필요합니다.";
+}
+for(const key of ["size","wait","years","refresh"])$(key).onchange=timings;
+select("current");timings();
+})();
+</script>
+</body>
+</html>

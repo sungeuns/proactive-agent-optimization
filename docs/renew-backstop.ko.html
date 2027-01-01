@@ -1,0 +1,1703 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>보조 경로의 알림 효과 · OfferWatch</title>
+    <style>
+      :root {
+        --ink: #142e35;
+        --dim: #53686d;
+        --green: #006959;
+        --line: #d4e0dd;
+        --pale: #e7f6ef;
+        --warn: #983d13;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        background: #f3f6f5;
+        color: var(--ink);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      main,
+      header,
+      footer {
+        width: min(1100px, 94%);
+        margin: auto;
+      }
+      header {
+        padding: 24px 0 16px;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      dl,
+      dd {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        letter-spacing: -0.04em;
+        line-height: 1.28;
+      }
+      h1 {
+        font-size: clamp(1.7rem, 4vw, 2.4rem);
+        margin: 14px 0 6px;
+      }
+      h2 {
+        font-size: 1.22rem;
+      }
+      small,
+      .dim,
+      footer {
+        color: var(--dim);
+        font-size: 0.9rem;
+      }
+      footer {
+        padding-bottom: 32px;
+      }
+      section,
+      details {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 17px;
+        margin: 0 0 14px;
+        padding: 20px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 730;
+      }
+      details p {
+        margin-top: 10px;
+      }
+      button,
+      select,
+      .file {
+        border: 1px solid #9cb6b1;
+        font: inherit;
+        font-size: 0.94rem;
+        font-weight: 650;
+        color: inherit;
+        background: #fff;
+        border-radius: 9px;
+        min-height: 42px;
+        padding: 7px 12px;
+        cursor: pointer;
+      }
+      select {
+        display: block;
+        width: 100%;
+        padding: 7px;
+        margin-top: 4px;
+      }
+      label {
+        font-size: 0.88rem;
+        font-weight: 700;
+      }
+      button:hover,
+      select:hover {
+        background: #eff6f2;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .file,
+      .filled {
+        background: var(--green);
+        color: white;
+        border-color: var(--green);
+        display: inline-flex;
+        align-items: center;
+      }
+      .file:hover,
+      .filled:hover {
+        background: #005547;
+      }
+      .file input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+      }
+      :focus-visible,
+      .file:focus-within {
+        outline: 3px solid #2465d7;
+        outline-offset: 3px;
+      }
+      .flex,
+      .line,
+      .brand {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .line {
+        justify-content: space-between;
+      }
+      .brand {
+        color: var(--green);
+      }
+      .logo {
+        background: var(--green);
+        color: white;
+        padding: 5px 6px;
+        border-radius: 9px;
+        font-size: 0.8rem;
+      }
+      #source {
+        font-weight: 650;
+      }
+      #problem {
+        background: #fff1e8;
+        padding: 14px;
+        margin-bottom: 12px;
+        color: var(--warn);
+      }
+      .cols,
+      .pick,
+      .overview,
+      .cards,
+      .bar {
+        display: grid;
+        gap: 14px;
+      }
+      .cols,
+      .cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      #controls {
+        padding: 16px 20px;
+      }
+      #routes {
+        margin: 12px 0 6px;
+        border-top: 1px solid var(--line);
+        padding-top: 12px;
+      }
+      .overview {
+        grid-template-columns: 1fr 1.24fr;
+        margin-bottom: 14px;
+      }
+      .overview section {
+        margin: 0;
+        padding: 22px;
+      }
+      .hero {
+        background: #163c3d;
+        color: white;
+        border: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 12px;
+      }
+      .hero h2,
+      .hero small {
+        color: #cfe9e2;
+      }
+      .hero h2 {
+        font-size: 1rem;
+      }
+      #headline {
+        font-size: clamp(1.5rem, 3vw, 1.88rem);
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 1.32;
+      }
+      #headline em {
+        font-style: normal;
+        color: #88f0c3;
+      }
+      .bar {
+        grid-template-columns: 8em 1fr 2.7em;
+        gap: 8px;
+        align-items: center;
+        font-size: 0.93rem;
+        margin: 12px 0;
+      }
+      .bar strong {
+        text-align: right;
+      }
+      .gauge,
+      .clock {
+        position: relative;
+        height: 12px;
+        background: #eef2f2;
+        border-radius: 4px;
+      }
+      .gauge i,
+      .clock i {
+        display: block;
+        height: 100%;
+        background: #718a90;
+        border-radius: 4px;
+      }
+      .bar:last-child i {
+        background: var(--green);
+      }
+      .bar:last-child {
+        color: var(--green);
+        font-weight: 750;
+      }
+      .bar:nth-last-child(2) {
+        border-top: 1px dashed var(--line);
+        padding-top: 12px;
+      }
+      .bar:nth-last-child(2) i {
+        background: repeating-linear-gradient(
+          -45deg,
+          #839b9d 0 2px,
+          #dae2e2 2px 5px
+        );
+      }
+      .chips {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .chips button {
+        font-size: 0.88rem;
+        border: 1px solid var(--line);
+        text-align: left;
+      }
+      .chips b {
+        display: block;
+        font-size: 1.35rem;
+      }
+      .chips button[aria-pressed="true"] {
+        border-color: var(--green);
+        background: var(--pale);
+        color: var(--green);
+      }
+      .pick {
+        grid-template-columns: 1fr 1.4fr auto;
+        align-items: end;
+        margin: 16px 0;
+      }
+      #insight {
+        font-size: 1.05rem;
+        font-weight: 650;
+      }
+      .cards {
+        gap: 12px;
+        margin: 12px 0;
+      }
+      article {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px;
+      }
+      article:last-child {
+        border-color: #91c2b2;
+        background: #f4fbf8;
+      }
+      .tag {
+        border-radius: 6px;
+        background: #edf2f3;
+        color: var(--dim);
+        padding: 3px 7px;
+        font-size: 0.88rem;
+        font-weight: 720;
+      }
+      .good {
+        background: #daf2e7;
+        color: #00614c;
+      }
+      .bad {
+        background: #ffeadb;
+        color: var(--warn);
+      }
+      .clock {
+        margin: 12px 0 8px;
+        height: 18px;
+        background: #e2eaeb;
+        border-right: 2px solid #36454c;
+      }
+      .clock i,
+      .clock span {
+        position: absolute;
+        top: 0;
+      }
+      .clock i {
+        background: var(--green);
+      }
+      .clock i.bad {
+        background: #bf5625;
+      }
+      .clock span {
+        height: 100%;
+        border-left: 3px solid #18373f;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 5px;
+        margin-top: 10px;
+      }
+      dd {
+        text-align: right;
+        font-weight: 650;
+      }
+      dt {
+        color: var(--dim);
+      }
+      #note {
+        margin-top: 6px;
+      }
+      #quality p {
+        margin: 8px 0;
+      }
+      #ab p {
+        margin: 8px 0;
+      }
+      #ab strong {
+        display: block;
+        margin-top: 12px;
+      }
+      #ab .line {
+        padding: 8px 0;
+        border-bottom: 1px solid var(--line);
+        gap: 4px;
+      }
+      #quality .cols {
+        border-top: 1px solid var(--line);
+        margin-top: 14px;
+        padding-top: 14px;
+      }
+      #empty {
+        margin-top: 12px;
+      }
+      @media (max-width: 820px) {
+        .overview,
+        .cards {
+          grid-template-columns: 1fr;
+        }
+        .chips {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .pick {
+          grid-template-columns: 1fr 1fr;
+        }
+        .pick .flex {
+          grid-column: 1/-1;
+        }
+      }
+      @media (max-width: 600px) {
+        section,
+        details,
+        .overview section,
+        #controls {
+          padding: 14px;
+        }
+        .cols,
+        .pick {
+          grid-template-columns: 1fr;
+          gap: 8px;
+        }
+        .chips {
+          grid-template-columns: 1fr 1fr;
+        }
+        .chips button:last-child {
+          grid-column: 1/-1;
+        }
+        .bar {
+          grid-template-columns: 6.8em 1fr 2.7em;
+          gap: 4px;
+          font-size: 0.88rem;
+        }
+        .actions > * {
+          flex: 1 0 46%;
+          justify-content: center;
+          padding: 7px;
+        }
+        .actions {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="line">
+        <strong class="brand"><span class="logo">OW</span> OfferWatch</strong
+        ><small>기기 안에서만 분석</small>
+      </div>
+      <h1>보조 경로를 더하면 할인 알림이 늘어날까?</h1>
+      <p class="dim">
+        같은 행사를 두 경로로 각각 보낸 결과와 두 경로를 함께 쓴 기기의 실제
+        표시 기록을 비교합니다.
+      </p>
+    </header>
+    <main>
+      <section id="controls" aria-label="관측 파일 및 경로 선택">
+        <div class="line">
+          <p id="source" role="status"></p>
+          <div class="flex actions">
+            <label class="file"
+              >내 CSV 열기<input type="file" id="file" accept=".csv,text/csv"
+            /></label>
+            <button id="reset">예시로 복귀</button>
+            <button id="save">입력 CSV 저장</button>
+            <button id="summary">집계 JSON 저장</button>
+          </div>
+        </div>
+        <div id="config">
+          <div class="cols" id="routes">
+            <label>주 경로<select id="early"></select></label>
+            <label>보조 경로<select id="late"></select></label>
+            <label>두 경로를 함께 쓴 기기<select id="joined"></select></label>
+          </div>
+          <div class="line">
+            <p id="caption" class="dim"></p>
+            <button id="start" class="filled" hidden>세 경로로 비교</button>
+            <button id="flip">JSON으로 비교</button>
+          </div>
+          <small id="experiment"
+            >격리된 WooCommerce와 가상 화면에서 관측했습니다. early와 late는
+            서로 다른 시점에 처리한 예약 작업입니다. joined는 두 작업에서 직전
+            가격 기록이 든 공지를 받습니다. 웹훅은 모두 JSON이며 기기의 공지
+            형식만 바꿉니다.</small
+          >
+        </div>
+      </section>
+      <p role="alert" id="problem" hidden></p>
+      <div id="dashboard" hidden>
+        <div class="overview">
+          <section class="hero" aria-live="polite">
+            <h2 id="population"></h2>
+            <p id="headline"></p>
+            <p id="changes"></p>
+            <small id="unknown"></small>
+          </section>
+          <section>
+            <h2>마감 전 유효 표시</h2>
+            <div id="bars"></div>
+            <p id="difference" class="dim"></p>
+          </section>
+        </div>
+        <section>
+          <div class="line">
+            <h2>사례별로 세 기기 비교</h2>
+            <small>유형을 누르면 아래에서 기록을 볼 수 있습니다.</small>
+          </div>
+          <div id="pairs" class="chips"></div>
+          <div class="pick">
+            <label>사례 유형<select id="filter"></select></label>
+            <label>비교 사례<select id="event"></select></label>
+            <div class="flex">
+              <button id="prev">← 이전</button><button id="next">다음 →</button>
+            </div>
+          </div>
+          <div id="inspect">
+            <p id="insight" aria-live="polite"></p>
+            <p class="dim" id="note"></p>
+            <div class="cards" id="cards"></div>
+            <small
+              >각 막대는 상품 저장부터 마감까지입니다. 세로선은 수신, 색칠한
+              구간은 첫 표시부터 마지막 표시까지입니다. 마감을 넘어간 시각은
+              숫자로 확인하세요.</small
+            >
+          </div>
+          <p id="empty" hidden>이 유형의 기록이 없습니다.</p>
+        </section>
+        <section id="quality">
+          <h2>전체 대상과 잘못된 표시</h2>
+          <p class="dim" id="counts"></p>
+          <div class="cols" id="stats"></div>
+          <p id="timing"></p>
+        </section>
+        <details id="ab">
+          <summary>실험 대조군 · 직전 가격 기록과 HTML, JSON의 차이</summary>
+          <p>
+            각 줄에서 같은 대상의 두 결과를 모두 판정할 수 있을 때만 유효 표시
+            건수를 비교합니다. 뒤 조건에서 새로 성공한 건수와 잃은 건수를 함께
+            표시합니다.
+          </p>
+          <strong>직전 기록 없이 발송한 경우 → 직전 기록을 붙인 경우</strong>
+          <p class="dim">
+            plain은 직전 가격 기록이 없는 경로입니다. 두 조건 모두 기기가 이미
+            받은 가격을 이용할 수 있습니다.
+          </p>
+          <div id="proof"></div>
+          <strong>고정 문장 HTML → JSON</strong>
+          <div id="formats"></div>
+          <p class="dim">
+            같은 상황을 여러 경로와 형식으로 반복한 실험입니다. 각 줄을 별개의
+            고객으로 합산하지 않습니다. 이 추가 비교는 예시에서만 보이며
+            저장하는 JSON에는 위에서 선택한 세 경로의 집계가 담깁니다.
+          </p>
+        </details>
+      </div>
+      <details id="guide">
+        <summary>직접 측정하기 · CSV 양식과 판정 기준</summary>
+        <p>
+          테스트 상품과 배송 조건을 고정합니다. 주 경로만, 보조 경로만, 두
+          경로를 함께 받는 기기를 따로 관측합니다. 두 단독 결과의 합집합을 세
+          번째 기록으로 입력하면 비교가 무의미합니다. 결과를 보기 전에 알림이
+          필요한 사례를 정해 두세요.
+        </p>
+        <p>
+          13열 UTF-8 CSV로 1~10,000행, 최대 2 MiB입니다. 쉼표로 구분하고
+          따옴표는 쓰지 않습니다. 개인정보, 상품 주소, 인증 정보를 빼고 경로
+          이름은 집계에도 남는 점에 유의하세요.
+        </p>
+        <p><code id="header"></code></p>
+        <p>
+          <b>case와 route</b>는 영문자나 숫자로 시작하는 1~48자의 이름입니다.
+          이후에는 점, 붙임표, 밑줄도 됩니다. 같은 조합은 한 번만 씁니다.
+          <b>expected</b>는 대상 1, 비대상 0, 미정은 빈칸입니다.
+        </p>
+        <p>
+          <b>saved_ms와 deadline_ms</b>는 필수입니다. 같은 사례는 대상 여부,
+          저장, 마감이 같아야 합니다. 모든 시각은 Unix 밀리초로 1~15자리 양의
+          정수입니다. 마감을 제외한 나머지 시각은 왼쪽부터 시간순으로 씁니다.
+          선택 항목의 관측이 없으면 비워 두세요.
+        </p>
+        <p>
+          <b>worker_ms, received_ms, http</b>는 발송 준비, 수신 시각과 응답
+          코드입니다. 실험에서 두 경로를 함께 쓴 기기는 첫 성공 또는 모두
+          실패하면 마지막 실패를 기록합니다. <b>cart_ms</b>는 배송 포함 최종
+          금액이 일치한 시각입니다.
+        </p>
+        <p>
+          <b>screen</b>은 화면을 확인했다면 shown, 계속 조용했다면 quiet, 관측이
+          불완전하면 unknown입니다. shown에만
+          <b>shown_ms, last_ms, hidden_ms</b>에 첫 표시, 마지막 표시, 사라짐을
+          모두 적습니다. 반복 표시는 별도로 조사하고 여기에는 unknown으로
+          둡니다.
+        </p>
+        <p>
+          <b>유효 표시</b>는 대상 중 카트 금액 일치, 첫 표시부터 마지막 표시까지
+          1초 이상, 마감 전에 사라짐을 확인한 건입니다. 경로가 빠졌거나 화면
+          미확인 또는 표시됐지만 카트 확인이 없으면 대상 판정을 보류합니다.
+          비대상에서 화면이 나오면 잘못된 표시입니다.
+        </p>
+        <p>
+          위쪽 막대는 세 결과를 모두 판정한 대상만 비교합니다. 두 단독 경로의
+          유형별 집계는 두 경로만 판정해도 됩니다. 아래쪽 전체 집계는 선택한 세
+          경로 중 하나라도 기록이 있는 사례를 씁니다.
+        </p>
+      </details>
+    </main>
+    <footer>
+      경로별 장애가 따로 발생한다고 가정하지 않습니다. 같은 화면의 중복, 실제
+      읽음과 구매 여부는 이 자료로 확인할 수 없습니다.
+    </footer>
+    <script id="model">
+      "use strict";
+      const HEADER =
+        "case,route,expected,saved_ms,deadline_ms,worker_ms,received_ms,http,cart_ms,shown_ms,last_ms,hidden_ms,screen";
+      const LIMIT = 2 * 1024 * 1024;
+      const stampKeys = [
+        "saved_ms",
+        "worker_ms",
+        "received_ms",
+        "cart_ms",
+        "shown_ms",
+        "last_ms",
+        "hidden_ms",
+      ];
+      function parseCSV(text) {
+        if (
+          text.length > LIMIT ||
+          new TextEncoder().encode(text).length > LIMIT
+        )
+          throw Error("2MiB 이하의 파일을 선택하세요.");
+        if (text.startsWith("\ufeff")) text = text.slice(1);
+        const lines = text.split(text.includes("\r\n") ? "\r\n" : "\n", 10003);
+        if (lines.at(-1) === "") lines.pop();
+        if (lines.shift() !== HEADER)
+          throw Error(
+            "열 이름과 순서를 확인하세요. 아래의 CSV 작성법에서 첫 행을 복사할 수 있습니다.",
+          );
+        if (!lines.length || lines.length > 10000)
+          throw Error("제목 행을 제외하고 1~10,000행을 넣으세요.");
+        const cases = new Map(),
+          names = HEADER.split(",");
+        return lines.map((line, i) => {
+          const fail = (message) => {
+            throw Error(i + 2 + "행 · " + message);
+          };
+          const parts = line.split(",", names.length + 1);
+          if (parts.length !== names.length || /[\r\n]/.test(line))
+            fail("13개 열과 줄바꿈을 확인하세요.");
+          const r = Object.fromEntries(
+            names.map((name, n) => [name, parts[n]]),
+          );
+          for (const name of ["case", "route"])
+            if (!/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,47}$/.test(r[name]))
+              fail(name + "에는 1~48자 가명을 넣으세요.");
+          if (!["", "0", "1"].includes(r.expected))
+            fail("expected는 0, 1, 빈칸 중 하나입니다.");
+          if (r.http !== "" && !/^[1-5][0-9]{2}$/.test(r.http))
+            fail("http 응답 코드를 확인하세요.");
+          for (const name of [...stampKeys, "deadline_ms"]) {
+            if (r[name] === "" && name !== "saved_ms" && name !== "deadline_ms")
+              r[name] = null;
+            else if (!/^[1-9][0-9]{0,14}$/.test(r[name]))
+              fail(name + "에 1~15자리 양의 정수를 적으세요.");
+            else r[name] = Number(r[name]);
+          }
+          if (r.deadline_ms <= r.saved_ms)
+            fail("마감은 저장보다 늦어야 합니다.");
+          let prev = 0;
+          for (const name of stampKeys)
+            if (r[name] !== null) {
+              if (r[name] < prev) fail(name + " 시각이 앞 단계보다 빠릅니다.");
+              prev = r[name];
+            }
+          if (!["quiet", "shown", "unknown"].includes(r.screen))
+            fail("screen 값은 quiet, shown, unknown 중 하나입니다.");
+          for (const name of stampKeys.slice(-3))
+            if ((r[name] !== null) !== (r.screen === "shown"))
+              fail("shown인 경우에만 표시 시각 세 개를 모두 입력하세요.");
+          if (!cases.has(r.case))
+            cases.set(r.case, { first: r, routes: new Set() });
+          const { first, routes } = cases.get(r.case);
+          if (routes.has(r.route)) fail("같은 사례와 경로가 중복됐습니다.");
+          routes.add(r.route);
+          if (
+            ["expected", "saved_ms", "deadline_ms"].some(
+              (k) => r[k] !== first[k],
+            )
+          )
+            fail("같은 사례의 대상 여부, 저장, 마감이 다릅니다.");
+          return r;
+        });
+      }
+
+      const defaults = ["d_early.html", "b_late.html", "e_joined.html"];
+      function outcome(r) {
+        if (!r || r.screen === "unknown") return null;
+        if (r.screen === "quiet") return false;
+        if (r.cart_ms === null) return null;
+        return r.last_ms - r.shown_ms >= 1000 && r.hidden_ms < r.deadline_ms;
+      }
+      function analyse(rows, selected) {
+        const names = new Set(rows.map((r) => r.route));
+        if (
+          selected.length !== 3 ||
+          new Set(selected).size !== 3 ||
+          !selected.every((k) => names.has(k))
+        )
+          throw Error("서로 다른 세 경로의 기록이 필요합니다.");
+        const [early, late, joined] = selected;
+        const pair = {
+          both: 0,
+          early_only: 0,
+          late_only: 0,
+          neither: 0,
+          unknown: 0,
+        };
+        const triple = {
+          comparable: 0,
+          unknown: 0,
+          early: 0,
+          late: 0,
+          either: 0,
+          joined: 0,
+          gained: 0,
+          lost: 0,
+          joined_only: 0,
+          either_only: 0,
+        };
+        const routes = Object.fromEntries(
+          selected.map((k) => [
+            k,
+            { correct: 0, unknown: 0, wrong: 0, negative_unknown: 0, carts: 0 },
+          ]),
+        );
+        const timing = {
+          comparable: 0,
+          joined_faster: 0,
+          early_faster: 0,
+          tied: 0,
+          median_saved_ms: null,
+        };
+        const report = {
+          early,
+          late,
+          joined,
+          expected: 0,
+          negative: 0,
+          unlabelled: 0,
+          pair,
+          triple,
+          routes,
+          timing,
+        };
+        const cases = new Map(),
+          times = [];
+        for (const r of rows) {
+          const i = selected.indexOf(r.route);
+          if (i === -1) continue;
+          if (!cases.has(r.case))
+            cases.set(r.case, {
+              id: r.case,
+              rows: [null, null, null],
+              expected: r.expected,
+            });
+          cases.get(r.case).rows[i] = r;
+          if (r.cart_ms !== null) routes[r.route].carts++;
+        }
+        for (const item of cases.values()) {
+          const chosen = item.rows,
+            pos = item.expected === "1",
+            neg = item.expected === "0";
+          report[pos ? "expected" : neg ? "negative" : "unlabelled"]++;
+          item.values = chosen.map(outcome);
+          chosen.forEach((r, i) => {
+            const s = routes[selected[i]];
+            s.correct += +(pos && item.values[i] === true);
+            s.unknown += +(pos && item.values[i] === null);
+            s.wrong += +(neg && r?.screen === "shown");
+            s.negative_unknown += +(neg && (!r || r.screen === "unknown"));
+          });
+          if (!pos) {
+            item.key = neg ? "negative" : "unlabelled";
+            continue;
+          }
+          const [a, b, c] = item.values;
+          item.key =
+            a === null || b === null
+              ? "unknown"
+              : a
+                ? b
+                  ? "both"
+                  : "early_only"
+                : b
+                  ? "late_only"
+                  : "neither";
+          pair[item.key]++;
+          if (a && c) {
+            const delta = chosen[0].shown_ms - chosen[2].shown_ms;
+            times.push(delta);
+            timing.comparable++;
+            timing[
+              delta > 0 ? "joined_faster" : delta < 0 ? "early_faster" : "tied"
+            ]++;
+          }
+          if (item.values.includes(null)) {
+            triple.unknown++;
+            continue;
+          }
+          triple.comparable++;
+          triple.early += +a;
+          triple.late += +b;
+          triple.either += +(a || b);
+          triple.joined += +c;
+          triple.gained += +(!a && c);
+          triple.lost += +(a && !c);
+          triple.joined_only += +(!a && !b && c);
+          triple.either_only += +((a || b) && !c);
+          item.change = !a && c ? "gained" : a && !c ? "lost" : "same";
+        }
+        times.sort((a, b) => a - b);
+        timing.median_saved_ms =
+          times[Math.floor((times.length - 1) / 2)] ?? null;
+        return { report, items: [...cases.values()] };
+      }
+      function compare(
+        raw,
+        early = defaults[0],
+        late = defaults[1],
+        joined = defaults[2],
+      ) {
+        return analyse(parseCSV(raw), [early, late, joined]).report;
+      }
+      function paired(rows, left, right) {
+        const seen = new Map();
+        for (const r of rows) {
+          if (r.expected !== "1" || ![left, right].includes(r.route)) continue;
+          if (!seen.has(r.case)) seen.set(r.case, [null, null]);
+          seen.get(r.case)[r.route === left ? 0 : 1] = outcome(r);
+        }
+        const result = { both: 0, a: 0, b: 0, miss: 0, unknown: 0 };
+        for (const [a, b] of seen.values())
+          result[
+            a === null || b === null
+              ? "unknown"
+              : a
+                ? b
+                  ? "both"
+                  : "a"
+                : b
+                  ? "b"
+                  : "miss"
+          ]++;
+        return result;
+      }
+    </script>
+    <!-- prettier-ignore -->
+    <script id="sample" type="text/plain">case,route,expected,saved_ms,deadline_ms,worker_ms,received_ms,http,cart_ms,shown_ms,last_ms,hidden_ms,screen
+first.already,a_late_plain.html,0,1798626813531,1798626818000,1798626814630,1798626814631,204,,,,,quiet
+first.already,a_late_plain.json,0,1798626813531,1798626818000,1798626814630,1798626814631,204,,,,,quiet
+first.already,b_late.html,0,1798626813531,1798626818000,1798626814619,1798626814621,204,,,,,quiet
+first.already,b_late.json,0,1798626813531,1798626818000,1798626814619,1798626814621,204,,,,,quiet
+first.already,c_early_plain.html,0,1798626813531,1798626818000,1798626813760,1798626813761,204,,,,,quiet
+first.already,c_early_plain.json,0,1798626813531,1798626818000,1798626813760,1798626813761,204,,,,,quiet
+first.already,d_early.html,0,1798626813531,1798626818000,1798626813749,1798626813751,204,,,,,quiet
+first.already,d_early.json,0,1798626813531,1798626818000,1798626813749,1798626813751,204,,,,,quiet
+first.already,e_joined.html,0,1798626813531,1798626818000,1798626813749,1798626813751,204,,,,,quiet
+first.already,e_joined.json,0,1798626813531,1798626818000,1798626813749,1798626813751,204,,,,,quiet
+first.coalesced,a_late_plain.html,1,1798626726728,1798626731000,1798626727839,1798626727840,204,,,,,quiet
+first.coalesced,a_late_plain.json,1,1798626726728,1798626731000,1798626727839,1798626727840,204,,,,,quiet
+first.coalesced,b_late.html,1,1798626726728,1798626731000,1798626727827,1798626727830,204,1798626727988,1798626728003,1798626730678,1798626730703,shown
+first.coalesced,b_late.json,1,1798626726728,1798626731000,1798626727827,1798626727830,204,1798626727926,1798626727957,1798626730657,1798626730682,shown
+first.coalesced,c_early_plain.html,1,1798626726728,1798626731000,1798626727017,1798626727019,204,,,,,quiet
+first.coalesced,c_early_plain.json,1,1798626726728,1798626731000,1798626727017,1798626727019,204,,,,,quiet
+first.coalesced,d_early.html,1,1798626726728,1798626731000,1798626727004,1798626727006,204,1798626727267,1798626727279,1798626730679,1798626730704,shown
+first.coalesced,d_early.json,1,1798626726728,1798626731000,1798626727004,1798626727006,204,1798626727326,1798626727359,1798626730659,1798626730684,shown
+first.coalesced,e_joined.html,1,1798626726728,1798626731000,1798626727004,1798626727006,204,1798626727202,1798626727231,1798626730680,1798626730705,shown
+first.coalesced,e_joined.json,1,1798626726728,1798626731000,1798626727004,1798626727006,204,1798626727142,1798626727160,1798626730660,1798626730685,shown
+first.early_503,a_late_plain.html,1,1798626734683,1798626739000,1798626735791,1798626735792,204,1798626735882,1798626735891,1798626738664,1798626738690,shown
+first.early_503,a_late_plain.json,1,1798626734683,1798626739000,1798626735791,1798626735792,204,1798626736072,1798626736086,1798626738660,1798626738685,shown
+first.early_503,b_late.html,1,1798626734683,1798626739000,1798626735780,1798626735782,204,1798626736136,1798626736173,1798626738665,1798626738690,shown
+first.early_503,b_late.json,1,1798626734683,1798626739000,1798626735780,1798626735782,204,1798626736006,1798626736037,1798626738661,1798626738686,shown
+first.early_503,c_early_plain.html,1,1798626734683,1798626739000,1798626734920,1798626734921,503,,,,,quiet
+first.early_503,c_early_plain.json,1,1798626734683,1798626739000,1798626734920,1798626734921,503,,,,,quiet
+first.early_503,d_early.html,1,1798626734683,1798626739000,1798626734906,1798626734908,503,,,,,quiet
+first.early_503,d_early.json,1,1798626734683,1798626739000,1798626734906,1798626734908,503,,,,,quiet
+first.early_503,e_joined.html,1,1798626734683,1798626739000,1798626735780,1798626735782,204,1798626735943,1798626735960,1798626738659,1798626738685,shown
+first.early_503,e_joined.json,1,1798626734683,1798626739000,1798626735780,1798626735782,204,1798626736203,1798626736216,1798626738663,1798626738689,shown
+first.early_503_coalesced,a_late_plain.html,1,1798626790552,1798626795000,1798626791701,1798626791703,204,,,,,quiet
+first.early_503_coalesced,a_late_plain.json,1,1798626790552,1798626795000,1798626791701,1798626791703,204,,,,,quiet
+first.early_503_coalesced,b_late.html,1,1798626790552,1798626795000,1798626791685,1798626791688,204,1798626791836,1798626791853,1798626794679,1798626794704,shown
+first.early_503_coalesced,b_late.json,1,1798626790552,1798626795000,1798626791685,1798626791688,204,1798626791772,1798626791784,1798626794659,1798626794684,shown
+first.early_503_coalesced,c_early_plain.html,1,1798626790552,1798626795000,1798626790824,1798626790825,503,,,,,quiet
+first.early_503_coalesced,c_early_plain.json,1,1798626790552,1798626795000,1798626790824,1798626790825,503,,,,,quiet
+first.early_503_coalesced,d_early.html,1,1798626790552,1798626795000,1798626790807,1798626790809,503,,,,,quiet
+first.early_503_coalesced,d_early.json,1,1798626790552,1798626795000,1798626790807,1798626790809,503,,,,,quiet
+first.early_503_coalesced,e_joined.html,1,1798626790552,1798626795000,1798626791685,1798626791688,204,1798626791898,1798626791907,1798626794682,1798626794707,shown
+first.early_503_coalesced,e_joined.json,1,1798626790552,1798626795000,1798626791685,1798626791688,204,1798626791960,1798626791977,1798626794677,1798626794702,shown
+first.early_stall,a_late_plain.html,1,1798626758584,1798626763000,1798626759586,1798626759587,204,1798626759898,1798626759913,1798626762665,1798626762689,shown
+first.early_stall,a_late_plain.json,1,1798626758584,1798626763000,1798626759586,1798626759587,204,1798626759735,1798626759759,1798626762659,1798626762684,shown
+first.early_stall,b_late.html,1,1798626758584,1798626763000,1798626759575,1798626759577,204,1798626759788,1798626759814,1798626762666,1798626762690,shown
+first.early_stall,b_late.json,1,1798626758584,1798626763000,1798626759575,1798626759577,204,1798626759844,1798626759860,1798626762660,1798626762685,shown
+first.early_stall,c_early_plain.html,1,1798626758584,1798626763000,1798626762112,1798626762113,204,,,,,quiet
+first.early_stall,c_early_plain.json,1,1798626758584,1798626763000,1798626762112,1798626762113,204,,,,,quiet
+first.early_stall,d_early.html,1,1798626758584,1798626763000,1798626762101,1798626762103,204,,,,,quiet
+first.early_stall,d_early.json,1,1798626758584,1798626763000,1798626762101,1798626762103,204,,,,,quiet
+first.early_stall,e_joined.html,1,1798626758584,1798626763000,1798626759575,1798626759577,204,1798626759953,1798626759967,1798626762669,1798626762694,shown
+first.early_stall,e_joined.json,1,1798626758584,1798626763000,1798626759575,1798626759577,204,1798626760006,1798626760037,1798626762663,1798626762688,shown
+first.fee,a_late_plain.html,0,1798626829547,1798626834000,1798626830652,1798626830653,204,,,,,quiet
+first.fee,a_late_plain.json,0,1798626829547,1798626834000,1798626830652,1798626830653,204,,,,,quiet
+first.fee,b_late.html,0,1798626829547,1798626834000,1798626830641,1798626830643,204,,,,,quiet
+first.fee,b_late.json,0,1798626829547,1798626834000,1798626830641,1798626830643,204,,,,,quiet
+first.fee,c_early_plain.html,0,1798626829547,1798626834000,1798626829778,1798626829779,204,,,,,quiet
+first.fee,c_early_plain.json,0,1798626829547,1798626834000,1798626829778,1798626829779,204,,,,,quiet
+first.fee,d_early.html,0,1798626829547,1798626834000,1798626829767,1798626829770,204,,,,,quiet
+first.fee,d_early.json,0,1798626829547,1798626834000,1798626829767,1798626829770,204,,,,,quiet
+first.fee,e_joined.html,0,1798626829547,1798626834000,1798626829767,1798626829770,204,,,,,quiet
+first.fee,e_joined.json,0,1798626829547,1798626834000,1798626829767,1798626829770,204,,,,,quiet
+first.first_503,a_late_plain.html,1,1798626798567,1798626803000,1798626799665,1798626799666,204,,,,,quiet
+first.first_503,a_late_plain.json,1,1798626798567,1798626803000,1798626799665,1798626799666,204,,,,,quiet
+first.first_503,b_late.html,1,1798626798567,1798626803000,1798626799653,1798626799655,204,1798626799716,1798626799743,1798626802668,1798626802696,shown
+first.first_503,b_late.json,1,1798626798567,1798626803000,1798626799653,1798626799655,204,1798626799815,1798626799822,1798626802673,1798626802717,shown
+first.first_503,c_early_plain.html,1,1798626798567,1798626803000,1798626798799,1798626798800,204,,,,,quiet
+first.first_503,c_early_plain.json,1,1798626798567,1798626803000,1798626798799,1798626798800,204,,,,,quiet
+first.first_503,d_early.html,1,1798626798567,1798626803000,1798626798785,1798626798787,204,1798626798919,1798626798944,1798626802595,1798626802620,shown
+first.first_503,d_early.json,1,1798626798567,1798626803000,1798626798785,1798626798787,204,1798626799026,1798626799049,1798626802676,1798626802721,shown
+first.first_503,e_joined.html,1,1798626798567,1798626803000,1798626798785,1798626798787,204,1798626798972,1798626798995,1798626802646,1798626802671,shown
+first.first_503,e_joined.json,1,1798626798567,1798626803000,1798626798785,1798626798787,204,1798626798862,1798626798875,1798626802549,1798626802574,shown
+first.flash,a_late_plain.html,0,1798626805203,1798626810000,1798626806299,1798626806300,204,,,,,quiet
+first.flash,a_late_plain.json,0,1798626805203,1798626810000,1798626806299,1798626806300,204,,,,,quiet
+first.flash,b_late.html,0,1798626805203,1798626810000,1798626806288,1798626806290,204,,,,,quiet
+first.flash,b_late.json,0,1798626805203,1798626810000,1798626806288,1798626806290,204,,,,,quiet
+first.flash,c_early_plain.html,0,1798626805203,1798626810000,1798626805428,1798626805429,204,,,,,quiet
+first.flash,c_early_plain.json,0,1798626805203,1798626810000,1798626805428,1798626805429,204,,,,,quiet
+first.flash,d_early.html,0,1798626805203,1798626810000,1798626805417,1798626805419,204,,,,,quiet
+first.flash,d_early.json,0,1798626805203,1798626810000,1798626805417,1798626805419,204,,,,,quiet
+first.flash,e_joined.html,0,1798626805203,1798626810000,1798626805417,1798626805419,204,,,,,quiet
+first.flash,e_joined.json,0,1798626805203,1798626810000,1798626805417,1798626805419,204,,,,,quiet
+first.late_503,a_late_plain.html,1,1798626742718,1798626747000,1798626743864,1798626743865,503,,,,,quiet
+first.late_503,a_late_plain.json,1,1798626742718,1798626747000,1798626743864,1798626743865,503,,,,,quiet
+first.late_503,b_late.html,1,1798626742718,1798626747000,1798626743846,1798626743849,503,,,,,quiet
+first.late_503,b_late.json,1,1798626742718,1798626747000,1798626743846,1798626743849,503,,,,,quiet
+first.late_503,c_early_plain.html,1,1798626742718,1798626747000,1798626742993,1798626742994,204,1798626743186,1798626743202,1798626746676,1798626746701,shown
+first.late_503,c_early_plain.json,1,1798626742718,1798626747000,1798626742993,1798626742994,204,1798626743115,1798626743149,1798626746671,1798626746696,shown
+first.late_503,d_early.html,1,1798626742718,1798626747000,1798626742980,1798626742983,204,1798626743446,1798626743468,1798626746668,1798626746693,shown
+first.late_503,d_early.json,1,1798626742718,1798626747000,1798626742980,1798626742983,204,1798626743378,1798626743398,1798626746672,1798626746697,shown
+first.late_503,e_joined.html,1,1798626742718,1798626747000,1798626742980,1798626742983,204,1798626743247,1798626743269,1798626746669,1798626746694,shown
+first.late_503,e_joined.json,1,1798626742718,1798626747000,1798626742980,1798626742983,204,1798626743309,1798626743324,1798626746673,1798626746698,shown
+first.late_stall,a_late_plain.html,1,1798626750560,1798626755000,1798626754114,1798626754115,204,,,,,quiet
+first.late_stall,a_late_plain.json,1,1798626750560,1798626755000,1798626754114,1798626754115,204,,,,,quiet
+first.late_stall,b_late.html,1,1798626750560,1798626755000,1798626754102,1798626754104,204,,,,,quiet
+first.late_stall,b_late.json,1,1798626750560,1798626755000,1798626754102,1798626754104,204,,,,,quiet
+first.late_stall,c_early_plain.html,1,1798626750560,1798626755000,1798626750796,1798626750797,204,1798626750905,1798626750917,1798626754592,1798626754616,shown
+first.late_stall,c_early_plain.json,1,1798626750560,1798626755000,1798626750796,1798626750797,204,1798626751092,1798626751112,1798626754663,1798626754687,shown
+first.late_stall,d_early.html,1,1798626750560,1798626755000,1798626750785,1798626750787,204,1798626751154,1798626751169,1798626754669,1798626754692,shown
+first.late_stall,d_early.json,1,1798626750560,1798626755000,1798626750785,1798626750787,204,1798626750964,1798626750988,1798626754638,1798626754664,shown
+first.late_stall,e_joined.html,1,1798626750560,1798626755000,1798626750785,1798626750787,204,1798626751215,1798626751235,1798626754660,1798626754685,shown
+first.late_stall,e_joined.json,1,1798626750560,1798626755000,1798626750785,1798626750787,204,1798626751024,1798626751041,1798626754665,1798626754689,shown
+first.normal,a_late_plain.html,1,1798626718984,1798626723000,1798626720176,1798626720177,204,1798626720430,1798626720459,1798626722659,1798626722684,shown
+first.normal,a_late_plain.json,1,1798626718984,1798626723000,1798626720176,1798626720177,204,1798626720336,1798626721164,1798626722663,1798626722688,shown
+first.normal,b_late.html,1,1798626718984,1798626723000,1798626720160,1798626720163,204,1798626720526,1798626721335,1798626722659,1798626722685,shown
+first.normal,b_late.json,1,1798626718984,1798626723000,1798626720160,1798626720163,204,1798626720621,1798626721414,1798626722664,1798626722689,shown
+first.normal,c_early_plain.html,1,1798626718984,1798626723000,1798626719233,1798626719234,204,1798626719719,1798626720711,1798626722660,1798626722685,shown
+first.normal,c_early_plain.json,1,1798626718984,1798626723000,1798626719233,1798626719234,204,1798626719381,1798626720241,1798626722665,1798626722690,shown
+first.normal,d_early.html,1,1798626718984,1798626723000,1798626719221,1798626719223,204,1798626719318,1798626720212,1798626722661,1798626722686,shown
+first.normal,d_early.json,1,1798626718984,1798626723000,1798626719221,1798626719223,204,1798626719619,1798626720575,1798626722666,1798626722691,shown
+first.normal,e_joined.html,1,1798626718984,1798626723000,1798626719221,1798626719223,204,1798626719522,1798626720488,1798626722662,1798626722687,shown
+first.normal,e_joined.json,1,1798626718984,1798626723000,1798626719221,1798626719223,204,1798626719444,1798626720243,1798626722666,1798626722692,shown
+first.shared_503,a_late_plain.html,1,1798626766576,1798626771000,1798626767670,1798626767671,503,,,,,quiet
+first.shared_503,a_late_plain.json,1,1798626766576,1798626771000,1798626767670,1798626767671,503,,,,,quiet
+first.shared_503,b_late.html,1,1798626766576,1798626771000,1798626767659,1798626767661,503,,,,,quiet
+first.shared_503,b_late.json,1,1798626766576,1798626771000,1798626767659,1798626767661,503,,,,,quiet
+first.shared_503,c_early_plain.html,1,1798626766576,1798626771000,1798626766819,1798626766820,503,,,,,quiet
+first.shared_503,c_early_plain.json,1,1798626766576,1798626771000,1798626766819,1798626766820,503,,,,,quiet
+first.shared_503,d_early.html,1,1798626766576,1798626771000,1798626766809,1798626766811,503,,,,,quiet
+first.shared_503,d_early.json,1,1798626766576,1798626771000,1798626766809,1798626766811,503,,,,,quiet
+first.shared_503,e_joined.html,1,1798626766576,1798626771000,1798626767659,1798626767661,503,,,,,quiet
+first.shared_503,e_joined.json,1,1798626766576,1798626771000,1798626767659,1798626767661,503,,,,,quiet
+first.shared_stall,a_late_plain.html,1,1798626774648,1798626779000,1798626778310,1798626778311,204,,,,,quiet
+first.shared_stall,a_late_plain.json,1,1798626774648,1798626779000,1798626778310,1798626778311,204,,,,,quiet
+first.shared_stall,b_late.html,1,1798626774648,1798626779000,1798626778298,1798626778300,204,,,,,quiet
+first.shared_stall,b_late.json,1,1798626774648,1798626779000,1798626778298,1798626778300,204,,,,,quiet
+first.shared_stall,c_early_plain.html,1,1798626774648,1798626779000,1798626777999,1798626778000,204,,,,,quiet
+first.shared_stall,c_early_plain.json,1,1798626774648,1798626779000,1798626777999,1798626778000,204,,,,,quiet
+first.shared_stall,d_early.html,1,1798626774648,1798626779000,1798626777988,1798626777990,204,,,,,quiet
+first.shared_stall,d_early.json,1,1798626774648,1798626779000,1798626777988,1798626777990,204,,,,,quiet
+first.shared_stall,e_joined.html,1,1798626774648,1798626779000,1798626777988,1798626777990,204,,,,,quiet
+first.shared_stall,e_joined.json,1,1798626774648,1798626779000,1798626777988,1798626777990,204,,,,,quiet
+first.slow_ack,a_late_plain.html,1,1798626782606,1798626787000,1798626784015,1798626784017,204,1798626784179,1798626784208,1798626786657,1798626786683,shown
+first.slow_ack,a_late_plain.json,1,1798626782606,1798626787000,1798626784015,1798626784017,204,1798626784123,1798626784137,1798626786661,1798626786687,shown
+first.slow_ack,b_late.html,1,1798626782606,1798626787000,1798626783702,1798626783704,204,1798626783883,1798626783908,1798626786658,1798626786683,shown
+first.slow_ack,b_late.json,1,1798626782606,1798626787000,1798626783702,1798626783704,204,1798626783830,1798626783838,1798626786662,1798626786688,shown
+first.slow_ack,c_early_plain.html,1,1798626782606,1798626787000,1798626783136,1798626783137,204,1798626783304,1798626783334,1798626786659,1798626786684,shown
+first.slow_ack,c_early_plain.json,1,1798626782606,1798626787000,1798626783136,1798626783137,204,1798626783238,1798626783264,1798626786663,1798626786689,shown
+first.slow_ack,d_early.html,1,1798626782606,1798626787000,1798626782825,1798626782827,204,1798626783043,1798626783060,1798626786660,1798626786685,shown
+first.slow_ack,d_early.json,1,1798626782606,1798626787000,1798626782825,1798626782827,204,1798626782933,1798626782956,1798626786606,1798626786631,shown
+first.slow_ack,e_joined.html,1,1798626782606,1798626787000,1798626782825,1798626782827,204,1798626783097,1798626783111,1798626786661,1798626786686,shown
+first.slow_ack,e_joined.json,1,1798626782606,1798626787000,1798626782825,1798626782827,204,1798626782987,1798626783006,1798626786657,1798626786682,shown
+first.weak_week,a_late_plain.html,0,1798626837557,1798626842000,1798626838652,1798626838653,204,,,,,quiet
+first.weak_week,a_late_plain.json,0,1798626837557,1798626842000,1798626838652,1798626838653,204,,,,,quiet
+first.weak_week,b_late.html,0,1798626837557,1798626842000,1798626838642,1798626838644,204,,,,,quiet
+first.weak_week,b_late.json,0,1798626837557,1798626842000,1798626838642,1798626838644,204,,,,,quiet
+first.weak_week,c_early_plain.html,0,1798626837557,1798626842000,1798626837793,1798626837794,204,,,,,quiet
+first.weak_week,c_early_plain.json,0,1798626837557,1798626842000,1798626837793,1798626837794,204,,,,,quiet
+first.weak_week,d_early.html,0,1798626837557,1798626842000,1798626837781,1798626837783,204,,,,,quiet
+first.weak_week,d_early.json,0,1798626837557,1798626842000,1798626837781,1798626837783,204,,,,,quiet
+first.weak_week,e_joined.html,0,1798626837557,1798626842000,1798626837781,1798626837783,204,,,,,quiet
+first.weak_week,e_joined.json,0,1798626837557,1798626842000,1798626837781,1798626837783,204,,,,,quiet
+first.withdraw,a_late_plain.html,0,1798626821610,1798626826000,1798626822714,1798626822715,204,1798626822856,,,,quiet
+first.withdraw,a_late_plain.json,0,1798626821610,1798626826000,1798626822714,1798626822715,204,1798626822804,,,,quiet
+first.withdraw,b_late.html,0,1798626821610,1798626826000,1798626822703,1798626822705,204,1798626822962,,,,quiet
+first.withdraw,b_late.json,0,1798626821610,1798626826000,1798626822703,1798626822705,204,1798626822908,,,,quiet
+first.withdraw,c_early_plain.html,0,1798626821610,1798626826000,1798626821840,1798626821841,204,1798626822098,,,,quiet
+first.withdraw,c_early_plain.json,0,1798626821610,1798626826000,1798626821840,1798626821841,204,1798626822153,,,,quiet
+first.withdraw,d_early.html,0,1798626821610,1798626826000,1798626821829,1798626821831,204,1798626822045,,,,quiet
+first.withdraw,d_early.json,0,1798626821610,1798626826000,1798626821829,1798626821831,204,1798626822205,,,,quiet
+first.withdraw,e_joined.html,0,1798626821610,1798626826000,1798626821829,1798626821831,204,1798626821992,,,,quiet
+first.withdraw,e_joined.json,0,1798626821610,1798626826000,1798626821829,1798626821831,204,1798626821939,,,,quiet
+repeat.already,a_late_plain.html,0,1798626880525,1798626885000,1798626881618,1798626881619,204,,,,,quiet
+repeat.already,a_late_plain.json,0,1798626880525,1798626885000,1798626881618,1798626881619,204,,,,,quiet
+repeat.already,b_late.html,0,1798626880525,1798626885000,1798626881608,1798626881610,204,,,,,quiet
+repeat.already,b_late.json,0,1798626880525,1798626885000,1798626881608,1798626881610,204,,,,,quiet
+repeat.already,c_early_plain.html,0,1798626880525,1798626885000,1798626880749,1798626880751,204,,,,,quiet
+repeat.already,c_early_plain.json,0,1798626880525,1798626885000,1798626880749,1798626880751,204,,,,,quiet
+repeat.already,d_early.html,0,1798626880525,1798626885000,1798626880739,1798626880741,204,,,,,quiet
+repeat.already,d_early.json,0,1798626880525,1798626885000,1798626880739,1798626880741,204,,,,,quiet
+repeat.already,e_joined.html,0,1798626880525,1798626885000,1798626880739,1798626880741,204,,,,,quiet
+repeat.already,e_joined.json,0,1798626880525,1798626885000,1798626880739,1798626880741,204,,,,,quiet
+repeat.coalesced,a_late_plain.html,1,1798626967587,1798626972000,1798626968685,1798626968686,204,,,,,quiet
+repeat.coalesced,a_late_plain.json,1,1798626967587,1798626972000,1798626968685,1798626968686,204,,,,,quiet
+repeat.coalesced,b_late.html,1,1798626967587,1798626972000,1798626968674,1798626968676,204,1798626968743,1798626968765,1798626971665,1798626971690,shown
+repeat.coalesced,b_late.json,1,1798626967587,1798626972000,1798626968674,1798626968676,204,1798626968795,1798626968819,1798626971669,1798626971695,shown
+repeat.coalesced,c_early_plain.html,1,1798626967587,1798626972000,1798626967811,1798626967812,204,,,,,quiet
+repeat.coalesced,c_early_plain.json,1,1798626967587,1798626972000,1798626967811,1798626967812,204,,,,,quiet
+repeat.coalesced,d_early.html,1,1798626967587,1798626972000,1798626967800,1798626967802,204,1798626967982,1798626968013,1798626971663,1798626971688,shown
+repeat.coalesced,d_early.json,1,1798626967587,1798626972000,1798626967800,1798626967802,204,1798626967877,1798626967893,1798626971543,1798626971568,shown
+repeat.coalesced,e_joined.html,1,1798626967587,1798626972000,1798626967800,1798626967802,204,1798626968037,1798626968063,1798626971662,1798626971687,shown
+repeat.coalesced,e_joined.json,1,1798626967587,1798626972000,1798626967800,1798626967802,204,1798626967929,1798626967943,1798626971617,1798626971642,shown
+repeat.early_503,a_late_plain.html,1,1798626959582,1798626964000,1798626960680,1798626960681,204,1798626960915,1798626960937,1798626963663,1798626963688,shown
+repeat.early_503,a_late_plain.json,1,1798626959582,1798626964000,1798626960680,1798626960681,204,1798626960969,1798626960982,1798626963683,1798626963708,shown
+repeat.early_503,b_late.html,1,1798626959582,1798626964000,1798626960670,1798626960672,204,1798626960755,1798626960786,1798626963662,1798626963687,shown
+repeat.early_503,b_late.json,1,1798626959582,1798626964000,1798626960670,1798626960672,204,1798626960810,1798626960832,1798626963682,1798626963707,shown
+repeat.early_503,c_early_plain.html,1,1798626959582,1798626964000,1798626959807,1798626959808,503,,,,,quiet
+repeat.early_503,c_early_plain.json,1,1798626959582,1798626964000,1798626959807,1798626959808,503,,,,,quiet
+repeat.early_503,d_early.html,1,1798626959582,1798626964000,1798626959796,1798626959798,503,,,,,quiet
+repeat.early_503,d_early.json,1,1798626959582,1798626964000,1798626959796,1798626959798,503,,,,,quiet
+repeat.early_503,e_joined.html,1,1798626959582,1798626964000,1798626960670,1798626960672,204,1798626960862,1798626960883,1798626963659,1798626963684,shown
+repeat.early_503,e_joined.json,1,1798626959582,1798626964000,1798626960670,1798626960672,204,1798626961023,1798626961038,1798626963664,1798626963690,shown
+repeat.early_503_coalesced,a_late_plain.html,1,1798626903580,1798626908000,1798626904686,1798626904687,204,,,,,quiet
+repeat.early_503_coalesced,a_late_plain.json,1,1798626903580,1798626908000,1798626904686,1798626904687,204,,,,,quiet
+repeat.early_503_coalesced,b_late.html,1,1798626903580,1798626908000,1798626904675,1798626904677,204,1798626904897,1798626905632,1798626907682,1798626907707,shown
+repeat.early_503_coalesced,b_late.json,1,1798626903580,1798626908000,1798626904675,1798626904677,204,1798626904953,1798626905711,1798626907662,1798626907687,shown
+repeat.early_503_coalesced,c_early_plain.html,1,1798626903580,1798626908000,1798626903811,1798626903812,503,,,,,quiet
+repeat.early_503_coalesced,c_early_plain.json,1,1798626903580,1798626908000,1798626903811,1798626903812,503,,,,,quiet
+repeat.early_503_coalesced,d_early.html,1,1798626903580,1798626908000,1798626903800,1798626903803,503,,,,,quiet
+repeat.early_503_coalesced,d_early.json,1,1798626903580,1798626908000,1798626903800,1798626903803,503,,,,,quiet
+repeat.early_503_coalesced,e_joined.html,1,1798626903580,1798626908000,1798626904675,1798626904677,204,1798626904831,1798626905591,1798626907664,1798626907689,shown
+repeat.early_503_coalesced,e_joined.json,1,1798626903580,1798626908000,1798626904675,1798626904677,204,1798626904776,1798626905512,1798626907659,1798626907684,shown
+repeat.early_stall,a_late_plain.html,1,1798626935557,1798626940000,1798626936555,1798626936556,204,1798626936796,1798626936814,1798626939665,1798626939714,shown
+repeat.early_stall,a_late_plain.json,1,1798626935557,1798626940000,1798626936555,1798626936556,204,1798626936687,1798626936710,1798626939660,1798626939701,shown
+repeat.early_stall,b_late.html,1,1798626935557,1798626940000,1798626936544,1798626936546,204,1798626936850,1798626936865,1798626939664,1798626939712,shown
+repeat.early_stall,b_late.json,1,1798626935557,1798626940000,1798626936544,1798626936546,204,1798626936634,1798626936659,1798626939659,1798626939697,shown
+repeat.early_stall,c_early_plain.html,1,1798626935557,1798626940000,1798626939105,1798626939106,204,,,,,quiet
+repeat.early_stall,c_early_plain.json,1,1798626935557,1798626940000,1798626939105,1798626939106,204,,,,,quiet
+repeat.early_stall,d_early.html,1,1798626935557,1798626940000,1798626939092,1798626939095,204,,,,,quiet
+repeat.early_stall,d_early.json,1,1798626935557,1798626940000,1798626939092,1798626939095,204,,,,,quiet
+repeat.early_stall,e_joined.html,1,1798626935557,1798626940000,1798626936544,1798626936546,204,1798626936741,1798626936761,1798626939661,1798626939705,shown
+repeat.early_stall,e_joined.json,1,1798626935557,1798626940000,1798626936544,1798626936546,204,1798626936904,1798626936932,1798626939682,1798626939716,shown
+repeat.fee,a_late_plain.html,0,1798626864588,1798626869000,1798626865690,1798626865692,204,,,,,quiet
+repeat.fee,a_late_plain.json,0,1798626864588,1798626869000,1798626865690,1798626865692,204,,,,,quiet
+repeat.fee,b_late.html,0,1798626864588,1798626869000,1798626865680,1798626865682,204,,,,,quiet
+repeat.fee,b_late.json,0,1798626864588,1798626869000,1798626865680,1798626865682,204,,,,,quiet
+repeat.fee,c_early_plain.html,0,1798626864588,1798626869000,1798626864823,1798626864824,204,,,,,quiet
+repeat.fee,c_early_plain.json,0,1798626864588,1798626869000,1798626864823,1798626864824,204,,,,,quiet
+repeat.fee,d_early.html,0,1798626864588,1798626869000,1798626864812,1798626864814,204,,,,,quiet
+repeat.fee,d_early.json,0,1798626864588,1798626869000,1798626864812,1798626864814,204,,,,,quiet
+repeat.fee,e_joined.html,0,1798626864588,1798626869000,1798626864812,1798626864814,204,,,,,quiet
+repeat.fee,e_joined.json,0,1798626864588,1798626869000,1798626864812,1798626864814,204,,,,,quiet
+repeat.first_503,a_late_plain.html,1,1798626895603,1798626900000,1798626896732,1798626896733,204,,,,,quiet
+repeat.first_503,a_late_plain.json,1,1798626895603,1798626900000,1798626896732,1798626896733,204,,,,,quiet
+repeat.first_503,b_late.html,1,1798626895603,1798626900000,1798626896722,1798626896724,204,1798626896863,1798626897505,1798626899681,1798626899706,shown
+repeat.first_503,b_late.json,1,1798626895603,1798626900000,1798626896722,1798626896724,204,1798626896920,,,,unknown
+repeat.first_503,c_early_plain.html,1,1798626895603,1798626900000,1798626895829,1798626895830,204,,,,,quiet
+repeat.first_503,c_early_plain.json,1,1798626895603,1798626900000,1798626895829,1798626895830,204,,,,,quiet
+repeat.first_503,d_early.html,1,1798626895603,1798626900000,1798626895818,1798626895820,204,1798626896062,1798626896754,1798626899679,1798626899704,shown
+repeat.first_503,d_early.json,1,1798626895603,1798626900000,1798626895818,1798626895820,204,1798626895955,1798626896658,1798626899634,1798626899659,shown
+repeat.first_503,e_joined.html,1,1798626895603,1798626900000,1798626895818,1798626895820,204,1798626896122,1798626896153,1798626899678,1798626899703,shown
+repeat.first_503,e_joined.json,1,1798626895603,1798626900000,1798626895818,1798626895820,204,1798626896009,1798626896707,1798626899683,1798626899708,shown
+repeat.flash,a_late_plain.html,0,1798626887181,1798626892000,1798626888285,1798626888286,204,,,,,quiet
+repeat.flash,a_late_plain.json,0,1798626887181,1798626892000,1798626888285,1798626888286,204,,,,,quiet
+repeat.flash,b_late.html,0,1798626887181,1798626892000,1798626888275,1798626888277,204,,,,,quiet
+repeat.flash,b_late.json,0,1798626887181,1798626892000,1798626888275,1798626888277,204,,,,,quiet
+repeat.flash,c_early_plain.html,0,1798626887181,1798626892000,1798626887407,1798626887408,204,,,,,quiet
+repeat.flash,c_early_plain.json,0,1798626887181,1798626892000,1798626887407,1798626887408,204,,,,,quiet
+repeat.flash,d_early.html,0,1798626887181,1798626892000,1798626887395,1798626887397,204,,,,,quiet
+repeat.flash,d_early.json,0,1798626887181,1798626892000,1798626887395,1798626887397,204,,,,,quiet
+repeat.flash,e_joined.html,0,1798626887181,1798626892000,1798626887395,1798626887397,204,,,,,quiet
+repeat.flash,e_joined.json,0,1798626887181,1798626892000,1798626887395,1798626887397,204,,,,,quiet
+repeat.late_503,a_late_plain.html,1,1798626951564,1798626956000,1798626952667,1798626952668,503,,,,,quiet
+repeat.late_503,a_late_plain.json,1,1798626951564,1798626956000,1798626952667,1798626952668,503,,,,,quiet
+repeat.late_503,b_late.html,1,1798626951564,1798626956000,1798626952656,1798626952658,503,,,,,quiet
+repeat.late_503,b_late.json,1,1798626951564,1798626956000,1798626952656,1798626952658,503,,,,,quiet
+repeat.late_503,c_early_plain.html,1,1798626951564,1798626956000,1798626951791,1798626951792,204,1798626952199,1798626952218,1798626955669,1798626955693,shown
+repeat.late_503,c_early_plain.json,1,1798626951564,1798626956000,1798626951791,1798626951792,204,1798626952146,1798626952164,1798626955664,1798626955689,shown
+repeat.late_503,d_early.html,1,1798626951564,1798626956000,1798626951780,1798626951782,204,1798626951909,1798626951918,1798626955592,1798626955617,shown
+repeat.late_503,d_early.json,1,1798626951564,1798626956000,1798626951780,1798626951782,204,1798626952037,1798626952048,1798626955672,1798626955696,shown
+repeat.late_503,e_joined.html,1,1798626951564,1798626956000,1798626951780,1798626951782,204,1798626951968,1798626951992,1798626955641,1798626955667,shown
+repeat.late_503,e_joined.json,1,1798626951564,1798626956000,1798626951780,1798626951782,204,1798626952092,1798626952120,1798626955672,1798626955696,shown
+repeat.late_stall,a_late_plain.html,1,1798626943534,1798626948000,1798626947097,1798626947098,204,,,,,quiet
+repeat.late_stall,a_late_plain.json,1,1798626943534,1798626948000,1798626947097,1798626947098,204,,,,,quiet
+repeat.late_stall,b_late.html,1,1798626943534,1798626948000,1798626947085,1798626947087,204,,,,,quiet
+repeat.late_stall,b_late.json,1,1798626943534,1798626948000,1798626947085,1798626947087,204,,,,,quiet
+repeat.late_stall,c_early_plain.html,1,1798626943534,1798626948000,1798626943764,1798626943765,204,1798626943920,1798626943940,1798626947590,1798626947615,shown
+repeat.late_stall,c_early_plain.json,1,1798626943534,1798626948000,1798626943764,1798626943765,204,1798626944143,1798626944160,1798626947660,1798626947685,shown
+repeat.late_stall,d_early.html,1,1798626943534,1798626948000,1798626943753,1798626943755,204,1798626944036,1798626944063,1798626947664,1798626947689,shown
+repeat.late_stall,d_early.json,1,1798626943534,1798626948000,1798626943753,1798626943755,204,1798626944089,1798626944109,1798626947684,1798626947709,shown
+repeat.late_stall,e_joined.html,1,1798626943534,1798626948000,1798626943753,1798626943755,204,1798626943979,1798626943988,1798626947663,1798626947688,shown
+repeat.late_stall,e_joined.json,1,1798626943534,1798626948000,1798626943753,1798626943755,204,1798626943866,1798626943891,1798626947543,1798626947568,shown
+repeat.normal,a_late_plain.html,1,1798626975493,1798626980000,1798626976590,1798626976591,204,1798626976829,1798626976846,1798626979672,1798626979697,shown
+repeat.normal,a_late_plain.json,1,1798626975493,1798626980000,1798626976590,1798626976591,204,1798626976776,1798626976801,1798626979677,1798626979703,shown
+repeat.normal,b_late.html,1,1798626975493,1798626980000,1798626976579,1798626976581,204,1798626976669,1798626976695,1798626979671,1798626979696,shown
+repeat.normal,b_late.json,1,1798626975493,1798626980000,1798626976579,1798626976581,204,1798626976723,1798626976749,1798626979676,1798626979701,shown
+repeat.normal,c_early_plain.html,1,1798626975493,1798626980000,1798626975717,1798626975718,204,1798626976044,1798626976069,1798626979670,1798626979695,shown
+repeat.normal,c_early_plain.json,1,1798626975493,1798626980000,1798626975717,1798626975718,204,1798626975989,1798626975999,1798626979675,1798626979700,shown
+repeat.normal,d_early.html,1,1798626975493,1798626980000,1798626975706,1798626975708,204,1798626975876,1798626975893,1798626979544,1798626979569,shown
+repeat.normal,d_early.json,1,1798626975493,1798626980000,1798626975706,1798626975708,204,1798626975823,1798626975848,1798626979498,1798626979523,shown
+repeat.normal,e_joined.html,1,1798626975493,1798626980000,1798626975706,1798626975708,204,1798626975769,1798626975793,1798626979443,1798626979468,shown
+repeat.normal,e_joined.json,1,1798626975493,1798626980000,1798626975706,1798626975708,204,1798626975932,1798626975947,1798626979598,1798626979623,shown
+repeat.shared_503,a_late_plain.html,1,1798626927572,1798626932000,1798626928671,1798626928672,503,,,,,quiet
+repeat.shared_503,a_late_plain.json,1,1798626927572,1798626932000,1798626928671,1798626928672,503,,,,,quiet
+repeat.shared_503,b_late.html,1,1798626927572,1798626932000,1798626928661,1798626928663,503,,,,,quiet
+repeat.shared_503,b_late.json,1,1798626927572,1798626932000,1798626928661,1798626928663,503,,,,,quiet
+repeat.shared_503,c_early_plain.html,1,1798626927572,1798626932000,1798626927792,1798626927793,503,,,,,quiet
+repeat.shared_503,c_early_plain.json,1,1798626927572,1798626932000,1798626927792,1798626927793,503,,,,,quiet
+repeat.shared_503,d_early.html,1,1798626927572,1798626932000,1798626927781,1798626927783,503,,,,,quiet
+repeat.shared_503,d_early.json,1,1798626927572,1798626932000,1798626927781,1798626927783,503,,,,,quiet
+repeat.shared_503,e_joined.html,1,1798626927572,1798626932000,1798626928661,1798626928663,503,,,,,quiet
+repeat.shared_503,e_joined.json,1,1798626927572,1798626932000,1798626928661,1798626928663,503,,,,,quiet
+repeat.shared_stall,a_late_plain.html,1,1798626919614,1798626924000,1798626923300,1798626923301,204,,,,,quiet
+repeat.shared_stall,a_late_plain.json,1,1798626919614,1798626924000,1798626923300,1798626923301,204,,,,,quiet
+repeat.shared_stall,b_late.html,1,1798626919614,1798626924000,1798626923289,1798626923291,204,,,,,quiet
+repeat.shared_stall,b_late.json,1,1798626919614,1798626924000,1798626923289,1798626923291,204,,,,,quiet
+repeat.shared_stall,c_early_plain.html,1,1798626919614,1798626924000,1798626922999,1798626923000,204,,,,,quiet
+repeat.shared_stall,c_early_plain.json,1,1798626919614,1798626924000,1798626922999,1798626923000,204,,,,,quiet
+repeat.shared_stall,d_early.html,1,1798626919614,1798626924000,1798626922987,1798626922989,204,,,,,quiet
+repeat.shared_stall,d_early.json,1,1798626919614,1798626924000,1798626922987,1798626922989,204,,,,,quiet
+repeat.shared_stall,e_joined.html,1,1798626919614,1798626924000,1798626922987,1798626922989,204,,,,,quiet
+repeat.shared_stall,e_joined.json,1,1798626919614,1798626924000,1798626922987,1798626922989,204,,,,,quiet
+repeat.slow_ack,a_late_plain.html,1,1798626911544,1798626916000,1798626912966,1798626912967,204,1798626913043,1798626913071,1798626915670,1798626915695,shown
+repeat.slow_ack,a_late_plain.json,1,1798626911544,1798626916000,1798626912966,1798626912967,204,1798626913112,1798626913125,1798626915676,1798626915701,shown
+repeat.slow_ack,b_late.html,1,1798626911544,1798626916000,1798626912653,1798626912655,204,1798626912810,1798626912820,1798626915669,1798626915695,shown
+repeat.slow_ack,b_late.json,1,1798626911544,1798626916000,1798626912653,1798626912655,204,1798626912873,1798626912903,1798626915675,1798626915700,shown
+repeat.slow_ack,c_early_plain.html,1,1798626911544,1798626916000,1798626912080,1798626912081,204,1798626912199,1798626912219,1798626915669,1798626915694,shown
+repeat.slow_ack,c_early_plain.json,1,1798626911544,1798626916000,1798626912080,1798626912081,204,1798626912257,1798626912273,1798626915673,1798626915699,shown
+repeat.slow_ack,d_early.html,1,1798626911544,1798626916000,1798626911768,1798626911770,204,1798626912068,1798626912078,1798626915678,1798626915703,shown
+repeat.slow_ack,d_early.json,1,1798626911544,1798626916000,1798626911768,1798626911770,204,1798626911899,1798626911922,1798626915572,1798626915597,shown
+repeat.slow_ack,e_joined.html,1,1798626911544,1798626916000,1798626911768,1798626911770,204,1798626912011,1798626912026,1798626915677,1798626915702,shown
+repeat.slow_ack,e_joined.json,1,1798626911544,1798626916000,1798626911768,1798626911770,204,1798626911953,1798626911971,1798626915621,1798626915647,shown
+repeat.weak_week,a_late_plain.html,0,1798626856963,1798626861000,1798626858107,1798626858108,204,,,,,quiet
+repeat.weak_week,a_late_plain.json,0,1798626856963,1798626861000,1798626858107,1798626858108,204,,,,,quiet
+repeat.weak_week,b_late.html,0,1798626856963,1798626861000,1798626858095,1798626858098,204,,,,,quiet
+repeat.weak_week,b_late.json,0,1798626856963,1798626861000,1798626858095,1798626858098,204,,,,,quiet
+repeat.weak_week,c_early_plain.html,0,1798626856963,1798626861000,1798626857229,1798626857230,204,,,,,quiet
+repeat.weak_week,c_early_plain.json,0,1798626856963,1798626861000,1798626857229,1798626857230,204,,,,,quiet
+repeat.weak_week,d_early.html,0,1798626856963,1798626861000,1798626857218,1798626857220,204,,,,,quiet
+repeat.weak_week,d_early.json,0,1798626856963,1798626861000,1798626857218,1798626857220,204,,,,,quiet
+repeat.weak_week,e_joined.html,0,1798626856963,1798626861000,1798626857218,1798626857220,204,,,,,quiet
+repeat.weak_week,e_joined.json,0,1798626856963,1798626861000,1798626857218,1798626857220,204,,,,,quiet
+repeat.withdraw,a_late_plain.html,0,1798626872603,1798626877000,1798626873709,1798626873710,204,1798626873851,,,,quiet
+repeat.withdraw,a_late_plain.json,0,1798626872603,1798626877000,1798626873709,1798626873710,204,1798626873904,,,,quiet
+repeat.withdraw,b_late.html,0,1798626872603,1798626877000,1798626873696,1798626873698,204,1798626873955,,,,quiet
+repeat.withdraw,b_late.json,0,1798626872603,1798626877000,1798626873696,1798626873698,204,1798626874010,,,,quiet
+repeat.withdraw,c_early_plain.html,0,1798626872603,1798626877000,1798626872827,1798626872828,204,1798626873165,,,,quiet
+repeat.withdraw,c_early_plain.json,0,1798626872603,1798626877000,1798626872827,1798626872828,204,1798626872946,,,,quiet
+repeat.withdraw,d_early.html,0,1798626872603,1798626877000,1798626872816,1798626872818,204,1798626872890,,,,quiet
+repeat.withdraw,d_early.json,0,1798626872603,1798626877000,1798626872816,1798626872818,204,1798626873002,,,,quiet
+repeat.withdraw,e_joined.html,0,1798626872603,1798626877000,1798626872816,1798626872818,204,1798626873057,,,,quiet
+repeat.withdraw,e_joined.json,0,1798626872603,1798626877000,1798626872816,1798626872818,204,1798626873111,,,,quiet
+</script>
+    <script>
+      "use strict";
+      const el = (id) => document.getElementById(id);
+      const text = (id, value) => {
+        el(id).textContent = value;
+      };
+      const make = (tag, value, cls = "") => {
+        const result = document.createElement(tag);
+        result.textContent = value;
+        result.className = cls;
+        return result;
+      };
+      const fmt = (x) => x.toLocaleString("ko-KR");
+      const names = ["주 경로", "보조 경로", "두 경로 함께"];
+      const controls = ["early", "late", "joined"].map(el);
+      const pairLabels = {
+        both: "양쪽 모두 유효",
+        early_only: "주 경로만 유효",
+        late_only: "보조만 유효",
+        neither: "양쪽 모두 실패",
+        unknown: "단독 판정 보류",
+      };
+      const filters = {
+        all: "전체",
+        gained: "주 경로가 놓친 건을 함께 표시",
+        lost: "주 경로가 표시했지만 함께 실패",
+        ...pairLabels,
+        negative: "알림 비대상",
+        unlabelled: "대상 여부 미정",
+      };
+      let state,
+        revision = 0;
+      function stats() {
+        const s = state.report,
+          t = s.triple,
+          net = t.joined - t.early,
+          n = t.comparable;
+        text("population", "세 결과를 모두 판정한 대상 " + fmt(n) + "건");
+        el("headline").replaceChildren();
+        if (n)
+          el("headline").append(
+            "주 경로보다 유효 표시 ",
+            make(
+              "em",
+              net
+                ? fmt(Math.abs(net)) + "건 " + (net > 0 ? "증가" : "감소")
+                : "증감 없음",
+            ),
+          );
+        else text("headline", "아직 비교할 수 없습니다");
+        text(
+          "changes",
+          n
+            ? "함께 써서 새로 표시한 " +
+                fmt(t.gained) +
+                "건과 놓친 " +
+                fmt(t.lost) +
+                "건을 각각 확인하세요."
+            : "같은 대상의 세 기기에서 카트 일치 여부와 화면 결과를 기록하세요.",
+        );
+        text(
+          "unknown",
+          "대상 " +
+            fmt(s.expected) +
+            "건 중 판정 보류 " +
+            fmt(t.unknown) +
+            "건 · 비대상 " +
+            fmt(s.negative) +
+            "건 중 함께 쓴 기기의 잘못된 표시 " +
+            fmt(s.routes[s.joined].wrong) +
+            "건, 미확인 " +
+            fmt(s.routes[s.joined].negative_unknown) +
+            "건",
+        );
+        const bars = el("bars");
+        bars.replaceChildren();
+        for (const [k, label] of Object.entries({
+          early: "주 경로만",
+          late: "보조만",
+          either: "단독 합집합",
+          joined: "함께 쓴 기기",
+        })) {
+          const row = make("div", "", "bar"),
+            gauge = make("div", "", "gauge"),
+            bar = make("i", "");
+          bar.style.width = (n ? (t[k] / n) * 100 : 0) + "%";
+          gauge.append(bar);
+          row.append(
+            make("span", label),
+            gauge,
+            make("strong", n ? fmt(t[k]) : "—"),
+          );
+          bars.append(row);
+        }
+        text(
+          "difference",
+          "합집합은 두 단독 결과 중 한 번 이상 성공한 사례입니다. " +
+            (n
+              ? "그중 " +
+                fmt(t.either_only) +
+                "건은 함께 쓴 기기에서 놓쳤고 이 기기에서만 성공한 사례는 " +
+                fmt(t.joined_only) +
+                "건입니다."
+              : ""),
+        );
+        text(
+          "counts",
+          "대상 " +
+            fmt(s.expected) +
+            "건 · 비대상 " +
+            fmt(s.negative) +
+            "건 · 미정 " +
+            fmt(s.unlabelled) +
+            "건. 아래 카트 수는 모든 사례에서 금액 일치가 기록된 건수입니다.",
+        );
+        const parts = state.selection.map((name, i) => {
+          const r = s.routes[name],
+            part = make("div", "");
+          part.append(
+            make("strong", names[i]),
+            make(
+              "p",
+              "대상 유효 " +
+                fmt(r.correct) +
+                "건 · 보류 " +
+                fmt(r.unknown) +
+                "건",
+            ),
+            make(
+              "p",
+              "비대상 오표시 " +
+                fmt(r.wrong) +
+                "건 · 미확인 " +
+                fmt(r.negative_unknown) +
+                "건",
+            ),
+            make("small", "카트 일치 " + fmt(r.carts) + "건"),
+          );
+          return part;
+        });
+        el("stats").replaceChildren(...parts);
+        const d = s.timing;
+        text(
+          "timing",
+          d.comparable
+            ? "주 경로와 함께 쓴 기기가 모두 유효한 " +
+                fmt(d.comparable) +
+                "건에서 첫 표시는 함께 쓴 기기가 " +
+                fmt(d.joined_faster) +
+                "건, 주 경로가 " +
+                fmt(d.early_faster) +
+                "건 빨랐고 " +
+                fmt(d.tied) +
+                "건은 같았습니다. 시간 차이 중앙값은 " +
+                fmt(d.median_saved_ms) +
+                "ms입니다. 양수면 함께 쓴 기기가 빠릅니다."
+            : "주 경로와 함께 쓴 기기가 모두 유효한 사례가 없어 첫 표시 시각을 비교할 수 없습니다.",
+        );
+      }
+      function status(r) {
+        if (!r) return ["경로 누락", ""];
+        if (r.screen === "unknown") return ["화면 미확인", ""];
+        if (!r.expected) return [r.screen === "quiet" ? "미표시" : "표시", ""];
+        if (r.expected === "0")
+          return r.screen === "shown"
+            ? ["잘못된 표시", "bad"]
+            : ["미표시", "good"];
+        if (r.screen === "quiet") return ["미표시", "bad"];
+        if (r.cart_ms === null) return ["카트 미확인", ""];
+        if (r.hidden_ms >= r.deadline_ms) return ["마감 전 종료 실패", "bad"];
+        if (r.last_ms - r.shown_ms < 1000) return ["1초 미만", "bad"];
+        return ["유효 표시", "good"];
+      }
+      function card(r, i) {
+        const part = make("article", ""),
+          line = make("div", "", "line");
+        const [verdict, tag] = status(r);
+        line.append(make("b", names[i]), make("span", verdict, "tag " + tag));
+        part.append(line, make("small", state.selection[i]));
+        if (!r) return part;
+        const offset = (t) => (t === null ? "—" : fmt(t - r.saved_ms) + "ms");
+        const pct = (t) =>
+          Math.min(
+            100,
+            (100 * (t - r.saved_ms)) / (r.deadline_ms - r.saved_ms),
+          );
+        const bar = make("div", "", "clock");
+        if (r.screen === "shown") {
+          const span = make("i", "", tag);
+          span.style.left = pct(r.shown_ms) + "%";
+          span.style.width = pct(r.last_ms) - pct(r.shown_ms) + "%";
+          bar.append(span);
+        }
+        if (r.received_ms !== null && r.received_ms <= r.deadline_ms) {
+          const mark = make("span", "");
+          mark.style.left = pct(r.received_ms) + "%";
+          bar.append(mark);
+        }
+        const list = make("dl", "");
+        for (const [k, v] of Object.entries({
+          "발송 준비": offset(r.worker_ms),
+          수신: offset(r.received_ms),
+          "카트 일치": offset(r.cart_ms),
+          "첫 표시": offset(r.shown_ms),
+          "마지막 표시": offset(r.last_ms),
+          사라짐: offset(r.hidden_ms),
+        })) {
+          list.append(make("dt", k), make("dd", v));
+        }
+        part.append(
+          bar,
+          make("small", r.http ? "HTTP " + r.http : "HTTP 미기록"),
+          list,
+        );
+        return part;
+      }
+      function choose(index) {
+        const group = state.group;
+        el("inspect").hidden = !group.length;
+        el("empty").hidden = !!group.length;
+        el("event").disabled = !group.length;
+        el("prev").disabled = el("next").disabled = group.length < 2;
+        if (!group.length) {
+          text("cards", "");
+          return;
+        }
+        const i = (index + group.length) % group.length;
+        const item = group[i],
+          r = item.rows.find(Boolean);
+        el("event").selectedIndex = i;
+        const [a, b, c] = item.values;
+        let verdict;
+        if (item.expected !== "1") verdict = filters[item.key];
+        else if (item.values.includes(null))
+          verdict = "세 결과 중 확인이 필요한 기록이 있습니다.";
+        else if (a && b && c) verdict = "세 기기 모두 마감 전에 표시했습니다.";
+        else if (!a && !b && c)
+          verdict = "함께 쓴 기기에서만 유효하게 표시했습니다.";
+        else if ((a && !c) || (b && !c))
+          verdict = "단독 경로에서 표시한 알림을 함께 쓴 기기에서 놓쳤습니다.";
+        else if (c)
+          verdict = a
+            ? "보조 경로는 놓쳤지만 주 경로와 함께 쓴 기기에서 표시했습니다."
+            : "주 경로는 놓쳤지만 보조 경로와 함께 쓴 기기에서 표시했습니다.";
+        else verdict = "세 기기 모두 유효한 표시가 없었습니다.";
+        text("insight", verdict);
+        text(
+          "note",
+          fmt(i + 1) +
+            " / " +
+            fmt(group.length) +
+            " · 저장부터 마감까지 " +
+            fmt(r.deadline_ms - r.saved_ms) +
+            "ms · 시각은 모두 저장 후 경과 시간입니다.",
+        );
+        el("cards").replaceChildren(...item.rows.map(card));
+      }
+      function filter(prefer) {
+        const key = el("filter").value;
+        for (const btn of el("pairs").children)
+          btn.setAttribute("aria-pressed", String(btn.value === key));
+        state.group = state.items.filter(
+          (item) => key === "all" || item.key === key || item.change === key,
+        );
+        el("event").replaceChildren(
+          ...state.group.map((item) => new Option(item.id, item.id)),
+        );
+        choose(
+          Math.max(
+            0,
+            state.group.findIndex((item) => item.id === prefer),
+          ),
+        );
+      }
+      function contrasts() {
+        el("ab").hidden = !state.demo;
+        if (!state.demo) return;
+        const line = (title, a, b) => {
+          const result = paired(state.rows, a, b),
+            { both, a: x, b: y, miss, unknown } = result;
+          const n = both + x + y + miss;
+          const row = make("div", "", "line");
+          row.append(
+            make("span", title),
+            make(
+              "b",
+              n
+                ? fmt(both + x) +
+                    " → " +
+                    fmt(both + y) +
+                    "건 / " +
+                    fmt(n) +
+                    "건"
+                : "비교 불가",
+            ),
+            make(
+              "small",
+              "추가 " +
+                fmt(y) +
+                " · 손실 " +
+                fmt(x) +
+                " · 보류 " +
+                fmt(unknown),
+            ),
+          );
+          return row;
+        };
+        const pairs = [
+          ["early", "c_early_plain", "d_early"],
+          ["late", "a_late_plain", "b_late"],
+        ];
+        el("proof").replaceChildren(
+          ...pairs.flatMap(([name, a, b]) =>
+            ["html", "json"].map((f) =>
+              line(name + " · " + f.toUpperCase(), a + "." + f, b + "." + f),
+            ),
+          ),
+        );
+        el("formats").replaceChildren(
+          ...[
+            "a_late_plain",
+            "b_late",
+            "c_early_plain",
+            "d_early",
+            "e_joined",
+          ].map((k) => line(k, k + ".html", k + ".json")),
+        );
+      }
+      function render(selection, first = false) {
+        const old = first ? "" : el("event").value;
+        const sel = first ? "all" : el("filter").value;
+        Object.assign(state, analyse(state.rows, selection), { selection });
+        controls.forEach((input, i) => {
+          input.value = selection[i];
+        });
+        const ext = selection.every((n) => n.endsWith(".html"))
+          ? ".json"
+          : selection.every((n) => n.endsWith(".json"))
+            ? ".html"
+            : null;
+        state.twin =
+          ext && selection.map((name) => name.replace(/\.(html|json)$/, ext));
+        el("flip").hidden = !state.twin?.every((n) => state.names.includes(n));
+        text("flip", ext === ".html" ? "HTML로 비교" : "JSON으로 비교");
+        text(
+          "caption",
+          state.demo
+            ? "단독 경로의 역할을 바꾸거나 세 기기의 공지 형식을 함께 바꿔 보세요."
+            : "선택한 세 이름의 순서와 세 번째 기기의 병합 여부를 꼭 확인하세요.",
+        );
+        const { pair, negative, unlabelled, triple } = state.report;
+        const counts = {
+          all: state.items.length,
+          gained: triple.gained,
+          lost: triple.lost,
+          ...pair,
+          negative,
+          unlabelled,
+        };
+        el("filter").replaceChildren(
+          ...Object.entries(filters).map(
+            ([k, v]) => new Option(v + " (" + fmt(counts[k]) + ")", k),
+          ),
+        );
+        const previous = state.items.find((item) => item.id === old);
+        el("filter").value =
+          counts[sel] &&
+          (!previous || previous.key === sel || previous.change === sel)
+            ? sel
+            : "all";
+        el("pairs").replaceChildren(
+          ...Object.keys(pair).map((k) => {
+            const btn = make("button", pairLabels[k]);
+            btn.append(make("b", fmt(pair[k]) + "건"));
+            btn.value = k;
+            btn.disabled = !pair[k];
+            btn.onclick = () => {
+              el("filter").value = el("filter").value === k ? "all" : k;
+              filter();
+            };
+            return btn;
+          }),
+        );
+        stats();
+        filter(old || state.items.find((item) => item.change === "gained")?.id);
+      }
+      function clear() {
+        revision++;
+        state = null;
+        controls.forEach((input) => input.replaceChildren());
+        for (const id of ["bars", "cards", "stats", "pairs", "event", "filter"])
+          el(id).replaceChildren();
+        el("config").hidden =
+          el("dashboard").hidden =
+          el("problem").hidden =
+            true;
+        el("summary").disabled = el("save").disabled = true;
+        text("source", "CSV를 확인하고 있습니다.");
+      }
+      function problem(message) {
+        text("source", "기록을 확인할 수 없습니다.");
+        text("problem", message);
+        el("problem").hidden = false;
+      }
+      function load(raw, demo) {
+        try {
+          const rows = parseCSV(raw),
+            names = [...new Set(rows.map((r) => r.route))].sort();
+          if (names.length < 3)
+            throw Error("서로 다른 세 경로의 기록이 필요합니다.");
+          state = { raw, demo, rows, names };
+          contrasts();
+          controls.forEach((input, i) =>
+            input.replaceChildren(
+              ...names
+                .filter(
+                  (name) =>
+                    !demo ||
+                    (i === 2
+                      ? name.startsWith("e_joined.")
+                      : name.startsWith("b_late.") ||
+                        name.startsWith("d_early.")),
+                )
+                .map((name) => new Option(name, name)),
+            ),
+          );
+          el("experiment").hidden = !demo;
+          const json = defaults.map((k) => k.replace(".html", ".json"));
+          state.selection =
+            [defaults, json].find((group) =>
+              group.every((n) => names.includes(n)),
+            ) ?? names.slice(0, 3);
+          controls.forEach((input, i) => {
+            input.value = state.selection[i];
+          });
+          el("start").hidden = demo;
+          el("flip").hidden = true;
+          text(
+            "caption",
+            "경로의 역할을 확인하세요. 세 번째는 두 전달을 함께 받은 기기의 기록이어야 합니다.",
+          );
+          text(
+            "source",
+            (demo ? "격리 실험 기록" : "내 CSV") +
+              " · " +
+              fmt(rows.length) +
+              "행 · " +
+              fmt(names.length) +
+              "개 경로",
+          );
+          el("config").hidden = false;
+          el("save").disabled = false;
+          if (demo) start();
+        } catch (e) {
+          clear();
+          problem(e.message);
+        }
+      }
+      function start() {
+        render(state.selection, true);
+        el("start").hidden = true;
+        el("dashboard").hidden = false;
+        el("summary").disabled = false;
+      }
+      el("start").onclick = start;
+      function reset() {
+        clear();
+        load(el("sample").textContent, true);
+      }
+      function save(name, data, type) {
+        const link = make("a", "");
+        link.href = URL.createObjectURL(new Blob([data], { type }));
+        link.download = name;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      }
+      el("file").onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        e.target.value = "";
+        clear();
+        const current = revision;
+        if (file.size > LIMIT) return problem("2MiB 이하의 파일을 선택하세요.");
+        try {
+          const raw = new TextDecoder("utf-8", {
+            fatal: true,
+            ignoreBOM: true,
+          }).decode(await file.arrayBuffer());
+          if (revision === current) load(raw, raw === el("sample").textContent);
+        } catch {
+          if (revision === current) problem("UTF-8로 저장된 CSV를 선택하세요.");
+        }
+      };
+      controls.forEach((input, i) => {
+        input.onchange = () => {
+          const selected = state.demo
+            ? state.selection.map(
+                (n) => n.split(".")[0] + "." + input.value.split(".")[1],
+              )
+            : state.selection.slice();
+          const j = selected.indexOf(input.value);
+          if (j !== -1) selected[j] = selected[i];
+          selected[i] = input.value;
+          if (el("dashboard").hidden) {
+            state.selection = selected;
+            controls.forEach((input, i) => {
+              input.value = selected[i];
+            });
+          } else render(selected);
+        };
+      });
+      el("reset").onclick = reset;
+      el("flip").onclick = () => render(state.twin);
+      el("summary").onclick = () =>
+        save(
+          "comparison.json",
+          JSON.stringify(state.report, null, 2) + "\n",
+          "application/json",
+        );
+      el("save").onclick = () =>
+        save("observations.csv", state.raw, "text/csv;charset=utf-8");
+      el("filter").onchange = () => filter();
+      el("event").onchange = () => choose(el("event").selectedIndex);
+      el("prev").onclick = () => choose(el("event").selectedIndex - 1);
+      el("next").onclick = () => choose(el("event").selectedIndex + 1);
+      text("header", HEADER);
+      reset();
+    </script>
+  </body>
+</html>

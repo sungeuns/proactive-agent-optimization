@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <title>재할인 알림 실측 · OfferWatch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --pine: #075e51;
+        --ink: #193631;
+        --text: #455f58;
+        --line: #d9e2dc;
+        --mint: #e4f4eb;
+        --rust: #963d08;
+        --white: #fff;
+      }
+      body {
+        background: #f5f5f0;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+        color: var(--ink);
+        margin: 0;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      header,
+      main {
+        max-width: 1060px;
+        margin: auto;
+        padding: 0 24px;
+      }
+      header,
+      header b,
+      .split,
+      [role="tablist"],
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header,
+      .split,
+      footer {
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      header {
+        padding-top: 22px;
+      }
+      header b {
+        font-weight: 750;
+        letter-spacing: -0.4px;
+      }
+      a {
+        color: var(--pine);
+        text-underline-offset: 4px;
+        font-weight: 650;
+      }
+      a,
+      footer,
+      small {
+        font-size: 14px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.32;
+        letter-spacing: -0.04em;
+      }
+      h1 {
+        margin: 32px 0 12px;
+        font-size: clamp(29px, 4.8vw, 45px);
+      }
+      h2 {
+        font-size: 22px;
+      }
+      h3 {
+        font-size: 17px;
+      }
+      p,
+      small,
+      footer {
+        color: var(--text);
+      }
+      p + p {
+        margin-top: 7px;
+      }
+      [role="tablist"] {
+        margin: 22px 0 13px;
+        gap: 7px;
+      }
+      button {
+        font: inherit;
+        font-weight: 650;
+        cursor: pointer;
+        border: 0;
+        background: transparent;
+        color: var(--pine);
+        min-height: 42px;
+        padding: 0;
+        text-align: left;
+      }
+      button[role="tab"] {
+        background: white;
+        padding: 10px 18px;
+        font-size: 15px;
+        border: 1px solid #bbcfc5;
+        border-radius: 11px;
+        color: var(--ink);
+        text-align: center;
+      }
+      button[aria-selected="true"] {
+        background: var(--pine);
+        border-color: var(--pine);
+        color: white;
+      }
+      button[role="tab"]:hover {
+        box-shadow: 0 0 0 2px #83bbab;
+      }
+      :focus-visible {
+        outline: 3px solid #b74a10;
+        outline-offset: 2px;
+      }
+      #story {
+        font-size: 15px;
+      }
+      .columns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        align-items: start;
+        margin: 18px 0;
+      }
+      section,
+      aside,
+      details {
+        padding: 22px 23px;
+        background: white;
+        border-radius: 17px;
+        border: 1px solid var(--line);
+        min-width: 0;
+      }
+      .headline {
+        background: var(--mint);
+        color: #124e42;
+        border-radius: 11px;
+        margin: 15px 0 8px;
+        padding: 13px 15px;
+      }
+      #score {
+        font-size: 20px;
+        line-height: 1.35;
+        display: block;
+        margin-bottom: 4px;
+        letter-spacing: -0.035em;
+      }
+      #explain {
+        font-size: 14px;
+        color: #315e54;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        text-align: right;
+        table-layout: fixed;
+        margin: 10px 0;
+      }
+      th,
+      td {
+        padding: 7px 5px;
+        border-bottom: 1px solid var(--line);
+      }
+      thead th {
+        font-size: 13px;
+        color: var(--text);
+        font-weight: 600;
+      }
+      th:first-child {
+        text-align: left;
+      }
+      tbody th {
+        padding: 0;
+      }
+      tbody button {
+        width: 100%;
+        padding: 5px 3px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      tbody button::before {
+        content: "";
+        width: 13px;
+        height: 13px;
+        border: 1.5px solid #70968c;
+        border-radius: 50%;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        background: white;
+      }
+      tbody button[aria-pressed="true"]::before {
+        background: var(--pine);
+        box-shadow: inset 0 0 0 2px white;
+        border-color: var(--pine);
+      }
+      tbody tr {
+        cursor: pointer;
+      }
+      tbody tr:hover {
+        background: #f3f7f3;
+      }
+      tbody tr:has([aria-pressed="true"]) {
+        background: #edf7f2;
+      }
+      #methods th:first-child {
+        width: 45%;
+      }
+      #products th:first-child {
+        width: 21%;
+      }
+      #products th:last-child {
+        width: 27%;
+      }
+      .good {
+        color: var(--pine);
+        font-weight: 700;
+      }
+      .warn {
+        color: var(--rust);
+        font-weight: 700;
+      }
+      .note,
+      aside p,
+      details p {
+        font-size: 14px;
+      }
+      .note {
+        margin-top: 11px;
+      }
+      .lesson {
+        padding-top: 16px;
+        margin-top: 16px;
+        border-top: 1px solid var(--line);
+      }
+      .lesson h3 {
+        margin-bottom: 7px;
+      }
+      #detail {
+        background: #f3f5f0;
+        border-radius: 11px;
+        margin-top: 12px;
+        padding: 13px;
+      }
+      #detail p {
+        font-size: 14px;
+        margin-top: 6px;
+      }
+      #detail h3 {
+        font-size: 16px;
+      }
+      .track {
+        height: 10px;
+        background: #d9e2dc;
+        overflow: hidden;
+        border-radius: 8px;
+        margin: 10px 0 2px;
+      }
+      #bar {
+        height: 100%;
+        background: var(--pine);
+        border-radius: 8px;
+      }
+      .axis {
+        font-size: 12px;
+        color: var(--text);
+      }
+      aside {
+        margin-bottom: 15px;
+        background: #fff8e9;
+        border-color: #ebdcbe;
+      }
+      aside h3 {
+        margin-bottom: 7px;
+      }
+      details {
+        padding: 14px 22px;
+      }
+      summary {
+        font-weight: 650;
+        cursor: pointer;
+        color: var(--pine);
+      }
+      details p {
+        margin-top: 9px;
+      }
+      footer {
+        margin: 17px 0 28px;
+      }
+      @media (max-width: 890px) {
+        .columns {
+          grid-template-columns: 1fr;
+        }
+        main,
+        header {
+          max-width: 700px;
+        }
+      }
+      @media (max-width: 530px) {
+        main,
+        header {
+          padding: 0 13px;
+        }
+        header {
+          padding-top: 16px;
+        }
+        h1 {
+          margin-top: 23px;
+        }
+        h2 {
+          font-size: 20px;
+        }
+        body {
+          font-size: 15px;
+        }
+        [role="tablist"] {
+          gap: 5px;
+        }
+        button[role="tab"] {
+          flex: 1;
+          padding: 9px 4px;
+          font-size: 14px;
+        }
+        section,
+        aside,
+        details {
+          padding: 17px 13px;
+        }
+        table {
+          font-size: 13px;
+        }
+        th,
+        td {
+          padding: 7px 2px;
+        }
+        thead th {
+          font-size: 12px;
+        }
+        tbody button {
+          padding: 6px 2px;
+          gap: 4px;
+        }
+        #methods th:first-child {
+          width: 43%;
+        }
+        #products th:first-child {
+          width: 20%;
+        }
+        #score {
+          font-size: 18px;
+        }
+        .headline {
+          padding: 11px;
+        }
+        small {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b
+        ><svg aria-hidden="true" width="29" height="29" viewBox="0 0 32 32">
+          <rect width="32" height="32" rx="10" fill="#075e51" />
+          <g
+            fill="none"
+            stroke="#fff"
+            stroke-width="2.1"
+            stroke-linecap="round"
+          >
+            <path d="M16 7a9 9 0 1 0 9 9M16 12v5l4 2" />
+          </g>
+          <circle cx="23" cy="9" r="3" fill="#ffd28f" /></svg
+        >OfferWatch</b
+      ><a href="renew-calendar.ko.html">내 가격표로 실습하기 →</a>
+    </header>
+    <main>
+      <h1>재할인 4건, 몇 건이 화면에 떴을까요?</h1>
+      <p>
+        “정상가로 돌아갔다가 다시 할인하면 알려줘.”<br />이미 할인 중인 상품
+        8개를 등록했습니다. 비서가 자리를 비운 사이 4개만 정상가를 거쳐 같은
+        가격에 다시 할인됐습니다.
+      </p>
+      <p class="note">
+        격리된 시험 화면에서 표시 여부를 확인했습니다. 실제 고객에게 발송하거나
+        열람을 추적하지 않았습니다.
+      </p>
+      <div role="tablist" aria-label="격리 실험 선택">
+        <button type="button" role="tab" id="A" aria-controls="experiment">
+          실험 A
+        </button>
+        <button type="button" role="tab" id="B" aria-controls="experiment">
+          실험 B
+        </button>
+        <button type="button" role="tab" id="fare" aria-controls="experiment">
+          배송비 변경
+        </button>
+      </div>
+      <div id="experiment" role="tabpanel" aria-labelledby="A">
+        <p id="story"></p>
+        <div class="columns">
+          <section>
+            <div class="split">
+              <h2>비서가 받은 정보</h2>
+              <small>방법을 선택하세요</small>
+            </div>
+            <div class="headline" role="status">
+              <strong id="score"></strong>
+              <p id="explain"></p>
+            </div>
+            <table
+              id="methods"
+              aria-label="다섯 방법별 장바구니 선택 수와 화면 표시 실측 건수"
+            >
+              <thead>
+                <tr>
+                  <th scope="col">판단 근거</th>
+                  <th scope="col">선택</th>
+                  <th scope="col">적중</th>
+                  <th scope="col">조건 외</th>
+                  <th scope="col">누락</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <p class="note">
+              상품별 배송비 포함 한도는 10만 원입니다. 각 방법은 장바구니로
+              검산할 상품을 최대 4개까지 고릅니다. 같은 시점의 장바구니 결과를
+              모든 방법이 공유했습니다.
+            </p>
+            <p class="note">
+              대상 상품이 화면에 뜨면 적중, 다른 상품이 뜨면 조건 외입니다.
+              알림을 보류한 대상은 누락에 포함합니다.
+            </p>
+            <div class="lesson">
+              <h3>가격표에 무엇을 남길까요?</h3>
+              <p class="note">
+                비서가 놓친 정상가와 그 가격을 확인한 시각이 있으면 같은 가격의
+                재할인을 구별할 수 있습니다. 같은 이력을 받은 HTML과 JSON은 세
+                실험 모두 같은 상품을 표시했습니다.
+              </p>
+            </div>
+          </section>
+          <section>
+            <div class="split">
+              <h2>상품별 화면 기록</h2>
+              <small id="policy"></small>
+            </div>
+            <table
+              id="products"
+              aria-label="상품을 눌러 해당 화면의 가격과 확인 시각 보기"
+            >
+              <thead>
+                <tr>
+                  <th scope="col">상품</th>
+                  <th scope="col">재할인</th>
+                  <th scope="col">판정</th>
+                  <th scope="col">표시 합계</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <div id="detail" aria-live="polite">
+              <h3 id="which"></h3>
+              <p id="history"></p>
+              <p id="timing"></p>
+              <div id="scale" hidden>
+                <div class="track" aria-hidden="true"><div id="bar"></div></div>
+                <div class="split axis">
+                  <span>재방문 0초</span><span>5초</span>
+                </div>
+              </div>
+            </div>
+            <p class="note">
+              상품 번호를 누르면 배송비 포함 합계와 화면 관측 시각을 확인할 수
+              있습니다. 비서가 다시 방문한 순간이 0초이며 1,000ms는 1초입니다.
+            </p>
+          </section>
+        </div>
+        <aside id="retry" hidden>
+          <h3>배송비를 다시 확인하면 어떻게 될까요?</h3>
+          <p id="follow"></p>
+        </aside>
+      </div>
+      <details>
+        <summary>실험 조건과 해석 범위</summary>
+        <p>
+          임시 WooCommerce 매장의 가상 상품과 격리된 데스크톱을 사용했습니다. 각
+          방법과 상품에 별도 화면을 배정했습니다. 외부 알림과 주문은 없었으며
+          사람이 실제로 읽었는지는 알 수 없습니다.
+        </p>
+        <p>
+          재방문 12초 전에 관심을 등록했습니다. 약 7초 전과 4초 전에 두 상품씩
+          정상가 12만 원을 확인했습니다. 재방문 때에는 모두 할인 중이고 10초
+          뒤에 할인이 끝납니다. 101·102·105·106번은 할인 시작일 표기만 새로
+          썼습니다.
+        </p>
+        <p>
+          화면에서 상품과 금액이 맞는지, 1초 이내에 나타나 3초 이상 연속
+          관측되고 5초 안에 사라지는지 확인했습니다. 서로 다른 화면에서 측정한
+          시간 차이로 방법별 속도의 우열을 판단할 수 없습니다.
+        </p>
+        <p>
+          검산 횟수는 각 방법이 선택한 상품 수입니다. 실제 서버 요청 수나
+          통신량은 비교하지 않았습니다. 이 실험의 네 건은 실제 매장의 재할인
+          발생 비율을 나타내지 않습니다.
+        </p>
+      </details>
+      <footer>
+        <span>OfferWatch · 격리 매장 화면 실측</span
+        ><a href="renew-calendar.ko.html">공개 가격표 만들기 →</a>
+      </footer>
+    </main>
+    <script type="application/json" id="measured">
+      {
+        "A": {
+          "normal": [
+            ["101", "108"],
+            ["104", "105"]
+          ],
+          "check": [
+            [-6999, -6882],
+            [-4199, -4126]
+          ],
+          "totals": [99000, 98900, 98800, 98700, 98600, 98500, 98400, 98300],
+          "screen": {
+            "html": {
+              "108": [434, 3492, 3936],
+              "107": [432, 3491, 3933],
+              "106": [433, 3491, 3934],
+              "105": [434, 3491, 3935]
+            },
+            "date": {
+              "106": [433, 3491, 3934],
+              "105": [434, 3491, 3935],
+              "102": [436, 3494, 3941],
+              "101": [436, 3493, 3940]
+            },
+            "probe": { "108": [445, 3492, 3947], "101": [447, 3493, 3950] },
+            "markup": {
+              "108": [446, 3491, 3947],
+              "105": [445, 3491, 3946],
+              "104": [451, 3491, 3953],
+              "101": [447, 3493, 3950]
+            },
+            "packet": {
+              "108": [456, 3491, 3957],
+              "105": [455, 3491, 3956],
+              "104": [462, 3491, 3963],
+              "101": [457, 3493, 3960]
+            }
+          }
+        },
+        "B": {
+          "normal": [
+            ["102", "107"],
+            ["103", "106"]
+          ],
+          "check": [
+            [-7000, -6927],
+            [-4199, -4087]
+          ],
+          "totals": [99000, 98900, 98800, 98700, 98600, 98500, 98400, 98300],
+          "screen": {
+            "html": {
+              "108": [449, 3496, 3955],
+              "107": [452, 3487, 3949],
+              "106": [456, 3485, 3952],
+              "105": [456, 3494, 3960]
+            },
+            "date": {
+              "106": [446, 3485, 3942],
+              "105": [446, 3484, 3940],
+              "102": [448, 3496, 3954],
+              "101": [447, 3496, 3953]
+            },
+            "probe": { "107": [442, 3487, 3939], "102": [438, 3496, 3944] },
+            "markup": {
+              "107": [432, 3487, 3929],
+              "106": [437, 3484, 3932],
+              "103": [440, 3487, 3937],
+              "102": [438, 3496, 3945]
+            },
+            "packet": {
+              "107": [422, 3497, 3929],
+              "106": [427, 3495, 3932],
+              "103": [430, 3487, 3927],
+              "102": [428, 3496, 3935]
+            }
+          }
+        },
+        "fare": {
+          "normal": [
+            ["101", "108"],
+            ["104", "105"]
+          ],
+          "check": [
+            [-7000, -6927],
+            [-4199, -4085]
+          ],
+          "totals": [95000, 98900, 98800, 98700, 98600, 98500, 98400, 98300],
+          "screen": {
+            "html": {
+              "108": [497, 3490, 3997],
+              "107": [495, 3491, 3996],
+              "106": [497, 3493, 4000],
+              "105": [496, 3492, 3998]
+            },
+            "date": {
+              "106": [498, 3492, 4000],
+              "105": [496, 3492, 3999],
+              "102": [499, 3492, 4001],
+              "101": null
+            },
+            "probe": { "108": [507, 3480, 3998], "101": null },
+            "markup": {
+              "108": [507, 3491, 4008],
+              "105": [506, 3493, 4009],
+              "104": [515, 3490, 4015],
+              "101": null
+            },
+            "packet": {
+              "108": [507, 3491, 4008],
+              "105": [517, 3492, 4019],
+              "104": [515, 3500, 4025],
+              "101": null
+            }
+          },
+          "fare": 400
+        },
+        "retry": [1200, 765, 3486, 95000]
+      }
+    </script>
+    <script>
+      "use strict";
+      (() => {
+        const $ = (id) => document.getElementById(id);
+        const data = JSON.parse($("measured").textContent);
+        const names = {
+          html: "가격 HTML",
+          date: "할인 시작일",
+          probe: "한 번 더 확인",
+          markup: "이력 포함 HTML",
+          packet: "공개 이력 JSON",
+        };
+        const why = {
+          html: "현재 할인 중인 상품 중 가격이 낮은 순서로 네 개를 골랐습니다.",
+          date: "상품 JSON-LD에 적힌 할인 시작일이 등록 이후인 상품을 골랐습니다. 시작일은 할인 도중에도 바뀔 수 있습니다.",
+          probe:
+            "비서가 재방문 약 7초 전에 정상가를 확인한 두 상품만 골랐습니다. 나중에 정상가로 돌아온 상품은 놓쳤습니다.",
+          markup:
+            "판매자가 HTML에 추가한 마지막 정상가와 조회 시각을 읽었습니다.",
+          packet:
+            "판매자가 공개한 작은 JSON 파일에서 마지막 정상가와 조회 시각을 읽었습니다.",
+        };
+        const story = {
+          A: "먼저 101·108번, 이어서 104·105번이 정상가로 돌아왔습니다.",
+          B: "가격과 표시된 행사 일정은 그대로 두고 정상가로 돌아온 상품을 바꿨습니다. 먼저 102·107번, 이어서 103·106번입니다.",
+          fare: "실험 A와 같은 재할인입니다. 장바구니 확인 직후 101번의 배송비가 4,000원에서 0원으로 바뀌었습니다.",
+        };
+        const tabs = [...document.querySelectorAll('[role="tab"]')];
+        const money = (n) => n.toLocaleString("ko-KR") + "원";
+        let experiment = "A",
+          method = "packet",
+          sku = "101";
+        const skus = Array.from({ length: 8 }, (_, i) => String(i + 101));
+        function row(table, key, label, action, fields) {
+          const tr = $(table).tBodies[0].insertRow();
+          const th = document.createElement("th");
+          th.scope = "row";
+          tr.append(th);
+          const button = document.createElement("button");
+          button.type = "button";
+          button.id = table + "-" + key;
+          button.textContent = label;
+          th.append(button);
+          tr.onclick = action;
+          for (const [text, css] of fields) {
+            const td = tr.insertCell();
+            td.textContent = text;
+            if (css) td.className = css;
+          }
+        }
+        function select(table, chosen) {
+          for (const button of $(table).querySelectorAll("button"))
+            button.setAttribute(
+              "aria-pressed",
+              String(button.id === table + "-" + chosen),
+            );
+        }
+        function inspect(id) {
+          sku = id;
+          const test = data[experiment],
+            observed = test.screen[method][sku];
+          select("products", sku);
+          const part = test.normal.findIndex((group) => group.includes(sku));
+          const total = money(test.totals[Number(sku) - 101]);
+          $("which").textContent = "WX-" + sku + " · 검산 합계 " + total;
+          $("history").textContent =
+            part === -1
+              ? "중간 조회 두 차례 모두 할인 중이었습니다."
+              : "재방문 " +
+                -test.check[part][0] +
+                "ms 전부터 " +
+                -test.check[part][1] +
+                "ms 전까지 진행한 조회에서 정상가를 확인했습니다.";
+          $("scale").hidden = !observed;
+          if (observed) {
+            const [delay, dwell, clear] = observed;
+            $("timing").textContent =
+              "재방문 " +
+              delay +
+              "ms 뒤 화면에 " +
+              total +
+              "이 나타났습니다. " +
+              dwell +
+              "ms 동안 연속 관측했고 " +
+              clear +
+              "ms 시점에 사라진 것을 확인했습니다.";
+            $("bar").style.marginLeft = delay / 50 + "%";
+            $("bar").style.width = dwell / 50 + "%";
+          } else if (observed === null) {
+            $("timing").textContent =
+              "재방문 " +
+              test.fare +
+              "ms 뒤 배송비가 바뀌어 기존 합계 99,000원의 표시를 보류했습니다. 이 실행에서 새 합계도 표시하지 않았습니다.";
+          } else {
+            $("timing").textContent =
+              "이 방법은 해당 상품을 고르지 않아 화면에 표시되지 않았습니다. 위 금액은 실험에서 별도로 검산한 값입니다.";
+          }
+        }
+        function choose(mode) {
+          method = mode;
+          const test = data[experiment],
+            targets = test.normal.flat(),
+            chosen = test.screen[method];
+          select("methods", method);
+          const shown = Object.keys(chosen).filter((k) => chosen[k]);
+          const hits = shown.filter((k) => targets.includes(k)).length;
+          const held = Object.values(chosen).includes(null);
+          $("policy").textContent = names[method];
+          $("score").textContent =
+            "4건 중 " +
+            hits +
+            "건 적중 · 조건 외 " +
+            (shown.length - hits) +
+            "건";
+          $("explain").textContent =
+            why[method] +
+            (held ? " 101번은 배송비가 바뀌어 표시를 보류했습니다." : "");
+          $("products").tBodies[0].replaceChildren();
+          for (const id of skus) {
+            const seen = chosen[id],
+              correct = targets.includes(id);
+            const result = seen
+              ? correct
+                ? "적중"
+                : "조건 외"
+              : seen === null
+                ? "보류"
+                : correct
+                  ? "누락"
+                  : "미표시";
+            row("products", id, id, () => inspect(id), [
+              [correct ? "대상" : "—"],
+              [
+                result,
+                result === "적중" ? "good" : result === "미표시" ? "" : "warn",
+              ],
+              [seen ? money(test.totals[Number(id) - 101]) : "—"],
+            ]);
+          }
+          inspect(sku);
+        }
+        function show(id) {
+          experiment = id;
+          for (const tab of tabs) {
+            tab.setAttribute("aria-selected", String(tab.id === experiment));
+            tab.tabIndex = tab.id === experiment ? 0 : -1;
+          }
+          $("experiment").setAttribute("aria-labelledby", experiment);
+          $("story").textContent = story[experiment];
+          const test = data[experiment],
+            targets = test.normal.flat();
+          $("methods").tBodies[0].replaceChildren();
+          for (const [mode, label] of Object.entries(names)) {
+            const rows = Object.entries(test.screen[mode]);
+            const shown = rows.filter(([, read]) => read);
+            const hits = shown.filter(([sku]) => targets.includes(sku)).length;
+            const extra = shown.length - hits,
+              missed = targets.length - hits;
+            row("methods", mode, label, () => choose(mode), [
+              [rows.length],
+              [hits, "good"],
+              [extra, extra ? "warn" : ""],
+              [missed, missed ? "warn" : ""],
+            ]);
+          }
+          $("retry").hidden = experiment !== "fare";
+          const [at, delay, dwell, total] = data.retry;
+          $("follow").textContent =
+            "별도 매장에서 101번 한 상품만 시험했습니다. 재방문 " +
+            at / 1000 +
+            "초 뒤 한 번 더 검산했습니다. 재시도 " +
+            delay +
+            "ms 뒤 " +
+            money(total) +
+            "이 화면에 나타나 " +
+            dwell +
+            "ms 동안 연속 관측됐습니다. 이 결과는 위 표에 더하지 않았습니다.";
+          sku = experiment === "fare" ? "101" : targets[0];
+          choose(method);
+        }
+        tabs.forEach((tab, i) => {
+          tab.onclick = () => show(tab.id);
+          tab.onkeydown = (e) => {
+            const index = {
+              ArrowLeft: (i + 2) % 3,
+              ArrowRight: (i + 1) % 3,
+              Home: 0,
+              End: 2,
+            }[e.key];
+            if (!Number.isInteger(index)) return;
+            e.preventDefault();
+            tabs[index].focus();
+            show(tabs[index].id);
+          };
+        });
+        function linkedTrial() {
+          const match = tabs.find((tab) => "#" + tab.id === location.hash);
+          show(match?.id ?? "A");
+        }
+        addEventListener("hashchange", linkedTrial);
+        linkedTrial();
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src '@STYLE_HASH@'; script-src '@SCRIPT_HASH@'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>OfferWatch · 놓친 가격 찾기</title>
+<style>@STYLE@</style>
+</head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true" width="36" height="36"><rect width="36" height="36" rx="12" fill="#164f42"/><path d="M6 20h6l5-10 6 16 4-9h3" fill="none" stroke="#d1fc97" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/></svg>OfferWatch</div>
+<button class="soft" id="kit">에이전트 실습 ZIP ↓</button></header>
+<main>
+<div class="intro"><div><h1>놓친 가격 찾기</h1>
+<p>개인 비서가 자리를 비운 사이, 배송비까지 합쳐 <strong>다시 예산 안에 들어온 상품</strong>을 찾습니다.</p></div>
+<div class="safe"><span aria-hidden="true">●</span> 내 기기에서만 계산</div></div>
+<section aria-label="비교 설정" class="settings">
+<div class="bar">
+<div class="picker"><button id="open">＋ 상품 파일 넣기</button><button id="example" class="soft">예시 복원</button><button id="clear" class="plain">비우기</button></div>
+<input type="file" id="files" multiple hidden accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values">
+<label class="money" for="cap">나의 예산 <input id="cap" inputmode="numeric" autocomplete="off" value="100000" maxlength="13" spellcheck="false"> 원</label></div>
+<details id="format"><summary>Google 상품 파일 준비 방법 · CSV / TSV 2~33장</summary>
+<p>같은 매장의 같은 상품 목록을 과거부터 순서대로 넣으세요. 한 상품 한 개, 한국 전역 동일 배송비, 비회원 원화 가격을 가정합니다. 쿠폰·도서산간 추가비·회원가 등 파일 밖의 조건이 있으면 사용할 수 없습니다.</p>
+<pre>id,price,availability,shipping
+LOC01,95000 KRW,in_stock,KR:::4000 KRW</pre>
+<p>배송비는 <code>shipping(country:price)</code> 열에 <code>KR:4000 KRW</code>로 넣어도 됩니다. 무료는 0원을 명시하세요. 필수 조건이나 재고가 불확실하면 해당 상품은 보류합니다.</p>
+<p><code>sale_price</code>는 정가보다 낮아야 합니다. <code>sale_price_effective_date</code>가 있다면 모든 파일에 각 상품의 실제 관측 시각을 <code>observed_at</code> 열로 추가하세요. 예를 들어 <code>2026-05-07T17:30:00+09:00</code>처럼 시간대까지 기록합니다. 종료 시각과 정확히 같으면 보류합니다.</p>
+<p>UTF-8, 파일당 4 MiB·2,000행, 전체 16 MiB·2,000종까지. 조건부 배송비와 지원하지 않는 열에 값이 있는 상품은 제외합니다. 고객 정보는 넣지 마세요.</p>
+<div class="picker" id="templates"></div>
+</details>
+<div id="source" role="status"></div>
+<div id="queue" hidden><ol id="order"></ol>
+<label class="confirm"><input type="checkbox" id="confirm">같은 매장의 파일을 오래된 순서로 정렬했고, 단일 배송비 조건을 확인했습니다.</label>
+<button id="run" disabled>이 순서로 비교하기</button></div>
+<p id="error" role="alert"></p>
+</section>
+<div id="report" hidden>
+<div class="stats" aria-live="polite" aria-atomic="true">
+<div><span>재확인 후보</span><strong id="hits"></strong></div>
+<div><span>처음과 끝만 보면 놓칠 후보</span><strong id="lost"></strong></div>
+<div><span>비교 보류</span><strong id="held"></strong></div>
+</div>
+<section class="work">
+<div class="select"><label for="item">상품별 결과</label><select id="item"></select></div>
+<div class="view">
+<p id="decision"></p><p id="why"></p>
+<ol id="trail" aria-label="관측 순서별 상품가와 배송비"></ol>
+</div>
+<p class="note">마지막 합계가 예산 이내이고 그 전에 예산을 넘긴 적이 있으면 후보입니다. 파일 사이의 변동과 실제 할인 시작 시각은 알 수 없습니다.</p>
+</section>
+</div>
+<section class="handoff" id="agent">
+<h2>내 비서에서도 확인하기</h2>
+<p>위의 ZIP을 받고 Linux의 다운로드 폴더에서 실행하세요. Python 3.11 이상, 추가 설치 없이 ZIP 안의 별도 예시로 시작합니다.</p>
+<pre>python3 -I -B OfferWatch-Latch.zip demo</pre>
+<details id="multi" hidden>
+<summary>여러 상품을 한 번에 확인하기 · 최대 2,000개</summary>
+<p id="catalogCount"></p>
+<p>가격표에는 비교 가능한 모든 상품의 ID와 요약 이력이 들어갑니다. 예산이나 관심 목록에 따라 순서가 바뀌지 않습니다.</p>
+<button id="catalog">전체 가격표 JSONL ↓</button>
+<p><label for="wishlist">개인 관심 목록은 한 줄에 상품 ID와 예산을 띄어 써 주세요. 위에서 입력한 공통 예산 대신 각 줄의 금액으로 검사합니다.</label></p>
+<textarea id="wishlist" rows="4" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="LOC01 100000&#10;BAG02 97000"></textarea>
+<div class="picker"><button id="add" class="soft">선택 상품과 예산 추가</button><button id="watches" class="paper">개인 관심 목록 JSONL ↓</button></div>
+<p id="watchError" role="alert"></p>
+<p>목록은 기기에 보관하세요. 아래 명령은 목록에 적은 상품만 검사해 재확인할 상품 ID와 시점을 보여 줍니다.</p>
+<pre>python3 -I -B OfferWatch-Latch.zip scan watches.jsonl &lt; catalog.jsonl</pre>
+</details>
+<div id="exports" hidden>
+<h3 id="selected"></h3>
+<p>가격 기록에는 상품 ID와 배송비 포함 가격 이력이 들어갑니다. 예산이 든 개인 파일은 다른 사람에게 보내지 마세요.</p>
+<div class="picker"><button id="json">가격 기록 JSON ↓</button><button id="html" class="soft">같은 기록 HTML ↓</button><button id="private" class="paper">개인 예산 JSON ↓</button></div>
+<details><summary>저장할 내용 미리 보기</summary>
+<p>가격 기록 · public.json</p><pre id="publicText"></pre>
+<p>개인 예산 · watch.json</p><pre id="privateText"></pre></details>
+<p>같은 비교에서 받은 <code>watch.json</code>과 <code>public.json</code>을 사용하세요. 이전 파일과 이름이 겹치지 않는 폴더에서 실행하세요.</p>
+<pre>python3 -I -B OfferWatch-Latch.zip check watch.json &lt; public.json</pre>
+<p id="expected"></p>
+<details id="follow">
+<summary>재시작해도 이 상품 계속 확인하기</summary>
+<div id="fresh">
+<p>첫 가격은 이미 알고 있다고 가정합니다. 위에서 가격 기록 JSON과 개인 예산 JSON을 받은 뒤, 아래 첫 기록을 같은 폴더에 받으세요. 세 파일은 같은 비교에서 받아야 합니다.</p>
+<button id="baseline" class="soft">첫 기록 first.json ↓</button>
+<pre id="startCommand"></pre>
+<p>기기는 관심 조건과 대기 작업을 <code>my.db</code>에 보관합니다. 등록은 한 번만 합니다. 마지막 명령을 다시 실행하면 처리하지 않은 후보만 남아 있습니다.</p>
+<p>대기 후보의 <strong>확인을 마쳤을 때만</strong> 아래 명령으로 완료를 기록하세요. 실제 표시 허가는 별도로 필요합니다.</p>
+<pre id="completeCommand"></pre>
+</div>
+<h4>판매자 · 다음 비교로 이력 잇기</h4>
+<p id="undated">다음에 이어가려면 모든 파일의 <code>observed_at</code> 열에 시간대를 포함한 관측 시각이 필요합니다.</p>
+<div id="bridge" hidden>
+<p>처음에는 아래 판매자 파일과 이번 비교의 마지막 상품 원본을 함께 보관하세요. 판매자 파일에는 선택한 상품의 가격 이력과 마지막 원본을 구별하는 값이 들어갑니다. 판매자 파일은 외부로 보내지 마세요.</p>
+<button id="seller" class="soft">판매자 파일로 새 이력 시작 ↓</button>
+<p>이미 저장한 이력이 있다면 이전의 마지막 원본을 첫 장으로 넣고, 더 최근 파일들을 순서대로 추가한 뒤 비교하세요. 같은 상품을 선택하고 여기에서 이전 판매자 파일을 엽니다.</p>
+<label for="previous">이전 판매자 파일 선택</label>
+<input id="previous" type="file" accept=".json,application/json">
+<p id="linkError" role="alert"></p>
+<div id="continued" hidden>
+<p id="linked" role="status"></p>
+<div class="picker"><button id="nextBoard">이어서 만든 가격 기록 ↓</button><button id="nextSeller" class="soft">갱신한 판매자 파일 ↓</button></div>
+<p>기기에는 이어서 만든 가격 기록만 전달합니다. 매장에서 마지막 번호를 별도로 확인하고, 처음 등록할 때 만든 <code>my.db</code>로 검사하세요.</p>
+<pre id="nextCommand"></pre>
+<p>이 번호의 대기 후보를 모두 검토한 뒤에만 완료를 기록하세요.</p>
+<pre id="finishNext"></pre>
+<p>갱신한 판매자 파일과 마지막 상품 원본을 다음 비교에 씁니다. 이번 비교의 새 예산이나 새로 시작한 다른 이력과 섞지 마세요.</p>
+</div></div>
+<p class="note">최대 33개 관측을 기억합니다. 확인 사이에 32번보다 많이 바뀌면 gap으로 표시하고 현재 가격을 새 기준으로 삼습니다. 빠뜨린 기회나 판매자 파일의 모든 변조를 감지하지 못합니다.</p>
+<details><summary>기기에서 관심 등록 철회하기</summary>
+<p>이 기기 파일에서 해당 상품의 감시를 영구히 종료합니다. 철회 후에는 같은 파일로 다시 등록할 수 없습니다.</p>
+<pre>python3 -I -B OfferWatch-Latch.zip follow withdraw my.db</pre></details>
+</details>
+</div>
+<p class="note">개인 실습용입니다. 매장 주문 번호나 실제 주소를 쓰지 않습니다. 상품 번호 1과 우편번호 00000은 연습용입니다. 실제 알림을 보내기 전에는 원본 가격·재고·기한·동의를 다시 확인해야 합니다.</p>
+</section>
+<footer>OfferWatch · 오프라인 실습 &nbsp; / &nbsp; 실제 알림·주문 없음</footer>
+</main>
+<script>@SCRIPT@</script>
+</body></html>

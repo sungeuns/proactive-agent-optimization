@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; script-src 'self' 'sha256-UAHHN2Ryx+bJ5mDh2YTrwM0cjdnvi5gwSTu7Vk6PPgA='; style-src 'sha256-BroI+W87jcfacY8IBoRkH7llYa9CHrLqVRz6/hjRU5E='; base-uri 'none'; form-action 'none'"
+    />
+    <title>한 번만 뜨는 할인 카드 · OfferWatch</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font:
+          16px/1.55 system-ui,
+          "Apple SD Gothic Neo",
+          sans-serif;
+        background: #f6f6ef;
+        color: #103633;
+        --green: #006750;
+        --line: #d4e0dc;
+        --muted: #486461;
+        --mint: #bff9cc;
+        --dark: #103d38;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body,
+      h1,
+      h2,
+      p,
+      dl,
+      dd,
+      ol {
+        margin: 0;
+      }
+      body,
+      button,
+      select {
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      header,
+      main {
+        width: min(1040px, 92%);
+        margin: auto;
+      }
+      header,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        padding: 18px 0;
+      }
+      header b {
+        font-size: 1.2rem;
+        letter-spacing: -0.06em;
+      }
+      header span,
+      .kicker {
+        color: var(--green);
+      }
+      a {
+        color: #005a4a;
+        text-underline-offset: 0.25em;
+        font-size: 0.93rem;
+      }
+      .intro {
+        padding: clamp(22px, 4vw, 42px) 0 23px;
+      }
+      h1,
+      h2 {
+        line-height: 1.22;
+        letter-spacing: -0.045em;
+      }
+      h1 {
+        font-size: clamp(1.85rem, 4.4vw, 3.15rem);
+        margin: 0.48rem 0 0.75rem;
+      }
+      h2 {
+        font-size: 1.22rem;
+      }
+      .kicker {
+        font-size: 0.87rem;
+        font-weight: 740;
+      }
+      .intro p:last-child,
+      .caption,
+      details p {
+        color: var(--muted);
+      }
+      .tray {
+        display: grid;
+        grid-template-columns: 1fr 1.1fr;
+        gap: 16px;
+      }
+      .box {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: clamp(16px, 2.7vw, 28px);
+      }
+      .column {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .prices {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 6px;
+        margin: 14px 0 20px;
+        font-variant-numeric: tabular-nums;
+      }
+      .prices div {
+        background: #f4f6f2;
+        padding: 11px 4px;
+        border-radius: 11px;
+        text-align: center;
+      }
+      .prices div:last-child {
+        color: var(--green);
+        background: #e3f5e9;
+      }
+      .prices dt {
+        font-size: 0.8rem;
+      }
+      .prices dd {
+        font-weight: 740;
+        letter-spacing: -0.04em;
+        font-size: clamp(0.94rem, 1.95vw, 1.26rem);
+      }
+      .prices .missed {
+        background: #fcf0e1;
+        color: #894612;
+      }
+      label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 710;
+      }
+      button,
+      select {
+        font: inherit;
+        cursor: pointer;
+        min-height: 45px;
+        border-radius: 12px;
+        font-weight: 680;
+        padding: 0.62rem 0.86rem;
+        border: 1px solid #b9d4c9;
+        background: white;
+        color: #103633;
+      }
+      select {
+        width: 100%;
+        max-width: 100%;
+      }
+      button:hover,
+      select:hover {
+        background: #e8f7ef;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      a:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #ee9136;
+        outline-offset: 3px;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      #action {
+        width: 100%;
+        background: var(--green);
+        color: white;
+        border-color: var(--green);
+      }
+      #action:hover {
+        background: #004f3d;
+      }
+      .caption,
+      #hint {
+        font-size: 0.9rem;
+      }
+      #hint {
+        margin-top: 0.6rem;
+        color: var(--muted);
+        min-height: 2.9em;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 9px;
+      }
+      .actions button {
+        flex: 1;
+        font-size: 0.92rem;
+      }
+      .display {
+        background: var(--dark);
+        color: white;
+        border-color: var(--dark);
+      }
+      .display .kicker {
+        color: var(--mint);
+      }
+      #watch {
+        font-size: 0.86rem;
+        color: #d7eeea;
+      }
+      .area {
+        position: relative;
+        display: grid;
+        align-items: stretch;
+        min-height: 149px;
+      }
+      #empty,
+      #card {
+        grid-area: 1/1;
+        border-radius: 15px;
+        padding: 16px;
+      }
+      #empty {
+        display: grid;
+        align-content: center;
+        text-align: center;
+        border: 1px dashed #719e95;
+        color: #d3e9e3;
+      }
+      #empty p {
+        margin-top: 7px;
+        font-size: 0.91rem;
+      }
+      #card {
+        background: var(--mint);
+        color: #103d38;
+        box-shadow: 0 10px 32px #092d2826;
+      }
+      #card strong {
+        font-size: clamp(1.9rem, 4.1vw, 2.65rem);
+        font-weight: 780;
+        letter-spacing: -0.05em;
+        line-height: 1.2;
+      }
+      #card p {
+        font-size: 0.87rem;
+        margin-top: 7px;
+      }
+      #dismiss {
+        font-size: 0.9rem;
+        background: transparent;
+        border: 1px solid #5c917c;
+        padding: 0.34rem 0.81rem;
+      }
+      #dismiss:hover {
+        background: #e0ffe9;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .counts {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .counts div {
+        padding: 10px 12px;
+        background: #21504a;
+        border-radius: 11px;
+      }
+      .counts dt {
+        font-size: 0.86rem;
+        color: #dcf4ed;
+      }
+      .counts dd {
+        font-size: 1.3rem;
+        line-height: 1.35;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      #compare {
+        display: grid;
+        gap: 10px;
+        font-size: 0.91rem;
+      }
+      .lane {
+        padding: 12px 14px;
+        border-radius: 13px;
+        background: #21504a;
+      }
+      .lane span {
+        color: var(--mint);
+        font-variant-numeric: tabular-nums;
+      }
+      .lane small {
+        display: block;
+        color: #d7eeea;
+        margin-top: 4px;
+        font-size: 0.86rem;
+      }
+      .lane section {
+        display: grid;
+        align-items: center;
+        min-height: 43px;
+      }
+      .lane section:empty::before,
+      .lane section:has(> [hidden])::before {
+        content: "표시 중인 카드 없음";
+        color: #c1dad6;
+        font-size: 0.85rem;
+      }
+      .lane section p {
+        padding: 8px 10px;
+        background: var(--mint);
+        border-radius: 9px;
+        color: var(--dark);
+        font-weight: 750;
+      }
+      #closePair {
+        padding: 0.42rem;
+        min-height: 40px;
+      }
+      #status {
+        color: #e4faf1;
+        font-size: 0.97rem;
+        min-height: 3em;
+      }
+      #status[data-tone="warn"] {
+        color: #ffda9b;
+      }
+      .guide {
+        padding: 20px 0 36px;
+      }
+      details {
+        border-top: 1px solid var(--line);
+        margin-top: 16px;
+        padding: 12px 0;
+      }
+      summary {
+        font-weight: 730;
+        cursor: pointer;
+        padding: 6px 0;
+      }
+      details p {
+        font-size: 0.93rem;
+        margin: 0.6rem 0;
+        max-width: 53rem;
+      }
+      code {
+        font:
+          0.91em ui-monospace,
+          monospace;
+        color: #005b49;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 780px) {
+        .tray {
+          grid-template-columns: 1fr;
+        }
+        main,
+        header {
+          width: min(570px, 94%);
+        }
+        header {
+          padding: 12px 0;
+        }
+        .intro {
+          padding: 20px 0 16px;
+        }
+        .intro p:last-child {
+          font-size: 0.95rem;
+        }
+        .prices {
+          margin: 10px 0 14px;
+        }
+        .prices dt {
+          font-size: 0.78rem;
+        }
+        .column {
+          gap: 11px;
+        }
+        #hint {
+          min-height: 0;
+        }
+        .counts div {
+          padding: 9px;
+        }
+        .counts dt {
+          font-size: 0.8rem;
+        }
+        #empty,
+        #card {
+          padding: 12px;
+        }
+        header a {
+          font-size: 0.86rem;
+        }
+        .actions button {
+          padding-inline: 0.42rem;
+        }
+      }
+      @media (max-width: 360px) {
+        .prices dd {
+          font-size: 0.88rem;
+        }
+        .prices dt {
+          font-size: 0.72rem;
+        }
+        select {
+          font-size: 0.9rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b>Offer<span>Watch</span></b
+      ><a href="catch-store.ko.html#factor">내 매장 가격표 비교 →</a>
+    </header>
+    <main>
+      <section class="intro">
+        <p class="kicker">비서 개발 실습　 /　 화면에 한 번만 표시하기</p>
+        <h1>응답이 사라져도 할인 카드는 한 번만</h1>
+        <p>
+          책 한 권의 배송 포함 가격이 10만 원 이하로 다시 내려왔습니다. 비서가
+          표시 요청을 반복하면 이 화면에서 어떤 일이 생길까요?
+        </p>
+      </section>
+      <div class="tray">
+        <section class="box column" aria-label="비서 실험 설정">
+          <div>
+            <h2>비서가 받은 가격 이력</h2>
+            <dl class="prices">
+              <div>
+                <dt>관심 등록</dt>
+                <dd>99,000원</dd>
+              </div>
+              <div class="missed">
+                <dt>중간 인상</dt>
+                <dd>120,000원</dd>
+              </div>
+              <div>
+                <dt>재할인</dt>
+                <dd>99,000원</dd>
+              </div>
+            </dl>
+            <label for="scenario">실험할 상황</label>
+            <select id="scenario" disabled>
+              <option value="lost">표시 후 응답 유실</option>
+              <option value="build">첫 카드 생성 실패 · 두 방식 비교</option>
+              <option value="restart">요청 직전 비서 종료</option>
+              <option value="shipping">검산 시 배송비 추가</option>
+              <option value="direct">정상 요청</option>
+            </select>
+            <p id="hint"></p>
+          </div>
+          <div>
+            <button type="button" id="action" disabled>카드 표시 요청</button>
+            <div class="actions">
+              <button type="button" id="withdraw" disabled>동의 철회</button>
+              <button type="button" id="reset" disabled>새 실험 시작</button>
+            </div>
+          </div>
+        </section>
+        <section class="box column display" aria-label="할인 카드와 화면 기록">
+          <div class="row">
+            <h2>비서 앱 화면</h2>
+            <span id="watch">연결 준비 중</span>
+          </div>
+          <div class="area" id="stage">
+            <div id="empty">
+              <b id="emptyTitle">카드 표시 대기</b>
+              <p id="emptyText">왼쪽이나 위쪽에서 표시를 요청하세요.</p>
+            </div>
+            <div id="card" hidden>
+              <div class="row">
+                <b>관심 도서가 예산 안에 들어왔어요</b>
+                <button type="button" id="dismiss">닫기</button>
+              </div>
+              <strong id="amount"></strong>
+              <p>배송 포함 · 1권 · 3.5초 후 자동 닫기</p>
+            </div>
+          </div>
+          <div id="compare" hidden>
+            <div class="lane">
+              <div class="row">
+                <b>먼저 처리 기록 저장</b><span id="earlyCount"></span>
+              </div>
+              <section id="earlySlot" aria-label="먼저 기록한 카드"></section>
+              <small id="earlyResult"></small>
+            </div>
+            <div class="lane">
+              <div class="row">
+                <b>카드와 함께 기록 저장</b><span id="mountCount"></span>
+              </div>
+              <div id="mountContainer"></div>
+              <small id="mountResult"></small>
+            </div>
+            <button type="button" id="closePair" hidden>카드 닫기</button>
+          </div>
+          <dl class="counts" id="counts">
+            <div>
+              <dt>표시 요청</dt>
+              <dd><span id="requests">0</span>회</dd>
+            </div>
+            <div>
+              <dt>카드 표시</dt>
+              <dd><span id="shown">0</span>회</dd>
+            </div>
+            <div>
+              <dt>중복 차단</dt>
+              <dd><span id="duplicates">0</span>회</dd>
+            </div>
+          </dl>
+          <p id="status" role="status" aria-atomic="true">
+            실습을 시작하려면 같은 폴더의 catch-surface.js, catch-mount.js와
+            자바스크립트 실행이 필요합니다.
+          </p>
+        </section>
+      </div>
+      <section class="guide" aria-label="실습 도움말">
+        <p class="caption">
+          상황을 바꾸거나 새 실험을 시작하면 이전 기록을 지우고 새 동의로
+          시작합니다. 가상 가격을 쓰며 실제 주문, 외부 전송, 운영체제 알림은
+          없습니다.
+        </p>
+        <details>
+          <summary>어떤 기록이 남고, 무엇을 시험하나요?</summary>
+          <p>
+            압축을 풀고 <code>catch-card.ko.html</code>,
+            <code>catch-surface.js</code>, <code>catch-mount.js</code>를 같은
+            폴더에 두세요. HTML 파일을 브라우저에서 직접 열면
+            <code>file://</code>로 실행됩니다.
+          </p>
+          <p>
+            실습에서는 비서의 요청이 끊기거나 응답이 사라지는 과정을 버튼으로
+            재현합니다. 화면을 맡은 코드는 계속 실행됩니다. 가격을 다시 확인할
+            때마다 새 모의 견적을 만들고, 이미 표시한 같은 관측 시각의 요청은
+            다시 표시하지 않습니다.
+          </p>
+          <p>
+            ‘첫 카드 생성 실패’에서는 카드 문구를 만들 때 한 번 오류를
+            일으킵니다. 다음 요청은 같은 탭과 표시 영역을 유지한 채 처리 코드만
+            다시 만듭니다. 브라우저나 기기를 실제로 종료하는 실험은 아닙니다.
+            카드와 처리 기록을 함께 넣더라도 브라우저가 픽셀을 그리기 전에 멈출
+            수 있습니다.
+          </p>
+          <p>
+            카드 표시는 화면에 카드를 넣은 횟수입니다. 실제로 본 사람 수나
+            화면에 유지된 시간을 측정하지 않습니다. 브라우저가 타이머 실행을
+            늦추면 닫히는 시각도 달라질 수 있습니다.
+          </p>
+          <p>
+            표시 기록은 이 탭의 메모리에만 남습니다. 탭을 닫거나 새로 고치면
+            사라지며 다른 탭과 공유되지 않습니다. 표시를 기록한 직후 화면이
+            멈추면 아직 보이지 않은 할인도 놓칠 수 있습니다.
+          </p>
+        </details>
+      </section>
+    </main>
+    <script src="catch-surface.js"></script>
+    <script src="catch-mount.js"></script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const text = (id, value) => {
+        $(id).textContent = value;
+      };
+      const terms = { series: "Store", sku: "BOOK", cap: 100000 };
+      const cases = {
+        lost: [
+          "응답을 잃은 뒤 같은 할인을 다시 요청해 보세요. 카드를 직접 닫은 뒤에도 시험할 수 있습니다.",
+          "표시 요청 후 응답 버리기",
+        ],
+        build: [
+          "첫 시도는 두 방식 모두 카드 만들기에 실패합니다. 같은 탭에서 처리 코드를 다시 만들고 재요청해 보세요.",
+          "첫 카드 생성 실패 재현",
+        ],
+        restart: [
+          "비서가 보내기 전에 멈춥니다. 다시 시작하면 남아 있던 검토 항목을 읽어 요청합니다.",
+          "요청 직전에 비서 멈추기",
+        ],
+        shipping: [
+          "상품 가격에 배송비 2,000원이 더해집니다. 배송 포함 총액이 101,000원이 되면 어떻게 될까요?",
+          "변경된 배송비로 확인",
+        ],
+        direct: [
+          "정상 요청 뒤 같은 할인을 다시 요청하거나, 표시 동의를 철회해 보세요.",
+          "카드 표시 요청",
+        ],
+      };
+      let host, observed, phase, scenario, revoked;
+      function status(message, tone = "") {
+        text("status", message);
+        $("status").dataset.tone = tone;
+      }
+      function count(id) {
+        text(id, Number($(id).textContent) + 1);
+      }
+      function empty(title, detail) {
+        text("emptyTitle", title);
+        text("emptyText", detail);
+      }
+      function paint(card) {
+        $("empty").hidden = Boolean(card);
+        $("card").hidden = !card;
+        if (card) {
+          count("shown");
+          text("amount", card.total.toLocaleString("ko-KR") + "원");
+        } else if (Number($("shown").textContent)) {
+          empty("카드가 닫혔습니다", "같은 요청의 표시 기록은 남아 있습니다.");
+        }
+      }
+      function comparison(store, watch) {
+        const slot = document.createElement("section");
+        slot.id = "mountSlot";
+        slot.setAttribute("aria-label", "카드와 함께 기록한 결과");
+        $("mountContainer").replaceChildren(slot);
+        $("earlySlot").replaceChildren();
+        if (OfferMount.bind(slot, watch) !== "bound") throw Error("hold");
+        let first = true;
+        const counts = { early: 0, mount: 0 };
+        function renderCounts() {
+          for (const name of ["early", "mount"]) {
+            text(name + "Count", "표시 " + counts[name] + "회");
+          }
+          $("closePair").hidden = !$("compare").querySelector(
+            "section > p:not([hidden])",
+          );
+        }
+        function build(card) {
+          if (first) throw Error("first build");
+          const node = document.createElement("p");
+          node.textContent =
+            "도서 1권 · 배송 포함 " + card.total.toLocaleString("ko-KR") + "원";
+          return node;
+        }
+        const earlyHost = () =>
+          OfferSurface.create({
+            store,
+            paint(card) {
+              if (card) $("earlySlot").replaceChildren(build(card));
+              else $("earlySlot").replaceChildren();
+            },
+          });
+        const mountHost = () =>
+          OfferMount.create({
+            slot,
+            build,
+            schedule(fn, delay) {
+              return setTimeout(() => {
+                fn();
+                if (slot.isConnected && scenario === "build") renderCounts();
+              }, delay);
+            },
+          });
+        let early = earlyHost(),
+          mount = mountHost();
+        const explain = {
+          withdrawn: "철회로 요청 차단",
+          shown: "카드 생성 성공",
+          duplicate: "기록이 있어 재표시 차단",
+        };
+        for (const name of ["early", "mount"])
+          text(name + "Result", "첫 요청 대기");
+        renderCounts();
+        function both(method) {
+          early[method]();
+          mount[method]();
+          renderCounts();
+        }
+        return {
+          close() {
+            both("close");
+          },
+          withdraw() {
+            both("withdraw");
+          },
+          dismiss() {
+            both("dismiss");
+          },
+          compare(packet) {
+            if (phase === "failed" && !revoked) {
+              both("close");
+              early = earlyHost();
+              mount = mountHost();
+            }
+            const left = early.present(packet);
+            const right = mount.present(packet);
+            const failed = first && left === "hold" && right === "hold";
+            first = false;
+            for (const [name, result] of [
+              ["early", left],
+              ["mount", right],
+            ]) {
+              if (result === "shown") counts[name]++;
+              text(
+                name + "Result",
+                failed ? "카드 생성 실패" : (explain[result] ?? "확인 보류"),
+              );
+            }
+            renderCounts();
+            phase = failed ? "failed" : "sent";
+            if (revoked) {
+              status("동의가 철회되어 두 방식 모두 요청을 막았습니다.", "warn");
+            } else if (failed) {
+              text("action", "처리 코드 복구 후 다시 요청");
+              status(
+                "두 카드 모두 만들지 못했습니다. 탭과 표시 영역은 그대로 남아 있습니다.",
+                "warn",
+              );
+            } else {
+              text("action", "두 방식에 같은 할인 다시 요청");
+              if (left === "duplicate" && right === "shown") {
+                status(
+                  "첫 방식에는 처리 기록만 남았습니다. 카드를 넣을 때 기록한 방식은 다시 시도해 한 번 표시했습니다.",
+                );
+              } else if (left === "duplicate" && right === "duplicate") {
+                status(
+                  "두 방식 모두 추가 표시를 막았습니다. 두 표시 횟수의 차이를 확인하세요.",
+                );
+              } else {
+                status(
+                  "요청을 검증하지 못했습니다. 새 실험을 시작하세요.",
+                  "warn",
+                );
+              }
+            }
+          },
+        };
+      }
+      function start() {
+        if (host) host.close();
+        const memory = new Map();
+        const store = {
+          getItem(key) {
+            return memory.get(key) ?? null;
+          },
+          setItem(key, value) {
+            memory.set(key, value);
+          },
+        };
+        const stop = Math.floor(Date.now() / 1000) + 600;
+        if (OfferSurface.bind(store, { ...terms, stop }) !== "bound") {
+          status(
+            "실습 준비에 실패했습니다. 새로 고침 후 다시 시도하세요.",
+            "warn",
+          );
+          return;
+        }
+        observed = null;
+        revoked = false;
+        phase = "initial";
+        scenario = $("scenario").value;
+        const compare = scenario === "build";
+        $("stage").hidden = compare;
+        $("counts").hidden = compare;
+        $("compare").hidden = !compare;
+        host = compare
+          ? comparison(store, { ...terms, stop })
+          : OfferSurface.create({ store, paint });
+        for (const id of ["requests", "shown", "duplicates"]) text(id, 0);
+        paint(null);
+        empty("카드 표시 대기", "비서가 요청하면 이곳에 카드를 표시합니다.");
+        text("watch", "동의 유지 · 도서 1권");
+        text("hint", cases[scenario][0]);
+        text("action", cases[scenario][1]);
+        status("아직 화면에 전달된 요청이 없습니다.");
+        for (const id of ["action", "reset", "withdraw", "scenario"])
+          $(id).disabled = false;
+      }
+      function request() {
+        const now = Date.now();
+        observed ??= Math.floor(now / 1000);
+        const sale = observed * 1000 + 300000;
+        const fee = scenario === "shipping" ? 2000 : 0;
+        return {
+          ...terms,
+          observed,
+          consent: !revoked,
+          sale,
+          firm: observed * 1000 + 120000,
+          ticket: {
+            observed,
+            over_at: observed - 20,
+            status: "review",
+            total: 99000,
+            sent: false,
+            scheduled: false,
+            may_display: false,
+          },
+          quote: {
+            sku: terms.sku,
+            quantity: 1,
+            stock: true,
+            currency: "KRW",
+            unit: 99000,
+            fee,
+            total: 99000 + fee,
+            at: now,
+            end: now,
+            until: sale,
+          },
+        };
+      }
+      function submit() {
+        const packet = request();
+        if (scenario === "build") return host.compare(packet);
+        if (!revoked && phase === "initial" && scenario === "restart") {
+          phase = "stopped";
+          text("action", "비서 다시 시작 후 요청");
+          empty("비서가 멈췄습니다", "받은 검토 항목은 남아 있습니다.");
+          status(
+            "요청을 보내기 직전에 멈췄습니다. 비서를 다시 시작해 보세요.",
+            "warn",
+          );
+          return;
+        }
+        const drop = !revoked && phase === "initial" && scenario === "lost";
+        const resumed = phase === "stopped";
+        phase = "sent";
+        count("requests");
+        const result = host.present(packet);
+        text("action", revoked ? "철회 후 요청 시험" : "같은 할인 다시 요청");
+        if (drop) {
+          status(
+            "비서에게 응답을 돌려주지 않았습니다. 같은 할인을 다시 요청해 보세요.",
+          );
+          return;
+        }
+        if (result === "duplicate") {
+          count("duplicates");
+          status(
+            "같은 할인은 앞서 한 번 표시했습니다. 다시 띄우거나 표시 시간을 늘리지 않습니다.",
+          );
+        } else if (result === "shown") {
+          status(
+            resumed
+              ? "비서가 다시 시작해 금액을 확인하고 카드를 한 번 표시했습니다."
+              : "배송 포함 99,000원을 확인하고 카드 한 장을 표시했습니다.",
+          );
+        } else if (result === "cart") {
+          empty("검산에서 보류", "배송비 포함 101,000원");
+          status(
+            "배송비가 추가돼 한도 100,000원을 넘었습니다. 카드를 띄우지 않았습니다.",
+            "warn",
+          );
+        } else if (result === "withdrawn") {
+          status(
+            "동의 철회 후 요청을 받았습니다. 카드를 띄우지 않았습니다.",
+            "warn",
+          );
+        } else {
+          status(
+            "확인 기한이 지났거나 요청을 검증할 수 없습니다. 새 실험을 시작하세요.",
+            "warn",
+          );
+        }
+      }
+      function reveal() {
+        const display = $(scenario === "build" ? "compare" : "stage");
+        const stage = display.getBoundingClientRect();
+        if (stage.top < 0 || stage.bottom > window.innerHeight) {
+          display.scrollIntoView({ block: "center" });
+        }
+      }
+      $("action").onclick = () => {
+        submit();
+        reveal();
+      };
+      $("reset").onclick = start;
+      $("scenario").onchange = start;
+      $("closePair").onclick = () => {
+        host.dismiss();
+        status(
+          "카드를 닫았습니다. 처리 기록이 남아 있어 같은 할인을 다시 띄우지 않습니다.",
+        );
+        $("action").focus({ preventScroll: true });
+      };
+      $("dismiss").onclick = () => {
+        host.dismiss();
+        status(
+          "직접 닫았습니다. 같은 할인 요청을 다시 보내도 카드가 다시 뜨지 않습니다.",
+        );
+        $("action").focus({ preventScroll: true });
+      };
+      $("withdraw").onclick = () => {
+        host.withdraw();
+        revoked = true;
+        text("watch", "동의 철회");
+        text("action", "철회 후 요청 시험");
+        $("withdraw").disabled = true;
+        empty("동의를 철회했습니다", "계속하려면 새 실험을 시작하세요.");
+        status(
+          "이 상품의 표시 동의를 철회했습니다. 이후 요청을 막습니다.",
+          "warn",
+        );
+        reveal();
+      };
+      if (window.OfferSurface && window.OfferMount) start();
+    </script>
+  </body>
+</html>

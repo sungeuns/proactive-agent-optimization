@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>할인 알림 첫 실습 · OfferWatch</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding:1rem;font:16px/1.65 system-ui,"Noto Sans CJK KR",sans-serif;color:#15253a;background:#f5f7f9;word-break:keep-all;overflow-wrap:anywhere}
+body{margin:auto;width:min(94%,960px);padding:18px 0 48px}
+header,nav,.line{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header{justify-content:space-between;border-bottom:1px solid #c1cfdb;padding-bottom:14px}
+header strong{letter-spacing:.015em}header span{font-size:.84rem;color:#176257}
+a{color:#164aa5;text-underline-offset:4px}nav a{background:white;border:1px solid #c3cfdb;border-radius:9px;flex:1;text-align:center;padding:12px 5px;min-width:130px;font-weight:660;text-decoration:none}
+h1,h2,h3{letter-spacing:-.04em;line-height:1.3;margin:0}h1{font-size:clamp(1.85rem,5vw,2.95rem);margin-top:30px}
+h2{font-size:clamp(1.35rem,4vw,1.7rem)}h3{font-size:1.12rem;margin:21px 0 8px}
+p{color:#455a70;margin:9px 0 16px}section{margin:18px 0;padding:clamp(15px,3.2vw,32px);border-radius:16px;border:1px solid #d4dfe8;background:white}
+label,summary{font-weight:620}button,input,select{font:inherit;color:inherit;border:1px solid #9cacbc;border-radius:8px;min-height:44px;max-width:100%;background:#fff;padding:8px 11px}
+button,summary,input[type=file],select{cursor:pointer}button{font-weight:650}
+button.primary{background:#194ba7;color:#fff;border-color:#194ba7}
+button:disabled{background:#e7ebef;color:#53647a;border-color:#d3dae3;cursor:default}
+input:not([type=checkbox]),select{display:block;width:100%;margin-top:3px;min-width:0}
+input[type=checkbox]{margin:0 9px 0 0;min-height:0;width:20px;height:20px;vertical-align:middle}
+input[type=file]{font-size:.9rem}input::file-selector-button{font:inherit;margin-right:8px}
+:focus-visible{outline:3px solid #b95003;outline-offset:3px}
+.grid,.metrics{display:grid;gap:12px;margin:16px 0;grid-template-columns:2fr 1fr 1fr}
+.grid>*{min-width:0}.metrics{grid-template-columns:repeat(3,1fr);gap:8px}
+.metrics div{background:#eef4fc;padding:12px;border-radius:10px;color:#26466d;font-size:.88rem}
+.metrics b{display:block;font-size:1.7rem;line-height:1.2}
+.note,small,details,footer{font-size:.91rem;color:#47596d}
+details{border-top:1px solid #d6e1ec;padding-top:12px;margin-top:14px}
+summary{color:#254989}code,pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.91rem}
+pre,.panel{background:#edf6f5;color:#12584a;padding:14px 16px;border-radius:9px;margin:15px 0}
+#message{font-weight:650;margin-top:16px}.error{color:#a02b20}#entries,#issues{max-height:16em;overflow:auto;padding-left:22px}
+#entries li{font: .88rem/1.8 ui-monospace,monospace}
+#traces>div,#comparison>div{display:grid;gap:8px;grid-template-columns:1fr 2fr;padding:11px 2px;border-bottom:1px solid #d4dfe8}
+#traces strong,#comparison strong{color:#155648}
+@media(max-width:610px){.grid{grid-template-columns:1fr 1fr}.grid>:first-child{grid-column:1/-1}nav{gap:6px}nav a{flex:1 1 45%;font-size:.91rem}.line{gap:7px}.metrics div{padding:9px;font-size:.82rem}section{margin-top:12px}#traces>div,#comparison>div{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><strong>OfferWatch &nbsp; / &nbsp; 첫 실습</strong><span>오프라인 · 외부 전송 없음</span></header>
+<main>
+<noscript>파일 검사는 JavaScript가 필요합니다. 에이전트 실습 ZIP을 갖고 있다면 터미널에서 python3 -I -B OfferWatch-Launch.zip demo를 실행하세요.</noscript>
+<h1>할인을 놓치기 전에<br>언제 다시 확인할까요?</h1>
+<p>판매자는 이미 가진 파일로 할인 일정을 확인하고, 개인 에이전트는 사용자가 정한 조건으로 알릴지 결정합니다.</p>
+<nav aria-label="실습 선택">
+<a href="#merchant">Google 상품 파일</a>
+<a href="twin.ko.html">Shopify 가격 비교</a>
+<a href="#shop">WooCommerce 대조</a>
+<a href="#agent">에이전트 실행</a>
+<a href="#personal">내 알림 조건</a>
+</nav>
+<p><a href="shift.ko.html">알림을 요청한 뒤 새로 생긴 할인과 예약 변경 비교하기 →</a></p>
+<p><a href="nativewatch.ko.html">상품 설명만 바뀌어도 다시 확인할까요? 웹훅 실습 →</a></p>
+<p><a href="wire.ko.html">저장한 가격은 언제 보일까요? OpenClaw 알림 실험과 시험 매장 진단 →</a> · <a href="swift.ko.html">장바구니 순차·묶음 요청 비교 →</a></p>
+<section id="merchant">
+<h2>상품 파일 한 장으로 시작하기</h2>
+<p>파일이 없으면 가상 매장의 예시를 사용하세요. 새 파일을 선택하면 예시와 기존 승인 상태를 지웁니다. 예시에서는 5건 중 3건의 시간이 유효하고 1건만 매장과 일치합니다.</p>
+<div class="line"><button class="primary" id="sample">예시 5건 검사</button><button id="reset">초기화</button></div>
+<h3>Google 판매자 파일</h3>
+<label>UTF-8 CSV · TSV · JSON<input id="source" type="file" accept=".csv,.tsv,.txt,.json"></label>
+<small>파일당 4 MiB, 상품 2,000개까지 · .txt는 탭으로 구분합니다. 고객 정보와 비밀 키를 넣지 마세요.</small>
+<details><summary>어떤 항목이 필요한가요?</summary>
+<p>표에서 id와 sale_price_effective_date를 읽습니다. 시간대가 있는 시작·종료를 슬래시로 구분하세요. JSON은 단일 Merchant ProductInput 또는 products 배열을 담은 객체를 받습니다. 다음 페이지가 있으면 먼저 파일을 완성하세요.</p>
+<p>시작까지 30일 이내인 행을 셉니다. 행 번호는 제목을 제외한 상품 순서입니다. 중복 ID와 공개 유예는 보류합니다. 시간 검사만으로 판매 여부나 가격을 확정하지 않습니다.</p>
+</details>
+<div id="message" role="status">예시 또는 파일을 선택하세요.</div>
+<div class="metrics">
+<div><b id="all">—</b>읽은 상품</div><div><b id="valid">—</b>시간 통과</div><div><b id="matched">—</b>매장 일치</div>
+</div>
+<ul id="issues" hidden></ul>
+</section>
+<section id="shop">
+<h2>WooCommerce에 저장한 내용과 대조하기</h2>
+<p>일정을 내보내려면 <a href="#merchant">Google 파일 또는 예시</a>와 별도로 보관한 매장 관리자 상품 기록이 필요합니다. 예시에는 두 자료가 모두 들어 있습니다.</p>
+<label>관리자 REST v3 products 응답 배열 · JSON<input id="saved" type="file" accept=".json"></label>
+<div class="grid">
+<label>매장 주소<input id="origin" type="text" autocomplete="off" placeholder="https://shop.example" maxlength="250"></label>
+<label>피드 라벨<input id="label" autocomplete="off" value="KR" maxlength="20"></label>
+<label>언어<input id="language" autocomplete="off" value="ko" maxlength="3"></label>
+</div>
+<details><summary>매장 기록의 필드와 제한</summary>
+<p>이미 보유한 관리자용 자료에서 아래 필드만 남기세요. 비공개 상품, 변형, 필터로 바꾼 상품 ID는 지원하지 않습니다. 기본 gla_번호와 정확한 링크를 사용하며 동일한 시각·가격·재고가 필요합니다.</p>
+<code>id, permalink, sku, type, status, parent_id, catalog_visibility, regular_price, sale_price, date_on_sale_from_gmt, date_on_sale_to_gmt, stock_status, global_unique_id</code>
+<p>표에는 link, price, sale_price, availability, feed_label, content_language가 필요합니다. 해당되면 disclosure_date와 gtin을 보존합니다. 97500 KRW와 in_stock 형식을 사용하세요. JSON에는 productAttributes의 두 KRW 가격과 IN_STOCK이 필요합니다.</p>
+</details>
+<div class="panel" id="review" role="status">파일 두 장과 매장 정보를 준비하세요.</div>
+<ol id="entries" hidden></ol>
+<p class="note">표시되는 시각은 UTC입니다. 두 파일에서 상품 ID와 주소가 함께 바뀐 오류는 남을 수 있습니다. 변환 규칙과 상품을 직접 대조하고 로그아웃 상태에서 비밀번호 없이 보이는지도 확인하세요.</p>
+<label><input type="checkbox" disabled id="consent">위 상품 번호와 SKU를 확인했고, 이 목록의 모든 시작 시각을 공개할 권한이 있습니다.</label>
+<p>매장 주소, 작성 시각, 상품 번호와 SKU, 재확인 시각만 저장합니다. 가격·종료·사용자 정보는 넣지 않습니다.</p>
+<div class="line"><button id="json" class="primary" disabled>일정 JSON 저장</button><button id="html" disabled>같은 일정 HTML 저장</button></div>
+</section>
+<section id="agent">
+<h2>에이전트에 같은 조회 기회 두 번 주기</h2>
+<p>Linux와 Python 3.12 이상에서 ZIP을 풀지 않고 실행합니다. 예시는 인터넷, 계정, 실제 주문 없이 예약과 중복 방지를 시험합니다.</p>
+<button id="zip" class="primary">에이전트 실습 ZIP 저장</button>
+<pre>python3 -I -B OfferWatch-Launch.zip demo</pre>
+<details><summary>직접 저장한 일정 파일 확인하기</summary>
+<p>ZIP의 README.ko.md에서 사용자 요청 파일의 형식을 확인하세요. 사용자가 직접 정한 매장·상품·상한·권한을 사용합니다. 저장한 지 15분이 지나지 않은 일정으로 아래 명령을 실행합니다. 네트워크에 연결하지 않습니다.</p>
+<pre>python3 -I -B OfferWatch-Launch.zip plan --schedule starts.json &lt; grant.json</pre>
+<p>시작할 시각만 얻습니다. 실제 시험 매장은 별도 플러그인과 타이머가 필요합니다. 이 페이지를 닫으면 자동으로 조회하거나 알리지 않습니다.</p>
+</details>
+</section>
+<section id="trials">
+<h2>행사가 바뀌면 언제 확인했을까요?</h2>
+<p>격리한 WooCommerce 매장과 시험 화면에서 기록한 두 실험 60개 경로입니다. 정정 실험은 추가 30개 경로에서도 같은 판정이 나왔습니다. 실험마다 상품 조회는 두 번입니다. 정상가를 본 뒤 남은 한 번을 언제 쓰는지 비교하세요.</p>
+<label>측정 상황<select id="scenario">
+<option value="revised/delay">연기 · 정정 파일 도착</option>
+<option value="revised/lost">연기 · 정정 파일 유실</option>
+<option value="revised/early">앞당김 · 정정 파일 도착</option>
+<option value="revised/short">짧은 할인 · 정정 가능</option>
+<option value="revised/cancel">행사 취소 · 정정 가능</option>
+<option value="revised/above">상한보다 1원 비쌈 · 정정 가능</option>
+<option value="first/short">첫 실험 · 짧은 할인</option>
+<option value="first/wide">첫 실험 · 긴 할인</option>
+<option value="first/late">첫 실험 · 늦게 시작</option>
+<option value="first/delay">첫 실험 · 연기</option>
+<option value="first/cancel">첫 실험 · 행사 취소</option>
+<option value="first/above">첫 실험 · 상한 초과</option>
+</select></label>
+<div class="panel" id="span"></div>
+<div id="traces" aria-live="polite"></div>
+<p class="note">표시 시간은 화면에서 확인한 길이입니다. 첫 실험에서 일반 가격 HTML은 기회 4건 중 2건, 확인 시각을 담은 HTML과 JSON은 각각 3건을 잡았습니다. 후속 실험에서는 두 형식 모두 고정 1건에서 정정 허용 3건으로 늘었습니다. 실제 고객에게 보낸 알림은 없습니다.</p>
+<details><summary>정정 파일로 시각을 옮기는 조건</summary>
+<p>사용자가 미리 동의해 begin에 --one-change를 넣었을 때만 가능합니다. 호스트가 독립적으로 확인한 정정 파일을 이전 조회 예약보다 먼저 전달해야 합니다. 아래 명령은 남은 조회 한 번만 옮깁니다. 새 타이머는 호스트가 설정합니다.</p>
+<pre>python3 -I -B OfferWatch-Launch.zip revise watch --schedule corrected.json</pre>
+<p>시험에서는 두 번의 연기 중 한 번만 정정 파일을 전달했습니다. 실제 매장에서 파일 작성과 전달에 드는 시간은 따로 측정해야 합니다. 할인 조건이 맞을 때만 배송비 확인을 위해 카트 요청 세 번을 더 보냈습니다.</p>
+</details>
+</section>
+<section id="personal">
+<h2>내 조건이라면 알림이 올까요?</h2>
+<p>가상 매장의 스탠드 한 개가 10분 뒤부터 5분 동안 97,500원입니다. 첫 조회는 지금, 남은 조회는 한 번입니다. 아래 조건은 파일과 무관한 개인 실습입니다.</p>
+<div class="grid">
+<label>배송 포함 상한(원)<input id="cap" type="number" min="1" max="999999999" value="100000"></label>
+<label>배송비(원)<input id="fee" type="number" min="0" max="999999999" value="2500"></label>
+<label>확인 간격(분)<input id="cadence" type="number" min="1" max="1440" value="60"></label>
+</div>
+<label><input type="checkbox" id="opt" checked>가상 상품의 새 할인 알림을 한 번 요청합니다.</label>
+<div id="comparison" aria-live="polite"></div>
+<p class="note">시각이 맞아도 재고와 최종 카트 금액, 요청의 유효기간을 확인해야 합니다. 여기서는 재고가 있고 확인은 즉시 끝난다고 가정합니다. 실제 기기 알림을 보내지 않습니다.</p>
+<a href="pin.ko.html">상품 주소로 직접 가격 확인해 보기 →</a>
+</section>
+</main>
+<footer>판매자와 개인 에이전트의 로컬 연구용 예제입니다. 수신 동의, 실거래와 반복 사용은 별도로 확인해야 합니다.</footer>
+<script>
+LAUNCH_CORE
+</script>
+<script>
+LAUNCH_UI
+</script>
+</body>
+</html>

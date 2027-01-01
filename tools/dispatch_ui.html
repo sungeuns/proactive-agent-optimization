@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>상품 공지 크기 비교 · OfferWatch</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<main>
+<header>
+  <strong class="brand"><svg width="31" height="31" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <rect width="32" height="32" rx="10" fill="#073f37"/>
+    <circle cx="16" cy="16" r="8" stroke="#c4ef9d" stroke-width="3.4"/>
+    <circle cx="22" cy="10" r="4.7" stroke="#073f37" stroke-width="2.1" fill="#ffb363"/>
+  </svg>OfferWatch</strong>
+  <a href="patrol.ko.html#rung">카트 확인 실습 <span aria-hidden="true">↗</span></a>
+</header>
+<div class="intro">
+  <h1>공지 한 장에 상품을<br class="narrow"> 몇 개 담을까요?</h1>
+  <p>관심 상품이 겹칠 때 같은 공지를 한 번만 검증하면 얼마나 아낄 수 있는지 비교합니다.</p>
+</div>
+<noscript>이 파일 안의 비교 도구를 쓰려면 자바스크립트를 켜세요.</noscript>
+<section class="controls" aria-label="조건 설정">
+  <label>매장 기록
+    <select id="store">
+      <option value="cosmetics_november">화장품 · 11월</option>
+      <option value="cosmetics">화장품 · 10월</option>
+      <option value="electronics">전자기기</option>
+    </select>
+  </label>
+  <label>참여율 가정
+    <select id="rate">
+      <option value="1">1%</option><option value="10" selected>10%</option><option value="100">100%</option>
+    </select>
+  </label>
+  <label>공지를 함께 읽는 범위
+    <select id="host">
+      <option value="shared">한 서버 전체</option>
+      <option value="split">8개 그룹별</option>
+      <option value="device">한 계정 안</option>
+    </select>
+  </label>
+  <label>공지당 고정 비용
+    <span class="entry"><input id="fixed" inputmode="decimal" value="10" aria-describedby="guide alert" autocomplete="off"><span>행</span></span>
+  </label>
+  <button id="reset">초기화</button>
+</section>
+<div class="assist">
+  <p id="guide">공지를 여는 비용이 상품 10줄을 읽는 비용과 같다면 10을 입력하세요.</p>
+  <div class="presets" role="group" aria-label="고정 비용 예시">
+    <button data-k="0">0행</button><button data-k="10">10행</button><button data-k="100">100행</button><button data-k="500">500행</button>
+  </div>
+</div>
+<div id="alert" role="alert"></div>
+<section id="results" hidden>
+  <section class="hero" aria-label="비용이 가장 낮은 조합" role="status">
+    <div>
+      <div class="eyebrow"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0 10.1 5.9 16 8l-5.9 2.1L8 16l-2.1-5.9L0 8l5.9-2.1Z" fill="currentColor"/></svg>비교 비용이 가장 낮아요</div>
+      <strong id="winner"></strong>
+      <p id="tied" hidden></p>
+    </div>
+    <div class="winnerCost">
+      <span>총비용 · 행으로 환산</span>
+      <strong id="cost"></strong>
+      <p id="sum"></p>
+    </div>
+    <div class="hint"><span id="context"></span><p id="tip"></p></div>
+  </section>
+  <div class="pair">
+    <section class="paper">
+      <h2>여섯 가지 공지 비교</h2>
+      <p>막대가 짧을수록 저렴해요. 다른 조합도 선택해 보세요.</p>
+      <div class="legend"><span>상품 행 처리</span><span>공지당 고정 비용 합계</span></div>
+      <div id="choices" role="group" aria-label="자세히 볼 공지 선택"></div>
+      <p class="small">인기순은 이전 14일의 조회 수, 번호순은 상품 번호로 정렬합니다. 표시한 행 수는 공지 한 장의 최대 상품 수입니다.</p>
+    </section>
+    <section class="paper detail">
+      <div class="detailsTop"><h2 aria-live="polite" id="chosen"></h2><span id="badge"></span></div>
+      <p>같은 공지를 등록마다 검증할 때와 비교합니다.</p>
+      <div class="times">
+        <div><span>검증 횟수</span><strong id="calls"></strong></div>
+        <strong id="factor"></strong>
+      </div>
+      <p id="trade"></p>
+      <div class="scopeRow">
+        <h3>관심이 몰린 공지</h3>
+        <select id="basis" aria-label="공지당 관심 집계 기준">
+          <option value="watchesPerDoc">등록 수 기준</option>
+          <option value="productsPerDoc">상품 수 기준</option>
+        </select>
+      </div>
+      <p id="dist"></p>
+      <table>
+        <thead><tr><th scope="col" id="cutLabel">등록 수</th><th scope="col">공지 수</th><th scope="col">첫 하락 후보</th></tr></thead>
+        <tbody id="cuts"></tbody>
+      </table>
+      <p class="small" id="warning"></p>
+    </section>
+  </div>
+  <details>
+    <summary>자료 범위와 계산 방법</summary>
+    <div>
+      <p id="source"></p>
+      <p>2019년 10월과 11월 화장품 매장 각 한 구간, 2020~2021년 전자기기 매장 다섯 구간을 따로 집계했습니다. 같은 계정이 기간마다 다시 나타날 수 있습니다. 기간 초반 14일 동안 같은 상품을 서로 다른 날에 보고 사지 않은 계정 중 마지막 조회일의 가격이 하나로 확인된 경우를 골랐습니다. 참여율은 가정입니다.</p>
+      <p>이후 14일은 상품가가 기준보다 5% 이상 낮아진 날까지 하루 한 번씩 확인합니다. 처음 조건에 맞은 날을 첫 하락 후보로 셉니다. 가격을 알 수 없는 날도 검증 횟수에 포함합니다. 표의 큰 그룹은 작은 기준에도 포함되므로 합산하지 마세요. 등록 수에는 같은 상품을 지켜보는 별도 계정들이 들어갑니다. 상품 수는 같은 공지 안에서 관심 대상이 된 상품을 중복 없이 셉니다.</p>
+      <p>비교 비용은 읽은 상품 행 수와 공지 수에 고정 비용을 곱한 값의 합입니다. 동일한 범위와 원문의 공지에만 한 번의 검증을 적용합니다. 동의·예산·카트 확인은 등록마다 따로 처리합니다. 주문, 배송비, 실제 알림, 처리 시간과 매출 효과는 측정하지 않았습니다.</p>
+      <a href="https://data.rees46.com/" rel="noreferrer">REES46 공개 자료 보기 ↗</a>
+    </div>
+  </details>
+</section>
+<footer><span>외부 전송 없이 이 기기에서 계산합니다.</span><span>REES46 · 162가지 조건</span></footer>
+</main>
+<script type="application/json" id="demand">{{DATA}}</script>
+<script>{{JS}}</script>
+</body>
+</html>

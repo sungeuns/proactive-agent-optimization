@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>우선순위에 따라 할인 하나만 찾기 · OfferWatch</title>
+    <script defer src="lantern-flock.js"></script>
+    <style>
+      :root {
+        --ink: #123847;
+        --sub: #415f68;
+        --pine: #00634e;
+        --mint: #daf4e8;
+        --paper: #f6f7f1;
+        --line: #c9d7d0;
+        --rust: #913f22;
+        --soft: #fff0df;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 1160px;
+        margin: auto;
+        padding: 0 clamp(14px, 4vw, 42px) 25px;
+      }
+      header,
+      footer,
+      .heading,
+      .result,
+      .stat {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 16px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      header span,
+      small,
+      footer {
+        font-size: 0.9rem;
+        color: var(--sub);
+      }
+      header b {
+        font-size: 1.14rem;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .logo {
+        border-radius: 55% 55% 3px 55%;
+        position: relative;
+        background: var(--pine);
+        width: 21px;
+        height: 21px;
+      }
+      .logo::after {
+        content: "";
+        border: solid white;
+        border-width: 0 0 2px 2px;
+        position: absolute;
+        top: 4px;
+        left: 9px;
+        width: 5px;
+        height: 7px;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      ol {
+        margin: 0;
+        padding: 0;
+      }
+      h1 {
+        font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+        letter-spacing: -0.045em;
+        line-height: 1.23;
+        margin: 24px 0 9px;
+      }
+      h2 {
+        font-size: 1.05rem;
+        line-height: 1.45;
+      }
+      h3 {
+        font-size: 0.98rem;
+      }
+      p {
+        color: var(--sub);
+      }
+
+      #settings {
+        margin-top: 19px;
+      }
+      #options {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1.2fr;
+        gap: 15px;
+        margin-bottom: 17px;
+      }
+      label,
+      legend {
+        font-size: 0.93rem;
+        font-weight: 700;
+        display: block;
+        min-width: 0;
+      }
+      input,
+      select,
+      button {
+        font: inherit;
+        color: var(--ink);
+        font-size: 1rem;
+        min-height: 43px;
+        min-width: 0;
+        border: 1px solid #829c99;
+        border-radius: 10px;
+        padding: 7px 10px;
+        background: white;
+      }
+      button,
+      select {
+        cursor: pointer;
+        font-weight: 650;
+      }
+      input,
+      select {
+        width: 100%;
+        display: block;
+        margin-top: 5px;
+      }
+      input {
+        font-variant-numeric: tabular-nums;
+      }
+      :disabled {
+        opacity: 1;
+        color: #475e64;
+        background: #f0f3ef;
+        cursor: default;
+        border-color: #ccd5d0;
+      }
+      :focus-visible {
+        outline: 3px solid #235bc3;
+        outline-offset: 3px;
+      }
+      #catalog {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 15px 20px;
+      }
+      .method {
+        background: #e6eee7;
+        border-radius: 14px;
+        padding: 12px 16px;
+        margin-bottom: 14px;
+      }
+      .method label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      #guarantee {
+        width: 21px;
+        height: 21px;
+        min-height: 0;
+        accent-color: var(--pine);
+        margin: 0;
+        flex-shrink: 0;
+      }
+      .method p,
+      .minimum {
+        display: block;
+        margin-top: 5px;
+        font-size: 0.85rem;
+        color: var(--sub);
+      }
+      .minimum {
+        text-align: right;
+        font-size: 0.79rem;
+        font-weight: 500;
+      }
+      [data-guaranteed="true"] .minimum {
+        color: var(--pine);
+        font-weight: 750;
+      }
+      [data-status="skip"] output {
+        color: var(--pine);
+        background: var(--mint);
+      }
+      .row,
+      .legend {
+        display: grid;
+        grid-template-columns: 0.8fr 1.32fr 1.6fr 1.12fr 0.99fr;
+        align-items: center;
+        gap: 14px;
+      }
+      .row {
+        padding: 9px 0;
+        border-top: 1px solid #dbe3df;
+      }
+      .row:last-child {
+        padding-bottom: 0;
+      }
+      .legend {
+        margin: 0 0 9px;
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--sub);
+      }
+      .row input,
+      .row select {
+        margin: 0;
+      }
+      .row input {
+        text-align: right;
+      }
+      .product {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 750;
+        line-height: 1.2;
+      }
+      svg {
+        display: block;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        flex-shrink: 0;
+      }
+      .row output {
+        display: block;
+        border-radius: 8px;
+        font-size: 0.87rem;
+        font-weight: 700;
+        color: var(--sub);
+        background: #eef2ef;
+        padding: 6px 9px;
+        text-align: center;
+      }
+      [data-status="found"] output {
+        color: white;
+        background: var(--pine);
+      }
+      [data-status="over"] output,
+      [data-status="invalid"] output,
+      [data-status="error"] output,
+      [data-status="unknown"] output,
+      [data-status="limit"] output,
+      [data-status="multiple"] output {
+        background: var(--soft);
+        color: var(--rust);
+      }
+      #tip {
+        font-size: 0.89rem;
+        margin-top: 10px;
+      }
+      #actions {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+        margin: 16px 0;
+      }
+      #check {
+        color: white;
+        background: var(--pine);
+        border-color: var(--pine);
+        padding-inline: 24px;
+      }
+      #check:hover {
+        background: #004937;
+      }
+      #revoke:enabled {
+        color: var(--rust);
+      }
+      #restart {
+        margin-left: auto;
+      }
+      #summary {
+        display: grid;
+        grid-template-columns: 1.9fr 1fr;
+        gap: 18px;
+        background: var(--ink);
+        color: white;
+        border-radius: 18px;
+        padding: 19px 22px;
+        align-items: center;
+      }
+      #decision {
+        color: #ffdc87;
+        font-size: clamp(1.25rem, 2vw, 1.52rem);
+        letter-spacing: -0.025em;
+        margin: 4px 0;
+      }
+      #details {
+        color: white;
+        font-size: 0.95rem;
+      }
+      #delta {
+        color: #c2e5df;
+        font-size: 0.9rem;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        margin: 0;
+        gap: 6px;
+      }
+      dl div {
+        background: #245361;
+        border-radius: 12px;
+        padding: 11px 3px;
+        text-align: center;
+      }
+      dt {
+        font-size: 0.84rem;
+        color: #e1efed;
+      }
+      dd {
+        font-weight: 700;
+        font-size: 1.55rem;
+        margin: 0;
+      }
+      .note {
+        font-size: 0.89rem;
+        margin: 12px 0 8px;
+      }
+      a {
+        color: var(--pine);
+        font-weight: 700;
+        text-underline-offset: 4px;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      @media (max-width: 940px) {
+        .row,
+        .legend {
+          grid-template-columns: 1fr 1.2fr 1.88fr 1.28fr 1fr;
+          gap: 9px;
+        }
+        .product {
+          gap: 5px;
+          font-size: 0.92rem;
+        }
+        svg {
+          width: 34px;
+          height: 34px;
+        }
+        .row output {
+          padding: 5px 4px;
+        }
+        #summary {
+          grid-template-columns: 1.6fr 1fr;
+        }
+      }
+      @media (max-width: 815px) {
+        #items {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 12px;
+        }
+        #catalog {
+          padding: 0;
+          background: transparent;
+          border: 0;
+        }
+        .legend {
+          display: none;
+        }
+        .row,
+        .row:last-child {
+          display: grid;
+          grid-template-columns: 1.3fr 1fr;
+          border: 1px solid var(--line);
+          background: white;
+          border-radius: 15px;
+          padding: 14px;
+          gap: 9px;
+        }
+        .product {
+          grid-row: 1;
+          grid-column: 1;
+          font-size: 1rem;
+          gap: 9px;
+        }
+        [data-status="found"] {
+          border-color: var(--pine);
+        }
+        .row output {
+          grid-column: 1/-1;
+        }
+        .row .sr.caption {
+          position: static;
+          width: auto;
+          height: auto;
+          clip-path: none;
+          font-size: 0.82rem;
+          display: block;
+          margin-bottom: 3px;
+          color: var(--sub);
+        }
+        select,
+        input {
+          font-size: 0.92rem;
+          padding: 6px;
+        }
+        .row label {
+          min-width: 0;
+        }
+        #summary {
+          grid-template-columns: 1fr;
+        }
+        #options {
+          gap: 9px;
+        }
+        #restart {
+          margin-left: 0;
+        }
+        dl div {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 6px;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+        dd {
+          font-size: 1.23rem;
+        }
+      }
+      @media (max-width: 700px) {
+        #items {
+          grid-template-columns: 1fr;
+        }
+        .row,
+        .row:last-child {
+          grid-template-columns: 1.4fr 1fr;
+        }
+        #options {
+          grid-template-columns: 1fr 1fr;
+        }
+        #options label:last-child {
+          grid-column: 1/-1;
+        }
+        #actions {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        #check {
+          padding-inline: 6px;
+        }
+        #restart {
+          grid-column: 1/-1;
+        }
+        #summary {
+          padding: 16px;
+          gap: 12px;
+        }
+        dl div {
+          flex-direction: column;
+          gap: 0;
+        }
+        #items input,
+        #items select {
+          font-size: 0.92rem;
+        }
+        header {
+          padding: 12px 0;
+        }
+        h1 {
+          margin-top: 16px;
+        }
+        .note {
+          font-size: 0.86rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b><i class="logo" aria-hidden="true"></i>OfferWatch</b
+      ><span>오프라인 모의 실험 · 실제 알림 없음</span>
+    </header>
+    <main>
+      <h1>원하는 순서대로 할인 하나만 찾아주세요</h1>
+      <p>
+        조명 네 개 중 하나만 살 예정입니다. 등록 후 새로 쿠폰이 적용된 상품을
+        위에서부터 살펴보고, 배송비를 합쳐 목표가 이하인 첫 상품에서 멈춥니다.
+      </p>
+      <noscript>이 실습을 실행하려면 자바스크립트를 켜세요.</noscript>
+      <div id="settings">
+        <div id="options">
+          <label
+            >배송 포함 목표가 (원)<input
+              id="target"
+              value="100000"
+              inputmode="numeric"
+              maxlength="9"
+              autocomplete="off"
+          /></label>
+          <label
+            >위임 전체 카트 한도<select id="limit">
+              <option value="1">1회</option>
+              <option value="2">2회</option>
+              <option value="3" selected>3회</option>
+              <option value="4">4회</option>
+            </select></label
+          >
+          <label
+            >판매자가 공개한 목록<select id="scope">
+              <option value="full">전체 확인 가능</option>
+              <option value="partial">일부 공지 보류</option>
+            </select></label
+          >
+        </div>
+        <div class="method">
+          <label
+            ><input
+              type="checkbox"
+              id="guarantee"
+              aria-describedby="method-note"
+              autocomplete="off"
+            />판매자가 보장한 최소 금액으로 미리 제외</label
+          >
+          <p id="method-note">
+            쿠폰과 배송 조건이 고정된 가상 매장입니다. 배송 포함 최소 금액이
+            목표가를 넘을 때만 건너뜁니다. 보장 근거가 없는 매장에서는 사용할 수
+            없습니다.
+          </p>
+          <p>
+            <strong>한도 1회로 비교해 보세요.</strong> 기본 예시에서 먼저 한 번
+            확인한 뒤, ‘현재 설정으로 새 위임’을 눌러 이 옵션을 켜고 다시
+            확인하세요.
+          </p>
+        </div>
+        <section id="catalog" aria-label="조명 네 가지의 순서와 모의 카트 조건">
+          <div class="legend" aria-hidden="true">
+            <span>선호 순위</span><span>관심 상품</span
+            ><span>현재 쿠폰 상황</span><span>카트 총액 (원)</span
+            ><span>이번 결과</span>
+          </div>
+          <ol id="items" style="list-style: none">
+            <li class="row" id="row-A">
+              <label
+                ><span class="sr">유리 조명 선호 순위</span
+                ><select id="rank-A"></select
+              ></label>
+              <div class="product">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                  viewBox="0 0 48 48"
+                >
+                  <rect width="48" height="48" fill="#dff0eb" />
+                  <g
+                    stroke="#234954"
+                    stroke-width="1.7"
+                    fill="#78afa8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M24 22v18m-9 0h18" />
+                    <circle cx="24" cy="18" r="12" />
+                  </g></svg
+                ><span>유리 조명</span>
+              </div>
+              <label
+                ><span class="sr">유리 조명</span
+                ><span class="sr caption">쿠폰 상황</span
+                ><select id="state-A"></select
+              ></label>
+              <label
+                ><span class="sr">유리 조명</span
+                ><span class="sr caption">카트 총액 (원)</span
+                ><input
+                  id="total-A"
+                  value="104200"
+                  aria-describedby="floor-A"
+                  inputmode="numeric"
+                  maxlength="9"
+                  autocomplete="off" /><span
+                  id="floor-A"
+                  class="minimum"
+                  aria-hidden="true"
+                ></span
+              ></label>
+              <output id="out-A" aria-label="유리 조명 이번 결과"
+                >미확인</output
+              >
+            </li>
+            <li class="row" id="row-B">
+              <label
+                ><span class="sr">도자기 조명 선호 순위</span
+                ><select id="rank-B"></select
+              ></label>
+              <div class="product">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                  viewBox="0 0 48 48"
+                >
+                  <rect width="48" height="48" fill="#f9e7d7" />
+                  <g
+                    stroke="#234954"
+                    stroke-width="1.7"
+                    fill="#de935d"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M24 22v18m-9 0h18" />
+                    <path d="M14 10h20l5 13H9z" />
+                    <path d="M20 26h8q10 12 0 14h-8q-10-2 0-14z" />
+                  </g></svg
+                ><span>도자기 조명</span>
+              </div>
+              <label
+                ><span class="sr">도자기 조명</span
+                ><span class="sr caption">쿠폰 상황</span
+                ><select id="state-B"></select
+              ></label>
+              <label
+                ><span class="sr">도자기 조명</span
+                ><span class="sr caption">카트 총액 (원)</span
+                ><input
+                  id="total-B"
+                  value="96200"
+                  aria-describedby="floor-B"
+                  inputmode="numeric"
+                  maxlength="9"
+                  autocomplete="off" /><span
+                  id="floor-B"
+                  class="minimum"
+                  aria-hidden="true"
+                ></span
+              ></label>
+              <output id="out-B" aria-label="도자기 조명 이번 결과"
+                >미확인</output
+              >
+            </li>
+            <li class="row" id="row-C">
+              <label
+                ><span class="sr">나무 조명 선호 순위</span
+                ><select id="rank-C"></select
+              ></label>
+              <div class="product">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                  viewBox="0 0 48 48"
+                >
+                  <rect width="48" height="48" fill="#f9eed1" />
+                  <g
+                    stroke="#234954"
+                    stroke-width="1.7"
+                    fill="#bc8543"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M24 22v18m-9 0h18" />
+                    <path d="M24 22l-9 18m9-18 9 18" />
+                    <path d="M16 8h16l7 15H9z" />
+                  </g></svg
+                ><span>나무 조명</span>
+              </div>
+              <label
+                ><span class="sr">나무 조명</span
+                ><span class="sr caption">쿠폰 상황</span
+                ><select id="state-C"></select
+              ></label>
+              <label
+                ><span class="sr">나무 조명</span
+                ><span class="sr caption">카트 총액 (원)</span
+                ><input
+                  id="total-C"
+                  value="94200"
+                  aria-describedby="floor-C"
+                  inputmode="numeric"
+                  maxlength="9"
+                  autocomplete="off" /><span
+                  id="floor-C"
+                  class="minimum"
+                  aria-hidden="true"
+                ></span
+              ></label>
+              <output id="out-C" aria-label="나무 조명 이번 결과"
+                >미확인</output
+              >
+            </li>
+            <li class="row" id="row-D">
+              <label
+                ><span class="sr">금속 조명 선호 순위</span
+                ><select id="rank-D"></select
+              ></label>
+              <div class="product">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                  viewBox="0 0 48 48"
+                >
+                  <rect width="48" height="48" fill="#e9e8f4" />
+                  <g
+                    stroke="#234954"
+                    stroke-width="1.7"
+                    fill="#9f9dbb"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M24 22v18m-9 0h18" />
+                    <path d="M24 32L15 18l14-9" fill="none" />
+                    <path d="m28 9 8-2 3 13-14-4z" />
+                  </g></svg
+                ><span>금속 조명</span>
+              </div>
+              <label
+                ><span class="sr">금속 조명</span
+                ><span class="sr caption">쿠폰 상황</span
+                ><select id="state-D"></select
+              ></label>
+              <label
+                ><span class="sr">금속 조명</span
+                ><span class="sr caption">카트 총액 (원)</span
+                ><input
+                  id="total-D"
+                  value="89500"
+                  aria-describedby="floor-D"
+                  inputmode="numeric"
+                  maxlength="9"
+                  autocomplete="off" /><span
+                  id="floor-D"
+                  class="minimum"
+                  aria-hidden="true"
+                ></span
+              ></label>
+              <output id="out-D" aria-label="금속 조명 이번 결과"
+                >미확인</output
+              >
+            </li>
+          </ol>
+        </section>
+      </div>
+      <p id="tip" role="status"></p>
+      <div id="actions">
+        <button type="button" id="check">한 번 확인</button>
+        <button type="button" id="revoke">동의 철회</button>
+        <button type="button" id="restart">현재 설정으로 새 위임</button>
+      </div>
+      <section
+        id="summary"
+        aria-live="polite"
+        aria-atomic="true"
+        aria-labelledby="decision"
+      >
+        <div>
+          <div id="delta">확인 전</div>
+          <h2 id="decision">첫 상품부터 확인해 보세요</h2>
+          <p id="details"></p>
+        </div>
+        <dl>
+          <div>
+            <dt>누적 카트</dt>
+            <dd id="used">0</dd>
+          </div>
+          <div>
+            <dt>남은 횟수</dt>
+            <dd id="remaining">3</dd>
+          </div>
+          <div>
+            <dt>누적 알림</dt>
+            <dd id="alerts">0</dd>
+          </div>
+        </dl>
+      </section>
+      <p class="note">
+        카트 총액은 쿠폰과 배송비를 반영한 가상 금액입니다. 카트를 열어야 금액을
+        판정하며 오류도 한 번으로 셉니다. 새 위임이나 새로고침 시 이전 기록은
+        사라집니다. 실제 매장 접속과 기기 저장은 없습니다.
+      </p>
+    </main>
+    <footer>
+      <a href="lantern-islands.ko.html">일부 쿠폰이 보류되는 이유</a
+      ><button type="button" id="reset">예시로 초기화</button>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Find repeat discounts in a store CSV and replay an agent’s alert against the sale deadline. Try sample data and score receipts locally in your browser.">
+  <title>Proactive Agent Optimization · Price watch lab</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body id="top">
+<a class="skip" href="#watch" data-ko="모의실험으로 건너뛰기">Skip to simulation</a>
+<header>
+  <a class="brand" href="index.html">
+    <svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true">
+      <rect x="1" y="1" width="38" height="38" rx="11" fill="#244cf4"/>
+      <path d="M9 23V16a11 11 0 0 1 22 0v2M15 24v-8a5 5 0 1 1 10 0v5a5 5 0 0 1-5 5M15 30v3" fill="none" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="31" cy="25" r="3.2" fill="#ffd04b"/>
+    </svg>
+    <span>Proactive Agent Optimization</span>
+  </a>
+  <nav>
+    <a href="#watch" data-ko="알림 실험">Watch lab</a>
+    <a href="#local" data-ko="로컬 실행">Run locally</a>
+    <a href="#timing" data-ko="시간 모형">Timing</a>
+    <a href="#score" data-ko="기록 채점">Score logs</a>
+  </nav>
+  <button id="lang" lang="ko">한국어</button>
+</header>
+<main>
+  <section class="intro trial-intro" aria-labelledby="trial-question">
+    <div>
+      <div class="trial-label">OfferWatch <span aria-hidden="true">/</span> <span data-ko="오프라인 실습">Offline demo</span></div>
+      <h1 id="trial-question"><span data-ko="한 상품의 두 번째 할인,">A second price drop.</span> <span data-ko="마감 전에 보였을까요?">Was the alert on time?</span></h1>
+      <p data-ko="내 역할을 고르고 할인 조건부터 배송 포함 가격, 비서가 알림을 띄운 시각까지 확인해 보세요.">Choose your role to explore a deal, check the delivered price and see when the alert appeared.</p>
+    </div>
+    <div class="trial-entry">
+      <fieldset id="audiences" hidden>
+        <legend data-ko="역할별 실습 고르기">Choose demos by role</legend>
+        <label><input type="radio" name="audience" value="base" checked><span data-ko="추천">Start</span></label>
+        <label><input type="radio" name="audience" value="personal"><span data-ko="개인">Shopper</span></label>
+        <label><input type="radio" name="audience" value="seller"><span data-ko="판매자">Seller</span></label>
+        <label><input type="radio" name="audience" value="developer"><span data-ko="개발자">Developer</span></label>
+      </fieldset>
+      <div id="trial-actions" aria-live="polite" aria-atomic="true">
+        <a href="renew-roundtrip.ko.html#shop" hreflang="ko" class="trial-shop trial-primary" data-roles="base seller">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 10 5 4h14l2 6M4 13v7h16v-7M9 20v-6h6v6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 10l1-6m5 6-1-6"/>
+          </svg>
+          <span><small data-ko="판매자">For sellers</small><strong data-ko="매장 CSV로 재할인 찾기">Find repeat deals in a store CSV</strong></span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a href="renew-roundtrip.ko.html" hreflang="ko" class="trial-agent" data-roles="base">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="m7 9 3 3-3 3m6 0h4"/>
+          </svg>
+          <span><small data-ko="비서 개발자">For agent developers</small><strong data-ko="알림 과정을 재생하고 실습 ZIP 받기">Replay the alert and get the ZIP</strong></span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a href="renew-switchboard.ko.html" hreflang="ko" data-roles="seller" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="M2 17V5h13v12H8m7-9h4l3 5v4h-1m-6 0h2m-15 0h2"/>
+            <circle cx="6" cy="17.5" r="2"/><circle cx="19" cy="17.5" r="2"/>
+          </svg>
+          <span><small data-ko="WooCommerce">WooCommerce</small><strong data-ko="갑작스러운 할인 알리기">Share sudden changes</strong></span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a href="renew-choice.ko.html" hreflang="ko" class="trial-primary" data-roles="personal developer" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 5 12 2l8 3v6c0 5-4 9-8 11-4-2-8-6-8-11Z M8 12l3 3 5-6"/>
+          </svg>
+          <span><small data-ko="내 가격 조건 · 실습 ZIP">My price rule · ZIP</small><strong data-ko="더 싸질 때, 예산 안으로 돌아올 때">Choose a lower price or a return to budget</strong></span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a href="renew-cartlink.ko.html" hreflang="ko" data-roles="personal" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 4v16h18M7 9l4 4 5-6 5 8"/>
+          </svg>
+          <span><small data-ko="장바구니">Cart alerts</small><strong data-ko="할인 알림이 뜬 순간">See a live alert test</strong></span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a href="renew-compact.ko.html" hreflang="ko" data-roles="developer" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="m7 7-5 5 5 5M17 7l5 5-5 5m-3-13-4 16"/>
+          </svg>
+          <span><small data-ko="Python · Node.js">Python · Node.js</small><strong data-ko="바뀐 할인만 받아 보기">Receive sale changes</strong></span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <span class="trial-note" data-ko="예시 포함 · 외부 전송과 주문 없이 실행">Korean demos · Samples · No uploads or orders</span>
+    </div>
+  </section>
+  <div class="library">
+  <details id="quick-paths">
+    <summary data-ko="상품과 가격 실습 바로가기 전체 보기">All product and price shortcuts</summary>
+    <div class="quick-grid">
+      <section class="store-start" aria-labelledby="store-title">
+        <h2 id="store-title" data-ko="내가 가진 자료로 시작">Start with your store files</h2>
+        <a class="store-proof" href="catch-proof.ko.html" hreflang="ko">
+          <strong data-ko="비서가 놓칠 수 있는 재할인 금액대 찾기&nbsp;→">Find repeat discounts an agent could miss (한국어)&nbsp;→</strong>
+          <span data-ko="Shopify 상품 CSV 또는 네이버&nbsp;커머스 상품 목록 JSON">Shopify product CSVs or Naver&nbsp;Commerce product lists in JSON</span>
+          <span data-ko="시간순 2~32개 · 예시 포함 · 업로드 없음">2–32 files in time order · Sample included · No uploads</span>
+        </a>
+        <a class="store-list" href="renew-shelfstart.ko.html" hreflang="ko"><span data-ko="WooCommerce CSV 한 장으로 시작하기 · 장바구니 검산">Start with one WooCommerce CSV and check carts (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-dispatch.ko.html#shop" hreflang="ko"><span data-ko="상품 JSON-LD의 마감 시각 점검 · 알림 순서 비교">Check deadlines in product JSON-LD and compare alert order (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-connect.ko.html" hreflang="ko"><span data-ko="가격표를 내 비서에 연결하기">Connect a store feed to an agent (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-cartlink.ko.html" hreflang="ko"><span data-ko="내 카트의 할인 알림과 실제 화면 비교">Check when a cart alert appeared (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-watchlist.ko.html" hreflang="ko"><span data-ko="카트 없이 내 비서가 지켜본 할인">Watch a sale without a cart (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-bulletin.ko.html" hreflang="ko"><span data-ko="다음 할인 시각만 미리 알리기">Publish only the next sale time (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-switchboard.ko.html" hreflang="ko"><span data-ko="예고 없는 할인과 재입고 알리기">Share unannounced sales and restocks (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-compact.ko.html" hreflang="ko"><span data-ko="바뀐 할인만 받으면 더 빠를까?">Compare whole lists and changes (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-evidence.ko.html" hreflang="ko"><span data-ko="매장과 비서 기록으로 마감 전 표시 확인">Check store and screen records before expiry (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-phase.ko.html" hreflang="ko"><span data-ko="세 상품의 할인 마감과 첫 확인 시간 비교">Plan the first price check for three offers (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-floor.ko.html" hreflang="ko"><span data-ko="비서 2,000개가 몰릴 때 · 배송료와 조회량 비교">Compare shipping details and traffic from 2,000 assistants (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-rival.ko.html" hreflang="ko"><span data-ko="두 매장 가격 비교 · 언제 한 번만 알릴까">Compare two stores and decide when to alert once (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-outbid.ko.html" hreflang="ko"><span data-ko="한 매장만 확인할 때 · 배송비 변환과 선택 점검">Compare shipping rates before one cart check (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-twins.ko.html" hreflang="ko"><span data-ko="할인으로 무료배송이 끝나면 · 두 매장 합계와 알림 비교">Check when a discount cancels free shipping (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-relaycart.ko.html" hreflang="ko"><span data-ko="동시에 몰린 요청 · 한 번 확인한 금액을 언제 다시 쓸까">Test shared quotes during a sale (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-rateshift.ko.html" hreflang="ko"><span data-ko="무료배송 기준을 낮추면 · 관심 상품 12개로 실습">Try a lower free shipping minimum on 12 watched items (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-reprice.ko.html" hreflang="ko"><span data-ko="배송료가 다시 내릴 때 놓친 알림 찾기 · 내 CSV로 실습">Find missed shipping price drops in your CSV (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-usual.ko.html" hreflang="ko"><span data-ko="일주일 가격으로 알림 고르기 · 하루만 오른 상품 거르기">Compare a price drop against seven days (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-arrival.ko.html" hreflang="ko"><span data-ko="처음 켠 비서 · 매장 가격과 독립 기록 대조하기">Check a new agent’s first deal with independent records (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-stitch.ko.html" hreflang="ko"><span data-ko="가격 기록이 빠진 날 · 세 관측처의 금액 비교">Compare three sources when a daily price is missing (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-daybook.ko.html" hreflang="ko"><span data-ko="일일 가격표 · 장바구니에서 다시 확인할 할인 찾기">Find discounts worth a fresh cart check (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-intraday.ko.html" hreflang="ko"><span data-ko="신청한 뒤 생긴 할인 · 가격이 유지된 시간 확인">Check how long the price held after signup (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-postmark.ko.html" hreflang="ko"><span data-ko="할인 알림은 어디서 늦었을까? · 저장부터 화면까지">Trace a late alert from save to display (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-backstop.ko.html" hreflang="ko"><span data-ko="보조 전송으로 살린 할인 알림 확인">Measure alerts recovered by a second route (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-handoff.ko.html" hreflang="ko"><span data-ko="보조 발송 예산 정하기 · 놓친 알림과 전송 수 비교">Set a retry budget using recovered alerts and delivery counts (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-bridge.ko.html" hreflang="ko"><span data-ko="조회가 끊겼을 때 · 직전 가격 한 건의 효과">Recover a missed price using one earlier revision (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-pool.ko.html" hreflang="ko"><span data-ko="관심 1,200개 · 매장 요청과 짧은 할인 비교">Share prices across 1,200 private watches (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-mirror.ko.html" hreflang="ko"><span data-ko="같은 할인 · 가격 변경 이력과 실제 표시 비교">Track a shared price change through to the screen (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-choice.ko.html" hreflang="ko"><span data-ko="등록가보다 저렴할 때와 예산 안으로 돌아올 때 비교">Choose when a price change matters (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-clock.ko.html" hreflang="ko"><span data-ko="HTML과 Offer의 할인 마감 비교 · 내 상품 일괄 검사">Compare HTML and Offer deadlines across saved pages (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-charge.ko.html" hreflang="ko"><span data-ko="포장료와 할인 알림 · 상품 네 개로 비교">Compare fees and missed discounts on four items (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-wave.ko.html" hreflang="ko"><span data-ko="공개 합계와 실제 장바구니 대조 · 64개 상품 실습">Check public totals against real carts (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-gather.ko.html" hreflang="ko"><span data-ko="할인 확인 요청은 얼마나 모았다 보낼까요? · CSV 실습">Replay staggered requests (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-resume.ko.html" hreflang="ko"><span data-ko="재입고와 재할인 구분 · 판매자와 비서 실습">Distinguish restocks from returning discounts (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-tracegap.ko.html" hreflang="ko"><span data-ko="빠진 가격과 재고 복구 · 판매자와 비서 실습">Recover missing prices and stock (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-keepsake.ko.html" hreflang="ko"><span data-ko="보조 장부로 재할인 복원 · 판매자와 비서 실습">Recover discounts from a seller snapshot (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-rechecktime.ko.html" hreflang="ko"><span data-ko="원하는 수량이 풀릴 때 다시 확인하기 · 매장과 비서 실습">Time a recheck for the requested quantity (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-duewatch.ko.html" hreflang="ko"><span data-ko="비서가 스스로 확인할 때 · 8초 모의실험">Simulate a scheduled agent check (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-onecheck.ko.html" hreflang="ko"><span data-ko="여러 비서가 같은 할인을 확인할 때 · 8초 모의실험">Share one check across agents (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-queueonce.ko.html" hreflang="ko"><span data-ko="비서가 멈춘 뒤 할인 알림 복구하기 · 8초 모의실험">Recover after an agent stops (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-changepass.ko.html" hreflang="ko"><span data-ko="바뀐 상품만 다시 확인해도 될까요? · 8초 모의실험">Recheck changed offers (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-freshgroup.ko.html" hreflang="ko"><span data-ko="여러 비서가 최신 가격을 같이 읽으면? · 8초 모의실험">Share a fresh price check (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-pricecast.ko.html" hreflang="ko"><span data-ko="가격을 계속 받을까, 가끔 확인할까? · 8초 모의실험">Stream or poll for price drops? (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-readycast.ko.html" hreflang="ko"><span data-ko="알림이 화면에 뜨기까지 · 실측 자료와 CSV 비교">Measure time to a visible alert (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-livecross.ko.html" hreflang="ko"><span data-ko="확인 사이에 돌아온 할인 · 두 배송지의 장바구니와 CSV">Recover discounts between checks (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-quietbell.ko.html" hreflang="ko"><span data-ko="비서를 언제 깨울까요? · 가격표로 확인">Compare wake times for price alerts (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-cartbell.ko.html" hreflang="ko"><span data-ko="할인이 끝난 뒤 남은 가격 비교">Compare stale price displays (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-stockbell.ko.html" hreflang="ko"><span data-ko="재고 복귀와 알림 간격 비교">Compare restock alerts (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-unitbell.ko.html" hreflang="ko"><span data-ko="주문 수량별 할인 알림 비교">Compare order quantities (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-shelfbell.ko.html" hreflang="ko"><span data-ko="WooCommerce 옵션 선점과 할인 알림">Check WooCommerce holds (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-twinbell.ko.html" hreflang="ko"><span data-ko="두 옵션을 함께 담는 할인 알림">Check two items together (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-rulebell.ko.html" hreflang="ko"><span data-ko="주문 한도가 바뀔 때의 할인 알림">Check order limits (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-lotbell.ko.html" hreflang="ko"><span data-ko="묶음 주문 조건과 비서 알림">Check pack sizes (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-lotsync.ko.html" hreflang="ko"><span data-ko="놓친 주문 기회 다시 찾기">Recover a missed change (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-lotkeep.ko.html" hreflang="ko"><span data-ko="비서를 재시작해도 남는 주문 기록">Restart a watch (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-lotwake.ko.html" hreflang="ko"><span data-ko="주문 이력과 확인 시점 비교">Test timing and history (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-dailywatch.ko.html" hreflang="ko"><span data-ko="일별 단가와 묶음 할인 비교">Compare unit and bundle prices (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-offercheck.ko.html" hreflang="ko"><span data-ko="할인 문구와 두 개 금액 검토">Check a promotion (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-quotepulse.ko.html" hreflang="ko"><span data-ko="수량 할인 알림과 카트 조회 비교">Compare alerts and cart checks (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-warmquote.ko.html" hreflang="ko"><span data-ko="장바구니 중복과 계산 비용">Estimate repeat basket costs (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-feedbridge.ko.html" hreflang="ko"><span data-ko="판매자가 바꾼 행사와 비서의 조회 기록">Compare promotion revisions (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-rulefeed.ko.html" hreflang="ko"><span data-ko="매장 CSV로 수량 할인 일정 만들기">Create a schedule from a Flycart CSV (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-rulerelay.ko.html" hreflang="ko"><span data-ko="일정을 놓친 비서의 재조회와 복구">Compare retries after a missed update (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-nowfeed.ko.html" hreflang="ko"><span data-ko="예고 없는 할인 21건과 두 구독기의 기록">Trace 21 offers across two readers (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-feedresume.ko.html" hreflang="ko"><span data-ko="비서가 꺼진 시점별 할인 복구와 중복">Recover missed offers after agent restarts (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-watchtray-results.ko.html" hreflang="ko"><span data-ko="배너를 놓친 할인과 다시 열린 수신함">Explore 30 inbox restarts and try a discount card (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-dropboard.ko.html" hreflang="ko"><span data-ko="일별 가격표에서 비서용 인하 목록 만들기">Export price drops and test three days of history (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-dropline.ko.html" hreflang="ko"><span data-ko="행사 종료 전에 화면에 도착한 할인 비교하기">See which discounts reached the screen in time (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-dropwave.ko.html" hreflang="ko"><span data-ko="비서 100개의 수신 결과와 카트 검산 비용 비교하기">Compare cart checks and on-time receipts for 100 agents (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-dropgate.ko.html" hreflang="ko"><span data-ko="가격이 바뀐 뒤 화면에 남은 금액 확인하기">See which prices remained on screen after an edit (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-droplease.ko.html" hreflang="ko"><span data-ko="연결이 끊긴 뒤 언제까지 할인 가격을 보여줄지 비교하기">Compare how long prices stay valid offline (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-dropstart.ko.html" hreflang="ko"><span data-ko="할인 예고로 첫 알림을 앞당기고 오안내 확인하기">Compare first alerts and incorrect sale previews (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-firstlook.ko.html" hreflang="ko"><span data-ko="매장 CSV로 신호가 더 잡은 할인과 놓친 할인 비교하기">Test merchant signals against existing checks with a CSV (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-firstwire.ko.html" hreflang="ko"><span data-ko="할인 알림 여섯 방식의 전송량과 처리 비용 비교하기">Compare traffic and CPU across six price alert methods (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-firstpage.ko.html" hreflang="ko"><span data-ko="101개 할인이 몰렸을 때 첫 알림 확인하기">Check the first alert when 101 prices drop together (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-firstreturn.ko.html" hreflang="ko"><span data-ko="비서가 꺼진 동안 다시 시작된 할인 확인하기">Detect a second sale after the agent restarts (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-firstbadge.ko.html" hreflang="ko"><span data-ko="비서가 읽을 수 있는 상품 가격 이력 만들기">Build a short price history for a product (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-firstknock.ko.html" hreflang="ko"><span data-ko="짧은 할인에서 정기 조회와 변경 신호 비교하기">Compare scheduled checks and change signals for short sales (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-firstlist.ko.html" hreflang="ko"><span data-ko="관심 상품 변경이 밀려나도 찾아내기">Recover watched changes after a burst of updates (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-firstgrid.ko.html" hreflang="ko"><span data-ko="같은 요청 수로 발견하는 할인 비교하기">Compare discounts found with the same request budget (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-firstgrid-publish.ko.html" hreflang="ko"><span data-ko="상품 정보로 할인 목록 두 가지 만들기">Create two versions of a sale list (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-firstinbox.ko.html" hreflang="ko"><span data-ko="관심 상품을 저장하고 합계 다시 확인하기">Recheck the total for a saved product (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-firstplan.ko.html" hreflang="ko"><span data-ko="쿠폰과 무료배송 일정을 작성하고 예상 합계 확인하기">Plan coupon and shipping changes and preview totals (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-firstwake.ko.html" hreflang="ko"><span data-ko="상품 한 개의 할인 확인 예약하기">Schedule a check for a saved item (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-firstagain.ko.html" hreflang="ko"><span data-ko="비서가 꺼진 동안 배송비가 바뀌었다면">Catch a change in shipping after reconnecting (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-firstwindow.ko.html" hreflang="ko"><span data-ko="오래 자리를 비운 비서가 할인을 찾는 법">Check for a second discount after a long gap (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-firstecho.ko.html" hreflang="ko"><span data-ko="할인 알림을 놓쳤을 때 복구하기">Recover when a price alert goes missing (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-firstfleet.ko.html" hreflang="ko"><span data-ko="여러 관심 상품을 한 번에 확인하기">Check several watched products together (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-firststock.ko.html" hreflang="ko"><span data-ko="재입고와 재할인 구분하기">Tell a restock from a new discount (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-firstdesk.ko.html" hreflang="ko"><span data-ko="WooCommerce 상품으로 알림 확인하기">Check alerts with WooCommerce products (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-firstrelay.ko.html" hreflang="ko"><span data-ko="비서가 꺼진 사이 놓친 할인 찾기">Find offers missed while offline (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-firstbasket.ko.html" hreflang="ko"><span data-ko="장바구니 전체 예산으로 할인 확인하기">Watch a basket including shipping (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-firstcover.ko.html" hreflang="ko"><span data-ko="무료배송이 사라질 때 지원액 계산하기">Estimate delivery support (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-firstgrant.ko.html" hreflang="ko"><span data-ko="재고와 예산에 맞게 동시 신청 비교하기">Compare simultaneous requests (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a class="store-list" href="renew-firstrecall.ko.html" hreflang="ko"><span data-ko="재고가 줄면 지난 알림은 언제 바뀔까?">Replay an alert correction (한국어)</span> <span aria-hidden="true">→</span></a>
+        <div class="starters">
+          <a href="catch-ledger.ko.html" hreflang="ko"><span data-ko="행사 번호가 필요한지 내 매장 CSV로 확인">Check whether campaign IDs help with your CSV (한국어)</span> <span aria-hidden="true">→</span></a>
+          <a href="launch.ko.html#merchant" hreflang="ko"><span data-ko="Google 상품 파일로 할인 기간 확인">Check sale dates in a Google feed (한국어)</span> <span aria-hidden="true">→</span></a>
+          <a href="launch.ko.html#shop" hreflang="ko"><span data-ko="Google 피드와 WooCommerce JSON 대조">Match a Google feed to WooCommerce admin JSON (한국어)</span> <span aria-hidden="true">→</span></a>
+          <a href="launch.ko.html#agent" hreflang="ko"><span data-ko="비서 개발자 · 오프라인으로 조회 예약 실습">Agent developers · Try scheduling offline (한국어)</span> <span aria-hidden="true">→</span></a>
+          <a href="launch.ko.html#personal" hreflang="ko"><span data-ko="개인 · 알림을 받을 조건 시험">Shopper · Rehearse an alert (한국어)</span> <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+      <section class="history-start" aria-labelledby="history-title">
+        <h2 id="history-title" data-ko="비서가 놓친 할인 찾기">Explore missed price changes</h2>
+        <a class="lost-notice" href="lantern-latch-pulse-gap.ko.html" hreflang="ko">
+          <span><b data-ko="지난주도 오늘도 99,000원이라면 새 할인일까요?">Same price as last week. Is it a new deal?</b>
+            <span data-ko="중간 가격을 바꿔 보고 내 상품 파일로 비서가 놓친 기회를 확인하세요.">Change the price in between, then try your own store files privately.</span></span>
+          <strong data-ko="가격 바꿔 보기 →">Try it in Korean →</strong>
+        </a>
+        <a class="pocket" href="renew-bank.ko.html" hreflang="ko" data-ko="지난주에 아낀 기회로 재할인 찾기 →">Save a check for the next discount (한국어) →</a>
+        <a href="catch-span.ko.html" class="screen-replay" hreflang="ko" data-ko="두 비서가 받은 알림 비교하기 · HTML과 JSON →">Replay two agents’ alerts in HTML and JSON (한국어) →</a>
+        <a href="catch-cross.ko.html" class="window-demo" hreflang="ko" data-ko="내 가격 이력에서 최근 3시간 재인하 찾기 →">Test a three-hour price window with your CSV (한국어) →</a>
+      </section>
+    </div>
+  </details>
+  <details id="price-studies">
+    <summary data-ko="가격 이력과 알림 복구 실험 88개 보기">Explore 88 trials on missed price alerts</summary>
+    <div class="price-menu">
+      <a href="renew-runner.ko.html" hreflang="ko" data-ko="비서가 놓친 1원 · 8가지 방법 비교 →">Compare eight ways to catch a discount (한국어) →</a>
+      <a href="renew-show.ko.html" hreflang="ko" data-ko="알림이 실제로 떴을까? · 매장 가격표 검사 →">Check a price sheet and a missed alert (한국어) →</a>
+      <a href="renew-pocket.ko.html" hreflang="ko" data-ko="비서가 다시 켜져도 한 번만 알리기 →">A persistent inbox for your agent (한국어) →</a>
+      <a href="renew-landed.ko.html" hreflang="ko" data-ko="배송비가 바꾼 1원 →">When shipping changes the total (한국어) →</a>
+      <a href="renew-blindspot.ko.html" hreflang="ko" data-ko="누락되는 상품이 바뀐다면? →">Shifting gaps in stock alerts (한국어) →</a>
+      <a href="renew-lease.ko.html" hreflang="ko" data-ko="가격이 바뀌었는데 비서는 멈췄다면? →">A stopped assistant (한국어) →</a>
+      <a href="renew-frontier.ko.html" hreflang="ko" data-ko="개인 쿠폰은 기기에 두고 고르기 →">Private coupons and shipping (한국어) →</a>
+      <a href="renew-rebound.ko.html" hreflang="ko" data-ko="알림이 보일 때도 담을 수 있을까? →">When stock changes on screen (한국어) →</a>
+      <a href="renew-vacancy.ko.html" hreflang="ko" data-ko="해제 소식을 놓치면? →">Missing stock events (한국어) →</a>
+      <a href="renew-acknowledge.ko.html" hreflang="ko" data-ko="발송 회신이 끊기면? →">A missing receipt (한국어) →</a>
+      <a href="renew-partition.ko.html" hreflang="ko" data-ko="기기와 매장 모두 가볍게 →">Smaller transfers on both sides (한국어) →</a>
+      <a href="renew-circulate.ko.html" hreflang="ko" data-ko="비서가 재고표를 함께 쓰면? →">Sharing a stock list (한국어) →</a>
+      <a href="renew-unhold.ko.html" hreflang="ko" data-ko="마지막 한 개가 다시 풀릴 때 →">When a hold expires (한국어) →</a>
+      <a href="renew-locality.ko.html" hreflang="ko" data-ko="여러 지점의 가격표를 합치면? →">Combining store prices (한국어) →</a>
+      <a href="renew-takeover.ko.html" hreflang="ko" data-ko="발신 중단 뒤 누가 이어받을까? →">Recovering interrupted alerts (한국어) →</a>
+      <a href="renew-shortlist.ko.html" hreflang="ko" data-ko="할인 중 더 싼 상품이 풀리면? →">Choosing a cheaper alternative (한국어) →</a>
+      <a href="renew-contend.ko.html" hreflang="ko" data-ko="동시에 마지막 재고를 잡으면? →">Concurrent stock holds (한국어) →</a>
+      <a href="renew-pressure.ko.html" hreflang="ko" data-ko="같은 상품을 노리는 비서들 →">Competing for one item (한국어) →</a>
+      <a href="renew-overlap.ko.html" hreflang="ko" data-ko="여러 비서의 알림이 겹치면? →">Overlapping alerts (한국어) →</a>
+      <a href="renew-headroom.ko.html" hreflang="ko" data-ko="마지막 한 개를 담을 수 있을까? →">Checking the last item (한국어) →</a>
+      <a href="renew-quantities.ko.html" hreflang="ko" data-ko="몇 개가 담겼을까? →">Checking cart quantities (한국어) →</a>
+      <a href="renew-stockflags.ko.html" hreflang="ko" data-ko="두 가지 재고 표시가 다를 때 →">Conflicting stock signals (한국어) →</a>
+      <a href="renew-revise.ko.html" hreflang="ko" data-ko="알림이 뜬 뒤 가격이 바뀌면? →">Correcting the displayed price (한국어) →</a>
+      <a href="renew-broadcast.ko.html" hreflang="ko" data-ko="재연결과 지점별 가격표 실습 →">Reconnection and branch prices (한국어) →</a>
+      <a href="renew-week.ko.html" hreflang="ko" data-ko="할인 교체 요일을 학습한 비서 →">Learning the sale calendar (한국어) →</a>
+      <a href="renew-planned.ko.html" hreflang="ko" data-ko="매장 예약 시각을 미리 읽을 수 있을까? →">Scheduled offers before launch (한국어) →</a>
+      <a href="renew-guard-live.ko.html" hreflang="ko" data-ko="비서가 강제 종료되면 누가 알림을 닫을까? →">After the agent stops (한국어) →</a>
+      <a href="renew-bell.ko.html" hreflang="ko" data-ko="열여섯 상품 중 한 번만 알린다면 →">One alert for sixteen products (한국어) →</a>
+      <a href="renew-markup.ko.html" hreflang="ko" data-ko="상품 페이지의 정확한 마감 시각 →">Find the actual cutoff in an offer (한국어) →</a>
+      <a href="renew-minimum.ko.html" hreflang="ko" data-ko="재할인에 필요한 최소 이력 →">How much history is enough? (한국어) →</a>
+      <a href="renew-clear.ko.html" hreflang="ko" data-ko="마감 후 되살아나는 알림 →">When expired prices reappear (한국어) →</a>
+      <a href="renew-command.ko.html" hreflang="ko" data-ko="비서가 다시 켜진 뒤 남은 4.6초 →">Can an agent use the last 4.6 seconds after a restart? (한국어) →</a>
+      <a href="renew-hook.ko.html" hreflang="ko" data-ko="매장 웹훅에 필드를 추가해야 할까? →">Does your store need another webhook field? (한국어) →</a>
+      <a href="renew-cursor.ko.html" hreflang="ko" data-ko="저장 응답을 놓친 비서의 복구 →">Recover after losing a receipt (한국어) →</a>
+      <a href="renew-inbox.ko.html" hreflang="ko" data-ko="내 가격표에서 다시 알릴 상품 찾기 →">Check your CSV for repeat discounts (한국어) →</a>
+      <a href="renew-saves.ko.html" hreflang="ko" data-ko="같은 할인 중복을 줄이고 새 할인은 살리기 →">Avoid duplicate alerts without hiding new sales (한국어) →</a>
+      <a href="renew-shelf.ko.html" hreflang="ko" data-ko="알림 한 건에 다섯 상품과 금액이 모두 보일까요? →">See which prices fit in one notification (한국어) →</a>
+      <a href="renew-native.ko.html" hreflang="ko" data-ko="배송 포함 가격을 확인할 때 매장 서버의 부담은? →">Explore store server costs per quote (한국어) →</a>
+      <a href="renew-wake.ko.html" hreflang="ko" data-ko="멈춘 비서가 다시 깨어났을 때 새 할인 다섯 개 찾기 →">Find five new discounts after the agent wakes (한국어) →</a>
+      <a href="renew-quote.ko.html" hreflang="ko" data-ko="배송비와 장바구니 검산을 포함하면 전송량이 얼마나 줄까요? →">Compare cart and quote traffic including shipping (한국어) →</a>
+      <a href="renew-notice.ko.html" hreflang="ko" data-ko="탭을 닫은 뒤 등록된 알림 · HTML과 JSON-LD 비교 →">Inspect registered notifications after the tab closes (한국어) →</a>
+      <a href="renew-factor.ko.html" hreflang="ko" data-ko="판매자 이력과 비서의 확인 시점을 나눠 비교하기 →">Separate price history from check timing (한국어) →</a>
+      <a href="renew-audit.ko.html" hreflang="ko" data-ko="마감 전 정확히 한 번 표시했나요? 매장 실측 24쌍과 내 CSV 비교 →">Audit 24 paired lab observations or your own CSV (한국어) →</a>
+      <a href="renew-cohort.ko.html" hreflang="ko" data-ko="비서 1~64개가 가격표를 함께 읽으면? 신호와 묶음 조회 비교 →">Compare shared price checks for 1–64 agents (한국어) →</a>
+      <a href="renew-fallback.ko.html" hreflang="ko" data-ko="신호가 없어도 확인할까요? 호주 매장과 비서의 예약 변경 실험 →">Move a scheduled check when a sale signal arrives (한국어) →</a>
+      <a href="renew-prompt.ko.html" hreflang="ko" data-ko="할인 신호를 기다릴까요? 도착 지연과 정기 조회 비교 →">Compare late sale signals with periodic checks (한국어) →</a>
+      <a href="renew-cost.ko.html" hreflang="ko" data-ko="몇 개부터 할인 신호가 유리할까요? 내 통신량 계산 →">Find the break-even watch count for data transfers (한국어) →</a>
+      <a href="renew-alarm.ko.html" hreflang="ko" data-ko="예약을 복원한 비서가 실제 화면에 표시한 시간 →">Inspect a timed alert after a restart (한국어) →</a>
+      <a href="renew-repair.ko.html" hreflang="ko" data-ko="가격표가 비었거나 할인 표시가 틀리면? 원본으로 복구하기 →">Restore missing or conflicting price records (한국어) →</a>
+      <a href="renew-reconnect.ko.html" hreflang="ko" data-ko="비서가 다시 켜졌을 때 가격표와 실제 화면 비교 →">Compare prices and observed displays after a restart (한국어) →</a>
+      <a href="renew-display.ko.html" hreflang="ko" data-ko="상품별 알림 실측과 배송비 변경 확인 →">Review each alert when a shipping fee changes (한국어) →</a>
+      <a href="renew-lookup.ko.html" hreflang="ko" data-ko="가격 이력 16행으로 네 상품 고르기 →">Choose four products using 16 historical records (한국어) →</a>
+      <a href="renew-calendar.ko.html" hreflang="ko" data-ko="두 번만 조회한다면 언제가 좋을까요? →">Schedule two price checks while the agent is away (한국어) →</a>
+      <a href="renew-sentry.ko.html" hreflang="ko" data-ko="가격이 바뀐 알림 회수하기 · 여섯 방식 비교 →">Withdraw an outdated price alert (한국어) →</a>
+      <a href="renew-reopen.ko.html" hreflang="ko" data-ko="할인이 끝난 뒤, 한 번 더 볼까요? · 재확인 시점 실험 →">Check an extended offer after expiry (한국어) →</a>
+      <a href="renew-roster.ko.html" hreflang="ko" data-ko="비서를 언제 깨울까요? · 감시 비용과 시간 비교 →">When to wake the agent (한국어) →</a>
+      <a href="renew-shelfstart.ko.html" hreflang="ko" data-ko="같은 상품 CSV로 다른 장바구니 결과가 나올까요? →">Test WooCommerce exports against carts (한국어) →</a>
+      <a href="renew-finishline.ko.html" hreflang="ko" data-ko="마감까지 1.4초 · 장바구니와 화면 확인 →">Cart checks with 1.4 seconds left (한국어) →</a>
+      <a href="renew-crossing.ko.html" hreflang="ko" data-ko="할인 알림과 매장 검산 비용 →">Alert timing and store workload (한국어) →</a>
+      <a href="renew-honour.ko.html" hreflang="ko" data-ko="알림 가격으로 담기 · 쿠폰과 장바구니 비교 →">Alert price and coupon audit (한국어) →</a>
+      <a href="renew-encore.ko.html" hreflang="ko" data-ko="이미 본 할인과 두 번째 행사 구분 →">A second discount or the same sale? (한국어) →</a>
+      <a href="renew-doorbell.ko.html" hreflang="ko" data-ko="탭을 닫은 뒤 시스템 알림과 마감 →">Closed-tab system alerts and expiry (한국어) →</a>
+      <a href="renew-bank.ko.html" hreflang="ko" data-ko="이번 주에 아낀 검산 기회 이월하기 →">Carry unused checks into next week (한국어) →</a>
+      <a href="catch-window.ko.html" hreflang="ko" data-ko="여러 상품을 두 번만 확인한다면 언제 방문할까요? →">Plan two visits to check several products (한국어) →</a>
+      <a href="catch-beacon.ko.html" hreflang="ko" data-ko="가격표가 한 판 늦으면 어떤 할인을 놓칠까요? 최신판 확인 실습 →">Test which discounts a stale price list can hide (한국어) →</a>
+      <a href="catch-field.ko.html" hreflang="ko" data-ko="같은 가격의 새 행사 · 행사 번호와 알림 성공률 비교 →">Compare campaign IDs and timely alerts at the same price (한국어) →</a>
+      <a href="catch-delta.ko.html" hreflang="ko" data-ko="재접속한 비서의 할인 복구 · 전송량과 기기 표시 실험 →">Recover offers on reconnect and check display timing (한국어) →</a>
+      <a href="catch-origin.ko.html" hreflang="ko" data-ko="행사 기획표로 번호 재사용 점검 · 개인 비서 연결 ZIP →">Check a campaign calendar and connect an assistant (한국어) →</a>
+      <a href="catch-bridge.ko.html" hreflang="ko" data-ko="같은 가격과 기간인데 새 행사일까요? 카페24와 우커머스 · 실행 ZIP →">Test repeat sales with Cafe24 and WooCommerce examples (한국어) →</a>
+      <a href="catch-clock.ko.html" hreflang="ko" data-ko="오늘 한 건만 확인한다면? 매장 CSV와 공지 102판으로 검토 순서 비교 →">Choose which offer to check first with a store CSV and 102 retail lists (한국어) →</a>
+      <a href="catch-share.ko.html" hreflang="ko" data-ko="같은 가격에 다시 알려야 할까요? 재알림과 공동 조회 비용 · 실습 ZIP →">Check repeat alerts and the cost of shared price lookups (한국어) →</a>
+      <a href="catch-detour.ko.html" hreflang="ko" data-ko="상품에 직전 가격을 한 줄 더 남기면? 장애 실험과 내 가격 이력 비교 →">Compare one and two price observations during a feed outage (한국어) →</a>
+      <a href="catch-signal.ko.html" hreflang="ko" data-ko="첫 인하 신호를 놓쳐도 할인이 보였을까요? 가상 화면과 통신량 비교 · 실습 ZIP →">Explore missed price signals, display deadlines and traffic costs (한국어) →</a>
+      <a href="catch-scout.ko.html" hreflang="ko" data-ko="내 상품 파일로 배송비와 가격 이력의 효과를 비교하세요. 매장과 개인 비서 연결 →">Compare your store’s prices and delivery fees, then try a private watch (한국어) →</a>
+      <a href="catch-scout.ko.html#sync" hreflang="ko" data-ko="한 매장을 두 비서에서 확인하기 · HTTPS 실습과 조회 수 계산 →">Check one store from two devices and estimate hourly requests (한국어) →</a>
+      <a href="catch-wake.ko.html" hreflang="ko" data-ko="한 번만 더 확인한다면 언제 비서를 깨울까요? 21가지 상황과 실행 파일 →">Compare 21 price alert scenarios and try the local subscription app (한국어) →</a>
+      <a href="catch-finish.ko.html" hreflang="ko" data-ko="책값 알림에 펜을 기다려야 할까요? 5초 실험과 비서 실행 파일 →">Try a five-second cart check and download the local agent demo (한국어) →</a>
+      <a href="catch-ring.ko.html" hreflang="ko" data-ko="딱 한 번 더 확인한다면? 짧은 가격 하락과 신호 유실 시험하기 →">Test one recheck on a short price drop and a missed signal (한국어) →</a>
+      <a href="catch-follow.ko.html" hreflang="ko" data-ko="비서가 쉬는 동안 바뀐 책값 확인하기 · 판매자 파일 만들고 추가분만 받기 →">Try a week of price changes and hand a store file to a private assistant (한국어) →</a>
+      <a href="catch-pages.ko.html" hreflang="ko" data-ko="큰 가격표에서 놓친 두 장 복구하기 · 매장 CSV의 압축 용량 비교 →">Recover two missing price updates and compare compressed sizes with your CSV (한국어) →</a>
+      <a href="catch-carry.ko.html" hreflang="ko" data-ko="비서가 쉬는 사이에 가격이 또 내렸다면? 두 수신함과 재시작 비교 →">Can a second price update erase a pending review? Compare two inboxes (한국어) →</a>
+      <a href="catch-wire.ko.html" hreflang="ko" data-ko="하나의 매장 CSV를 두 가지 예산으로 읽고 공개 가격표 만들기 →">Build a store history and try two private budgets (한국어) →</a>
+      <a href="catch-card.ko.html" hreflang="ko" data-ko="비서가 같은 할인을 다시 요청하면? 앱 카드로 시험해 보기 →">What happens after a repeated request? Try the in-app card (한국어) →</a>
+      <a href="catch-inbox.ko.html" hreflang="ko" data-ko="검토 도중 비서가 꺼졌다면? 여덟 화면과 장바구니 조회 횟수 비교 · 실습 키트 받기 →">What if the agent stops during review? Compare eight screens, estimate checkout requests and get the kit (한국어) →</a>
+      <a href="catch-store.ko.html" hreflang="ko" data-ko="놓친 할인 신호 · 내 매장 CSV로 재발행과 두 경로 비교하기 →">Missed a deal? Compare retries and two paths with a store CSV (한국어) →</a>
+      <a href="lantern-latch-pulse-gap-window-recheck.ko.html" hreflang="ko" data-ko="매장 실험 결과 보기 · HTML과 JSON에 가격 이력을 더하면 어떤 알림을 되찾을까요? →">See the store trial · Which alerts does price history recover in HTML and JSON? (한국어) →</a>
+      <a href="lantern-latch-pulse-gap-window-overlap-run.ko.html" hreflang="ko" data-ko="내 가격표로 비교하기 · 가격 이력과 대기 등록이 각각 얼마나 도움이 될까요? →">Test your prices · What do history and delayed enrollment each add? (한국어) →</a>
+      <a href="lantern-latch-pulse-gap-window-priority.ko.html#snapshots" hreflang="ko" data-ko="판매자와 비서용 · 재할인과 중복 검토 구분하기 →">For merchants and agents · Distinguish repeat checks from fresh discounts (한국어) →</a>
+    </div>
+  </details>
+  <details id="recent-trials">
+    <summary data-ko="가격표·브라우저·매장 실험 45개 보기">Explore 45 store and browser trials</summary>
+    <div class="trial-menu">
+      <a href="lantern-latch-feed.ko.html" hreflang="ko"><span data-ko="배송비 포함 총액을 비교하고 에이전트용 ZIP 받기">Compare totals including delivery and get the agent ZIP (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="lantern-latch-pulse-spare.ko.html" hreflang="ko"><span data-ko="다음 확인 전에 끝나는 할인, 보조 경로로 몇 건을 더 찾을까요?">Test a second path for offers that end before the next check (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="lantern-latch-pulse-tail.ko.html" hreflang="ko"><span data-ko="가격 변동을 놓쳐도 찾을 수 있는 할인은 몇 건일까요? 매장 CSV로 확인하기">Use store CSVs to test how many offers an agent can still find after missed updates (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="lantern-latch-pulse-pace.ko.html" hreflang="ko"><span data-ko="조회 횟수가 같다면 언제 가격을 확인해야 할까요?">Compare when to check prices with the same number of visits (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="lantern-latch-pulse-pool.ko.html" hreflang="ko"><span data-ko="판매자 · 우리 매장은 가격 이력을 얼마나 남겨야 할까요?">Estimate price history needs from your own store files (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="lantern-latch-pulse-assistant.ko.html" hreflang="ko"><span data-ko="개인 비서 · 저장해 둔 관심 상품 한 번 확인하기">Review a saved watch with a personal assistant (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="lantern-latch-pulse-wake.ko.html" hreflang="ko"><span data-ko="할인 신호가 늦거나 끊겨도 제때 알릴 수 있을까?">Compare timely price alerts under delayed or missed signals (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="lantern-latch-pulse.ko.html" hreflang="ko"><span data-ko="여러 상품의 놓친 할인 복구하기 · 실습 ZIP">Resume a catalog after missing updates and get the offline kit (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="lantern-latch-receipt.ko.html" hreflang="ko"><span data-ko="내 가격 기록으로 놓치거나 중복된 할인 비교하기">Compare missed and duplicate alerts using your own prices (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="lantern-flash.ko.html" hreflang="ko"><span data-ko="공지 하나를 놓쳐도 다음 할인을 찾을 수 있을까요?">Can your agent catch the next deal after a missed update? (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="lantern-latch.ko.html" hreflang="ko"><span data-ko="기다리던 할인이 끝나고 같은 가격으로 돌아왔다면?">Should an old alert survive a price rebound? (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="lantern-sprint.ko.html" hreflang="ko"><span data-ko="판매자 계산기 · 여러 배송 구역을 한 번에 확인하면?">Count store operations across shipping zones (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="lantern-route.ko.html" hreflang="ko"><span data-ko="배송 구역이 바뀌면 누구에게 할인 알림이 갈까요?">Check who qualifies when a shipping area changes (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="lantern-guest.ko.html" hreflang="ko"><span data-ko="같은 할인을 기다리는 100건 · 비회원 확인 비용">Compare 100 watches on the same guest price (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="lantern-tap.ko.html" hreflang="ko"><span data-ko="매장 변경이 개인 비서에 도착하기까지 · 자동 알림과 비용">Follow a WooCommerce update to a personal agent (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="lantern-peak.ko.html" hreflang="ko"><span data-ko="꺼진 사이 예산을 1원 넘겼다면? · 5가지 알림 비교">Replay a missed price change with five alert rules (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="lantern-bell.ko.html" hreflang="ko"><span data-ko="같은 할인이 돌아오면 다시 알려줄까요? · 19회 화면 비교">Compare repeated WooCommerce discounts (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="lantern-tag.ko.html" hreflang="ko"><span data-ko="상품가는 그대로, 배송비만 무료라면? · WooCommerce 실험">Test a WooCommerce shipping change (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="lantern-terms.ko.html" hreflang="ko"><span data-ko="무료배송이 10만 원으로 읽힌 이유 · 매장 설정 만들기">Read a shipping fee and create PriceBuddy settings (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="lantern-catchup.ko.html" hreflang="ko"><span data-ko="에이전트가 꺼진 사이 시작된 할인 찾기">Recover missed sales after reconnecting (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="lantern-folio.ko.html" hreflang="ko"><span data-ko="두 번째 페이지에서 사라진 할인 찾기">A missing sale on page two · Compare six methods (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="lantern-rollcall.ko.html" hreflang="ko"><span data-ko="어느 지점을 지금 확인할까요? · 할인 API와 지점 목록">Which store to check now? · Compare a sale API and store updates (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="lantern-chime.ko.html" hreflang="ko"><span data-ko="할인 일정이 바뀌면 · 판매자 CSV와 알림 비교">Rescheduled sales · Check a CSV and compare alerts (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="bookmark.ko.html" hreflang="ko"><span data-ko="관심 상품 저장과 옵션별 배송비 확인">Save an item and compare options (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="doorway.ko.html" hreflang="ko"><span data-ko="페이지를 닫은 뒤의 할인 알림 비교">Compare alerts after the shopper leaves (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="signpost.ko.html" hreflang="ko"><span data-ko="상품 페이지에 할인 감시 안내 붙이기">Discover a price watch on a product page (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="booth.ko.html" hreflang="ko"><span data-ko="대규모 할인 행사 · 카트와 알림 확인 비용">Check cart and delivery costs during a sale (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="sieve.ko.html" hreflang="ko"><span data-ko="배송비가 바뀔 때 · 꼭 필요한 카트만 확인하기">Test which carts need a fresh quote (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="stow.ko.html" hreflang="ko"><span data-ko="여러 상품 할인 등록 · 단품 가격과 요청 비용">Compare watch costs per product (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="rebound.ko.html" hreflang="ko"><span data-ko="기기를 다시 켰을 때 · 놓친 할인 다시 알리기">Recover offers after a missed alert (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="gauge.ko.html" hreflang="ko"><span data-ko="배송비만 내려간 할인 · 내 매장 기록 점검">Find discounts hidden in shipping fees (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="still.ko.html" hreflang="ko"><span data-ko="기기를 다시 켰을 때 · 이전 견적 비교">Compare saved prices after reconnecting (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="settle.ko.html" hreflang="ko"><span data-ko="포장비가 바뀌는 1초 · 147개 화면과 판매자 실습">Compare packing edits across 147 display trials (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="notice.ko.html" hreflang="ko"><span data-ko="판매자 변경 예고 · 100개 화면 기록과 구독 비용">Explore fee edits and subscription costs (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="handoff.ko.html" hreflang="ko"><span data-ko="알림 직전 가격이 바뀐다면 · 매장과 화면 실험">Check the price just before an alert (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="next.ko.html" hreflang="ko"><span data-ko="다음 할인만 알리기 · 예약 수정과 재개 비교">Check upcoming and repeated sales (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="stream.ko.html" hreflang="ko"><span data-ko="여러 에이전트에 한 번에 알리기 · 효과와 비용">Compare shared notices and agent workload (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="lead.ko.html" hreflang="ko"><span data-ko="상품 CSV로 에이전트용 가격표 만들기">Build an agent price list from a store CSV (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="pin.ko.html" hreflang="ko"><span data-ko="상품 주소로 가격 인하 확인하기 · 브라우저 실험판">Watch prices by product URL (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="return.ko.html" hreflang="ko"><span data-ko="매장용 할인 공지 만들고 저장 결과 확인하기">Create and verify a sale notice (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="activation.ko.html" hreflang="ko"><span data-ko="에이전트용 상품 조회와 재확인 시각 계산">Plan product checks for an agent (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a id="offer-link" href="replay.html#offer"><span data-ko="내 상품 페이지의 할인 정보 검사하기">Check a product page</span> <span aria-hidden="true">→</span></a>
+      <a href="mobile.ko.html" hreflang="ko"><span data-ko="구매할 시간을 남기고 마지막 가격 확인하기">Leave time to buy after a price check (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="compare.ko.html" hreflang="ko"><span data-ko="기존 가격 알림과 두 행사에서 비교하기">Compare existing price alerts across two sales (한국어)</span> <span aria-hidden="true">→</span></a>
+      <a href="agent.ko.html" hreflang="ko"><span data-ko="OfferWatch 스킬로 실결제액 확인하기">Try the OfferWatch agent skill (한국어)</span> <span aria-hidden="true">→</span></a>
+    </div>
+  </details>
+  <details id="more-studies">
+    <summary data-ko="목적별 실험 도구 39개 더 보기">Explore 39 more tools by task</summary>
+    <div class="study-groups">
+      <section>
+        <h2 data-ko="판매 정보 준비">Publish an offer</h2>
+        <a href="offer-line.ko.html" hreflang="ko"><span data-ko="판매자용 상품 공지 만들기">Create a single-item sale notice (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="closed.ko.html" hreflang="ko"><span data-ko="브라우저 종료 중 할인 알림과 공지 누락 비교하기">Compare alerts while the browser is closed (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="browser.ko.html" hreflang="ko"><span data-ko="탭을 닫고 다시 시작한 브라우저에서 할인 확인하기">Check a sale after a browser restart (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="mqtt.ko.html" hreflang="ko"><span data-ko="공지 한 건을 나눠 받는 비용과 누락 비교하기">Check the cost of sharing a sale notice (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="subscribe.ko.html" hreflang="ko"><span data-ko="판매자 공지 구독과 재조회 비교하기">Compare subscriptions and polling (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="promotions.ko.html" hreflang="ko"><span data-ko="기존 쿠폰에서 무료 배송 변경 찾기">Check an existing coupon for delivery changes (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="window.ko.html" hreflang="ko"><span data-ko="마감 정정과 새 행사 구별하기">Tell a deadline extension from a new sale (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="perks.ko.html" hreflang="ko"><span data-ko="쿠폰별 배송비와 결제액 비교하기">Compare coupons with delivery included (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="variants.ko.html" hreflang="ko"><span data-ko="승인한 옵션 중 배송비까지 가장 싼 상품 찾기">Compare delivered prices for approved sizes (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="digest.ko.html" hreflang="ko"><span data-ko="할인 공지가 끝까지 읽히는지 확인하기">Check where a sale email gets cut off (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="rules.ko.html" hreflang="ko"><span data-ko="여러 상품의 배송비 변경 공지 비교하기">Compare shipping notices across products (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="start-card.ko.html" hreflang="ko"><span data-ko="에이전트가 읽을 수 있는 할인 시작 문구 만들기">Prepare a sale announcement (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="woo.ko.html" hreflang="ko"><span data-ko="WooCommerce 할인 시각과 CSV 확인하기">Check WooCommerce sale times (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="holdout.ko.html" hreflang="ko"><span data-ko="내 상품의 가격과 종료 시각이 읽히는지 점검하기">Check which price and deadline reach an agent (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="announcement-report.ko.html" hreflang="ko"><span data-ko="에이전트가 읽은 문장과 실제 알림 비교하기">Compare extracted text and test alerts (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="start-report.ko.html" hreflang="ko"><span data-ko="시작 시각을 바꾼 실험 24건 비교하기">Compare 24 timed sale trials (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="updates-report.ko.html" hreflang="ko"><span data-ko="할인 공지가 새 글로 읽히는지 확인하기">Compare RSS and Atom updates (한국어)</span> <span aria-hidden="true">→</span></a>
+      </section>
+      <section>
+        <h2 data-ko="가격과 배송비 확인">Check prices and delivery</h2>
+        <a href="basket.ko.html" hreflang="ko"><span data-ko="쿠폰 전후 결제액 직접 계산하기">Compare delivered totals with and without a coupon (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="personal-report.ko.html" hreflang="ko"><span data-ko="배송비가 바뀐 16명의 알림과 비용 비교">Compare 16 personal alerts and costs (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="zone-report.ko.html" hreflang="ko"><span data-ko="쿠폰을 쓰면 오히려 비싸지는지 확인하기">Check coupons and free shipping (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="discount.ko.html" hreflang="ko"><span data-ko="등록 당시보다 20% 더 내려갔는지 확인하기">Check for a further price drop (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a id="audit-link" href="audit.html"><span data-ko="내 매장의 견적 진단하기">Audit your store’s quotes</span> <span aria-hidden="true">→</span></a>
+        <a href="recheck-report.ko.html" hreflang="ko"><span data-ko="일정 정정과 취소를 내 에이전트로 시험하기">Test rescheduling and cancellations (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="cohort-report.ko.html" hreflang="ko"><span data-ko="100명이 동시에 확인할 때 비용과 시간 비교">Compare costs and timing for 100 agents (한국어)</span> <span aria-hidden="true">→</span></a>
+      </section>
+      <section>
+        <h2 data-ko="조회 시점과 비용">Plan the next check</h2>
+        <a href="turns.ko.html" hreflang="ko"><span data-ko="반복 행사에서 첫 알림을 놓친 사람 찾기">Check who missed a first alert across sales (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="pool.ko.html" hreflang="ko"><span data-ko="같은 상품을 함께 조회하면 얼마나 절약될까?">Estimate the cost of shared price checks (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="relay.ko.html" hreflang="ko"><span data-ko="변경 구독과 개인 견적의 비용 비교하기">Compare subscriptions and direct quotes (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="wake.ko.html" hreflang="ko"><span data-ko="이전 가격이 계속 보이는 이유 확인하기">Check when a cached price expires (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="sitemap.ko.html" hreflang="ko"><span data-ko="사이트맵으로 먼저 살펴볼 상품 고르기">Pick which pages to recheck using a sitemap (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="sweep-report.ko.html" hreflang="ko"><span data-ko="관심 상품 100개에서 짧은 할인 찾기">Catch a short sale across 100 watches (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a id="timing-link" href="timing.html"><span data-ko="2분 할인에 맞춰 조회 시각 바꾸기">Time a check for a two-minute sale</span> <span aria-hidden="true">→</span></a>
+      </section>
+      <section>
+        <h2 data-ko="알림과 연동 검증">Test alerts and integrations</h2>
+        <a href="inbox.ko.html" hreflang="ko"><span data-ko="메일에서 화면까지 지연 찾기">Trace delays from email to screen (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="frames.ko.html" hreflang="ko"><span data-ko="화면에 알림이 제때 떴는지 확인하기">Check on-screen alert timing (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="resume.ko.html" hreflang="ko"><span data-ko="수신함 저장 뒤 끊긴 알림 128건 비교하기">Replay interrupted displays (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a href="native.ko.html" hreflang="ko"><span data-ko="가상 화면에서 관측한 가격 알림 비교">Compare alerts on virtual displays (한국어)</span> <span aria-hidden="true">→</span></a>
+        <a id="replay-link" href="replay.html"><span data-ko="할인 종료 전에 도착하는지 확인하기">Replay alerts against checkout</span> <span aria-hidden="true">→</span></a>
+        <a id="bench-link" href="bench.html"><span data-ko="13가지 상황별 알림 성과 비교">Compare alerts in 13 scenarios</span> <span aria-hidden="true">→</span></a>
+        <a id="intent-link" href="intent.html"><span data-ko="실제 모델의 한영 요청 판정 보기">Inspect model decisions</span> <span aria-hidden="true">→</span></a>
+        <a href="bindings.html"><span data-ko="에이전트 연동 방식 살펴보기">Explore agent bindings</span> <span aria-hidden="true">→</span></a>
+      </section>
+    </div>
+  </details>
+  </div>
+  <noscript>Enable JavaScript for the browser simulations and receipt scoring. 모의실험과 기록 채점에는 자바스크립트가 필요합니다.</noscript>
+  <section id="watch" aria-labelledby="watch-title">
+    <div class="product">
+      <div class="product-head">
+        <span data-ko="상품 예시  /  Q">Offer / Q</span>
+        <span class="stock"><i></i><span data-ko="재고 있음">In stock</span></span>
+      </div>
+      <svg class="mattress" viewBox="0 0 470 240" aria-hidden="true">
+        <defs>
+          <linearGradient id="front" x2="0" y2="1">
+            <stop stop-color="#afc5fc"/><stop offset="1" stop-color="#6487e0"/>
+          </linearGradient>
+          <linearGradient id="side" x2=".3" y2=".95">
+            <stop stop-color="#8eadff"/><stop offset="1" stop-color="#375ccc"/>
+          </linearGradient>
+          <linearGradient id="topper" x1="0" y1="0" x2="1" y2=".85">
+            <stop stop-color="#fff"/><stop offset=".52" stop-color="#f0f6ff"/><stop offset="1" stop-color="#cfddff"/>
+          </linearGradient>
+          <pattern id="weave" patternUnits="userSpaceOnUse" width="48" height="23">
+            <path d="M0 0 24 11.5 48 0M0 23 24 11.5 48 23" stroke="#c0d3fa" fill="none" stroke-width="1"/>
+            <path d="M0 1 24 12.5 48 1M0 24 24 12.5 48 24" stroke="white" fill="none" stroke-opacity=".85" stroke-width="1"/>
+            <ellipse cx="24" cy="11.5" rx="2" ry="1.1" fill="#98b4f5"/>
+          </pattern>
+          <pattern id="seam" patternUnits="userSpaceOnUse" width="5" height="4">
+            <path d="M1 0v4" stroke="#133ea6" stroke-opacity=".23"/>
+          </pattern>
+          <path id="form" d="M64 101Q52 95 65 88L255 12Q268 7 282 13L408 68Q422 74 408 81L220 164Q207 170 193 163Z"/>
+          <filter id="shadow" x="-.2" y="-.5" width="1.4" height="2"><feGaussianBlur stdDeviation="9"/></filter>
+        </defs>
+        <use href="#form" transform="translate(3 56)" fill="#5270be" opacity=".27" filter="url(#shadow)"/>
+        <g stroke="#244bb0" stroke-width="1.8" stroke-linejoin="round">
+          <path d="M58 94v40q0 6 9 10l126 61q13 6 27 0l187-83q8-4 8-10V74Z" fill="url(#front)"/>
+          <path d="M206 207q6 1 14-2l187-83q8-4 8-10V74l-209 88Z" fill="url(#side)" stroke="none"/>
+          <path d="M58 99v35q0 6 9 10l126 61q13 6 27 0l187-83q8-4 8-10V79l-209 90Z" fill="url(#seam)" stroke="none"/>
+          <path d="M58 130q0 6 9 10l126 61q13 6 27 0l187-83q8-4 8-10" fill="none" stroke="#d1e0ff" stroke-width="2"/>
+          <path d="M58 94v9q0 5 8 9l127 62q13 7 27 1l187-83q8-4 8-10v-8Z" fill="#c3d6ff"/>
+          <use href="#form" fill="url(#topper)"/>
+          <use href="#form" fill="url(#weave)"/>
+          <path d="M100 135v13l25 12v-13Z" fill="white" stroke-width="1"/>
+          <path d="m105 143 15 7" stroke-width="2.5"/>
+        </g>
+        <path d="M338 87q-18-27 17-46t40-22" fill="none" stroke="#153275" stroke-width="2.5"/>
+        <g transform="translate(304 95) rotate(-12)">
+          <path d="M0 0 21-24H110q7 0 7 7v38q0 6-7 6H21Z" stroke="#152756" stroke-width="2" fill="#ffcf49"/>
+          <circle cx="17" cy="1" r="4" fill="#19316e"/>
+          <text x="32" y="10" font-size="26" font-weight="800" fill="#142453">−30%</text>
+        </g>
+      </svg>
+      <div class="product-foot">
+        <h2 data-ko="퀸 매트리스">Queen mattress</h2>
+        <div class="price"><strong>₩700,000</strong><del>₩1,000,000</del></div>
+        <span data-ko="배송비 포함 · 45분 할인">Delivered · 45-minute sale</span>
+      </div>
+    </div>
+    <div class="journey">
+      <div class="tag" data-ko="브라우저 모의실험">Browser simulation</div>
+      <h2 id="watch-title" data-ko="지금 알려야 할까요?">Should the agent alert you?</h2>
+      <fieldset id="cases">
+        <legend class="sr" data-ko="모의실험 상황 선택">Choose a simulated scenario</legend>
+        <label><input type="radio" name="case" value="match" checked><span data-ko="조건 충족">Match</span></label>
+        <label><input type="radio" name="case" value="revoked"><span data-ko="동의 철회">Revoked</span></label>
+        <label><input type="radio" name="case" value="expired"><span data-ko="기한 만료">Expired</span></label>
+        <label><input type="radio" name="case" value="duplicate"><span data-ko="중복 신호">Duplicate</span></label>
+      </fieldset>
+      <div aria-live="polite" aria-atomic="true">
+        <ol id="steps"></ol>
+        <div id="decision">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12 6 4h12l3 8v8H3z"/><path d="M3 12h5l1 3h6l1-3h5"/>
+          </svg>
+          <div><strong id="receipt"></strong><p id="reason"></p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <p class="note" data-ko="상황을 선택하면 가상 시계로 한 번의 알림 요청을 재현합니다. 실제 구독이나 알림 전송은 없으며 상용 에이전트를 시험한 결과가 아닙니다.">Select a scenario to replay one simulated watch. This page creates no subscriptions or real alerts. No commercial agent was tested.</p>
+  <section id="local" class="block">
+    <div>
+      <div class="tag" data-ko="로컬 HTTP 실험">Local HTTP lab</div>
+      <h2 data-ko="내 컴퓨터에서 실행하기">Run it on your machine</h2>
+      <p data-ko="저장소 루트에서 Python 3.10 이상으로 실행하세요. 표준 라이브러리만 사용합니다.">From the repository root, run this command with Python 3.10 or later. It uses only the standard library.</p>
+    </div>
+    <div>
+      <div class="shell">
+        <code id="cmd">python3 -m pao.demo</code>
+        <button id="copy" data-ko="복사">Copy</button>
+      </div>
+      <span id="copy-status" role="status"></span>
+      <p data-ko="로컬 서버 두 대가 실제 HTTP 요청을 주고받습니다. 에이전트가 서명된 웹훅을 검증하고 판매자 서버에서 현재 상품 정보를 다시 확인한 뒤 SQLite 수신함에 알림을 기록합니다.">Two local servers exchange real HTTP requests. The agent verifies a signed webhook, rechecks the offer with the merchant server and records the alert in a SQLite inbox.</p>
+    </div>
+  </section>
+  <section class="bench" id="timing">
+    <div class="tag" data-ko="OfferWatch Bench  /  기존 시간 모형">OfferWatch Bench / Earlier timing model</div>
+    <h2 data-ko="45분짜리 할인을 발견할 수 있을까요?">Can a periodic check catch a 45-minute sale?</h2>
+    <p data-ko="아래 모형은 로컬 HTTP 실험과 별개입니다. 확인 간격과 지연 시간을 조절해 할인이 끝나기 전에 가격 변화를 발견하는 비율을 비교하세요.">This model is independent of the local HTTP lab. Adjust the polling interval and signal delay to compare how often the price change is detected before the sale ends.</p>
+  </section>
+<section class="lab" aria-labelledby="clock-title">
+<div class="controls">
+<div class="row"><h3 id="clock-title" data-ko="관찰 조건">Timing model</h3><button class="link" id="reset" data-ko="초기화">Reset</button></div>
+<div class="field"><label for="period" data-ko="정기 확인 간격">Check every</label><select id="period"><option value="15" data-ko="15분">15 minutes</option><option value="60" data-ko="1시간">1 hour</option><option value="360" selected data-ko="6시간">6 hours</option><option value="1440" data-ko="24시간">24 hours</option></select></div>
+<div class="field"><div class="row"><label for="duration" data-ko="할인 지속 시간">Sale duration</label><output id="dout" for="duration"></output></div><input id="duration" type="range" min="5" max="360" step="5" value="45"></div>
+<div class="field"><div class="row"><label for="loss" data-ko="이벤트 신호 유실률">Signal loss</label><output id="lout" for="loss"></output></div><input id="loss" type="range" min="0" max="10" value="1"></div>
+<div class="field"><div class="row"><label for="lag" data-ko="신호 수신 및 재확인 지연">Signal + verification delay</label><output id="aout" for="lag"></output></div><input id="lag" type="range" min="0" max="90" value="2"></div>
+</div>
+<div class="result" aria-live="polite">
+<div><div class="tag" data-ko="행사 중 발견률 차이  /  모의실험">Gain in detection &nbsp; / &nbsp; simulation</div>
+<div class="big" id="gain"></div><p id="denom"></p></div>
+<div><div class="bar"><div class="row"><span class="small" data-ko="정기 확인">Polling alone</span><b id="base"></b></div><div class="track"><div id="basebar"></div></div></div>
+<div class="bar"><div class="row"><span class="small" data-ko="정기 확인 + 이벤트 신호">Polling + event signal</span><b id="combo"></b></div><div class="track"><div class="bright" id="combobar"></div></div></div></div>
+<hr><p id="insight"></p></div>
+</section>
+<p class="note" data-ko="가정한 시간표에 따른 계산입니다. 실제 에이전트나 알림을 측정하지 않습니다. 확인 간격 안의 모든 분을 10가지 신호 전달 상태와 조합하고, 먼저 도착한 확인 시점이 종료 시각보다 빠르면 발견으로 셉니다.">Synthetic timing only. No live agent or notification is measured. Each possible minute until the next check is crossed with ten delivery states. The first verified observation must precede expiry.</p>
+<section id="replay" class="block">
+<div class="tag" data-ko="고정 시간표 실험">Fixed replay</div>
+<h2 id="replay-heading" data-ko="시작이 한 시간 밀리면 어떻게 될까요?">What if the sale starts an hour late?</h2>
+<p data-ko="각 열은 45분짜리 행사를 서로 다른 24가지 시점에서 확인한 결과입니다. 위 조절기와 독립된 고정 실험으로, 모든 방식이 현재가를 정확히 읽는다고 가정했습니다.">Each sale lasts 45 minutes. Each column covers 24 starting offsets. This fixed replay is independent of the sliders and assumes all readers extract the current price correctly.</p>
+<div class="white"><div class="scroller" role="region" tabindex="0" aria-labelledby="replay-heading"><table><thead><tr><th data-ko="확인 방식">Policy</th><th data-ko="예정대로">On time</th><th data-ko="1시간 연기">1 h late</th><th data-ko="예고 없음">Unannounced</th><th data-ko="전체">Total</th></tr></thead>
+<tbody>
+<tr><td data-ko="A / B　6시간 간격">A / B　6-hour checks</td><td>3/24</td><td>3/24</td><td>3/24</td><td>9/72</td></tr>
+<tr><td data-ko="C　예정 시각에 추가 확인">C　Add planned check</td><td>24/24</td><td>3/24</td><td>3/24</td><td>30/72</td></tr>
+<tr><td data-ko="D　1시간 간격">D　Hourly checks</td><td>18/24</td><td>18/24</td><td>18/24</td><td>54/72</td></tr>
+<tr><td data-ko="E　유실 없는 신호와 재확인">E　Reliable signal + check</td><td>24/24</td><td>24/24</td><td>24/24</td><td>72/72</td></tr>
+</tbody></table></div>
+<details><summary data-ko="실험 전제와 한계">Assumptions and limits</summary>
+<p data-ko="C와 E는 6시간 간격 확인도 유지합니다. C는 공지한 시작 2분 뒤, E는 실제 시작 2분 뒤와 4분 뒤에 확인합니다. D는 조회 횟수가 A의 6배입니다. E에 부여한 완전한 전달은 가정입니다. 이 차이를 특정 마크업이나 제품 성능으로 해석할 수 없습니다.">C and E retain six-hour checks. C checks two minutes after the advertised start. E checks two and four minutes after actual onset. D makes six times as many reads as A. E assumes perfect delivery. The table measures these rules, without attributing gains to markup or any commercial agent.</p></details>
+<details><summary data-ko="조회 횟수를 맞춘 비교">Comparison with equal read budgets</summary>
+<p data-ko="6시간 간격 조회에 하루 한 번의 추가 조회를 허용합니다. 정오로 공지한 45분 할인을 12시 2분에 확인하면 정시에 시작한 경우 100%, 12시 3분에 시작한 경우 12.5%를 발견합니다. 하루 중 임의의 분에 한 번 더 조회한 비교군은 두 경우 모두 15.23%입니다. 이 결과는 가상 시간표를 전부 열거한 계산입니다.">Give a six-hour poller one additional daily read. A 12:02 check catches 100% of modeled 45-minute sales starting at noon, but just 12.5% when they start at 12:03. A uniformly placed extra read catches 15.23% in either case. These are enumerated clock scenarios.</p>
+</details>
+</div></section>
+<section id="policies" class="block white" aria-labelledby="policies-title">
+  <div class="tag" data-ko="합성 실험 · 43,200개 조건">Synthetic study · 43,200 conditions</div>
+  <h2 id="policies-title" data-ko="두 번만 확인할 수 있다면 언제 읽는 게 좋을까요?">When should you spend two reads?</h2>
+  <p data-ko="각 방식에 상품 조회를 최대 두 번 배정하고 같은 행사에서 비교했습니다. 신호가 늦거나 사라지면 배정한 조회를 쓰지 못할 수도 있습니다. 구매자가 실제로 받은 알림은 이 실험에서 측정하지 않았습니다.">Each strategy gets up to two reads of the same offer. A lost or stale signal can leave a read unused. All receipts here are simulated.</p>
+  <div class="compare-fields">
+    <label><span data-ko="어떤 조건을 볼까요?">Choose a condition</span>
+      <select id="panel">
+        <option value="all" data-ko="전체 조건">All conditions</option>
+        <option value="exactly_two_reads" data-ko="신호 유실 없이 30분 이내 도착">No loss, signal within 30 min</option>
+        <option value="lag_60" data-ko="신호가 60분 늦음">Signal arrives 60 min late</option>
+        <option value="page_30" data-ko="상품 페이지가 30분 늦게 바뀜">Page updates 30 min late</option>
+        <option value="shift_3" data-ko="행사가 예고보다 3분 늦게 시작">Sale starts 3 min late</option>
+        <option value="duration_5" data-ko="5분짜리 행사">Five-minute sales</option>
+        <option value="duration_180" data-ko="3시간짜리 행사">Three-hour sales</option>
+      </select>
+    </label>
+    <label><span data-ko="어떤 알림을 셀까요?">Count valid receipts</span>
+      <select id="metric">
+        <option value="hit" data-ko="행사 종료 전">Before the sale ends</option>
+        <option value="timely" data-ko="시작 15분 미만이면서 종료 전">Under 15 min and before expiry</option>
+      </select>
+    </label>
+  </div>
+  <p class="note" id="panel-remark" role="status"></p>
+  <div id="comparison"></div>
+  <details><summary data-ko="검증 방법과 이 결과의 한계">Method and limitations</summary>
+    <p data-ko="무작위와 12시간 간격은 하루 두 번 읽습니다. 일정 방식은 12시 2분과 12분, 신호 방식은 신호가 온 즉시와 10분 뒤, 혼합 방식은 신호가 온 즉시와 12시 12분에 읽습니다. 신호가 30분을 넘기면 무시합니다. 수신에는 1분이 걸립니다.">Random and periodic use two reads a day, with periodic reads 12 hours apart. Scheduled reads at 12:02 and 12:12. Push reads at signal arrival and ten minutes later. Hybrid reads on arrival and at 12:12. Signals older than 30 minutes are ignored. Receipt takes one minute.</p>
+    <p data-ko="각 막대는 해당 조건 전체에서 유효한 알림을 받은 비율입니다. 조회와 콜백 건수는 그 조건 전체의 합입니다. 두 요청의 비용은 다를 수 있습니다. 조건별 가중치는 실제 할인 빈도를 반영하지 않습니다. 재현 명령은 python3 -B experiments/policies.py --check 입니다.">Bars show the share of eligible windows with a valid receipt. Read and callback totals apply to the selected panel. Each request type can have a different cost. Conditions have experimental weights. Reproduce with python3 -B experiments/policies.py --check.</p>
+  </details>
+</section>
+<section class="block white" id="score">
+<div class="tag" data-ko="브라우저 채점기">Browser evaluator</div>
+<h2 data-ko="직접 관찰한 알림 채점하기">Score your own receipts</h2>
+<p><a href="lantern-latch-pulse-gap-window.ko.html" hreflang="ko" data-ko="가격이 오른 뒤에도 이전 금액이 보였나요? 판매자의 변경 시각과 알림이 사라진 시각을 대조하세요.">Did an old price remain on screen after a price increase? Compare the price change with the last visible frame (한국어).</a></p>
+<p><a href="lantern-latch-pulse-gap-window-pair.ko.html" hreflang="ko" data-ko="한 비서가 두 화면 중 한 곳에만 알린다면? 판매자의 발행 시각과 화면별 연결 기록을 비교하세요.">Compare two authorized screens, seller publication times and your own coverage windows (한국어).</a></p>
+<p><a href="lantern-latch-pulse-gap-window-topics.ko.html#resume" hreflang="ko" data-ko="비서가 꺼져 있던 동안 시작된 할인은 얼마나 되찾을까요? 복귀 시각을 바꾸고 재접속 실습을 받아 보세요.">Compare missed discounts after a restart and download the private watch lab (한국어).</a></p>
+<p><a href="lantern-latch-pulse-gap-window-topics.ko.html" hreflang="ko" data-ko="같은 공지를 몇 대에 보낼까요? 상품 묶음과 매장 파일로 전송 횟수를 비교하세요.">Compare public subscription groups and estimate deliveries from your own store records (한국어).</a></p>
+<p><a href="lantern-latch-pulse-gap-display.ko.html" hreflang="ko" data-ko="할인 시작부터 끝까지 화면에 정확히 한 번 표시됐는지 두 방법을 비교하세요.">Compare two methods across the full discount period using your own price and screen records (한국어).</a></p>
+<p data-ko="아래 예시는 가상 기록 8건입니다. 개인정보를 제거한 실험 기록으로 바꿔 보세요. 입력한 기록은 이 탭에서만 처리합니다.">Start with eight synthetic records or paste de-identified trials. Processing stays in this browser. The page sends no records to a server.</p>
+<details><summary data-ko="JSON 입력 규칙">JSON field guide</summary>
+<p data-ko="1~10,000행을 배열로 입력하세요. id와 sku에는 영문, 숫자, 마침표, 하이픈, 밑줄을 1~64자까지 사용할 수 있습니다.">Supply an array of 1 to 10,000 rows. Use 1–64 ASCII letters, digits, dots, hyphens or underscores for id and sku.</p>
+<p data-ko="한 행은 사전에 정한 관찰 구간입니다. id는 고유 실험 코드입니다. mode는 watch(승인), browse(추천만), interest(관심만), revoked(철회)입니다. qualifies는 상품 조건 충족 여부이며 권한과 별도로 판정합니다. sku와 total은 대상 옵션과 배송비 포함 실결제액입니다. window는 구간 길이, at은 시작을 기준으로 한 수신 시각이며 모두 정수 분입니다. 총액은 한 통화의 최소 단위로 통일하세요.">One row per fixed window, with a unique id. Set mode to watch, browse, interest or revoked. Label qualifies independently of permission. Supply the target sku and delivered total in one currency’s minor units. Set window to the duration in whole minutes. Each receipt needs its own sku, total and at, the minute relative to the start.</p>
+<p data-ko="각 알림의 at, sku, total을 명시합니다. 시각 0은 포함하고 종료 시각은 제외합니다. 중간에 동의나 가격이 변하면 구간을 나눕니다. receipts가 []이면 미수신 확인, null이면 관측 불가입니다. watch만 승인으로 가정합니다. 미승인 상태이거나 상품 조건이 맞지 않는 구간에는 알림이 없어야 합니다.">Include minute zero and exclude the end. Split at permission or price changes. Use [] for verified silence and null for missing evidence. Only watch grants permission. Expect silence when permission is absent or the offer does not qualify.</p></details>
+<label for="rows" class="tag" >JSON</label><textarea id="rows" spellcheck="false" autocomplete="off"></textarea>
+<div class="buttons"><button class="primary" id="evaluate" data-ko="채점하기">Score records</button><button id="example" data-ko="예시 불러오기">Load sample</button><button id="save" data-ko="결과 내려받기">Download report</button></div>
+<div role="status" id="err"></div><div id="stats" aria-live="polite"></div>
+<p class="note" id="more"></p></section>
+<section class="block" id="research">
+  <details>
+    <summary data-ko="판매자 변경 신호를 연결하는 세 가지 방법">Three ways to connect a merchant</summary>
+    <p data-ko="페이지가 열려 있으면 WebMCP로 견적을 읽고 감시를 제안합니다. 사용자의 승인과 지속적인 감시는 개인 에이전트가 맡습니다.">On an open page, use WebMCP to read a quote and propose a watch. The personal agent handles explicit consent and persistent monitoring.</p>
+    <p data-ko="실행 중인 에이전트는 MCP 변경 스트림을 구독할 수 있습니다. 공식 SDK를 메모리에서 연결한 시험은 폴링 0회, 견적 조회 2회로 취소된 할인을 걸러내고 68만 원의 새 할인 한 건만 기록했습니다.">A running agent can subscribe to an MCP stream. Our in-memory SDK test used zero event polls and two quote reads. It skipped a withdrawn discount and recorded the later ₩680,000 offer once.</p>
+    <p data-ko="상시 연결이 어려우면 서명된 웹훅을 받아 보관할 수 있는 서버를 둡니다. 로컬 OpenClaw 게이트웨이는 검증된 신호를 두 번 받아 한 번만 실행했습니다. 고정 응답을 주는 모의 모델을 사용했고 실제 기기 발송은 껐습니다.">For disconnected clients, use a host that can retain signed webhook events. A separate local OpenClaw test completed one agent run for two identical hook requests. It used a model stub and disabled device delivery.</p>
+  </details>
+  <h2 data-ko="판매자가 바꿀 수 있는 것은 무엇일까요?">What can a merchant improve?</h2>
+  <p data-ko="Proactive Agent Optimization은 판매자가 상품 변경을 알리는 방식에 따라 사용자가 요청한 알림을 제때 받는 비율이 어떻게 달라지는지 연구합니다. 상품 조건과 동의, 조회 횟수를 같게 맞춘 뒤 놓친 알림과 중복 알림, 미승인 알림을 따로 셉니다.">Proactive Agent Optimization studies how the way a merchant publishes offer changes affects the chance of receiving a requested alert on time. A fair comparison holds the offer, permission and read budget fixed, then counts missed, duplicate and unauthorized alerts separately.</p>
+</section>
+</main>
+<footer>
+  <span>Proactive Agent Optimization</span>
+  <a href="#policies" data-ko="조회 전략 비교">Compare strategies</a>
+  <a href="#replay" data-ko="고정 실험 결과">Fixed replay</a>
+  <a href="bindings.html" data-ko="에이전트 연동">Agent bindings</a>
+  <a href="#top" data-ko="맨 위로 ↑">Back to top ↑</a>
+</footer>
+<script src="engine.js"></script>
+<script src="panels.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

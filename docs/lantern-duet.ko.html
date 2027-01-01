@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>두 종류를 섞어도 할인될까 · OfferWatch</title>
+    <script defer src="lantern-duet.js"></script>
+    <style>
+      :root {
+        --ink: #123847;
+        --muted: #415f68;
+        --green: #00634e;
+        --line: #c9d7d0;
+        --rust: #913f22;
+        background: #f6f7f1;
+        color: var(--ink);
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: auto;
+        max-width: 1160px;
+        padding: 0 clamp(14px, 4vw, 42px) 24px;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      ol {
+        margin: 0;
+        padding: 0;
+      }
+      p {
+        color: var(--muted);
+      }
+      header,
+      footer,
+      .tag,
+      .heading,
+      .choice,
+      header b {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: space-between;
+      }
+      header,
+      footer {
+        padding-block: 15px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      header b {
+        font-size: 1.14rem;
+        color: var(--ink);
+      }
+      .logo {
+        background: var(--green);
+        width: 21px;
+        height: 21px;
+        border-radius: 55% 55% 3px 55%;
+        position: relative;
+      }
+      .logo::before {
+        content: "";
+        border: solid white;
+        border-width: 0 0 2px 2px;
+        position: absolute;
+        top: 4px;
+        left: 9px;
+        width: 5px;
+        height: 7px;
+      }
+      h1 {
+        font-size: clamp(1.65rem, 3.45vw, 2.45rem);
+        line-height: 1.26;
+        letter-spacing: -0.045em;
+        margin: 22px 0 8px;
+      }
+      h2 {
+        font-size: 1.1rem;
+      }
+      h3 {
+        font-size: 1rem;
+      }
+      .intro b {
+        color: var(--ink);
+      }
+      select,
+      button {
+        width: 100%;
+        min-width: 0;
+        min-height: 43px;
+        font: inherit;
+        font-size: 1rem;
+        font-weight: 650;
+        color: var(--ink);
+        background: white;
+        border: 1px solid #829c99;
+        border-radius: 10px;
+        cursor: pointer;
+        padding: 7px 9px;
+      }
+      button {
+        width: auto;
+        color: var(--green);
+        padding-inline: 14px;
+      }
+      button:hover {
+        background: #daf4e8;
+      }
+      select:disabled {
+        opacity: 1;
+        color: var(--muted);
+        background: #e9efec;
+        cursor: default;
+      }
+      select:focus-visible,
+      button:focus-visible,
+      textarea:focus-visible,
+      summary:focus-visible,
+      input:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #235bc3;
+        outline-offset: 3px;
+      }
+      label {
+        display: block;
+        font-weight: 700;
+        font-size: 0.92rem;
+        min-width: 0;
+      }
+      #settings {
+        display: grid;
+        grid-template-columns: 1.7fr 1fr 1fr;
+        gap: 14px;
+        margin: 19px 0 10px;
+      }
+      #settings select {
+        margin-top: 4px;
+      }
+      .heading {
+        margin: 10px 0;
+      }
+      .allow {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+      }
+      #consent {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--green);
+        margin: 0;
+      }
+      #comparison {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+      article {
+        background: #e5ece7;
+        border: 1px solid #cad7d0;
+        border-radius: 16px;
+        padding: 16px;
+      }
+      #mix {
+        background: #dcefe5;
+      }
+      #detail {
+        background: var(--ink);
+        color: white;
+        border-color: var(--ink);
+      }
+      .tag span {
+        font-size: 0.86rem;
+      }
+      .terms {
+        color: inherit;
+        font-size: 0.85rem;
+        margin-top: 4px;
+      }
+      .choice {
+        color: var(--green);
+        margin: 9px 0 3px;
+        font-size: 1.45rem;
+        line-height: 1.3;
+      }
+      [data-winner=""] .choice {
+        color: var(--rust);
+      }
+      #detail .choice {
+        color: #ffdc87;
+      }
+      article p {
+        font-size: 0.94rem;
+        color: inherit;
+      }
+      .hint,
+      .note,
+      .heading p {
+        font-size: 0.9rem;
+      }
+      .hint {
+        margin: 10px 0 19px;
+      }
+      .note {
+        margin: 10px 0 0;
+      }
+      .sheet {
+        border-radius: 16px;
+        background: white;
+        border: 1px solid var(--line);
+        padding: 12px 16px;
+      }
+      .legend,
+      li {
+        display: grid;
+        grid-template-columns: 1.38fr 1.02fr 1fr 1fr 0.92fr 1fr 1fr;
+        gap: 9px;
+        align-items: center;
+        padding: 11px 8px;
+      }
+      .legend {
+        padding-block: 0 8px;
+        font-weight: 700;
+        font-size: 0.83rem;
+        color: var(--muted);
+      }
+      ol {
+        list-style: none;
+      }
+      li {
+        border-top: 1px solid var(--line);
+        position: relative;
+      }
+      li[data-selected="true"] {
+        background: #eaf7ee;
+        box-shadow: inset 4px 0 0 var(--green);
+      }
+      li label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      li select {
+        flex: 1;
+        padding-inline: 6px;
+      }
+      li b,
+      li small {
+        display: block;
+      }
+      li small {
+        color: var(--muted);
+        font-size: 0.82rem;
+        margin-top: 3px;
+      }
+      .units {
+        display: flex;
+        gap: 4px;
+      }
+      .unit {
+        display: grid;
+        place-items: center;
+        height: 28px;
+        width: 26px;
+        line-height: 1;
+        border-radius: 3px 3px 7px 7px;
+        font-size: 0.9rem;
+        font-weight: 750;
+        border-top: 4px solid rgba(0, 0, 0, 0.2);
+      }
+      .A {
+        background: #b1e8cc;
+        color: #103c32;
+      }
+      .B {
+        background: #ffd598;
+        color: #6d3710;
+      }
+      .verdict {
+        text-align: center;
+        border-radius: 8px;
+        padding: 6px 3px;
+        background: #fff0df;
+        color: var(--rust);
+        font-weight: 730;
+        font-size: 0.88rem;
+      }
+      .verdict[data-pass="true"] {
+        background: #dff3e7;
+        color: var(--green);
+      }
+      li[data-selected="true"] .verdict {
+        color: white;
+        background: var(--green);
+      }
+      .caption {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      a {
+        font-weight: 700;
+        color: var(--green);
+        text-underline-offset: 4px;
+      }
+      @media (max-width: 1010px) {
+        .legend,
+        li {
+          font-size: 0.9rem;
+          gap: 6px;
+          grid-template-columns: 1.36fr 1.1fr 1fr 1fr 0.84fr 1fr 1fr;
+        }
+        li label {
+          gap: 4px;
+        }
+        li select {
+          font-size: 0.92rem;
+          padding-inline: 3px;
+        }
+        li small {
+          font-size: 0.78rem;
+        }
+        article {
+          padding: 12px;
+        }
+        .sheet {
+          padding: 10px;
+        }
+        .verdict {
+          font-size: 0.81rem;
+        }
+      }
+      @media (max-width: 900px) {
+        .sheet {
+          background: transparent;
+          border: 0;
+          padding: 0;
+        }
+        .legend {
+          display: none;
+        }
+        ol {
+          display: grid;
+          grid-template-columns: repeat(
+            auto-fit,
+            minmax(min(250px, 100%), 1fr)
+          );
+          gap: 10px;
+        }
+        li {
+          grid-template-columns: 1fr 1fr;
+          background: white;
+          gap: 10px 6px;
+          padding: 14px;
+          border: 1px solid var(--line);
+          border-radius: 14px;
+        }
+        li b {
+          font-size: 1rem;
+        }
+        li label {
+          display: grid;
+        }
+        li select {
+          padding-inline: 8px;
+        }
+        li small {
+          font-size: 0.82rem;
+        }
+        .verdict {
+          grid-column: 1/-1;
+        }
+        .caption {
+          display: block;
+          position: static;
+          width: auto;
+          height: auto;
+          clip-path: none;
+          color: var(--muted);
+          font-size: 0.81rem;
+        }
+        .units {
+          gap: 3px;
+        }
+        .unit {
+          height: 30px;
+          width: 29px;
+        }
+        #settings {
+          grid-template-columns: 1.4fr 1fr 1fr;
+          gap: 10px;
+        }
+        #comparison {
+          gap: 8px;
+        }
+      }
+      @media (max-width: 735px) {
+        header {
+          padding: 12px 0;
+        }
+        h1 {
+          margin-top: 14px;
+        }
+        #settings {
+          grid-template-columns: 1fr 1fr;
+          margin-top: 15px;
+        }
+        #settings label:first-child {
+          grid-column: 1/-1;
+        }
+        #comparison {
+          grid-template-columns: 1fr;
+        }
+        article {
+          padding: 11px 14px;
+          display: grid;
+          grid-template-columns: 1fr 1.65fr;
+          align-items: center;
+          gap: 3px 8px;
+        }
+        article .tag,
+        article .terms {
+          grid-column: 1/-1;
+        }
+        .terms {
+          margin: 0;
+        }
+        .choice {
+          font-size: 1.19rem;
+          margin: 0;
+        }
+        article p {
+          font-size: 0.87rem;
+        }
+        .hint {
+          margin-bottom: 14px;
+        }
+        select {
+          font-size: 0.95rem;
+          padding-inline: 5px;
+        }
+        .heading {
+          gap: 6px;
+        }
+      }
+      #seller {
+        margin-top: 20px;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 0 clamp(12px, 2.8vw, 23px);
+      }
+      #seller summary {
+        cursor: pointer;
+        padding-block: 15px;
+        font-weight: 750;
+        color: var(--green);
+      }
+      #seller label {
+        margin: 14px 0 6px;
+      }
+      #notice {
+        display: block;
+        width: 100%;
+        min-height: 13rem;
+        resize: vertical;
+        padding: 12px;
+        color: var(--ink);
+        background: #f5f9f5;
+        border: 1px solid #829c99;
+        border-radius: 10px;
+        font: inherit;
+        line-height: 1.65;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      .copy-line {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        margin: 12px 0 16px;
+      }
+      #copy-notice {
+        color: white;
+        background: var(--green);
+        border-color: var(--green);
+      }
+      #copy-notice:hover {
+        background: var(--ink);
+      }
+      #copy-status {
+        font-size: 0.91rem;
+      }
+      @media (max-width: 735px) {
+        #notice {
+          min-height: 23rem;
+        }
+        #copy-notice {
+          width: 100%;
+        }
+      }
+      @media (max-width: 400px) {
+        #notice {
+          min-height: 29rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b><i class="logo" aria-hidden="true"></i>OfferWatch</b>
+      <span>오프라인 모의 실험 · 주문과 알림 발송 없음</span>
+    </header>
+    <main>
+      <h1>세 개를 담으면 세 개 모두 할인될까요?</h1>
+      <p class="intro">
+        <b>A는 TEA-51, B는 TEA-52</b>입니다. 두 상품 모두 새 쿠폰 대상입니다.
+        개당 104,200원에 배송은 무료입니다. 총
+        <b>두 개부터 개당 5,000원 할인</b>을 받을 때, 가장 원하는 조합을 한 번에
+        찾아보세요.
+      </p>
+      <noscript>이 실습을 실행하려면 자바스크립트를 켜세요.</noscript>
+      <section id="settings" aria-label="구매 요청과 가상 매장 조건">
+        <label
+          >허용한 조합 예시<select id="preset">
+            <option value="pair">두 개 · AB, AA, BB</option>
+            <option value="triple">세 개 · ABB, BBB, AAA</option>
+            <option value="cap">상한 차이 · AAA, BBB</option>
+            <option value="both" selected>두 조건 · AAB, AAA, BBB</option>
+            <option value="single">한 개만 · A</option>
+            <option value="mixed">혼합만 · AB</option>
+            <option value="over">각 30만 원까지 · AAA, BBB</option>
+          </select></label
+        >
+        <label
+          >매장의 혼합 규칙<select id="scope">
+            <option value="pool">혼합 가능</option>
+            <option value="same">같은 종류만</option>
+          </select></label
+        >
+        <label
+          >매장의 할인 개수<select id="limit">
+            <option value="2">2개까지만</option>
+            <option value="all">모두 할인</option>
+          </select></label
+        >
+      </section>
+      <div class="heading">
+        <h2 id="compare-title">매장이 공개하는 정보에 따른 선택</h2>
+        <label class="allow"
+          ><input
+            id="consent"
+            type="checkbox"
+            checked
+            autocomplete="off"
+          />방법별로 카트 한 번 허용</label
+        >
+      </div>
+      <section
+        id="comparison"
+        aria-labelledby="compare-title"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        <article id="brief">
+          <div class="tag">
+            <h3>간략 공지</h3>
+            <span id="brief-count"></span>
+          </div>
+          <p class="terms">최소 수량과 개당 할인액</p>
+          <strong class="choice" id="brief-choice"></strong>
+          <p id="brief-note"></p>
+        </article>
+        <article id="mix">
+          <div class="tag">
+            <h3>혼합 여부 명시</h3>
+            <span id="mix-count"></span>
+          </div>
+          <p class="terms">간략 공지에 혼합 규칙 추가</p>
+          <strong class="choice" id="mix-choice"></strong>
+          <p id="mix-note"></p>
+        </article>
+        <article id="detail">
+          <div class="tag">
+            <h3>전부 명시</h3>
+            <span id="detail-count"></span>
+          </div>
+          <p class="terms">혼합 규칙과 할인 개수까지 공개</p>
+          <strong class="choice" id="detail-choice"></strong>
+          <p id="detail-note"></p>
+        </article>
+      </section>
+      <p class="hint">
+        공개된 조건으로 볼 때 가능성이 있는 첫 조합에 카트를 한 번 씁니다.
+        거절되거나 상한을 넘으면 다음 순위는 확인할 수 없습니다. 상세 HTML과
+        JSON은 같은 정보를 담아 한 칸에 표시했습니다.
+      </p>
+      <section aria-labelledby="bill-title">
+        <div class="heading">
+          <h2 id="bill-title">모든 조건을 알고 계산한 조합별 명세</h2>
+          <p>
+            순위에서 조합을 바꾸면 두 조합이 각자의 상한과 함께 자리를 바꿉니다.
+          </p>
+        </div>
+        <div class="sheet">
+          <div class="legend" aria-hidden="true">
+            <span>선호 순서</span><span>상품별 수량</span><span>지출 상한</span
+            ><span>쿠폰 없이</span><span>할인 혜택</span><span>지출 총액</span
+            ><span>판정</span>
+          </div>
+          <ol id="items" aria-label="조합별 가격과 판정"></ol>
+        </div>
+        <p class="note">
+          같은 종류만 허용하는 매장에서는 두 종류를 섞으면 쿠폰 전체가
+          거절됩니다. 할인 개수에 제한이 있어도 나머지는 정상가로 살 수
+          있습니다. 표에는 쿠폰이 거절된 조합의 정상가도 표시합니다.
+        </p>
+        <p class="note">
+          설정을 바꿀 때마다 새 가상 실험을 계산합니다. 명세표는 카트를 열지
+          않고 계산한 예시입니다. 실제 매장에 접속하거나 주문·알림을 보내지
+          않으며 브라우저에 설정을 저장하지 않습니다.
+        </p>
+      </section>
+      <details id="seller">
+        <summary>판매자용 · 한국어 쿠폰 공지 초안 만들기</summary>
+        <p>
+          위에서 매장의 혼합 규칙과 할인 개수를 바꾸면 문구가 달라집니다. 예시
+          수량은 매장 규칙별로 고정되며 구매자의 예산, 선호 순서, 수량 배분,
+          카트 확인 권한은 반영하지 않습니다.
+        </p>
+        <label for="notice">고객에게 보여 줄 문구</label>
+        <textarea
+          id="notice"
+          readonly
+          rows="6"
+          autocomplete="off"
+          spellcheck="false"
+          aria-describedby="notice-help"
+        ></textarea>
+        <p class="note" id="notice-help">
+          사람이 읽는 예시입니다. 전용 기계 판독기에는 별도 형식이 필요합니다.
+          게시 전에 실제 매장의 가격, 쿠폰 조건, 배송비와 장바구니 총액을
+          확인하세요. 복사 버튼은 문구만 복사하며 자동 게시하지 않습니다.
+        </p>
+        <div class="copy-line">
+          <button id="copy-notice" type="button">공지 문구 복사</button>
+          <span id="copy-status" role="status"></span>
+        </div>
+      </details>
+      <template id="example-row">
+        <li data-field="row">
+          <label
+            ><span class="rank"></span
+            ><select data-field="pick"></select
+          ></label>
+          <div>
+            <div class="units" aria-hidden="true" data-field="units"></div>
+            <small data-field="quantity"></small>
+          </div>
+          <div>
+            <span class="caption">지출 상한</span><b data-field="cap"></b>
+          </div>
+          <div>
+            <span class="caption">쿠폰 없이</span><b data-field="plain"></b>
+          </div>
+          <div>
+            <span class="caption">할인 혜택</span><b data-field="discounted"></b
+            ><small data-field="amount"></small>
+          </div>
+          <div>
+            <span class="caption">지출 총액</span><b data-field="total"></b
+            ><small data-field="why"></small>
+          </div>
+          <span class="verdict" data-field="verdict"></span>
+        </li>
+      </template>
+    </main>
+    <footer>
+      <a href="lantern-tide.ko.html">무료배송 기준과 쿠폰 실습</a
+      ><button id="reset" type="button">예시로 초기화</button>
+    </footer>
+  </body>
+</html>

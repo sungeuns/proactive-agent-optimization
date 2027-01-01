@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>단품 카트 조회 비교 · OfferWatch</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<header>
+  <b class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#0b544d" rx="9"/><path d="M6 18h5l3-9 4 14 3-9 2 4h3" fill="none" stroke="#c5fa91" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>OfferWatch</b>
+  <div class="related"><a href="./tray-display.ko.html">브라우저에서 5개 먼저 확인한 결과 보기 ↗</a></div>
+  <span class="status">오프라인 실험실</span>
+  <button type="button" id="reset">초기화</button>
+</header>
+<main>
+<section class="hero">
+  <div>
+    <div class="eyebrow">임시 매장 2곳 · 로컬 HTTP 실측</div>
+    <h1>카트 조회를 몇 개씩<br>묶으면 좋을까요?</h1>
+    <p>같은 시점에 승인한 상품만 한 번에 요청합니다. 배송비는 상품 하나씩 따로 구매할 때의 금액으로 계산합니다.</p>
+    <div class="controls">
+      <label>공개 할인 25개 중<select id="case"><option value="five">5개 승인</option><option value="all" selected>25개 승인</option><option value="changed">25개 승인 · 배송비 인상</option></select></label>
+      <label>요청당 최대<select id="cap"><option>1</option><option>5</option><option selected>25</option></select></label>
+    </div>
+  </div>
+  <div class="chart" aria-live="polite">
+    <div class="row"><h2>전체 통신량</h2><span id="cut"></span></div>
+    <div id="bars"></div>
+    <div class="legend"><span>공개 할인 공지</span><span>비공개 카트 확인</span></div>
+    <div class="metrics">
+      <div>전체 통신량 비율<strong id="total"></strong></div>
+      <div>카트 통신량 비율<strong id="private"></strong></div>
+    </div>
+    <small>상품별 통신량 ÷ 선택한 방식의 통신량</small>
+  </div>
+</section>
+<section class="panel wire">
+  <div class="summary" aria-live="polite">
+    <div class="tag">실측 결과 · 단품별 대조</div>
+    <h2 id="success"></h2>
+    <p id="verdict"></p>
+    <div class="note" id="takeaway"></div>
+  </div>
+  <div>
+    <div class="tag">요청 시작 후 경과 시간 · 밀리초</div>
+    <table>
+      <thead><tr><th>구간</th><th>상품별 요청</th><th id="compared"></th></tr></thead>
+      <tbody>
+        <tr><th>첫 후보</th><td id="first0"></td><td id="first1"></td></tr>
+        <tr><th>마지막 후보</th><td id="last0"></td><td id="last1"></td></tr>
+        <tr><th>실행 종료</th><td id="end0"></td><td id="end1"></td></tr>
+      </tbody>
+    </table>
+    <small>같은 실험을 반대 순서로 진행한 두 매장의 최솟값과 최댓값입니다. 후보가 없으면 ‘없음’으로 표시합니다.</small>
+  </div>
+</section>
+<section class="terminal">
+  <div><h2>내 기기에서 재현하기</h2><small>Node.js 24 · 키트 루트에서 기록된 카트 5개 재생</small></div>
+  <div class="command"><code id="cmd">node tools/tray_demo.cjs <span>--allow-local</span></code><button id="copy" type="button" aria-live="polite">복사</button></div>
+</section>
+<div class="lower">
+  <section class="panel">
+    <div class="tag">PriceCatcher 8개월 · 일별 모형</div>
+    <h2>날짜가 겹치는 상품만 묶으면?</h2>
+    <p>같은 기기와 점포에서 같은 날 발생한 확인을 모두 함께 보낼 수 있다고 가정했습니다.</p>
+    <div class="controls">
+      <label>기기당 최대 상품 수<select id="size"><option>1</option><option>5</option><option selected>25</option><option>100</option></select></label>
+      <label>요청당 최대 상품 수<select id="limit"><option>1</option><option>5</option><option>10</option><option selected>25</option><option>100</option></select></label>
+    </div>
+    <div class="result" aria-live="polite"><strong id="calls"></strong><b id="saving"></b></div>
+    <p id="density"></p>
+    <small id="history"></small>
+  </section>
+  <section class="panel">
+    <div class="tag">기록 재생 · 25개 동시 할인</div>
+    <h2>응답 하나가 사라지면?</h2>
+    <p>첫 요청에서 받은 응답을 일부러 버렸습니다. 다음 관측에서도 할인이 유효할 때 한 번 더 확인합니다.</p>
+    <div class="controls">
+      <label>응답 누락 범위<select id="loss"><option value="batch">첫 요청 전체</option><option value="item">첫 상품 하나</option><option value="none">누락 없음</option></select></label>
+      <label>요청당 최대 상품 수<select id="bundle"><option>1</option><option selected>5</option><option>10</option><option>25</option></select></label>
+    </div>
+    <div class="result" aria-live="polite"><strong id="recovered"></strong><b id="extra"></b></div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <small id="risk"></small>
+  </section>
+</div>
+<footer>
+  <details><summary>실험 조건과 해석 범위</summary>
+    <p>임시 WooCommerce 매장에서는 11만 원에 등록한 상품을 9만 5천~9만 8천 원에 할인했습니다. 상품가 한도는 9만 8천 원, 배송 포함 한도는 10만 1천 원입니다. 배송비 인상 조건에서는 공지 직후 3천 원을 6천 원으로 바꿨습니다. 장바구니 금액이 공지와 일치할 때만 후보로 보고했습니다.</p>
+    <p>매장별로 한 기기에서 같은 HTTP 연결을 재사용했습니다. 바이트 수에는 HTTP 헤더와 본문이 포함됩니다. TCP·TLS와 매장 내부 호출은 제외했습니다. 시간은 장비와 캐시 상태의 영향을 받습니다. 10배 처리 향상은 확인되지 않았습니다.</p>
+    <p>가격 모형은 상시 접속을 가정하고 상품별 첫 확인의 약 10%를 실패로 지정했습니다. 2025~2026년 중 8개월의 가격에 가상 배송비를 더했고 기기별 관심 상품 배정도 가정했습니다. 모형에서 줄어든 요청 수로 실제 소요 시간이나 통신량을 추정하지 않았습니다.</p>
+  </details>
+  <p>저장된 기록에서 처리 속도가 10배 빨라진 사례는 확인하지 못했습니다. 후보는 에이전트가 확인해 보고한 건수입니다. 실제 알림 도달이나 구매는 측정하지 않았습니다.</p>
+</footer>
+</main>
+<script type="application/json" id="records">{{DATA}}</script>
+<script>{{APP}}</script>
+</body>
+</html>

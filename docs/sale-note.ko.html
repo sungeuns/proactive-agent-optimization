@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-B3AL9lNtx6WmOWPPISF7NOZk90i7XOJ7EdEi2jmjzKI='; style-src 'sha256-O/ePD5VygkMInCbEYzlFTvODsnVlUnB/iK3ZBRqjaDc='; base-uri 'none'; form-action 'none'">
+<title>할인 공지 만들기 · OfferWatch</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f3;color:#153343;font:16px/1.55 system-ui,"Noto Sans CJK KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1120px;margin:auto;padding:0 clamp(16px,4vw,44px) 38px}
+header,.bar,.heading{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+header{padding:20px 0 16px;border-bottom:1px solid #c7d3ce;color:#455e69;font-size:.92rem}
+header b{font-size:1.18rem;letter-spacing:-.04em;color:#153343}
+header strong,h1 span,.eyebrow{color:#006855}
+h1,h2,p{margin:0}
+h1,h2{line-height:1.35;letter-spacing:-.04em}
+h1{font-size:clamp(1.93rem,4.3vw,2.9rem);margin:.67em 0 .2em;text-wrap:balance}
+h2{font-size:1.3rem}
+.intro{font-size:1.03rem;color:#345263}
+.grid{display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);gap:18px;margin:22px 0 16px}
+section,aside{min-width:0;border-radius:16px;padding:clamp(16px,2.6vw,26px);background:white;border:1px solid #cbd9d3}
+.eyebrow{font-size:.82rem;font-weight:740;margin-bottom:4px;letter-spacing:.02em}
+.note,footer{font-size:.91rem;color:#455e69}
+.note{margin-top:7px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 10px}
+.wide{grid-column:1/-1}
+label,legend{font-size:.94rem;font-weight:650}
+input,textarea,button{font:inherit;color:inherit;border:1px solid #93abaf;background:white;border-radius:9px}
+input[type=text],textarea{display:block;width:100%;padding:10px 12px;margin-top:5px;font:1rem/1.5 ui-monospace,Consolas,monospace}
+input[aria-invalid=true]{background:#fff3ea;border-color:#ad4215}
+button{font-size:.92rem;font-weight:650;min-height:44px;max-width:100%;padding:8px 15px;cursor:pointer}
+button:enabled:hover{background:#e8f6ee;border-color:#006855}
+:focus-visible{outline:3px solid #c3590a;outline-offset:3px}
+.bar{justify-content:flex-start;margin:16px 0 8px}
+.bar button{border-radius:24px}
+#error{font-size:.94rem;font-weight:650;margin-top:10px;color:#9a370b}
+#error:empty{display:none}
+#result{background:#143747;color:white;border-color:#143747}
+#result .eyebrow,#status,#summary{color:#9df4d6}
+#result .note{color:#d0e3ea}
+#status{font-size:.94rem;line-height:1.45}
+#result[data-state=invalid] #status{color:#ffd0a1}
+#preview{background:#204958;border-radius:10px;padding:12px 15px;line-height:1.62;margin:13px 0 6px}
+#summary{font-size:.9rem}
+fieldset{margin:15px 0 9px;padding:0;min-width:0;border:0}
+legend{padding:0}
+.choices{display:flex;align-items:center;flex-wrap:wrap;gap:0 18px}
+.choices label{display:flex;align-items:center;min-height:42px;gap:7px;cursor:pointer;font-weight:500}
+input[type=radio]{margin:0;accent-color:#99f1d5;width:17px;height:17px}
+#output{background:#f5f8f7;color:#17374a;height:9.4rem;resize:vertical;font-size:.88rem;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 10px}
+#selectAll{width:100%;border:0;background:#9df4d6;color:#123d38}
+#selectAll:enabled:hover{background:#c3ffed}
+#selectAll:disabled{cursor:default;background:#385869;color:#d1dfe5}
+#diagnostic{margin-bottom:16px}
+#diagnostic h2 label{font-size:1.2rem}
+#extracted{font-size:.88rem;min-height:6.2rem;resize:vertical;background:#f5f8f7;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+#comparison{min-width:0;flex:1 1 16rem;font-size:.94rem;color:#455e69}
+#comparison[data-state=match]{font-weight:650;color:#006855}
+#comparison:not([data-state=match]):not([data-state=empty]){font-weight:650;color:#943b10}
+aside h2{font-size:1.16rem}
+aside p{margin-top:6px}
+code{background:#e8f0ed;color:#155146;border-radius:5px;padding:.1em .3em}
+details{margin-top:12px}
+summary{cursor:pointer;color:#006855;font-weight:650}
+footer{margin-top:15px}
+@media(max-width:830px){
+.grid{grid-template-columns:1fr;gap:12px;margin:16px 0}
+}
+@media(max-width:480px){
+header{padding:14px 0;font-size:.8rem}
+.intro{font-size:.96rem}
+.fields{gap:10px}
+input[type=text]{padding:9px 8px}
+#output{font-size:.83rem}
+}
+@media(max-width:365px){
+#dateField,#priceField{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<main>
+<header><b>Offer<strong>Watch</strong></b><span>판매자 도구 · 오프라인</span></header>
+<h1>할인 일정을 <span>한 문단으로</span></h1>
+<p class="intro">상품 한 개의 행사 시각과 가격을 입력하세요. 고객과 AI 에이전트가 함께 읽을 수 있는 HTML을 만듭니다.</p>
+<noscript>이 도구를 사용하려면 브라우저에서 자바스크립트를 허용하세요.</noscript>
+<div class="grid">
+<section aria-labelledby="entryTitle">
+  <p class="eyebrow">01 &nbsp; 행사 정보</p>
+  <h2 id="entryTitle">공개할 상품과 일정</h2>
+  <p class="note">한국 표준시(KST) 기준으로 같은 날에 시작하고 끝나는 행사만 입력하세요.</p>
+  <div class="fields">
+    <label class="wide">상품 코드 (SKU)
+      <input id="sku" type="text" placeholder="Q" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="skuHelp error">
+    </label>
+    <label id="dateField">행사일
+      <input id="date" type="text" placeholder="YYYY-MM-DD" autocomplete="off" spellcheck="false" aria-describedby="dateHelp error">
+    </label>
+    <label id="priceField">할인가 (원)
+      <input id="price" type="text" placeholder="700000" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="priceHelp error">
+    </label>
+    <label>시작 시각
+      <input id="start" type="text" placeholder="14:01" autocomplete="off" spellcheck="false" aria-describedby="timeHelp error">
+    </label>
+    <label>종료 시각
+      <input id="end" type="text" placeholder="14:03" autocomplete="off" spellcheck="false" aria-describedby="timeHelp error">
+    </label>
+  </div>
+  <p id="timeHelp" class="note">24시간제로 입력하세요. 14:03에 끝나는 할인은 14:02:59까지 적용됩니다.</p>
+  <p id="error" role="alert"></p>
+  <div class="bar">
+    <button type="button" id="sample">예시 다시 보기</button>
+    <button type="button" id="clear">비우기</button>
+  </div>
+  <details id="help">
+    <summary>입력 형식 보기</summary>
+    <p class="note" id="skuHelp">SKU는 영문자나 숫자로 시작하는 1~64자입니다. 영문자·숫자·마침표·밑줄·하이픈만 사용하세요.</p>
+    <p class="note" id="dateHelp">2000~2099년 사이의 날짜를 2030-06-13처럼 입력하세요. 자정을 넘기는 행사는 지원하지 않습니다.</p>
+    <p class="note" id="priceHelp">할인 적용 상품가를 쉼표 없이 1~18자리 원 단위 정수로 입력하세요. 첫 숫자는 1~9입니다. 배송비와 별도 쿠폰은 계산하지 않습니다.</p>
+  </details>
+</section>
+<section id="result" aria-labelledby="resultTitle">
+  <p class="eyebrow">02 &nbsp; 공지 미리 보기</p>
+  <div class="heading">
+    <h2 id="resultTitle">상품 페이지에 보일 문구</h2>
+    <span id="status" role="status">입력 대기</span>
+  </div>
+  <p id="preview" hidden></p>
+  <p id="summary"></p>
+  <fieldset>
+    <legend>HTML 구성</legend>
+    <div class="choices">
+      <label><input id="paragraph" type="radio" name="mode" checked>본문 문단만</label>
+      <label><input id="withOffer" type="radio" name="mode">본문 문단 + JSON-LD</label>
+    </div>
+  </fieldset>
+  <textarea id="output" readonly spellcheck="false" autocomplete="off" aria-label="생성한 HTML" aria-describedby="copyHelp" placeholder="행사 정보를 입력하면 여기에 HTML이 표시됩니다."></textarea>
+  <button type="button" id="selectAll" disabled>HTML 전체 선택</button>
+  <p class="note" id="copyHelp">전체 선택 후 Ctrl+C 또는 ⌘C로 복사하세요. 휴대폰에서는 선택한 텍스트의 복사 메뉴를 사용하세요.</p>
+</section>
+</div>
+<section id="diagnostic" aria-labelledby="extractTitle">
+  <p class="eyebrow">03 &nbsp; 선택 사항 · 본문 대조</p>
+  <h2 id="extractTitle"><label for="extracted">추출한 본문에 행사 문구가 남았나요?</label></h2>
+  <p class="note" id="extractHelp">시험 매장에서 에이전트가 추출한 일반 텍스트나 마크다운을 붙여 넣으세요. 공개한 내용만 사용하세요. UTF-8 기준 최대 64 KiB입니다.</p>
+  <textarea id="extracted" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="extractHelp compareHelp" placeholder="추출된 상품 설명을 붙여 넣으세요."></textarea>
+  <div class="heading">
+    <p id="comparison" data-state="empty" role="status" aria-atomic="true"></p>
+    <button type="button" id="clearExtract">추출문 비우기</button>
+  </div>
+  <p class="note" id="compareHelp">줄 양끝의 공백을 제외하고 미리 보기 문구와 한 줄씩 대조합니다. 실제 가격 적용이나 알림 도착은 확인할 수 없습니다.</p>
+</section>
+<aside aria-labelledby="checkTitle">
+  <h2 id="checkTitle">게시 전에 확인하세요</h2>
+  <p>먼저 ‘본문 문단만’을 선택해 시험 매장의 상품 설명에 넣으세요. WooCommerce 쇼트코드로 표시한 페이지에서 행사 시각은 남아 있어도 에이전트가 리뷰만 추출한 사례가 있었습니다.</p>
+  <p>에이전트가 실제로 읽은 문구에서 상품 코드와 날짜·시각을 확인하고, 새 장바구니에서 할인가와 배송비를 다시 확인하세요.</p>
+  <p>시험 매장에서는 숍 매니저 권한으로 저장할 때 JSON-LD 스크립트가 제거됐습니다. 기존 <code>Product</code>나 <code>Offer</code>가 있다면 중복으로 추가하지 말고 담당자와 함께 갱신하세요. <code>validThrough</code>는 할인이 적용되는 마지막 초입니다.</p>
+  <p class="note">이 문구가 재고, 결제 금액, 검색 노출이나 알림 도착을 보장하지는 않습니다. 행사 종료 후 본문과 구조화 데이터를 함께 정리하세요.</p>
+</aside>
+<footer>입력은 이 브라우저에서만 처리합니다. 이 도구는 내용을 전송하거나 자동으로 게시하지 않습니다. 공개할 정보만 사용하고 고객 정보와 비공개 행사 계획은 제외하세요.</footer>
+</main>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const example = {sku:"Q", date:"2030-06-13", start:"14:01", end:"14:03", price:"700000"};
+const fields = Object.keys(example);
+const clock = /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/;
+const minutes = value => Number(value.slice(0,2))*60 + Number(value.slice(3));
+const pad = n => String(n).padStart(2,"0");
+function validDate(value) {
+  if (!/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/.test(value)) return false;
+  const [y,m,d] = value.split("-").map(Number);
+  return new Date(Date.UTC(y,m-1,d)).toISOString().slice(0,10) === value;
+}
+function issue({sku,date,start,end,price}) {
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(sku))
+    return ["sku","SKU는 영문자나 숫자로 시작하는 1~64자입니다. 영문자·숫자·점·밑줄·하이픈을 사용하세요."];
+  if (!validDate(date)) return ["date","2000~2099년 사이의 실제 날짜를 2030-06-13처럼 입력하세요."];
+  if (!/^[1-9][0-9]{0,17}$/.test(price)) return ["price","할인가는 1~18자리 숫자로 입력하세요. 처음에 0을 붙이지 마세요."];
+  if (!clock.test(start)) return ["start","시작 시각을 14:01처럼 두 자리 시와 분으로 입력하세요."];
+  if (!clock.test(end)) return ["end","종료 시각을 14:03처럼 두 자리 시와 분으로 입력하세요."];
+  if (end <= start) return ["end","종료 시각은 같은 날의 시작 시각보다 늦어야 합니다."];
+  return null;
+}
+// Compare the extracted channel as inert text. Never render or fetch its contents.
+function compareExtract() {
+  const field = el("extracted"), result = el("comparison");
+  const raw = field.value, expected = el("preview").textContent;
+  function show(state, message) {
+    result.dataset.state = state;
+    result.textContent = message;
+    field.setAttribute("aria-invalid", String(state === "invalid"));
+  }
+  if (!raw) return show("empty","추출문을 넣으면 위의 미리 보기와 바로 비교합니다.");
+  if (!expected) return show("invalid","먼저 위에서 상품 정보와 행사 시각을 확인하세요.");
+  const limit = 64*1024;
+  if (raw.length > limit || new TextEncoder().encode(raw).byteLength > limit)
+    return show("invalid","추출문이 64 KiB를 넘습니다. 이 상품의 설명 전체만 넣어 주세요.");
+  const text = raw.replace(/^\uFEFF/,"");
+  if (!text.trim() || /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ufeff]/.test(text) ||
+      /^https?:\/\/\S+$/i.test(text.trim()) || /<(?:!doctype|html|body|script|p|time|article)(?:\s|>)/i.test(text))
+    return show("invalid","주소나 HTML 원본 대신 에이전트가 추출한 본문을 넣어 주세요.");
+  const prefix = "SKU "+el("sku").value+" · ";
+  const rows = text.split(/\r\n|[\r\n\u0085\u2028\u2029]/).map(s=>s.trim()).filter(s=>s.startsWith(prefix));
+  if (!rows.length) return show("missing","문구 없음 · 이 SKU로 시작하는 행사 문단이 없습니다. 본문 위치와 줄바꿈을 확인하세요.");
+  if (rows.length > 1) return show("duplicate","문구 중복 · 같은 SKU의 행사 문구가 "+rows.length+"줄입니다. 중복이나 다른 일정을 확인하세요.");
+  if (rows[0] !== expected) return show("mismatch","문구 다름 · 같은 SKU의 문구가 미리 보기와 다릅니다. 날짜·시각·가격과 표기를 대조하세요.");
+  show("match","문구 일치 · 이 SKU의 행사 문구가 한 줄만 있고 미리 보기와 일치합니다.");
+}
+function render() {
+  const row = Object.fromEntries(fields.map(k => [k, el(k).value]));
+  const empty = Object.values(row).every(v => !v);
+  const error = empty ? null : issue(row);
+  const ready = !empty && !error;
+  for (const id of fields) el(id).setAttribute("aria-invalid", String(error?.[0] === id));
+  el("error").textContent = error?.[1] || "";
+  el("status").textContent = ready ? "문구 준비 완료" : empty ? "입력 대기" : "입력 확인 필요";
+  el("result").dataset.state = ready ? "ready" : empty ? "empty" : "invalid";
+  el("preview").hidden = el("selectAll").disabled = !ready;
+  el("preview").textContent = el("summary").textContent = el("output").value = "";
+  if (!ready) return compareExtract();
+
+  // Every interpolated value has a restricted alphabet. Treat price as a string.
+  const {sku,date,start,end,price} = row;
+  const duration = minutes(end)-minutes(start);
+  const last = minutes(end)-1;
+  const cutoff = pad(Math.floor(last/60))+":"+pad(last%60)+":59";
+  const stamp = time => date+"T"+time+"+09:00";
+  const timeTag = hhmm => '<time datetime="'+stamp(hhmm+":00")+'">'+hhmm+'</time>';
+  const prefix = "SKU "+sku+" · "+date+" · Start ";
+  const suffix = " · KST · 할인가 "+price+"원 (KRW)";
+  el("preview").textContent = prefix+start+" · End "+end+suffix;
+  el("summary").textContent = "행사 "+duration+"분 · 마지막 적용 시각 "+cutoff+" KST";
+  let snippet = "<p>"+prefix+timeTag(start)+" · End "+timeTag(end)+suffix+"</p>";
+  if (el("withOffer").checked) {
+    const product = {
+      "@context":"https://schema.org",
+      "@type":"Product", sku,
+      offers:{"@type":"Offer", priceCurrency:"KRW", price,
+        validFrom:stamp(start+":00"), validThrough:stamp(cutoff)}
+    };
+    snippet += '\n<script type="application/ld+json">\n'+JSON.stringify(product,null,2)+'\n<\/script>';
+  }
+  el("output").value = snippet;
+  el("output").scrollTop = 0;
+  compareExtract();
+}
+function reset(restoreExample) {
+  for (const id of fields) el(id).value = restoreExample ? example[id] : "";
+  el("paragraph").checked = true;
+  el("extracted").value = "";
+  render();
+}
+for (const id of fields) el(id).oninput = render;
+el("paragraph").onchange = el("withOffer").onchange = render;
+el("extracted").oninput = compareExtract;
+el("clearExtract").onclick = () => {
+  el("extracted").value = "";
+  compareExtract();
+  el("extracted").focus();
+};
+el("selectAll").onclick = () => { el("output").focus(); el("output").select(); };
+el("clear").onclick = () => { reset(false); el("sku").focus(); };
+el("sample").onclick = () => reset(true);
+reset(true);
+</script>
+</body>
+</html>

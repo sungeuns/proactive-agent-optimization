@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>알림에서 결제 화면까지 · OfferWatch</title>
+    <script defer src="lantern-porch.js"></script>
+    <style>
+      :root {
+        --navy: #113947;
+        --muted: #46636a;
+        --leaf: #006449;
+        --mint: #e1f3e9;
+        --line: #c8d8d1;
+        --rust: #8c3d19;
+        --peach: #fee8d9;
+        color: var(--navy);
+        background: #f6f7f1;
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 1060px;
+        margin: auto;
+        padding: 0 clamp(12px, 4vw, 40px) 24px;
+      }
+      header,
+      footer,
+      .title,
+      .trace,
+      .row,
+      .tag,
+      label,
+      .brand,
+      summary {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      header,
+      footer,
+      .title,
+      .row,
+      summary {
+        justify-content: space-between;
+      }
+      header,
+      footer {
+        padding: 15px 0;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-size: 1.16rem;
+        letter-spacing: -0.035em;
+        color: var(--navy);
+      }
+      .brand::before {
+        content: "";
+        width: 21px;
+        height: 21px;
+        background: radial-gradient(circle, white 2px, var(--leaf) 3px);
+        border-radius: 55% 55% 3px 55%;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      fieldset,
+      legend,
+      dl,
+      dd {
+        margin: 0;
+        padding: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.32;
+        letter-spacing: -0.04em;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(1.55rem, 3.2vw, 2.28rem);
+        margin: 22px 0 7px;
+      }
+      h2 {
+        font-size: 1.18rem;
+      }
+      h3 {
+        font-size: 1.05rem;
+      }
+      p {
+        color: var(--muted);
+      }
+      b,
+      .tag {
+        font-weight: 720;
+      }
+      .intro b {
+        color: var(--leaf);
+      }
+      a {
+        color: var(--leaf);
+        text-underline-offset: 4px;
+      }
+      button,
+      summary,
+      label {
+        font: inherit;
+        cursor: pointer;
+        color: inherit;
+        min-height: 44px;
+      }
+      button {
+        border: 0;
+        padding: 0;
+        background: none;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        color: var(--leaf);
+      }
+      :focus-visible {
+        outline: 3px solid #ac4c13;
+        outline-offset: 3px;
+      }
+      fieldset {
+        min-width: 0;
+        border: none;
+        margin-top: 15px;
+      }
+      legend {
+        font-weight: 750;
+        padding-bottom: 9px;
+      }
+      .choices {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 8px;
+      }
+      label {
+        font-size: 0.92rem;
+        justify-content: center;
+        background: white;
+        border: 1px solid #9eb1ad;
+        border-radius: 10px;
+        font-weight: 660;
+        padding: 8px 4px;
+      }
+      input {
+        accent-color: var(--leaf);
+        width: 16px;
+        height: 16px;
+        margin: 0;
+      }
+      label:has(:checked) {
+        color: var(--leaf);
+        background: var(--mint);
+        border-color: var(--leaf);
+        box-shadow: inset 0 0 0 1px var(--leaf);
+      }
+      label:has(:focus-visible) {
+        outline: 3px solid #ac4c13;
+        outline-offset: 3px;
+      }
+      label:active,
+      button:active {
+        transform: translateY(1px);
+      }
+      #note {
+        font-size: 0.94rem;
+        margin: 8px 0 14px;
+      }
+      .trace {
+        background: var(--navy);
+        color: white;
+        border-radius: 15px;
+        padding: 15px 20px;
+        gap: 14px 20px;
+      }
+      .trace small {
+        display: block;
+        color: #c5e1e7;
+        font-size: 0.9rem;
+      }
+      .trace b {
+        font-size: 1.32rem;
+      }
+      .trace p {
+        color: #f6ebca;
+        flex: 1 1 220px;
+      }
+      .flow {
+        width: 18px;
+        position: relative;
+        border-top: 2px solid #83dbc0;
+      }
+      .flow::after {
+        content: "";
+        display: block;
+        position: absolute;
+        right: 0;
+        top: -5px;
+        width: 6px;
+        height: 6px;
+        transform: rotate(45deg);
+        border-top: 2px solid #83dbc0;
+        border-right: 2px solid #83dbc0;
+      }
+      .title {
+        margin: 12px 0 4px;
+      }
+      .basis {
+        margin-bottom: 10px;
+        font-size: 0.91rem;
+      }
+      .set {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+      article,
+      details,
+      .context {
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        padding: clamp(13px, 2vw, 21px);
+        background: white;
+        min-width: 0;
+      }
+      article {
+        display: flex;
+        flex-direction: column;
+      }
+      article p {
+        flex-grow: 1;
+      }
+      article h3 {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+      }
+      .window {
+        display: inline-block;
+        position: relative;
+        width: 23px;
+        height: 18px;
+        border: 2px solid currentColor;
+        border-radius: 4px;
+        flex-shrink: 0;
+      }
+      .window::before {
+        content: "";
+        position: absolute;
+        top: 3px;
+        width: 100%;
+        border-top: 2px solid currentColor;
+      }
+      .duplicate {
+        margin: 0 0 3px 3px;
+        box-shadow:
+          -3px 3px white,
+          -5px 5px var(--leaf);
+      }
+      article h3,
+      article .tag {
+        color: var(--leaf);
+      }
+      article small {
+        display: block;
+        font-size: 0.87rem;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+      .amount {
+        display: block;
+        font-size: clamp(1.55rem, 3vw, 2.03rem);
+        letter-spacing: -0.045em;
+        line-height: 1.36;
+      }
+      [data-error="true"] {
+        text-decoration: line-through;
+      }
+      .review {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px 9px;
+        margin: 10px 0 4px;
+      }
+      .review small {
+        margin-top: 0;
+      }
+      .review .tag {
+        margin: 0;
+      }
+      .tag {
+        display: inline-flex;
+        font-size: 0.94rem;
+        border-radius: 8px;
+        background: var(--mint);
+        padding: 5px 10px;
+        margin: 10px 0 4px;
+      }
+      .tag[data-level="hold"] {
+        background: var(--peach);
+        color: var(--rust);
+      }
+      .tag[data-level="off"] {
+        background: #edf0f1;
+        color: var(--muted);
+      }
+      dl {
+        margin-top: 12px;
+        padding-top: 11px;
+        border-top: 1px solid var(--line);
+      }
+      .row {
+        gap: 3px 10px;
+      }
+      .row + .row {
+        margin-top: 7px;
+      }
+      dd {
+        font-weight: 650;
+      }
+      dt {
+        color: var(--muted);
+      }
+      article p {
+        font-size: 0.93rem;
+      }
+      details,
+      .context {
+        margin-top: 13px;
+      }
+      details {
+        padding-block: 7px;
+      }
+      summary {
+        font-weight: 700;
+        list-style: none;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary::after {
+        content: "+";
+        font-size: 1.4rem;
+        font-weight: 500;
+      }
+      details[open] summary::after {
+        content: "−";
+      }
+      details dl {
+        margin: 0 0 12px;
+      }
+      .context {
+        background: transparent;
+        padding-block: 13px;
+        font-size: 0.95rem;
+      }
+      .context h2 {
+        font-size: 1.06rem;
+        margin-bottom: 4px;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+        overflow: hidden;
+      }
+      @media (max-width: 920px) {
+        .choices {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .trace {
+          gap: 12px 18px;
+        }
+        .trace p {
+          flex-basis: 100%;
+        }
+      }
+      @media (max-width: 650px) {
+        body {
+          padding-inline: 12px;
+        }
+        .trace {
+          padding: 13px;
+          gap: 8px 12px;
+        }
+        .trace b {
+          font-size: 1.15rem;
+        }
+        .trace p,
+        #note,
+        .intro {
+          font-size: 0.9rem;
+        }
+        .title h2 {
+          font-size: 1rem;
+        }
+        article {
+          padding: 12px 10px;
+        }
+        article h3 {
+          font-size: 0.95rem;
+        }
+        .window {
+          display: none;
+        }
+        .set {
+          gap: 7px;
+        }
+        article .amount {
+          font-size: clamp(1.12rem, 5.7vw, 1.45rem);
+        }
+        article .tag {
+          font-size: 0.86rem;
+          padding: 4px 6px;
+        }
+        article p,
+        article .row,
+        article small {
+          font-size: 0.84rem;
+        }
+        article .row {
+          display: block;
+        }
+        article .row + .row {
+          margin-top: 9px;
+        }
+        article h3,
+        article .tag {
+          text-wrap: balance;
+        }
+        .choices,
+        label {
+          gap: 5px;
+        }
+        label {
+          font-size: 0.86rem;
+        }
+        button,
+        summary,
+        .row {
+          font-size: 0.92rem;
+        }
+      }
+      @media (max-width: 435px) {
+        .choices {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .trace .flow {
+          width: 12px;
+        }
+        .trace small {
+          font-size: 0.8rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b class="brand">OfferWatch</b><span>결제 화면 비교 · 오프라인 실습</span>
+    </header>
+    <main>
+      <h1>알림을 다른 브라우저에서 열면 어떻게 될까요?</h1>
+      <p class="intro">
+        차 두 종류를 <b>TEA-51 두 개와 TEA-52 한 개</b>로 담았습니다. 무료
+        배송에 세 개 합계가 <b>297,700원 이하</b>일 때만 알려 달라고 했습니다.
+      </p>
+      <fieldset id="cases">
+        <legend>알림을 받은 뒤의 상황을 선택하세요</legend>
+        <div class="choices">
+          <label
+            ><input type="radio" name="case" value="stable" />예산 이내</label
+          >
+          <label
+            ><input type="radio" name="case" value="cap" checked />예산
+            초과</label
+          >
+          <label><input type="radio" name="case" value="one" />수량 변경</label>
+          <label><input type="radio" name="case" value="none" />품절</label>
+          <label
+            ><input type="radio" name="case" value="address" />배송지
+            재확인</label
+          >
+          <label
+            ><input type="radio" name="case" value="withdrawn" />동의
+            철회</label
+          >
+        </div>
+      </fieldset>
+      <p id="note"></p>
+      <div class="trace">
+        <div><small>받았던 알림</small><b id="alert"></b></div>
+        <span class="flow" aria-hidden="true"></span>
+        <div><small>결제 API 단독 조회</small><b id="api"></b></div>
+        <p id="reason"></p>
+      </div>
+      <div class="title">
+        <h2>카트 계산을 마친 뒤의 합계</h2>
+        <button id="reset" type="button">처음으로</button>
+      </div>
+      <p class="basis" id="basis"></p>
+      <div class="set">
+        <article aria-labelledby="same-name" id="same">
+          <h3 id="same-name">
+            <span class="window" aria-hidden="true"></span>원래 장바구니
+          </h3>
+          <small>같은 세션</small>
+          <b class="amount"></b>
+          <div class="review">
+            <small>에이전트 안내</small><span class="tag"></span>
+          </div>
+          <p></p>
+          <dl>
+            <div class="row">
+              <dt>상세 수량</dt>
+              <dd class="qty"></dd>
+            </div>
+            <div class="row">
+              <dt>배송지</dt>
+              <dd class="address"></dd>
+            </div>
+          </dl>
+        </article>
+        <article aria-labelledby="copy-name" id="copy">
+          <h3 id="copy-name">
+            <span class="window duplicate" aria-hidden="true"></span>복사한
+            장바구니
+          </h3>
+          <small>다른 브라우저</small>
+          <b class="amount"></b>
+          <div class="review">
+            <small>에이전트 안내</small><span class="tag"></span>
+          </div>
+          <p></p>
+          <dl>
+            <div class="row">
+              <dt>상세 수량</dt>
+              <dd class="qty"></dd>
+            </div>
+            <div class="row">
+              <dt>배송지</dt>
+              <dd class="address"></dd>
+            </div>
+          </dl>
+        </article>
+      </div>
+      <p id="status" class="sr" role="status" aria-atomic="true"></p>
+      <details id="details">
+        <summary>주문 요약 · 수량과 할인 계산</summary>
+        <dl>
+          <div class="row">
+            <dt>TEA-51 · 104,200원</dt>
+            <dd id="tea51"></dd>
+          </div>
+          <div class="row">
+            <dt>TEA-52 · 104,300원</dt>
+            <dd id="tea52"></dd>
+          </div>
+          <div class="row">
+            <dt>상품 합계</dt>
+            <dd id="gross"></dd>
+          </div>
+          <div class="row">
+            <dt>할인 · 개당 5,000원</dt>
+            <dd id="discount"></dd>
+          </div>
+          <div class="row">
+            <dt>화면에 표시된 합계</dt>
+            <dd id="sum"></dd>
+          </div>
+        </dl>
+        <p>
+          이 예시의 배송비는 0원입니다. 복사한 장바구니의 배송지는 별도로
+          확인해야 합니다.
+        </p>
+      </details>
+      <section class="context">
+        <h2>이 화면은 어떻게 만들었나요?</h2>
+        <p>
+          격리된 WooCommerce 매장의 관측을 재현한 교육용 모형입니다. 결제 API의
+          응답과 브라우저의 결제 블록은 별도로 관측했습니다. 금액이 같아도
+          배송지나 수량이 다를 수 있습니다. 배송지는 원래 우편번호가 남아
+          있는지만 확인했습니다. 실습 중 매장 접속, 알림 발송, 재고 예약과
+          주문은 없습니다.
+        </p>
+      </section>
+      <noscript>상황을 바꿔 보려면 자바스크립트를 켜 주세요.</noscript>
+    </main>
+    <footer>
+      <a href="lantern-desk.ko.html">장바구니를 다시 계산하는 실습</a
+      ><span>표시된 금액은 재고 확보를 보장하지 않습니다.</span>
+    </footer>
+  </body>
+</html>

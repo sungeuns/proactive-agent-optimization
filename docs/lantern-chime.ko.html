@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>변경된 행사 시각을 다시 읽는 법 · OfferWatch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #172e35;
+        background: #f5f6f1;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      main {
+        max-width: 1050px;
+        margin: auto;
+        padding: 30px clamp(12px, 4vw, 42px) 42px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #c6d6cc;
+        padding-bottom: 12px;
+        color: #205b55;
+      }
+      header b {
+        font-size: 18px;
+        letter-spacing: -0.5px;
+      }
+      header span {
+        font-size: 13px;
+      }
+      h1 {
+        letter-spacing: -0.056em;
+        font-size: clamp(26px, 4vw, 44px);
+        line-height: 1.2;
+        margin: 32px 0 10px;
+      }
+      h2 {
+        letter-spacing: -0.03em;
+        font-size: 20px;
+        line-height: 1.4;
+        margin: 0;
+      }
+      p {
+        margin: 6px 0 12px;
+        color: #455a60;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 24px 0 15px;
+      }
+      button,
+      select {
+        cursor: pointer;
+        min-height: 44px;
+        color: inherit;
+        font:
+          600 14px/1.4 system-ui,
+          sans-serif;
+        background: white;
+        border: 1px solid #bbcac7;
+        padding: 8px 13px;
+        border-radius: 9px;
+      }
+      button[aria-pressed="true"] {
+        background: #154d49;
+        border-color: #154d49;
+        color: white;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #b75c08;
+        outline-offset: 2px;
+      }
+      section {
+        background: white;
+        border: 1px solid #d5dfd8;
+        border-radius: 17px;
+        padding: clamp(11px, 2.4vw, 24px);
+        margin-top: 14px;
+      }
+      #overview {
+        font-size: 15px;
+        margin-bottom: 18px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: minmax(160px, 1fr) 1fr 55px minmax(259px, 1.4fr);
+        gap: 14px;
+        align-items: center;
+        font-variant-numeric: tabular-nums;
+        padding: 8px 0;
+        border-top: 1px solid #edf1ee;
+      }
+      .row > span {
+        font-size: 14px;
+        text-align: right;
+        color: #46605c;
+      }
+      .row b {
+        font-size: 15px;
+      }
+      .track {
+        background: #eef3ed;
+        border-radius: 5px;
+        height: 14px;
+        overflow: hidden;
+      }
+      .fill {
+        height: 100%;
+        background: #187569;
+        border-radius: 5px;
+      }
+      .row:first-child .fill {
+        background: #6a8088;
+      }
+      .headline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      #case {
+        max-width: 100%;
+        width: 300px;
+      }
+      label {
+        font-weight: 650;
+      }
+      #caption {
+        font-size: 14px;
+      }
+      #detail {
+        margin-top: 16px;
+        display: grid;
+        gap: 8px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      article {
+        padding: 13px;
+        border-radius: 10px;
+        background: #f6f6f4;
+        font-size: 14px;
+      }
+      article b {
+        display: block;
+        font-size: 15px;
+      }
+      article strong {
+        color: #754411;
+      }
+      article.success {
+        background: #e6f4ed;
+      }
+      article.success strong {
+        color: #155946;
+      }
+      article span {
+        display: block;
+        color: #485a60;
+        font-size: 13px;
+      }
+      small {
+        display: block;
+        color: #536967;
+        margin-top: 12px;
+        font-size: 13px;
+      }
+      footer {
+        margin: 18px 4px 0;
+        font-size: 14px;
+      }
+      @media (max-width: 750px) {
+        .row {
+          grid-template-columns: 1fr auto;
+          gap: 5px;
+        }
+        .track {
+          grid-row: 2;
+          grid-column: 1/3;
+          height: 9px;
+        }
+        .row > span {
+          grid-column: 1/3;
+          text-align: left;
+          font-size: 13px;
+        }
+        .row b {
+          font-size: 14px;
+        }
+        #detail {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        nav {
+          gap: 5px;
+        }
+        button {
+          padding: 6px 9px;
+        }
+        main {
+          padding-top: 14px;
+        }
+        h1 {
+          margin-top: 20px;
+        }
+      }
+      @media (max-width: 420px) {
+        #detail {
+          grid-template-columns: 1fr;
+        }
+        article {
+          padding: 10px;
+        }
+        article b {
+          display: inline;
+          margin-right: 8px;
+        }
+        body {
+          font-size: 15px;
+        }
+        #case {
+          width: 100%;
+        }
+      }
+      #pair div {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      #pair label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+      }
+      #pair select {
+        max-width: 100%;
+      }
+      #change {
+        font-size: 15px;
+        color: #154d49;
+        font-weight: 650;
+        margin: 14px 0 0;
+      }
+      #jumps button[data-kind="lost"] {
+        border-color: #c68a44;
+        color: #754411;
+      }
+      #jumps button[data-kind="gain"] {
+        border-color: #7cac99;
+        color: #155946;
+      }
+      #jumps:empty {
+        display: none;
+      }
+      details {
+        border-radius: 14px;
+        padding: 16px 20px;
+        background: #e0f0ea;
+        margin-top: 18px;
+      }
+      summary {
+        cursor: pointer;
+        color: #164d45;
+        font-weight: 700;
+      }
+      textarea {
+        display: block;
+        color: #23453c;
+        width: 100%;
+        background: #fff;
+        border: 1px solid #92b5a6;
+        border-radius: 8px;
+        min-height: 120px;
+        font: 14px/1.45 monospace;
+        resize: vertical;
+        padding: 10px;
+      }
+      #editor {
+        display: grid;
+        gap: 12px;
+        font-size: 14px;
+        margin-top: 10px;
+      }
+      #editor input[type="text"] {
+        display: block;
+        max-width: 100%;
+        padding: 10px;
+        border: 1px solid #92b5a6;
+        border-radius: 8px;
+        font: inherit;
+      }
+      #editor input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        vertical-align: middle;
+      }
+      #editor button {
+        margin-right: 8px;
+        margin-bottom: 4px;
+      }
+      #build {
+        background: #154d49;
+        color: white;
+      }
+      #error {
+        color: #83351e;
+        font-weight: 700;
+      }
+      #ready a {
+        color: #124939;
+        text-underline-offset: 4px;
+        display: inline-block;
+        font-weight: 700;
+        padding: 6px 14px 6px 0;
+      }
+      .row > span {
+        font-size: 13px;
+      }
+      @media (max-width: 860px) {
+        .row {
+          grid-template-columns: 1fr auto;
+          gap: 6px;
+        }
+        .track {
+          grid-row: 2;
+          grid-column: 1/3;
+          height: 9px;
+        }
+        .row > span {
+          grid-column: 1/3;
+          text-align: left;
+        }
+      }
+    </style>
+    <script defer src="lantern-chime-data.js"></script>
+    <script defer src="lantern-chime.js"></script>
+  </head>
+  <body>
+    <main>
+      <header><b>OfferWatch</b><span>실험 기록　/　오프라인</span></header>
+
+      <h1>할인 시각을 세 번 고치면, 어느 공지를 믿을까요?</h1>
+      <p>
+        매장이 같은 상품의 할인 일정을 바꿨습니다. 실제 개시 신호가 끊겨도
+        에이전트가 마감 전 알림을 표시했는지 확인하세요. 상품은 등록 후 두
+        번까지 다시 볼 수 있습니다.
+      </p>
+      <details id="seller">
+        <summary>판매자 실습　/　수정 이력에서 최신 공지 만들기</summary>
+        <div id="editor">
+          <p>
+            같은 행사의 1판, 3판, 2판을 순서대로 넣었습니다. 매장 내부에서
+            공개를 승인한 행만 사용하세요. 가격·고객 정보·URL은 받지 않습니다.
+            인터넷이나 개인 캘린더에 연결하지 않습니다.
+          </p>
+          <label for="csv"
+            >한 행사 CSV · 시각은 UTC, 마지막 열 1은 공개 승인</label
+          >
+          <textarea
+            rows="6"
+            id="csv"
+            spellcheck="false"
+            autocomplete="off"
+          ></textarea>
+          <label
+            >확인 기준 시각 · 예시 재생용 UTC<input
+              type="text"
+              id="clock"
+              value="2030-05-12T05:10:00Z"
+              size="24"
+              autocomplete="off"
+          /></label>
+          <label
+            ><input type="checkbox" id="approval" />예시 또는 공개 승인을 받은
+            일정입니다.</label
+          >
+          <div>
+            <button id="build">최신판 확인</button
+            ><button id="reset">예시 복원</button>
+          </div>
+          <div role="status">
+            <div id="error" hidden>
+              순번, 시각, 공개 승인과 단일 행사 여부를 확인하세요. 만료된 예고나
+              같은 순번의 충돌은 보류합니다.
+            </div>
+            <div id="ready" hidden>
+              <b id="status"></b><br /><a id="ics" download="notice.ics"
+                >일정 파일 받기</a
+              ><a id="sentence" download="notice.html">한국어 HTML 받기</a>
+              <small
+                >단일 가격 확인 시점입니다. 기기 알람이나 구매 권한은 포함되지
+                않습니다. 에이전트가 판을 확인할 수 있도록 변경할 때마다 같은
+                ID에 더 큰 순번을 쓰세요. 취소는 기존 확인 시각을 유지하고
+                상태를 CANCELLED로 정합니다.</small
+              >
+            </div>
+          </div>
+        </div>
+      </details>
+      <nav aria-label="비교할 실험">
+        <button>수정 수신 7건</button><button>전달 장애 7건</button
+        ><button>발송 제한 3건</button> <button>직접 조회 7건</button
+        ><button>조회 제한 3건</button>
+      </nav>
+      <section aria-live="polite">
+        <h2 id="heading">마감 전에 표시한 수</h2>
+        <p id="overview"></p>
+        <div id="summary"></div>
+        <small id="metric"></small>
+      </section>
+      <section id="pair">
+        <h2>방식을 바꾸면 어떤 할인을 놓칠까요?</h2>
+        <div>
+          <label>기존<select id="old"></select></label
+          ><label>변경<select id="next"></select></label>
+        </div>
+        <p id="change" aria-live="polite"></p>
+        <div id="jumps"></div>
+      </section>
+      <section>
+        <div class="headline">
+          <h2><label for="case">행사별 기록</label></h2>
+          <select id="case"></select>
+        </div>
+        <div aria-live="polite">
+          <p id="caption"></p>
+          <div id="detail"></div>
+        </div>
+        <small
+          >시각은 공통 기준부터 지난 초입니다. 첫 표시는 정확한 합계가 화면에
+          처음 보인 때입니다. 마감까지 0.9초 이하가 남으면 개인 표시를
+          보류합니다.</small
+        >
+      </section>
+      <footer>
+        <b>무엇을 성공으로 셌나요?</b>
+        <p>
+          격리된 WooCommerce와 PriceBuddy에서 현재가와 카트를 확인하고 가상
+          화면에 정확한 알림이 마감 전에 0.5초 이상 보인 뒤 사라져야 합니다.
+          운영 중인 매장이나 실제 고객의 반응은 측정하지 않았습니다. 이 화면은
+          저장된 관측만 읽습니다.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>

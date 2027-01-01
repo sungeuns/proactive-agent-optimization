@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; script-src 'self' 'sha256-U11J1bdF9xZll9JgjTBAgPOTwxnvTIOXr3vOuksFY8U='; style-src 'sha256-gxLS4UyQ4mqueU/NeBMxK4ubQ7bcmdBy3o/2HRdqbSI='; form-action 'none'; base-uri 'none'"
+    />
+    <title>가격표 하나, 두 가지 예산 · OfferWatch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color: #122d32;
+        background: #f4f5ee;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+        --accent: #006a58;
+        --line: #d3ddd6;
+      }
+      body {
+        margin: 0;
+      }
+      main,
+      header {
+        width: min(calc(100% - 36px), 1080px);
+        margin: auto;
+      }
+      header,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        padding: 16px 0;
+        font-size: 0.9rem;
+      }
+      header b {
+        letter-spacing: -0.04em;
+        font-size: 1.23rem;
+      }
+      header span,
+      b em,
+      .tag {
+        color: var(--accent);
+        font-style: normal;
+        font-weight: 750;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        letter-spacing: -0.067em;
+        line-height: 1.2;
+        font-size: clamp(2rem, 4.2vw, 3.6rem);
+        margin: 36px 0 10px;
+      }
+      h2 {
+        font-size: 1.3rem;
+        letter-spacing: -0.04em;
+        margin: 4px 0 18px;
+      }
+      .lead {
+        font-size: 1.05rem;
+        max-width: 720px;
+        margin-bottom: 24px;
+      }
+      p {
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 2fr 3fr;
+        gap: 16px;
+      }
+      section,
+      details {
+        padding: 24px;
+        border: 1px solid var(--line);
+        background: #fff;
+        border-radius: 20px;
+        min-width: 0;
+      }
+      .tag {
+        font-size: 0.84rem;
+        letter-spacing: 0.03em;
+      }
+      label {
+        display: block;
+        font-weight: 700;
+        font-size: 0.93rem;
+      }
+      small,
+      .note,
+      footer {
+        font-size: 0.87rem;
+        color: #476063;
+      }
+      input,
+      button,
+      textarea,
+      select {
+        font: inherit;
+        border-radius: 9px;
+        border: 1px solid #9eafad;
+        padding: 8px 10px;
+        color: inherit;
+        background: white;
+        max-width: 100%;
+        min-width: 0;
+      }
+      input,
+      textarea,
+      select {
+        display: block;
+        width: 100%;
+        margin-top: 5px;
+      }
+      textarea,
+      pre,
+      code {
+        font:
+          0.91rem/1.65 ui-monospace,
+          monospace;
+      }
+      textarea {
+        background: #f6f8f7;
+        resize: vertical;
+        min-height: 130px;
+        margin-bottom: 10px;
+        white-space: pre;
+      }
+      button,
+      summary {
+        cursor: pointer;
+        font-weight: 700;
+      }
+      button {
+        color: var(--accent);
+        font-size: 0.88rem;
+      }
+      button:hover {
+        background: #edf8f3;
+      }
+      button:disabled {
+        cursor: default;
+        color: #778681;
+        background: #f5f6f6;
+      }
+      :focus-visible {
+        outline: 3px solid #cc7600;
+        outline-offset: 3px;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 10px 0 16px;
+      }
+      #opt {
+        padding: 10px 12px;
+        margin-top: 14px;
+        border: 1px dashed var(--accent);
+        border-radius: 10px;
+      }
+      #wait {
+        display: inline;
+        width: 1.1rem;
+        height: 1.1rem;
+        accent-color: var(--accent);
+        vertical-align: middle;
+        margin: 0 5px 3px 0;
+      }
+      #issue {
+        color: #a43513;
+        font-weight: 700;
+        margin-top: 10px;
+      }
+      #issue:empty {
+        margin: 0;
+      }
+      #catalog {
+        margin-top: 12px;
+      }
+      .results {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      #track {
+        display: flex;
+        padding: 0 0 6px;
+        margin: 18px 0 6px;
+        list-style: none;
+        gap: 6px;
+        overflow-x: auto;
+      }
+      li {
+        flex: 1 0 max-content;
+        background: #f3f6f3;
+        display: grid;
+        justify-items: center;
+        border-radius: 10px;
+        padding: 9px 12px;
+        line-height: 1.5;
+      }
+      li b {
+        font-size: 1.05rem;
+        letter-spacing: -0.03em;
+      }
+      li:first-child,
+      li:last-child {
+        background: #16383b;
+        color: #fff;
+      }
+      li:first-child small,
+      li:last-child small {
+        color: #e1eeec;
+      }
+      .results {
+        margin: 16px 0;
+      }
+      article {
+        min-width: 0;
+        background: #eef1f1;
+        border-radius: 12px;
+        padding: 14px;
+      }
+      article h3 {
+        font-size: 1.12rem;
+        margin-top: 12px;
+        letter-spacing: -0.03em;
+      }
+      article p {
+        margin-top: 5px;
+        font-size: 0.9rem;
+      }
+      article.hit {
+        background: #d6f5e6;
+        color: #034739;
+      }
+      #public {
+        margin-top: 16px;
+      }
+      summary {
+        font-size: 1.07rem;
+      }
+      details .note {
+        margin: 12px 0;
+      }
+      pre {
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        max-height: 10rem;
+        overflow: auto;
+        background: #132f33;
+        color: #d0f6e3;
+        border-radius: 10px;
+        padding: 14px;
+      }
+      footer {
+        padding: 22px 0 36px;
+      }
+      a {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      @media (max-width: 800px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        section,
+        details {
+          padding: 18px;
+        }
+        h1 {
+          margin-top: 22px;
+        }
+      }
+      @media (max-width: 480px) {
+        .results {
+          grid-template-columns: 1fr;
+        }
+        header {
+          gap: 4px;
+        }
+        li {
+          padding: 7px 8px;
+        }
+        li b {
+          font-size: 0.93rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b>Offer<em>Watch</em></b
+      ><span>기기 안에서만 실행</span>
+    </header>
+    <main>
+      <h1>가격표 하나, 두 가지 예산</h1>
+      <p class="lead">
+        처음에도 지금도 99,000원입니다. 비서가 연결을 놓친 사이에 한도를
+        넘었다가 다시 내려왔다면, 누구에게 새 할인이 생겼을까요?
+      </p>
+      <div class="grid">
+        <section>
+          <div class="tag">01　매장 · 공개 정보</div>
+          <h2>배송비를 포함한 가격 기록</h2>
+          <label for="csv">관측 초, 상품 코드, 총액(원)</label>
+          <textarea
+            id="csv"
+            rows="7"
+            autocapitalize="off"
+            autocomplete="off"
+            spellcheck="false"
+          >
+second,sku,total
+1,BOOK,99000
+1,PEN,7000
+2,BOOK,120000
+2,PEN,7000
+3,BOOK,99000
+3,PEN,7000</textarea>
+          <div class="actions">
+            <button id="sample">예시로 복원</button
+            ><button id="gap">중간 가격 미상</button>
+            <button id="absent">첫 가격 미상</button>
+          </div>
+          <p class="note">
+            한 매장의 같은 배송 조건으로 관측한 상품을 모두 적으세요. 시점은
+            1~8개, 각 시점은 최대 2,000개 상품입니다. 확인하지 못한 시점은
+            <code>2,,</code>처럼 남기세요. 고객 정보는 넣지 마세요.
+          </p>
+          <p id="issue" role="alert"></p>
+          <p id="catalog"></p>
+        </section>
+        <section>
+          <div class="tag">02　개인 비서 · 비공개 정보</div>
+          <h2>처음과 마지막에만 받아 보세요</h2>
+          <label for="sku">관심 상품</label
+          ><select id="sku"></select>
+          <ol id="track" aria-label="매장 관측 순서"></ol>
+          <p class="note">
+            진한 칸이 수신 시점입니다. 마지막에 받은 가격표에서 연속된 가격
+            이력을 읽습니다.
+          </p>
+          <div id="opt" hidden>
+            <label
+              ><input type="checkbox" id="wait" autocomplete="off" />처음부터
+              상품을 지정해 대기했다면</label
+            >
+            <p class="note">
+              같은 상품과 배송 조건이 확인되고 첫 수신부터 대기에 동의했다고
+              가정합니다. 이 선택은 모의실험에만 적용됩니다.
+            </p>
+          </div>
+          <div class="results">
+            <article>
+              <label
+                >예산 A (원)<input
+                  id="a"
+                  inputmode="numeric"
+                  value="100000"
+                  autocomplete="off"
+              /></label>
+              <div aria-live="polite">
+                <h3></h3>
+                <p></p>
+              </div>
+            </article>
+            <article>
+              <label
+                >예산 B (원)<input
+                  id="b"
+                  inputmode="numeric"
+                  value="120000"
+                  autocomplete="off"
+              /></label>
+              <div aria-live="polite">
+                <h3></h3>
+                <p></p>
+              </div>
+            </article>
+          </div>
+          <p class="note">
+            예산을 바꿔도 매장 파일은 그대로입니다. 한도를 넘었다는 증거는 3시간
+            동안만 사용합니다. 후보가 생기면 장바구니 총액과 동의를 다시
+            확인해야 합니다. 이 실습은 알림을 보내지 않습니다.
+          </p>
+        </section>
+      </div>
+      <details id="public">
+        <summary>공개 가격표 확인과 JSON 저장</summary>
+        <p class="note">
+          예시 매장 코드 <code>Store</code>를 사용합니다. 첫 파일은 등록 시점의
+          가격표, 마지막 파일은 최신 상품별로 연속해서 확인된 가격입니다. 둘 다
+          모든 공개 상품을 담습니다. 예산과 관심 상품 선택은 파일에 넣지
+          않습니다.
+        </p>
+        <div class="row">
+          <strong>처음 수신</strong
+          ><button id="first" disabled>첫 JSON 저장</button>
+        </div>
+        <pre id="start"></pre>
+        <div class="row">
+          <strong>마지막 수신</strong
+          ><button id="last" disabled>마지막 JSON 저장</button>
+        </div>
+        <pre id="end"></pre>
+      </details>
+      <footer>
+        <a href="catch-card.ko.html"
+          >다음 실습 · 비서가 같은 할인을 다시 요청하면 →</a
+        >
+        <p>
+          개발자는 키트의 START-WIRE.ko.md를 열어 Python, JavaScript, Go에서
+          같은 가격표를 시험할 수 있습니다.
+        </p>
+      </footer>
+    </main>
+    <script src="catch-seller.js"></script>
+    <script src="catch-reader.js"></script>
+    <script src="catch-absence.js"></script>
+    <script>
+      "use strict";
+      const get = (id) => document.getElementById(id);
+      const example = get("csv").value;
+      const money = (amount) => amount.toLocaleString("ko-KR") + "원";
+      let data = null;
+      function assess(id) {
+        const input = get(id);
+        const card = input.closest("article");
+        const report = (heading, text, hit = false) => {
+          card.classList.toggle("hit", hit);
+          card.querySelector("h3").textContent = heading;
+          card.querySelector("p").textContent = text;
+        };
+        if (!data) return report("비교 대기", "매장 CSV를 확인하세요.");
+        const sku = get("sku").value;
+        if (!sku) return report("상품 없음", "가격을 확인한 상품이 없습니다.");
+        if (!/^[1-9][0-9]{0,11}$/.test(input.value))
+          return report("예산 확인", "1~12자리 양의 정수를 입력하세요.");
+        const cap = Number(input.value);
+        const { tables, events } = data;
+        const time = tables.at(-1)[0];
+        if (time === 9999999999)
+          return report(
+            "비교 범위 초과",
+            "마지막 관측 이후로 종료 시각을 설정할 수 없습니다.",
+          );
+        const watch = { series: "Store", sku, cap, stop: time + 1 };
+        let state = null;
+        for (const [event, packet] of events)
+          state = CatchReader.step(state, watch, event, packet).state;
+        const { reply } = CatchReader.step(state, watch, ["take", time, time]);
+        if (reply.status === "review")
+          return report(
+            "새 할인 검토",
+            reply.over_at +
+              "초에 한도를 넘었고 지금은 " +
+              money(reply.total) +
+              "입니다.",
+            true,
+          );
+        if (tables.length === 1)
+          return report("첫 관측", "다음 가격표를 기다립니다.");
+        if (!get("opt").hidden && get("wait").checked) {
+          const extra = CatchAbsence.extra(watch, events, {
+            ...watch,
+            waitForMissing: true,
+            sameItemConfirmed: true,
+            active: true,
+            since: tables[0][0],
+          });
+          if (extra)
+            return report(
+              "대기 시 추가 후보",
+              extra.over_at +
+                "초에 한도를 넘었고 지금은 " +
+                money(extra.total) +
+                "입니다.",
+              true,
+            );
+          return report(
+            "추가 후보 없음",
+            "대기 중에도 3시간 이내의 연속된 고가와 예산 이내 가격이 필요합니다.",
+          );
+        }
+        if (!Object.hasOwn(tables[0][1], sku))
+          return report(
+            "등록 전 가격 제외",
+            "첫 수신 때 상품을 확인할 수 없었습니다.",
+          );
+        if (!state.prices.length)
+          return report(
+            "현재가 미상",
+            "마지막 가격표에서 상품을 찾지 못했습니다.",
+          );
+        if (state.prices.at(-1) > cap)
+          return report("예산 초과", "지금 가격이 한도보다 높습니다.");
+        if (state.prices.some((p) => p > cap))
+          return report(
+            "검토 기한 지남",
+            "마지막으로 한도를 넘은 지 3시간이 지났습니다.",
+          );
+        if (state.prices.length < tables.length)
+          return report(
+            "연속 기록 부족",
+            "관측이 끊긴 뒤 한도를 넘은 기록이 없습니다.",
+          );
+        report("새 진입 없음", "처음부터 계속 예산 안에 있었습니다.");
+      }
+      function refresh() {
+        const sku = get("sku").value;
+        get("opt").hidden =
+          !data ||
+          !sku ||
+          data.tables.length < 2 ||
+          Object.hasOwn(data.tables[0][1], sku);
+        const items = [];
+        if (data && sku)
+          data.tables.forEach(([time, prices], i) => {
+            const item = document.createElement("li");
+            const stamp = document.createElement("small");
+            stamp.textContent = time + "초";
+            const price = document.createElement("b");
+            price.textContent = Object.hasOwn(prices, sku)
+              ? money(prices[sku])
+              : "미상";
+            const receipt = document.createElement("small");
+            receipt.textContent =
+              i === 0
+                ? "등록 시도"
+                : i === data.tables.length - 1
+                  ? "재수신"
+                  : "연결 끊김";
+            item.append(stamp, price, receipt);
+            items.push(item);
+          });
+        get("track").replaceChildren(...items);
+        assess("a");
+        assess("b");
+      }
+      function update() {
+        get("wait").checked = false;
+        const previous = get("sku").value;
+        data = null;
+        get("issue").textContent = "";
+        get("catalog").textContent = "";
+        get("sku").replaceChildren();
+        try {
+          const tables = CatchSeller.parseCSV(get("csv").value);
+          const series = "Store";
+          const events = [tables.slice(0, 1), tables].map((list) => {
+            const time = list.at(-1)[0],
+              body = CatchSeller.publish({ series, tables: list });
+            return [
+              ["sync", time, time, body],
+              CatchReader.parse(body, series, time),
+            ];
+          });
+          const skus = [
+            ...new Set(tables.flatMap((pair) => Object.keys(pair[1]))),
+          ].sort();
+          get("sku").replaceChildren(
+            ...skus.map((sku) => new Option(sku, sku)),
+          );
+          if (skus.includes(previous)) get("sku").value = previous;
+          get("catalog").textContent =
+            tables.length +
+            "개 시점 · 최신 상품 " +
+            Object.keys(tables.at(-1)[1]).length +
+            "개 · 마지막 파일 " +
+            events[1][0][3].length.toLocaleString("ko-KR") +
+            "바이트";
+          data = { tables, events };
+        } catch {
+          get("issue").textContent =
+            "머리글과 세 열을 확인하세요. 초는 오름차순, 원화 총액은 쉼표 없는 양의 정수입니다. 같은 시점의 상품 중복이나 대소문자만 다른 코드도 확인하세요.";
+        }
+        get("sku").disabled = !data || !get("sku").length;
+        get("start").textContent = data ? data.events[0][0][3] : "";
+        get("end").textContent = data ? data.events[1][0][3] : "";
+        get("first").disabled = get("last").disabled = !data;
+        refresh();
+      }
+      function save(i) {
+        if (!data) return;
+        const url = URL.createObjectURL(
+          new Blob([data.events[i][0][3]], { type: "application/json" }),
+        );
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = i ? "store-last.json" : "store-first.json";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      get("first").onclick = () => save(0);
+      get("last").onclick = () => save(1);
+      get("sample").onclick = () => {
+        get("csv").value = example;
+        get("a").value = "100000";
+        get("b").value = "120000";
+        get("sku").value = "BOOK";
+        update();
+      };
+      get("gap").onclick = () => {
+        get("csv").value = example.replace("2,BOOK,120000\n2,PEN,7000", "2,,");
+        get("sku").value = "BOOK";
+        update();
+      };
+      get("absent").onclick = () => {
+        get("csv").value = example.replace("1,BOOK,99000\n1,PEN,7000", "1,,");
+        get("sku").value = "BOOK";
+        update();
+      };
+      get("csv").oninput = update;
+      get("wait").onchange = refresh;
+      for (const id of ["a", "b", "sku"]) {
+        get(id)[id === "sku" ? "onchange" : "oninput"] = () => {
+          get("wait").checked = false;
+          refresh();
+        };
+      }
+      update();
+    </script>
+  </body>
+</html>

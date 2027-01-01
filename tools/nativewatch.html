@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>마지막 상품 조회 · OfferWatch</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#102f32;--muted:#486062;--line:#cddad6;--teal:#006653;--mint:#c8ecdb;--pale:#eaf6ef;--warm:#9a4300}
+html{font:16px/1.58 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;color:var(--ink);background:#f6f7f2;font-variant-numeric:tabular-nums}
+body{width:min(94%,1040px);margin:auto;padding:1rem 0 3rem}
+header,footer,.between,.key,.quick{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+header,footer,.between{justify-content:space-between}
+header{padding-bottom:.8rem;border-bottom:1px solid var(--line)}
+header b{letter-spacing:-.03em}header b:before{content:"";display:inline-block;background:var(--teal);width:.75rem;height:.75rem;border-radius:50%;margin-right:.45rem;box-shadow:inset 0 0 0 3px var(--mint)}
+header span,footer,small,.key,.axis,.label{color:var(--muted);font-size:.84rem}
+h1,h2,h3{margin:0;line-height:1.28;letter-spacing:-.045em}
+h1{font-size:clamp(1.77rem,4.7vw,2.92rem);margin-top:1.65rem;text-wrap:balance}
+h2{font-size:clamp(1.18rem,3.3vw,1.52rem)}h3{font-size:1rem}
+p{color:var(--muted);margin:.55rem 0 .85rem}
+section{background:#fff;border:1px solid var(--line);border-radius:17px;padding:clamp(.8rem,2.6vw,1.6rem);margin:1rem 0}
+label{font-size:.9rem;font-weight:650;min-width:0}
+select,button{font:inherit;color:inherit;background:#fff;border:1px solid #7b9e92;border-radius:9px;min-height:45px;cursor:pointer;font-weight:620;max-width:100%;padding:.5rem .7rem}
+select{display:block;width:100%;font-size:1rem;margin:.28rem 0 0}
+:focus-visible{outline:3px solid #ad5100;outline-offset:3px}
+a,summary{color:var(--teal);text-underline-offset:4px}summary{font-weight:650;cursor:pointer}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.quick{margin:.65rem 0 .9rem;gap:.42rem}
+.quick button{border-color:var(--line);font-size:.82rem;min-height:36px;padding:.35rem .7rem;border-radius:22px}
+.quick button[aria-pressed=true]{color:white;border-color:var(--teal);background:var(--teal)}
+#decision{padding:1rem;border-radius:12px;background:var(--pale)}
+#decision h2{font-size:clamp(1.03rem,2.7vw,1.35rem)}#decision p{margin:.38rem 0;font-size:.94rem;color:var(--ink)}
+#stat{font-size:.86rem;color:var(--teal);font-weight:670}
+#queue{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:.55rem;list-style:none;padding:0;margin:.7rem 0}
+#queue li{border:1px solid var(--line);border-top:3px solid #6e9089;border-radius:8px;padding:.65rem .7rem;min-width:0}
+#queue b,#queue small,.row small,.metric small,.metric b{display:block}
+#queue b{font-size:.97rem}#queue small{font-size:.82rem}
+#queue .message{margin:.35rem 0 .15rem;font-size:.91rem;font-weight:640;color:var(--teal)}
+#queue .joined{color:var(--warm);font-weight:650}
+#queue-head{margin:1.35rem 0 .35rem}
+.key{gap:1rem;margin:1rem 0 .6rem}
+i{display:inline-block;margin-right:.27rem;vertical-align:middle}
+i.sale{width:18px;height:12px;background:var(--mint)}
+i.marker{height:14px;width:3px;background:var(--warm)}
+i.shown{width:18px;height:7px;background:var(--teal)}
+.axis,.row{display:grid;grid-template-columns:10rem 1fr 13rem;align-items:center;gap:.9rem;padding:.2rem .6rem}
+.row{border-top:1px solid #e1e9e6;padding-block:.66rem;font-size:.93rem}
+.row.selected,.metric.selected{background:var(--pale);box-shadow:inset 4px 0 var(--teal)}
+.row strong{color:var(--teal)}.row .miss{color:var(--warm)}
+.scale{display:flex;justify-content:space-between}
+.track{position:relative;height:26px;background:#edf1f3;border-radius:5px;overflow:hidden}
+.track span{position:absolute;top:0;bottom:0}
+.band{background:var(--mint)}.tick{background:var(--warm);width:3px}.track .display{background:var(--teal);top:8px;bottom:8px;border-radius:3px}
+#overview{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem}
+.metric{background:#f0f4f3;border-radius:10px;padding:.8rem;font-size:.9rem}
+.metric strong{display:block;font-size:1.48rem;letter-spacing:-.02em}
+.metric strong span{font-weight:500;font-size:.95rem;color:var(--muted)}
+details{border-top:1px solid var(--line);padding-top:.8rem;margin-top:1rem;font-size:.93rem}
+#download{background:var(--teal);color:white;border-color:var(--teal)}
+pre{font-size:.91rem;color:#fff;background:var(--ink);padding:.9rem;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+code{overflow-wrap:anywhere;word-break:break-all}
+@media(max-width:850px){#overview{grid-template-columns:repeat(2,minmax(0,1fr))}.axis,.row{grid-template-columns:9rem 1fr 11.7rem;gap:.5rem}.row small{font-size:.79rem}}
+@media(max-width:670px){.pair{grid-template-columns:1fr;gap:.62rem}.axis{display:block}.axis>span{display:none}.row{grid-template-columns:1fr 1.12fr;gap:.26rem;padding-inline:.43rem;font-size:.88rem}.row>div:last-child{text-align:right}.track{grid-row:2;grid-column:1/-1;height:22px}.track .display{top:6px;bottom:6px}.metric{padding:.65rem;font-size:.83rem}.metric small{font-size:.78rem}.key{gap:.55rem;font-size:.78rem}.quick{gap:.28rem}.quick button{font-size:.78rem;padding:.35rem .54rem}#decision{padding:.8rem}#queue li{padding:.6rem .72rem}.between{gap:.32rem}}
+@media(max-width:415px){.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.38rem}.quick button{min-height:40px}#stat{font-size:.8rem;text-wrap:balance}.row small{font-size:.76rem}.metric strong{font-size:1.3rem}}
+</style>
+</head>
+<body>
+<header><b>OfferWatch　/　상품 변경</b><span>WooCommerce 실측　·　오프라인 실습</span></header>
+<main>
+<h1>상품 설명만 바뀌어도 마지막 조회를 쓸까요?</h1>
+<p>“배송비까지 10만 원 이하면 한 번 알려줘.” 첫 조회에서 상품은 111,000원이었습니다. 남은 기회는 상품 조회 한 번과 비회원 카트 한 번입니다.</p>
+<noscript>실험 기록을 보려면 JavaScript를 켜세요. 외부 요청은 없습니다.</noscript>
+<section aria-label="매장 상황별 실험">
+<div class="pair">
+<label>매장 상황<select id="scenario"></select></label>
+<label>집중해서 볼 방식<select id="method"></select></label>
+</div>
+<div class="quick" aria-label="대표 상황">
+<button type="button" data-case="detail">설명 수정</button>
+<button type="button" data-case="blind">시작 통지 누락</button>
+<button type="button" data-case="merged">작업 합쳐짐</button>
+<button type="button" data-case="above">1원 초과</button>
+</div>
+<div id="decision" role="status"><h2 id="answer"></h2><p id="story"></p><div id="stat"></div></div>
+<div class="between" id="queue-head"><h3>한 상품의 대기 작업과 웹훅</h3><small id="counts"></small></div>
+<ol id="queue"></ol>
+<small id="queueNote"></small>
+</section>
+<section>
+<div class="between"><h2>여덟 방식의 마지막 조회</h2><b id="window"></b></div>
+<p id="summary"></p>
+<div class="key"><span><i class="sale"></i>실험의 할인 구간</span><span><i class="marker"></i>마지막 조회</span><span><i class="shown"></i>실제 화면 표시</span></div>
+<div class="axis" aria-hidden="true"><span>방식과 조회 시각</span><div class="scale"><span>0초</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25초</span></div><span>표시 결과와 비용</span></div>
+<div id="rows"></div>
+<details><summary>조회와 표시를 어떻게 판정했나요?</summary>
+<p>초록색 배경은 실험이 끝난 뒤 확인한 행사 시간입니다. 상품 조회는 모두 두 번입니다. 정기 조회는 첫 조회에 간격을 더하고, 변경을 받는 방식은 기본 14초에서 마지막 조회를 옮길 수 있습니다. 웹훅만으로 알림을 띄우지 않습니다.</p>
+<p>행사 중 카트에서 단가 97,500원에 배송비 2,500원을 더한 100,000원을 확인합니다. 격리 화면에 정확한 상품과 총액이 연속 3초 이상 보이고 종료 1초 전까지 사라져야 합니다. 사람이 읽었는지, 구매했는지는 알 수 없습니다.</p></details>
+</section>
+<section>
+<h2>12개 상황을 모두 합치면</h2>
+<p id="denominator"></p>
+<div id="overview"></div>
+<p id="comparison"></p>
+<details><summary>무료로 둔 입력과 실제 요청을 구분해 보기</summary>
+<p>가격 HTML 대조군에는 웹훅 처리 시점마다 같은 상품의 가격 HTML을 별도 비용 없이 제공했습니다. 할인 표시와 상한을 보고 조회합니다. 내장 웹훅 방식은 WooCommerce가 만든 상품 변경 본문에서 현재 조건을 판독합니다. 미래 일정은 매장과 에이전트가 모두 허용한 방식에만 전달합니다.</p>
+<p>HTTP 수와 바이트는 각 에이전트의 상품 응답 2개와 카트를 쓴 경우 추가 응답 3개를 셉니다. 웹훅 본문, 추가 HTML 생성, 작업 처리, 실험용 시작 신호는 제외합니다. 웹훅은 외부 전송 직전에 가로채서 로컬에서 확인했습니다. 실제 네트워크 비용이나 인터넷 전달률은 측정하지 않았습니다.</p>
+<p id="webhooks"></p></details>
+</section>
+<section>
+<h2>우리 매장에 맞는 방법 고르기</h2>
+<p>지금 제공할 수 있는 정보를 고르면 해당 방식의 실측 결과를 위에서 함께 강조합니다.</p>
+<label>매장이 제공할 수 있는 정보<select id="shop">
+<option value="active">WooCommerce의 현재 상품 정보</option>
+<option value="plan">내장 웹훅과 공개가 허용된 시작 일정</option>
+<option value="filtered">갱신 때마다 받는 가격 HTML</option>
+<option value="html">직접 읽는 상품 페이지만 있음</option>
+<option value="instant">시작 작업이 끝나면 직접 알릴 수 있음</option>
+</select></label>
+<p id="advice" role="status"></p>
+<button id="inspect" type="button">이 방식으로 상황 다시 보기</button>
+</section>
+<section>
+<h2>내 컴퓨터에서 실습하기</h2>
+<p>Linux와 Python 3.12 이상에서 인터넷 없이 실행합니다. 모의 매장과 가상 시계로 확인하며 주문이나 실제 알림이 발생하지 않습니다.</p>
+<button type="button" id="download">OfferWatch-Native.zip 저장</button>
+<pre>python3 -I -B OfferWatch-Native.zip demo</pre>
+<small>화면은 최초 측정판의 기록입니다. 다운로드판은 입력 경계 검증을 보강했고 같은 실측을 다시 수행하지 않았습니다. 실제 고객이나 외부 전송에 사용하지 마세요.</small>
+<details><summary>두 ZIP의 SHA-256 확인</summary>
+<p>측정판 v1<br><code id="measured"></code></p>
+<p>다운로드판 v2<br><code id="release">NATIVEWATCH_SHA</code></p></details>
+</section>
+</main>
+<footer><a href="shift.ko.html">예약 변경 실습으로 이동</a><span>OfferWatch　·　연구용 미리보기</span></footer>
+<script id="data" type="application/json">NATIVEWATCH_DATA</script>
+<script id="jobs" type="application/json">NATIVEWATCH_JOBS</script>
+<script id="archive" type="application/octet-stream">NATIVEWATCH_ZIP</script>
+<script>
+NATIVEWATCH_UI
+</script>
+</body>
+</html>

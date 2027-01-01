@@ -1,0 +1,79 @@
+[
+  {
+    "id": "5bad76ce00000000",
+    "type": "tab",
+    "label": "OfferWatch · 저장 완료 후 재확인",
+    "disabled": true,
+    "info": "격리된 실습 전용입니다. disk 파일 저장과 OFFERWATCH_DISK_READY=1 명시 설정이 필요합니다."
+  },
+  {
+    "id": "5bad76ce00000002",
+    "type": "mqtt in",
+    "z": "5bad76ce00000000",
+    "name": "LAMP 공지",
+    "topic": "offerwatch/demo/LAMP",
+    "qos": "1",
+    "datatype": "utf8",
+    "broker": "5bad76ce00000001",
+    "inputs": 0,
+    "x": 140,
+    "y": 120,
+    "wires": [
+      [
+        "5bad76ce00000003"
+      ]
+    ]
+  },
+  {
+    "id": "5bad76ce00000003",
+    "type": "function",
+    "z": "5bad76ce00000000",
+    "name": "저장 후 판과 마감 확인",
+    "func": "const last = context.get(\"lastRev\") || 0;\nconst output = (event, rev = last, amount) => {\n    const payload = {event, rev, retained: msg.retain === true};\n    if (amount !== undefined) payload.amount = amount;\n    return {payload};\n};\nif (msg.topic !== \"offerwatch/demo/LAMP\" || msg.qos !== 1) return output(\"invalid\");\nconst raw = msg.payload;\nif (!context.get(\"ready\")) return output(\"unknown\");\nif (raw === \"\") { context.set(\"confirmed\", false); return output(\"unknown\"); }\nif (typeof raw !== \"string\" || raw.length > 512 || raw.includes(\"\\\\\") ||\n    (raw.match(/\"[^\"]*\"\\s*:/g) || []).length !== 5) return output(\"invalid\");\nlet offer;\ntry { offer = JSON.parse(raw); } catch { return output(\"invalid\"); }\nif (!offer || Object.keys(offer).sort().join(\",\") !== \"amount,end,rev,sku,state\") return output(\"invalid\");\nconst {sku, rev, state, amount, end} = offer;\nif (sku !== \"LAMP\" || !Number.isSafeInteger(rev) || rev < 1 ||\n    !Number.isSafeInteger(amount) || amount < 0 ||\n    !Number.isSafeInteger(end) || end < 0 || end >= 4102444800 ||\n    ![\"live\",\"withdrawn\"].includes(state) || (state === \"live\" && !amount)) return output(\"invalid\");\nif (msg.retain === true && rev >= last) context.set(\"confirmed\", true);\nif (state === \"live\" && !context.get(\"confirmed\")) return output(\"unknown\");\nif (rev <= last) return output(\"seen\");\ncontext.set(\"lastRev\", rev);\ntry {\n    await new Promise((resolve, reject) => context.set(\"lastRev\", rev, \"disk\",\n        error => error ? reject(error) : resolve()));\n} catch {\n    context.set(\"ready\", false);\n    return output(\"unknown\");\n}\nif (rev !== context.get(\"lastRev\")) return output(\"seen\");\nif (!context.get(\"ready\") || (state === \"live\" && !context.get(\"confirmed\"))) return output(\"unknown\");\nif (state === \"withdrawn\") return output(\"withdrawn\", rev);\nif (Math.floor(Date.now()/1000) >= end) return output(\"expired\", rev);\nif (amount > 100000) return output(\"over\", rev);\nreturn output(\"recheck\", rev, amount);",
+    "outputs": 1,
+    "timeout": 1,
+    "noerr": 0,
+    "initialize": "context.set(\"confirmed\", false);\ncontext.set(\"ready\", false);\nif (env.get(\"OFFERWATCH_DISK_READY\") !== \"1\") return;\nreturn new Promise((resolve,reject) => {\n    context.get(\"lastRev\", \"disk\", (error, value) => {\n        if (error) return reject(error);\n        if (value !== undefined && (!Number.isSafeInteger(value) || value < 1)) return reject(new Error(\"Invalid revision\"));\n        context.set(\"lastRev\", value || 0);\n        context.set(\"ready\", true);\n        resolve();\n    });\n});",
+    "finalize": "",
+    "libs": [],
+    "x": 390,
+    "y": 120,
+    "wires": [
+      [
+        "5bad76ce00000004"
+      ]
+    ]
+  },
+  {
+    "id": "5bad76ce00000004",
+    "type": "debug",
+    "z": "5bad76ce00000000",
+    "name": "로컬 결과만 보기",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 660,
+    "y": 120,
+    "wires": []
+  },
+  {
+    "id": "5bad76ce00000001",
+    "type": "mqtt-broker",
+    "name": "OfferWatch · localhost",
+    "broker": "127.0.0.1",
+    "port": "1883",
+    "clientid": "owagentdemo",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "15",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "closeTopic": "",
+    "willTopic": ""
+  }
+]

@@ -1,0 +1,1552 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>빠진 할인 기록 대조 · OfferWatch</title>
+    <style>
+      :root {
+        --ink: #132e43;
+        --dark: #0c2942;
+        --slate: #43596b;
+        --line: #d5dfe5;
+        --fog: #f3f6f8;
+        --teal: #006b62;
+        --sea: #dcf6f0;
+        --amber: #883d0b;
+        --yellow: #ffefd7;
+        --blue: #225697;
+        --ice: #e5f0ff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--fog);
+        color: var(--ink);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      header,
+      main,
+      footer {
+        width: min(1170px, 94%);
+        margin: auto;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.25;
+        letter-spacing: -0.04em;
+      }
+      h1 {
+        font-size: clamp(28px, 3.2vw, 44px);
+        margin-bottom: 10px;
+      }
+      h2 {
+        font-size: 23px;
+      }
+      h3 {
+        font-size: 18px;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+        min-width: 0;
+      }
+      button,
+      .open,
+      summary,
+      input[type="checkbox"],
+      .permission {
+        cursor: pointer;
+      }
+      button,
+      .open {
+        background: white;
+        min-height: 44px;
+        border: 1px solid #bccbd4;
+        border-radius: 12px;
+        font-weight: 700;
+        padding: 8px 15px;
+      }
+      button:hover,
+      .open:hover {
+        background: var(--ice);
+        border-color: var(--blue);
+      }
+      button:disabled {
+        cursor: default;
+        color: var(--slate);
+        opacity: 0.6;
+      }
+      button[aria-pressed="true"] {
+        background: var(--dark);
+        color: white;
+        border-color: var(--dark);
+      }
+      :focus-visible,
+      .open:focus-within {
+        outline: 3px solid #185bb4;
+        outline-offset: 3px;
+      }
+      input[inputmode] {
+        border: 1px solid #c0cfd8;
+        border-radius: 8px;
+        width: 100%;
+        min-height: 42px;
+        text-align: right;
+        padding: 5px 10px;
+        font-weight: 650;
+        background: #fff;
+      }
+      input[inputmode]:placeholder-shown {
+        border-style: dashed;
+        font-weight: 500;
+      }
+      input::placeholder {
+        color: #637482;
+      }
+      input[aria-invalid="true"] {
+        background: #fff0ed;
+        border-color: #b22a1b;
+      }
+      input:disabled {
+        opacity: 0.65;
+      }
+      header,
+      .brand,
+      .local,
+      .row,
+      .top,
+      .line,
+      .permission,
+      .legend,
+      .tabs {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header,
+      .top,
+      .line {
+        justify-content: space-between;
+      }
+      header {
+        height: 68px;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-size: 21px;
+        font-weight: 800;
+        letter-spacing: -0.05em;
+      }
+      .local {
+        color: var(--teal);
+        font-size: 14px;
+        font-weight: 700;
+        gap: 6px;
+      }
+      .intro {
+        padding: 30px 0 17px;
+      }
+      p,
+      summary,
+      small,
+      footer {
+        color: var(--slate);
+      }
+      .tabs {
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+      }
+      .tabs button {
+        border-radius: 24px;
+        font-size: 15px;
+      }
+      .tabs b {
+        margin-right: 6px;
+        font-size: 15px;
+      }
+      .results,
+      .work,
+      .files,
+      .inputs,
+      .downloads {
+        display: grid;
+        gap: 14px;
+      }
+      .results {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      article,
+      .box {
+        min-width: 0;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+      }
+      article {
+        padding: 17px 19px 16px;
+      }
+      .line {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .line strong {
+        font-size: 15px;
+        background: #e9eef1;
+        padding: 5px 12px;
+        border-radius: 20px;
+      }
+      [data-code="candidate"] {
+        background: var(--sea) !important;
+        color: var(--teal);
+      }
+      [data-code="conflict"],
+      [data-code="invalid"],
+      [data-code="cart"] {
+        background: var(--yellow) !important;
+        color: var(--amber);
+      }
+      [data-code="hold"] {
+        background: var(--ice) !important;
+        color: var(--blue);
+      }
+      .meter {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 15px 0 9px;
+      }
+      .strip {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 4px;
+        flex: 1;
+      }
+      .strip i,
+      .key i {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        height: 26px;
+        background: #e8edf1;
+        color: #4d6172;
+        font-style: normal;
+        font-weight: 750;
+        font-size: 14px;
+      }
+      i.yes {
+        color: white;
+        background: var(--teal);
+      }
+      i.na {
+        background: white;
+        border: 1px dashed #9eacb8;
+        color: var(--slate);
+      }
+      article p {
+        font-size: 15px;
+      }
+      .legend {
+        gap: 8px;
+        font-size: 14px;
+        flex-wrap: wrap;
+        margin: 11px 2px 18px;
+        color: var(--slate);
+      }
+      .key {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .key i {
+        width: 23px;
+        height: 21px;
+        font-size: 12px;
+      }
+      #threshold {
+        color: var(--ink);
+        margin-right: auto;
+      }
+      .work {
+        grid-template-columns: minmax(0, 2.3fr) minmax(284px, 1fr);
+        align-items: start;
+      }
+      .box {
+        padding: 22px;
+      }
+      .box p {
+        font-size: 15px;
+      }
+      .top {
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      #scope {
+        font-size: 14px;
+        color: var(--slate);
+      }
+      .box .tabs {
+        margin: 14px 0 9px;
+      }
+      #rule {
+        font-size: 14px;
+        color: var(--blue);
+      }
+      table {
+        table-layout: fixed;
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+        margin-top: 9px;
+      }
+      th,
+      td {
+        padding: 5px 4px 5px 3px;
+        text-align: center;
+      }
+      thead th {
+        font-size: 14px;
+        color: var(--slate);
+      }
+      th:first-child {
+        width: 9%;
+      }
+      thead th:last-child {
+        width: 20%;
+      }
+      th[scope="row"] {
+        text-align: left;
+      }
+      td:last-child {
+        text-align: right;
+        background: #eff6fb;
+        padding-right: 10px;
+        font-weight: 700;
+      }
+      td:last-child small {
+        font-size: 12px;
+        display: block;
+      }
+      td input[inputmode] {
+        font-size: clamp(12px, 1.24vw, 16px);
+        padding: 5px 7px;
+      }
+      td[data-size="wide"] input {
+        font-size: 13px;
+        padding: 4px;
+      }
+      td label span {
+        display: none;
+      }
+      td.skip input {
+        background: #e8edf1;
+        color: #687582;
+        text-decoration: line-through;
+      }
+      td.look input {
+        border-color: #318e82;
+        background: #eaf9f6;
+      }
+      td.missing {
+        color: var(--slate);
+        font-weight: 500;
+      }
+      .inputs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin: 18px 0;
+      }
+      .inputs label {
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .inputs input {
+        font-size: 16px;
+        margin-top: 6px;
+        min-height: 46px;
+      }
+      .permission {
+        font-weight: 700;
+        font-size: 15px;
+      }
+      .permission input {
+        height: 20px;
+        width: 20px;
+        accent-color: var(--teal);
+        margin: 0;
+        flex-shrink: 0;
+      }
+      .explain {
+        background: var(--dark);
+        padding: 17px;
+        border-radius: 12px;
+        margin-top: 19px;
+      }
+      .explain b {
+        color: #78edd2;
+      }
+      .explain p {
+        color: #ecf5fb;
+        font-size: 15px;
+        line-height: 1.65;
+        margin-top: 5px;
+      }
+      .alert,
+      .danger {
+        color: #a52e11 !important;
+        font-weight: 650;
+      }
+      #caution:not(:empty),
+      #scopeWarning:not(:empty) {
+        margin-top: 10px;
+      }
+      #review {
+        margin-top: 16px;
+        width: 100%;
+      }
+      #documents {
+        margin-top: 14px;
+      }
+      .files {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin: 17px 0;
+      }
+      .files section {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        border-radius: 14px;
+        background: var(--fog);
+        padding: 15px;
+        min-width: 0;
+      }
+      .files small {
+        font-size: 14px;
+        flex: 1;
+      }
+      .downloads {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .downloads button,
+      .open {
+        font-size: 14px;
+        text-align: center;
+        padding: 10px 4px;
+        position: relative;
+      }
+      .open input,
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+        overflow: hidden;
+      }
+      #feedback:not(:empty) {
+        padding: 8px 0 12px;
+        color: var(--teal);
+      }
+      details {
+        margin-top: 16px;
+        border-top: 1px solid var(--line);
+        padding-top: 10px;
+      }
+      summary {
+        font-weight: 700;
+        color: var(--blue);
+        line-height: 44px;
+      }
+      details p + p {
+        margin-top: 8px;
+      }
+      code {
+        word-break: break-all;
+        color: var(--ink);
+      }
+      footer {
+        font-size: 14px;
+        line-height: 1.7;
+        padding: 22px 0 34px;
+      }
+      @media (max-width: 1099px) {
+        .work {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .settings {
+          grid-row: 1;
+        }
+        .inputs {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          margin: 12px 0;
+        }
+        .files {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .explain {
+          padding: 12px 14px;
+        }
+        td input[inputmode] {
+          font-size: 16px;
+        }
+        article {
+          padding: 15px;
+        }
+      }
+      @media (max-width: 900px) {
+        .results {
+          gap: 8px;
+        }
+        article {
+          padding: 12px;
+        }
+        .meter {
+          gap: 7px;
+          font-size: 14px;
+        }
+        .strip {
+          gap: 3px;
+        }
+        .line strong,
+        article p {
+          font-size: 14px;
+        }
+        td[data-size="wide"] input {
+          font-size: 12px;
+        }
+      }
+      @media (max-width: 780px) {
+        .results {
+          grid-template-columns: 1fr;
+        }
+        article {
+          padding: 12px 15px;
+          border-radius: 15px;
+        }
+        .meter {
+          margin: 7px 0;
+        }
+        .strip i {
+          height: 21px;
+          font-size: 13px;
+        }
+        .box {
+          padding: 16px;
+        }
+        .inputs {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        th:first-child {
+          width: auto;
+        }
+        table,
+        tbody {
+          display: block;
+        }
+        thead {
+          position: absolute;
+          clip-path: inset(50%);
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+        }
+        tbody tr {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 6px 10px;
+          padding: 12px 0;
+          border-top: 1px solid var(--line);
+        }
+        tbody td,
+        tbody th {
+          padding: 0;
+          min-width: 0;
+        }
+        tbody th {
+          grid-row: 1;
+          grid-column: 1;
+          align-self: center;
+        }
+        tbody td:last-child {
+          grid-row: 1;
+          grid-column: 2;
+          padding: 5px 8px;
+          border-radius: 8px;
+        }
+        td label {
+          display: block;
+          text-align: left;
+        }
+        td label span {
+          display: block;
+          font-size: 13px;
+          color: var(--slate);
+          font-weight: 600;
+        }
+        td label input {
+          margin-top: 3px;
+        }
+        td input[inputmode],
+        td[data-size="wide"] input {
+          font-size: 16px;
+        }
+        .top {
+          gap: 6px;
+        }
+      }
+      @media (max-width: 560px) {
+        header {
+          height: 56px;
+        }
+        .brand {
+          font-size: 18px;
+          gap: 6px;
+        }
+        .local {
+          font-size: 12px;
+          gap: 4px;
+        }
+        .local svg {
+          width: 14px;
+        }
+        .intro {
+          padding: 21px 0 14px;
+        }
+        h1 {
+          font-size: clamp(25px, 6.7vw, 32px);
+          margin-bottom: 7px;
+        }
+        h2 {
+          font-size: 21px;
+        }
+        .intro p {
+          font-size: 15px;
+        }
+        .tabs b {
+          display: none;
+        }
+        .tabs {
+          gap: 6px;
+          margin-bottom: 14px;
+        }
+        .tabs button {
+          padding: 6px 9px;
+          font-size: 14px;
+        }
+        .files {
+          grid-template-columns: 1fr;
+        }
+        .box .tabs button {
+          padding: 6px 8px;
+        }
+        #threshold {
+          width: 100%;
+        }
+        .legend {
+          font-size: 13px;
+          margin-bottom: 13px;
+        }
+        #scope {
+          font-size: 13px;
+        }
+        .inputs {
+          gap: 10px;
+        }
+      }
+      @media (max-width: 365px) {
+        .inputs label {
+          font-size: 13px;
+        }
+        .brand svg {
+          width: 25px;
+        }
+        .local {
+          font-size: 11px;
+        }
+        .box {
+          padding: 13px;
+        }
+        .box .tabs button {
+          font-size: 13px;
+          padding: 6px;
+        }
+        .meter b {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg
+          width="31"
+          height="31"
+          viewBox="0 0 32 32"
+          fill="none"
+          aria-hidden="true"
+        >
+          <rect width="32" height="32" rx="9" fill="#0c2942" />
+          <path
+            d="M6 12l6 6 5-8 9 9"
+            stroke="white"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle cx="26" cy="19" r="3.2" fill="#63ecc8" /></svg
+        >OfferWatch
+      </div>
+      <div class="local">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <rect x="2" y="7" width="12" height="8" rx="2" />
+          <path d="M5 7V4a3 3 0 016 0v3" /></svg
+        >기기 안에서만 실행
+      </div>
+    </header>
+    <main>
+      <noscript>이 실습에는 자바스크립트가 필요합니다.</noscript>
+      <div class="intro">
+        <h1>빠진 가격을 채우면 알림이 달라질까요?</h1>
+        <p>
+          비서가 처음 보는 할인입니다. 판매자의 배송 포함 가격을 다른 세 곳의
+          기록과 대조해 보세요.
+        </p>
+      </div>
+      <div class="tabs" role="group" aria-label="가격 기록 예시">
+        <b>예시</b>
+        <button data-i="0">어제 누락</button
+        ><button data-i="1">어제 충돌</button
+        ><button data-i="2">한 곳만 기록</button
+        ><button data-i="3">두 곳의 이견</button
+        ><button data-i="4">다른 배송지</button
+        ><button data-i="5">배송료 추가</button>
+      </div>
+      <section id="result" tabindex="-1" aria-labelledby="rTitle">
+        <h2 class="sr" id="rTitle">방법별 알림 판정</h2>
+        <div class="results" id="cards"></div>
+        <div class="legend">
+          <b id="threshold"></b><span>7일 전부터 어제까지</span
+          ><span class="key"><i class="yes">✓</i>충족</span
+          ><span class="key"><i>−</i>미달</span
+          ><span class="key"><i class="na">?</i>미확인</span>
+        </div>
+        <span class="sr" role="status" id="announce"></span>
+      </section>
+      <div class="work">
+        <section class="box" aria-labelledby="recTitle">
+          <div class="top">
+            <h2 id="recTitle">날짜별 대조</h2>
+            <span id="scope"></span>
+          </div>
+          <p>
+            표에서 금액을 직접 바꿔 보세요. 선택한 방식에 쓰인 관측값은 녹색으로
+            표시합니다.
+          </p>
+          <div class="tabs" role="group" aria-label="표의 대조 방식">
+            <button data-method="single">A만</button
+            ><button data-method="union">A와 B 결합</button
+            ><button data-method="vote">두 곳 일치</button>
+          </div>
+          <p id="rule"></p>
+          <p class="alert" id="scopeWarning"></p>
+          <table aria-label="7일간 판매자와 관측처의 배송 포함 합계 (원)">
+            <thead>
+              <tr>
+                <th scope="col">날짜</th>
+                <th scope="col">판매자</th>
+                <th scope="col">관측 A</th>
+                <th scope="col">관측 B</th>
+                <th scope="col">관측 C</th>
+                <th scope="col" id="calc">대조 결과</th>
+              </tr>
+            </thead>
+            <tbody id="prices"></tbody>
+          </table>
+        </section>
+        <section class="box settings" aria-labelledby="setTitle">
+          <div class="top">
+            <h2 id="setTitle">내 알림 조건</h2>
+            <small>단위 원</small>
+          </div>
+          <p>
+            어제 예산을 넘었다가 오늘 예산 안에 들어와야 합니다. 지난 7일 중
+            적어도 5일은 오늘보다 최소 인하액 이상 비싸야 합니다.
+          </p>
+          <div class="inputs">
+            <label
+              >예산 한도<input id="cap" inputmode="numeric" autocomplete="off"
+            /></label>
+            <label
+              >최소 인하액<input
+                id="drop"
+                inputmode="numeric"
+                autocomplete="off"
+            /></label>
+            <label
+              >판매자 오늘 합계<input
+                id="today"
+                inputmode="numeric"
+                autocomplete="off"
+            /></label>
+            <label
+              >새 장바구니 합계<input
+                id="cart"
+                inputmode="numeric"
+                autocomplete="off"
+            /></label>
+          </div>
+          <label class="permission"
+            ><input type="checkbox" id="consent" />진행 중인 혜택도 받기 (모의
+            동의)</label
+          >
+          <p id="caution" class="alert"></p>
+          <div class="explain">
+            <b id="why"></b>
+            <p id="story"></p>
+          </div>
+          <button id="review">판정 결과로 이동 ↑</button>
+        </section>
+      </div>
+      <section class="box" id="documents" aria-labelledby="uploadTitle">
+        <div class="top">
+          <h2 id="uploadTitle">내 기록으로 대조하기</h2>
+          <button id="reset">처음 예시로 복원</button>
+        </div>
+        <p>
+          같은 주에 같은 시각 기준으로 모은 CSV 네 개를 여세요. 새 파일을 열
+          때마다 모의 동의와 장바구니가 초기화됩니다. 파일의 출처는 확인할 수
+          없습니다. 같은 기록을 복사하면 잘못된 가격도 두 곳에서 일치할 수
+          있습니다.
+        </p>
+        <div class="files" id="sources"></div>
+        <p role="status" id="feedback"></p>
+        <button id="back" hidden>조건 입력으로 이동 ↑</button>
+        <details>
+          <summary>CSV 형식과 검증 한계</summary>
+          <p>
+            UTF-8 CSV 하나당 최대 4 KiB입니다. 첫 줄은
+            <code>shop,sku,zone,day,total_krw</code>입니다. 매장·상품 코드는
+            영문이나 숫자로 시작해 영문, 숫자, 점, 밑줄, 하이픈을 48자까지 쓸 수
+            있습니다. 배송 구역은 숫자 다섯 자리입니다. 개인정보는 넣지 마세요.
+          </p>
+          <p>
+            행은 UTC 기준 7일 전부터 어제까지 -7부터 -1 순서로 둡니다. 판매자
+            파일 끝에는 오늘인 0일도 넣습니다. 금액은 쉼표나 앞자리 0 없이
+            1~999,999,999원 사이 정수로 입력합니다. 빠진 금액은 관측 파일에서만
+            빈칸으로 둡니다.
+          </p>
+          <p>
+            같은 매장·상품·배송 구역인 자료만 씁니다. 상대 날짜만 있어 실제
+            날짜와 관측 시각이 같은지는 알 수 없습니다. 원본을 먼저 확인하세요.
+          </p>
+          <p>
+            세 파일의 출처가 서로 독립적인지는 인증할 수 없습니다. 같은 기록을
+            복제하면 잘못된 금액도 두 곳에서 일치할 수 있습니다. 판매자는 어제
+            금액과 5일 조건을 각각 충족해야 하며, 다른 날의 개별 금액까지
+            관측처와 같을 필요는 없습니다.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      로컬 모의 실습입니다. 입력을 외부로 전송하거나 실제 알림을 보내거나
+      주문하지 않습니다. 실서비스에서는 동의, 재고, 가격, 기한과 중복 여부를
+      발송 전에 다시 확인하세요.
+    </footer>
+    <script id="model">
+      "use strict";
+      const MAX = 999999999;
+      const keys = ["shop", "sku", "zone"];
+      const header = "shop,sku,zone,day,total_krw";
+      const sampleScope = ["Demo", "RP-01", "63122"];
+
+      const normal = [105000, 105000, 104000, 104000, 105000, 105000, 105000];
+      const pair = (edits = {}, zone = "63122") => ({
+        scope: ["Demo", "RP-01", zone],
+        values: Object.assign(normal.slice(), edits),
+      });
+      function sample(A = pair(), B = pair(), C = pair(), cart = 100000) {
+        return {
+          seller: { scope: sampleScope.slice(), values: [...normal, 100000] },
+          A,
+          B,
+          C,
+          cart,
+          cap: 100000,
+          drop: 5000,
+          consent: true,
+        };
+      }
+      const samples = [
+        sample(pair({ 6: null })),
+        sample(pair({ 6: 109000 })),
+        sample(pair({ 0: null }), pair({ 4: null }), pair({ 4: null })),
+        sample(
+          pair(),
+          pair({ 2: 99999, 4: 99000 }),
+          pair({ 2: 99999, 4: 99000 }),
+        ),
+        sample(pair({ 0: null }), pair({}, "04524"), pair()),
+        sample(pair(), pair(), pair(), 101000),
+      ];
+      const methods = ["single", "union", "vote"];
+      const reporters = ["A", "B", "C"];
+      function valid(v) {
+        return Number.isInteger(v) && v > 0 && v <= MAX;
+      }
+      function amount(text) {
+        if (typeof text !== "string" || !/^[1-9][0-9]{0,8}$/.test(text))
+          throw Error("금액은 1~999,999,999 사이의 정수로 적어 주세요.");
+        return Number(text);
+      }
+      function validScope(scope) {
+        return (
+          Array.isArray(scope) &&
+          scope.length === 3 &&
+          keys.every(
+            (_, i) =>
+              typeof scope[i] === "string" &&
+              (i === 2
+                ? /^[0-9]{5}$/
+                : /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,47}$/
+              ).test(scope[i]),
+          )
+        );
+      }
+      function same(a, b) {
+        return keys.every((_, i) => a[i] === b[i]);
+      }
+      function verify(input, source) {
+        if (
+          !["seller", "archive"].includes(source) ||
+          !validScope(input?.scope) ||
+          !Array.isArray(input.values) ||
+          input.values.length !== (source === "seller" ? 8 : 7)
+        )
+          throw Error("자료의 대상과 날짜 수를 확인하세요.");
+        for (const v of input.values)
+          if (!valid(v) && !(source === "archive" && v === null))
+            throw Error("각 날짜의 금액을 확인하세요.");
+      }
+      function parseCSV(data, source) {
+        if (
+          typeof data !== "string" ||
+          data.length + (data.startsWith("\uFEFF") ? 2 : 0) > 4096
+        )
+          throw Error("파일 하나당 4 KiB까지만 열 수 있습니다.");
+        const [first, ...lines] = data
+          .replace(/^\uFEFF/, "")
+          .replaceAll("\r\n", "\n")
+          .replace(/\n$/, "")
+          .split("\n");
+        const count = source === "seller" ? 8 : 7;
+        if (first !== header || lines.length !== count)
+          throw Error("열 이름과 날짜별 " + count + "줄이 맞는지 확인하세요.");
+        let scope;
+        const values = lines.map((line, i) => {
+          const cols = line.split(","),
+            row = cols.slice(0, 3),
+            day = String(i - 7);
+          if (cols.length !== 5 || !validScope(row) || cols[3] !== day)
+            throw Error(
+              i + 2 + "번째 줄의 판매자·상품·구역·날짜를 확인하세요.",
+            );
+          if (i === 0) scope = row;
+          else if (!same(scope, row))
+            throw Error("한 파일에는 같은 판매자·상품·배송 구역만 넣으세요.");
+          return source === "archive" && cols[4] === ""
+            ? null
+            : amount(cols[4]);
+        });
+        const out = { scope, values };
+        verify(out, source);
+        return out;
+      }
+      function toCSV(input, source) {
+        verify(input, source);
+        return (
+          [
+            header,
+            ...input.values.map((v, i) =>
+              [...input.scope, i - 7, v ?? ""].join(","),
+            ),
+          ].join("\n") + "\n"
+        );
+      }
+
+      function reconcile(row, method) {
+        const observed = row.slice(0, methods.indexOf(method) + 1);
+        const usable = observed.filter((v) => v !== null);
+        const distinct = [...new Set(usable)];
+        const chosen =
+          method === "vote"
+            ? distinct.find((x) => usable.filter((v) => v === x).length >= 2)
+            : distinct.length === 1
+              ? distinct[0]
+              : undefined;
+        const value = chosen ?? null;
+        const via = reporters.filter(
+          (_, i) => value !== null && observed[i] === value,
+        );
+        return {
+          value,
+          via,
+          reason:
+            value !== null
+              ? "known"
+              : !usable.length
+                ? "empty"
+                : distinct.length > 1
+                  ? "mixed"
+                  : "one",
+        };
+      }
+      function report(input, method) {
+        if (!methods.includes(method)) throw Error("비교 방법을 확인하세요.");
+        const { seller, cap, drop, cart, consent } = input;
+        verify(seller, "seller");
+        const rows = reporters.map((k) => {
+          verify(input[k], "archive");
+          return same(seller.scope, input[k].scope)
+            ? input[k].values
+            : Array(7).fill(null);
+        });
+        if (
+          !valid(cap) ||
+          !valid(drop) ||
+          !valid(cart) ||
+          typeof consent !== "boolean"
+        )
+          throw Error("조건과 장바구니를 점검하세요.");
+        if (!consent) return { code: "revoked" };
+        const days = normal.map((_, i) =>
+          reconcile(
+            rows.map((r) => r[i]),
+            method,
+          ),
+        );
+        const a = seller.values,
+          b = days.map((t) => t.value);
+        const target = a[7] + drop;
+        const count = (vals) =>
+          vals.slice(0, 7).filter((x) => x !== null && x >= target).length;
+        const sellerCount = count(a),
+          archiveCount = count(b),
+          missing = b.filter((x) => x === null).length;
+        let code;
+        if (cart !== a[7]) code = "cart";
+        else if (!(a[6] > cap && a[7] <= cap && sellerCount >= 5))
+          code = "skip";
+        else if (b[6] === null) code = "hold";
+        else if (b[6] !== a[6] || archiveCount + missing < 5) code = "conflict";
+        else code = archiveCount >= 5 ? "candidate" : "hold";
+        return { days, code, sellerCount, archiveCount, missing, target };
+      }
+    </script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const text = (id, value) => {
+        $(id).textContent = value;
+      };
+      const sourceNames = ["seller", ...reporters],
+        targets = { seller: "판매자", A: "관측 A", B: "관측 B", C: "관측 C" };
+      const kind = (key) => (key === "seller" ? "seller" : "archive");
+      const buttons = Array.from(document.querySelectorAll("[data-i]"));
+      const choices = Array.from(document.querySelectorAll("[data-method]"));
+      const names = {
+        single: "A만 사용",
+        union: "A와 B 결합",
+        vote: "세 곳 중 두 곳 일치",
+      };
+      const rules = {
+        single: "다른 곳에 값이 있어도 A의 기록만 씁니다.",
+        union: "한 곳만 기록한 날도 씁니다. 두 금액이 다르면 그날은 비웁니다.",
+        vote: "A·B·C 중 둘 이상이 같은 금액을 기록한 날만 씁니다. 빈칸은 세지 않습니다.",
+      };
+      const codes = {
+        invalid: "입력 확인",
+        hold: "판단 보류",
+        candidate: "알림 후보",
+        conflict: "기록 충돌",
+        revoked: "알림 꺼짐",
+        cart: "금액 변경",
+        skip: "조건 미달",
+        pending: "파일 대기",
+      };
+      const ids = ["cap", "drop", "today", "cart"];
+      const currency = (n) => n.toLocaleString("ko-KR"),
+        won = (n) => currency(n) + "원";
+      const human = (i) => (i === 6 ? "어제" : 7 - i + "일 전");
+      const scope = {},
+        uploads = {},
+        versions = Object.fromEntries(sourceNames.map((k) => [k, 0]));
+      let idx = 0,
+        edited = false,
+        method = "vote";
+      function add(node, tag, id, content) {
+        const el = document.createElement(tag);
+        if (id) el.id = id;
+        if (content) el.textContent = content;
+        node.append(el);
+        return el;
+      }
+      function fields() {
+        for (const m of methods) {
+          const block = add($("cards"), "article", m);
+          const line = add(block, "div");
+          line.className = "line";
+          add(line, "h3", null, names[m]);
+          add(line, "strong", m + "Code");
+          const meter = add(block, "div");
+          meter.className = "meter";
+          const strip = add(meter, "div", m + "Strip");
+          strip.className = "strip";
+          for (let i = 0; i < 7; i++) add(strip, "i", m + i);
+          add(meter, "b", m + "Count");
+          add(block, "p", m + "Why");
+        }
+        for (let i = 0; i < 7; i++) {
+          const tr = $("prices").insertRow();
+          add(tr, "th", null, human(i)).scope = "row";
+          for (const key of sourceNames) {
+            const label = add(tr.insertCell(), "label");
+            add(label, "span", null, targets[key]);
+            const field = add(label, "input", key + i);
+            field.inputMode = "numeric";
+            field.autocomplete = "off";
+            field.setAttribute(
+              "aria-label",
+              human(i) + " " + targets[key] + " 합계 (원)",
+            );
+            if (key !== "seller") field.placeholder = "빈칸";
+            ids.push(field.id);
+          }
+          const td = tr.insertCell();
+          add(td, "span", "adopt" + i);
+          add(td, "small", "via" + i);
+        }
+        for (const key of sourceNames) {
+          const section = add($("sources"), "section");
+          add(section, "h3", null, targets[key]);
+          add(section, "small", key + "Info");
+          const buttons = add(section, "div");
+          buttons.className = "downloads";
+          const open = add(buttons, "label", null, "CSV 열기");
+          open.className = "open";
+          const file = add(open, "input", "load" + key);
+          file.type = "file";
+          file.accept = ".csv";
+          file.setAttribute("aria-label", targets[key] + " CSV 열기");
+          const save = add(buttons, "button", "save" + key, "CSV 받기 ↓");
+          save.setAttribute("aria-label", targets[key] + " CSV 받기");
+        }
+      }
+      function store(id, value) {
+        const field = $(id);
+        field.value = value === null ? "" : currency(value);
+        field.dataset.pretty = "true";
+      }
+      function raw(id) {
+        const field = $(id);
+        return field.dataset.pretty === "true"
+          ? field.value.replaceAll(",", "")
+          : field.value;
+      }
+      function grab(id) {
+        const v = raw(id);
+        return /^[ABC][0-6]$/.test(id) && v === "" ? null : amount(v);
+      }
+      function snapshot(key) {
+        const values = Array.from({ length: 7 }, (_, i) => grab(key + i));
+        if (key === "seller") values.push(grab("today"));
+        return { scope: scope[key].slice(), values };
+      }
+      function source(key, record) {
+        scope[key] = record.scope.slice();
+        for (let i = 0; i < 7; i++) store(key + i, record.values[i]);
+        if (key === "seller") store("today", record.values[7]);
+      }
+      function feed(note, danger = false) {
+        text("feedback", note);
+        $("feedback").classList.toggle("danger", danger);
+      }
+      function choose(n) {
+        idx = n;
+        edited = false;
+        const data = samples[n];
+        for (const key of sourceNames) {
+          uploads[key] = false;
+          versions[key]++;
+          source(key, data[key]);
+        }
+        for (const id of ["cap", "drop", "cart"]) store(id, data[id]);
+        $("consent").checked = data.consent;
+        $("consent").disabled = false;
+        $("back").hidden = true;
+        feed("");
+        refresh();
+      }
+
+      function explain(input, r) {
+        if (r.code === "pending") return "나머지 CSV를 열어 주세요.";
+        if (r.code === "invalid") return "금액을 확인해 주세요.";
+        if (r.code === "revoked") return "진행 중인 혜택을 받지 않습니다.";
+        const { seller, cart, cap } = input;
+        const today = seller.values[7],
+          yesterday = seller.values[6];
+        const prev = r.days?.[6].value;
+        switch (r.code) {
+          case "cart":
+            return (
+              "새 장바구니 " +
+              won(cart) +
+              "이 공지 " +
+              won(today) +
+              "과 다릅니다."
+            );
+          case "skip":
+            if (today > cap) return "오늘 가격이 예산을 넘습니다.";
+            if (yesterday <= cap) return "어제도 예산 안에 있었습니다.";
+            return "판매자 기록은 " + r.sellerCount + "일만 충족합니다.";
+          case "conflict":
+            return prev !== yesterday
+              ? "어제 " + won(prev) + "이 판매자 기록과 다릅니다."
+              : "빈칸을 모두 채워도 5일에 못 미칩니다.";
+          case "candidate":
+            return (
+              "어제 가격이 같고 " + r.archiveCount + "일이 기준을 충족합니다."
+            );
+          case "hold":
+            if (prev === null)
+              return {
+                mixed: "어제 관측한 금액이 서로 다릅니다.",
+                empty: "어제 가격을 확인할 수 없습니다.",
+                one: "어제 금액을 기록한 곳이 하나뿐입니다.",
+              }[r.days[6].reason];
+            return (
+              "기준을 충족한 날이 " + (5 - r.archiveCount) + "일 더 필요합니다."
+            );
+          default:
+            throw Error("판정 상태를 확인하세요.");
+        }
+      }
+      function paint(m, input, r) {
+        const result = $(m + "Code");
+        result.dataset.code = r.code;
+        result.textContent = codes[r.code];
+        text(m + "Why", explain(input, r));
+        text(m + "Count", r.days ? r.archiveCount + "일 충족" : "—");
+        for (let i = 0; i < 7; i++) {
+          const el = $(m + i),
+            v = r.days?.[i].value;
+          const yes = v >= r.target;
+          el.className = v == null ? "na" : yes ? "yes" : "";
+          el.textContent = v == null ? "?" : yes ? "✓" : "−";
+          el.title =
+            human(i) +
+            " · " +
+            (v == null ? "미확인" : won(v) + (yes ? " 충족" : " 미달"));
+          el.setAttribute("aria-label", el.title);
+        }
+      }
+      function refresh() {
+        const missing = sourceNames.filter((k) => !uploads[k]);
+        const pending =
+          missing.length > 0 && missing.length < sourceNames.length;
+        for (const b of buttons)
+          b.setAttribute(
+            "aria-pressed",
+            String(!edited && +b.dataset.i === idx),
+          );
+        for (const b of choices)
+          b.setAttribute("aria-pressed", String(b.dataset.method === method));
+        $("consent").disabled = pending;
+        const allowed = $("consent").checked;
+        const invalid = [];
+        const input = { consent: allowed };
+        for (const id of ids) {
+          const f = $(id);
+          try {
+            const val = grab(id);
+            f.removeAttribute("aria-invalid");
+            if (["cap", "drop", "cart"].includes(id)) input[id] = val;
+          } catch {
+            const paused = id === "cart" && !allowed && f.value === "";
+            if (!paused) invalid.push(id);
+            if (paused) f.removeAttribute("aria-invalid");
+            else f.setAttribute("aria-invalid", "true");
+          }
+        }
+        const ignored = reporters.filter((k) => !same(scope[k], scope.seller));
+        for (const key of sourceNames) {
+          const bad = invalid.some(
+            (id) => id.startsWith(key) || (key === "seller" && id === "today"),
+          );
+          $("save" + key).disabled = bad;
+          if (!bad) input[key] = snapshot(key);
+          text(
+            key + "Info",
+            (uploads[key] ? "내 CSV" : "예시") +
+              " · " +
+              scope[key].join(" · ") +
+              (ignored.includes(key) ? " · 제외" : ""),
+          );
+        }
+        text(
+          "scope",
+          (uploads.seller ? "내 자료" : "예시") +
+            " · " +
+            scope.seller.join(" · "),
+        );
+        text(
+          "scopeWarning",
+          ignored.length
+            ? "매장·상품·배송 구역이 다른 관측 " +
+                ignored.join(", ") +
+                "의 값은 제외합니다."
+            : "",
+        );
+        text("rule", rules[method]);
+        text("calc", names[method]);
+        const override = pending
+          ? "pending"
+          : !allowed
+            ? "revoked"
+            : invalid.length
+              ? "invalid"
+              : null;
+        let selected;
+        for (const m of methods) {
+          const r = override ? { code: override } : report(input, m);
+          paint(m, input, r);
+          if (m === method) selected = r;
+        }
+        const issues = invalid.filter((x) => x !== "cart");
+        text(
+          "caution",
+          pending
+            ? "필요한 파일 · " + missing.map((k) => targets[k]).join(", ")
+            : issues.length
+              ? "금액은 쉼표와 앞자리 0 없이 1~999,999,999 사이의 정수로 적어 주세요."
+              : invalid.includes("cart")
+                ? "새 장바구니 합계를 확인하세요."
+                : "",
+        );
+        text(
+          "announce",
+          methods
+            .map((m) => names[m] + " " + $(m + "Code").textContent)
+            .join(". ") +
+            " " +
+            $("caution").textContent,
+        );
+        for (let i = 0; i < 7; i++) {
+          const d = selected.days?.[i];
+          const has = d && d.value !== null;
+          text("adopt" + i, has ? currency(d.value) : "—");
+          text(
+            "via" + i,
+            d
+              ? has
+                ? d.via.join(" · ")
+                : { one: "한 곳뿐", empty: "누락", mixed: "서로 다름" }[
+                    d.reason
+                  ]
+              : "",
+          );
+          $("adopt" + i).parentNode.classList.toggle("missing", !has);
+          for (const key of sourceNames) {
+            const field = $(key + i);
+            const cell = field.closest("td");
+            cell.classList.toggle("look", Boolean(d?.via.includes(key)));
+            cell.classList.toggle("skip", ignored.includes(key));
+            cell.dataset.size = raw(key + i).length > 7 ? "wide" : "";
+          }
+        }
+        text(
+          "threshold",
+          selected.days
+            ? "하루 기준 " + won(selected.target) + " 이상"
+            : "확인 대기",
+        );
+        text("why", names[method] + " · " + codes[selected.code]);
+        if (!selected.days) {
+          text("story", explain(input, selected));
+          return;
+        }
+        const y = selected.days[6];
+        const story =
+          "판매자가 기록한 어제 금액은 " +
+          won(input.seller.values[6]) +
+          "입니다. ";
+        text(
+          "story",
+          story +
+            (y.value === null
+              ? explain(input, selected)
+              : "이 방식에서는 " +
+                y.via.join("·") +
+                "의 " +
+                won(y.value) +
+                "을 씁니다. ") +
+            (selected.missing
+              ? " 확인하지 못한 " +
+                selected.missing +
+                "일은 충족 일수에서 뺍니다."
+              : " 7일 모두 대조할 수 있습니다."),
+        );
+      }
+      function change() {
+        edited = true;
+        $("back").hidden = true;
+        feed("");
+        refresh();
+      }
+      function save(key) {
+        const blob = new Blob([toCSV(snapshot(key), kind(key))], {
+          type: "text/csv;charset=utf-8",
+        });
+        const url = URL.createObjectURL(blob),
+          a = document.createElement("a");
+        a.href = url;
+        a.download = "OfferWatch-" + key + ".csv";
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        feed(
+          targets[key] +
+            " CSV에는 예산·최소 인하액·동의·새 장바구니 합계가 포함되지 않습니다.",
+        );
+      }
+      async function load(key, file) {
+        if (!file) return;
+        const version = ++versions[key];
+        try {
+          if (!/\.csv$/i.test(file.name) || file.size > 4096)
+            throw Error("4 KiB 이하의 CSV 파일을 선택하세요.");
+          const bytes = await file.arrayBuffer();
+          if (version !== versions[key]) return;
+          let decoded;
+          try {
+            decoded = new TextDecoder("utf-8", {
+              fatal: true,
+              ignoreBOM: true,
+            }).decode(bytes);
+          } catch {
+            throw Error("UTF-8로 저장한 파일을 선택하세요.");
+          }
+          const data = parseCSV(decoded, kind(key));
+          source(key, data);
+          uploads[key] = true;
+          $("consent").checked = false;
+          store("cart", null);
+          edited = true;
+          refresh();
+          $("back").hidden = $("consent").disabled;
+          feed(
+            targets[key] +
+              " 파일을 열었습니다. " +
+              (sourceNames.every((k) => uploads[k])
+                ? "새 장바구니 합계를 입력하고 모의 동의를 설정하세요."
+                : "나머지 CSV 파일도 열어 주세요."),
+          );
+        } catch (err) {
+          if (version === versions[key])
+            feed(
+              (err?.message || "파일을 읽지 못했습니다.") +
+                " 기존 입력은 유지됩니다.",
+              true,
+            );
+        }
+      }
+      fields();
+      choose(0);
+      for (const [i, button] of buttons.entries())
+        button.addEventListener("click", () => choose(i));
+      for (const key of sourceNames) {
+        $("save" + key).addEventListener("click", () => save(key));
+        const file = $("load" + key);
+        file.addEventListener("change", () => {
+          const chosen = file.files[0];
+          file.value = "";
+          load(key, chosen);
+        });
+      }
+      for (const id of ids) {
+        const field = $(id);
+        field.addEventListener("focus", () => {
+          field.value = raw(id);
+          field.dataset.pretty = "false";
+          field.select();
+        });
+        field.addEventListener("input", () => {
+          field.dataset.pretty = "false";
+          change();
+        });
+        field.addEventListener("blur", () => {
+          try {
+            store(id, grab(id));
+          } catch {}
+        });
+      }
+
+      for (const button of choices)
+        button.addEventListener("click", () => {
+          method = button.dataset.method;
+          refresh();
+        });
+      $("review").addEventListener("click", () => {
+        $("result").focus();
+        $("result").scrollIntoView({ block: "start" });
+      });
+      $("reset").addEventListener("click", () => {
+        method = "vote";
+        choose(0);
+        buttons[0].focus();
+        buttons[0].scrollIntoView({ block: "center" });
+      });
+      $("back").addEventListener("click", () => {
+        if ($("consent").disabled)
+          $("documents").scrollIntoView({ block: "start" });
+        else {
+          $("cart").focus();
+          $("cart").scrollIntoView({ block: "center" });
+        }
+      });
+      $("consent").addEventListener("change", change);
+    </script>
+  </body>
+</html>

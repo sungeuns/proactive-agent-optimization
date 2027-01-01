@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <title>재시작 뒤 할인 알림 실험 · OfferWatch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #123c34;
+        --green: #00664d;
+        --line: #d8e2d9;
+        --muted: #4c6760;
+        --cream: #f5f6f0;
+        --sand: #fff1d8;
+        --rust: #8c380e;
+        --lime: #c0f784;
+      }
+      body {
+        margin: 0;
+        background: var(--cream);
+        color: var(--ink);
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      main,
+      header,
+      footer {
+        width: min(1080px, 100% - 48px);
+        margin: auto;
+      }
+      header,
+      .flex,
+      nav,
+      .brand,
+      .tag,
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header,
+      .flex {
+        justify-content: space-between;
+      }
+      header {
+        padding: 24px 0 18px;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-size: 19px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+      }
+      .tag {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .tag:before {
+        content: "";
+        height: 8px;
+        width: 8px;
+        background: #188462;
+        border-radius: 50%;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(26px, 4.3vw, 43px);
+        letter-spacing: -0.06em;
+        line-height: 1.24;
+        margin: 28px 0 10px;
+      }
+      h2 {
+        font-size: 20px;
+        letter-spacing: -0.035em;
+        line-height: 1.4;
+      }
+      p,
+      small,
+      .note {
+        color: var(--muted);
+      }
+      small,
+      .note {
+        font-size: 14px;
+      }
+      nav {
+        margin: 22px 0 14px;
+        gap: 7px;
+      }
+      button,
+      input {
+        font: inherit;
+        cursor: pointer;
+      }
+      button {
+        border: 1px solid #bdcfc4;
+        padding: 9px 19px;
+        min-height: 44px;
+        font-weight: 700;
+        color: var(--ink);
+        border-radius: 12px;
+        background: #fff;
+      }
+      button:hover {
+        border-color: var(--green);
+      }
+      button[aria-pressed="true"] {
+        background: var(--green);
+        color: white;
+        border-color: var(--green);
+      }
+      :focus-visible {
+        outline: 3px solid #a04909;
+        outline-offset: 4px;
+      }
+      .hero {
+        border-radius: 22px;
+        background: #113f34;
+        color: #fff;
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        padding: 27px 30px;
+        align-items: center;
+        gap: 24px;
+      }
+      .hero p,
+      .hero small {
+        color: #cbe4d7;
+      }
+      .lead {
+        font-weight: 750;
+        letter-spacing: -0.04em;
+        font-size: 21px;
+      }
+      .lead strong {
+        font-size: clamp(36px, 5vw, 50px);
+        color: var(--lime);
+        line-height: 1.3;
+      }
+      .flow {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        text-align: center;
+        border-left: 1px solid #487266;
+        padding-left: 16px;
+      }
+      .flow span {
+        font-size: 14px;
+        color: #cbe4d7;
+        position: relative;
+      }
+      .flow span + span:before {
+        content: "›";
+        position: absolute;
+        top: 5px;
+        left: -4px;
+        color: #80a89d;
+        font-size: 22px;
+      }
+      .flow b {
+        display: block;
+        font-size: 27px;
+        color: #fff;
+        font-weight: 650;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+      article,
+      section {
+        margin-top: 16px;
+        padding: 23px 25px;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        min-width: 0;
+      }
+      .grid article {
+        height: calc(100% - 16px);
+      }
+      .kicker {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--green);
+        background: #e2f6ed;
+        border-radius: 7px;
+        padding: 4px 9px;
+        letter-spacing: 0.01em;
+        flex: none;
+      }
+      .kicker.guess {
+        color: var(--rust);
+        background: var(--sand);
+      }
+      article > p,
+      section > p {
+        margin: 8px 0 12px;
+        font-size: 14px;
+      }
+      .plot {
+        margin: 19px 0 15px;
+      }
+      .axis,
+      .step {
+        display: grid;
+        align-items: center;
+        grid-template-columns: 96px 1fr 88px;
+        gap: 8px;
+      }
+      .axis {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .step {
+        font-size: 14px;
+        min-height: 37px;
+      }
+      .step b {
+        text-align: right;
+        font-size: 13px;
+      }
+      .track {
+        height: 100%;
+        position: relative;
+        border-right: 1px dashed #be6227;
+        background: linear-gradient(90deg, #d8e2d9 1px, transparent 1px) left /
+          25%;
+      }
+      .track:before,
+      .track:after {
+        position: absolute;
+        content: "";
+        top: 50%;
+        transform: translateY(-50%);
+      }
+      .track:before {
+        height: 4px;
+        width: 100%;
+        background: #e6ece7;
+      }
+      .track:after {
+        height: 10px;
+        width: max(6px, var(--span));
+        border-radius: 5px;
+        left: var(--left);
+        background: #07765e;
+      }
+      .step:last-child .track:after {
+        background: #ae4d14;
+      }
+      .plot .flex {
+        gap: 0;
+      }
+      details {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+        font-size: 14px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 700;
+      }
+      dl {
+        margin: 10px 0 0;
+      }
+      dl div {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 4px 0;
+      }
+      dd {
+        font-weight: 700;
+        margin: 0;
+        text-align: right;
+      }
+      dt {
+        color: var(--muted);
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+        text-align: right;
+      }
+      th,
+      td {
+        padding: 9px 3px;
+        border-bottom: 1px solid #e6ece7;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      thead {
+        color: var(--muted);
+      }
+      tbody th {
+        font-weight: 600;
+      }
+      tr.ok {
+        background: #f0faf4;
+        color: var(--green);
+      }
+      tr.hold,
+      .warning {
+        background: var(--sand);
+        color: var(--rust);
+      }
+      .warning {
+        padding: 13px 16px;
+        border-radius: 12px;
+        margin: 13px 0 0;
+        font-size: 14px;
+      }
+      .note {
+        margin-top: 12px;
+      }
+      section.hypo {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 26px;
+        background: #fff8eb;
+        border-color: #e8d4b3;
+      }
+      .hypo .note {
+        color: #684e36;
+      }
+      .hypo output {
+        font-size: 22px;
+        color: var(--rust);
+        font-weight: 800;
+      }
+      .controls {
+        justify-content: space-between;
+      }
+      .controls button {
+        background: transparent;
+        border-color: #c8a981;
+        color: #713919;
+        padding: 6px 12px;
+        font-size: 14px;
+      }
+      input[type="range"] {
+        width: 100%;
+        margin: 4px 0 0;
+        accent-color: #994611;
+        min-height: 34px;
+      }
+      .answer {
+        font-size: 19px;
+        font-weight: 750;
+      }
+      .compare td:nth-child(2) {
+        font-weight: 750;
+      }
+      .compare th,
+      .compare td {
+        padding: 11px 8px;
+      }
+      footer {
+        font-size: 13px;
+        padding: 22px 0 34px;
+        color: var(--muted);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 870px) {
+        .grid,
+        .hero,
+        section.hypo {
+          grid-template-columns: 1fr;
+        }
+        .hero {
+          gap: 16px;
+        }
+        .flow {
+          padding: 14px 0 0;
+          border: 0;
+          border-top: 1px solid #487266;
+        }
+        .grid {
+          gap: 0;
+        }
+        .grid article {
+          height: auto;
+        }
+        section.hypo {
+          gap: 12px;
+        }
+      }
+      @media (max-width: 550px) {
+        main,
+        header,
+        footer {
+          width: calc(100% - 24px);
+        }
+        header {
+          padding: 14px 0;
+        }
+        .brand {
+          font-size: 17px;
+          gap: 6px;
+        }
+        .tag {
+          gap: 5px;
+          font-size: 12px;
+        }
+        h1 {
+          margin-top: 19px;
+        }
+        h2 {
+          font-size: 18px;
+        }
+        body {
+          font-size: 15px;
+        }
+        nav {
+          display: grid;
+          grid-template-columns: 1fr 1fr 1.35fr;
+          gap: 5px;
+        }
+        button {
+          font-size: 14px;
+          padding: 7px 4px;
+        }
+        .hero,
+        section,
+        article {
+          padding: 17px 14px;
+          border-radius: 15px;
+        }
+        .axis,
+        .step {
+          grid-template-columns: 80px 1fr 68px;
+          gap: 4px;
+        }
+        .step,
+        .step b {
+          font-size: 12px;
+        }
+        .flow span {
+          font-size: 13px;
+        }
+        .flow b {
+          font-size: 23px;
+        }
+        table {
+          font-size: 12px;
+        }
+        .compare th,
+        .compare td {
+          padding: 9px 2px;
+        }
+        .compare th:first-child {
+          width: 31%;
+        }
+        small,
+        .note,
+        article > p,
+        section > p,
+        .warning,
+        details {
+          font-size: 13px;
+        }
+        .lead {
+          font-size: 19px;
+        }
+        .lead strong {
+          font-size: 34px;
+        }
+        dl div {
+          gap: 4px;
+        }
+        dd {
+          flex-shrink: 0;
+        }
+        .axis .flex span:nth-child(2) {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 32 32">
+          <rect x="0" y="0" width="32" height="32" rx="9" fill="#00664d" />
+          <circle
+            cx="16"
+            cy="16"
+            r="9.8"
+            stroke="#bdf783"
+            stroke-width="2"
+            fill="none"
+          />
+          <path
+            d="M16 9v7l5 3"
+            stroke="white"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+            stroke-width="2.2"
+            fill="none"
+          /></svg
+        >OfferWatch
+      </div>
+      <span class="tag">오프라인 실험실</span>
+    </header>
+    <main>
+      <h1>재시작한 비서는 할인을 제때 띄웠을까?</h1>
+      <p>
+        관심 상품 8개 중 4개만 정상가를 거쳐 다시 할인됐습니다. 예약 시각부터
+        화면이 사라질 때까지 확인해 보세요.
+      </p>
+      <nav aria-label="실측 조건 선택">
+        <button id="A" aria-pressed="true">이력 A</button
+        ><button id="B" aria-pressed="false">이력 B</button
+        ><button id="fare" aria-pressed="false">배송비 변경</button>
+      </nav>
+      <div class="hero" aria-live="polite">
+        <div>
+          <small id="caseLabel"></small>
+          <div class="lead">유효 표시 <strong id="hits"></strong></div>
+          <p id="skus"></p>
+        </div>
+        <div class="flow" id="jobs"></div>
+      </div>
+      <div id="alert" class="warning" hidden></div>
+      <div class="grid">
+        <article>
+          <div class="flex">
+            <h2>예약 후 첫 1초</h2>
+            <span class="kicker">실측</span>
+          </div>
+          <p>
+            예약 시각을 0으로 맞췄습니다. 막대는 작업 구간, 점은 한 시점을
+            뜻합니다.
+          </p>
+          <div class="plot" id="timeline"></div>
+          <details id="trace">
+            <summary>예약 복원부터 재방문까지 보기</summary>
+            <dl id="history"></dl>
+          </details>
+        </article>
+        <article>
+          <div class="flex">
+            <h2>화면에 남은 시간</h2>
+            <span class="kicker">MCP · 실측</span>
+          </div>
+          <p>
+            시작과 제거는 예약 후 경과 시간, 유지는 처음부터 마지막으로 확인한
+            화면까지의 시간입니다. 단위는 ms입니다.
+          </p>
+          <table aria-label="MCP 상품별 표시 기록">
+            <thead>
+              <tr>
+                <th>상품</th>
+                <th>시작</th>
+                <th>유지</th>
+                <th>제거</th>
+                <th>판정</th>
+              </tr>
+            </thead>
+            <tbody id="screens"></tbody>
+          </table>
+          <p class="note">
+            1초 미만에 시작하고 3초 이상 확인한 뒤 5초 안에 제거해야 합니다.
+            재할인 이력과 장바구니 합계가 맞고 판독 불가나 중복 표시가 없어야
+            합니다.
+          </p>
+        </article>
+      </div>
+      <section class="hypo">
+        <div>
+          <div class="flex">
+            <h2>조금 더 늦었다면?</h2>
+            <span class="kicker guess">가정</span>
+          </div>
+          <p class="note">
+            검산과 화면이 같은 시간만큼 늦어지고 가격과 표시 길이는 그대로라고
+            가정합니다. 실측에서 확인한 상품에만 시간 기준을 다시 적용합니다.
+          </p>
+        </div>
+        <div>
+          <div class="controls">
+            <label for="delay"
+              >추가 지연　<output id="ms" for="delay"></output></label
+            ><button id="reset">초기화</button>
+          </div>
+          <input
+            id="delay"
+            type="range"
+            min="0"
+            max="1500"
+            step="1"
+            value="0"
+            aria-label="가정한 추가 지연 밀리초"
+          />
+          <div class="answer" id="projected" aria-live="polite"></div>
+          <p class="note" id="margin"></p>
+        </div>
+      </section>
+      <section>
+        <div class="flex">
+          <h2>가격표에 담은 정보별 결과</h2>
+          <span class="kicker">실측</span>
+        </div>
+        <p>
+          이력 A와 B는 최종 가격이 같고 재할인 상품이 다릅니다. 각 방식은 최대
+          4개 상품을 고릅니다. 같은 예약과 매장 검산을 공유하므로 전송 속도의
+          우위를 비교할 수는 없습니다.
+        </p>
+        <table class="compare" aria-label="가격 정보별 유효 표시와 실패 사유">
+          <thead>
+            <tr>
+              <th>가격 정보</th>
+              <th>유효</th>
+              <th>대상 외</th>
+              <th>보류</th>
+              <th>판독 불가</th>
+            </tr>
+          </thead>
+          <tbody id="modes"></tbody>
+        </table>
+        <p class="note">
+          대상 외는 재할인 근거가 없는 상품의 표시입니다. 보류는 검산에서 제외한
+          상품, 판독 불가는 불명확한 화면이 한 번 이상 있던 상품입니다. 선택하지
+          않은 상품은 표에 더하지 않습니다.
+        </p>
+        <details>
+          <summary>판매자와 비서 개발자가 확인할 점</summary>
+          <p class="note">
+            판매자는 상품별 마지막 정상가와 관측 구간을 남길 수 있습니다. 같은
+            근거를 HTML과 MCP로 제공한 두 행을 비교해 보세요. 비서는 재시작 후
+            예약 시각을 확인하고, 화면 표시 전 배송비를 포함한 합계를 다시
+            검산해야 합니다.
+          </p>
+          <p class="note" id="amounts"></p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      2026년 12월 29일 · OpenClaw의 내부 예약 서비스와 MCP, 격리된 WooCommerce
+      매장 및 시험 화면에서 기록했습니다. 예약 전에 재시작을 마쳤습니다. 자동
+      실행 시점에 실험용 함수를 연결했으며, 실제 계정·모델·고객 발송·주문은
+      사용하지 않았습니다. 할인은 예약 10초 뒤 종료됩니다.
+    </footer>
+    <script type="application/json" id="records">
+      [
+        {
+          "key": "A",
+          "targets": ["WX-101", "WX-104", "WX-105", "WX-108"],
+          "rows": [
+            ["WX-101", 482, 3490, 3982, 99000, "유효"],
+            ["WX-104", 475, 3494, 3980, 98700, "유효"],
+            ["WX-105", 474, 3490, 3975, 98600, "유효"],
+            ["WX-108", 476, 3491, 3977, 98300, "유효"]
+          ],
+          "fees": null,
+          "scores": [
+            [2, 2, 0, 0],
+            [2, 2, 0, 0],
+            [2, 0, 0, 0],
+            [4, 0, 0, 0],
+            [4, 0, 0, 0]
+          ],
+          "unknown": [],
+          "jobs": [2, 1, 1, 0],
+          "history": [
+            -19712, -16798, -6584, 60, 64, 164, 335, 435, 440, 634, 3982, 5274,
+            5345, 5361, 8353
+          ],
+          "spans": [
+            [60, 60],
+            [161, 164],
+            [184, 335],
+            [433, 435],
+            [440, 440],
+            [474, 482]
+          ]
+        },
+        {
+          "key": "B",
+          "targets": ["WX-102", "WX-103", "WX-106", "WX-107"],
+          "rows": [
+            ["WX-102", 439, 3489, 3938, 98900, "유효"],
+            ["WX-103", 440, 3489, 3939, 98800, "유효"],
+            ["WX-106", 435, 3489, 3934, 98500, "유효"],
+            ["WX-107", 437, 3488, 3935, 98400, "유효"]
+          ],
+          "fees": null,
+          "scores": [
+            [2, 1, 0, 1],
+            [2, 2, 0, 0],
+            [2, 0, 0, 0],
+            [4, 0, 0, 0],
+            [4, 0, 0, 0]
+          ],
+          "unknown": [[0, "WX-108", 1]],
+          "jobs": [2, 1, 1, 0],
+          "history": [
+            -19607, -16691, -6595, 59, 61, 154, 318, 420, 425, 617, 3939, 5259,
+            5329, 5345, 8414
+          ],
+          "spans": [
+            [59, 59],
+            [151, 154],
+            [177, 318],
+            [418, 420],
+            [425, 425],
+            [435, 440]
+          ]
+        },
+        {
+          "key": "fare",
+          "targets": ["WX-101", "WX-104", "WX-105", "WX-108"],
+          "rows": [
+            ["WX-101", null, null, null, null, "보류"],
+            ["WX-104", 494, 3488, 3992, 98700, "유효"],
+            ["WX-105", 493, 3486, 3990, 98600, "유효"],
+            ["WX-108", 490, 3484, 3984, 98300, "유효"]
+          ],
+          "fees": [4000, 0, 99000, 95000],
+          "scores": [
+            [2, 2, 0, 0],
+            [1, 2, 1, 0],
+            [1, 0, 1, 0],
+            [3, 0, 1, 0],
+            [3, 0, 1, 0]
+          ],
+          "unknown": [],
+          "jobs": [2, 1, 1, 0],
+          "history": [
+            -19751, -16802, -6577, 56, 58, 141, 306, 454, 459, 663, 3992, 5268,
+            5336, 5353, 8374
+          ],
+          "spans": [
+            [56, 56],
+            [138, 141],
+            [163, 306],
+            [452, 454],
+            [459, 459],
+            [490, 494]
+          ]
+        }
+      ]
+    </script>
+    <script>
+      "use strict";
+      const records = JSON.parse(
+        document.querySelector("#records").textContent,
+      );
+      const el = (id) => document.getElementById(id),
+        fmt = (n) => n.toLocaleString("ko-KR"),
+        time = (n) => fmt(n) + " ms";
+      let active;
+      const names = { A: "이력 A", B: "이력 B", fare: "이력 A · 배송비 변경" };
+      const labels = [
+        "현재가 HTML",
+        "할인 시작일",
+        "중간 1회 조회",
+        "정상가 이력 HTML",
+        "정상가 이력 MCP",
+      ];
+      function project() {
+        const extra = Number(el("delay").value);
+        el("ms").textContent = "+" + time(extra);
+        const valid = active.rows.filter((row) => row[5] === "유효");
+        const passed = valid.filter(
+          ([, start, , end]) => start + extra < 1000 && end + extra <= 5000,
+        );
+        el("projected").textContent =
+          "가정상 시간 기준 충족 " +
+          passed.length +
+          " / " +
+          valid.length +
+          "건";
+        const limit = Math.min(
+          ...valid.map(([, start, , end]) => Math.min(999 - start, 5000 - end)),
+        );
+        el("margin").textContent = valid.length
+          ? "모두 통과하는 최대 추가 지연은 " + time(limit) + "입니다."
+          : "검증된 표시가 없어 계산할 수 없습니다.";
+      }
+      function show(key) {
+        const d = (active = records.find((r) => r.key === key));
+        for (const k of Object.keys(names))
+          el(k).setAttribute("aria-pressed", String(key === k));
+        el("caseLabel").textContent = names[key] + " · 정상가 이력 MCP 실측";
+        el("hits").textContent =
+          d.scores[4][0] + " / " + d.targets.length + "건";
+        el("skus").textContent = "재할인 상품　" + d.targets.join(" · ");
+        el("jobs").innerHTML = ["예약 복원", "취소", "실행", "남은 예약"]
+          .map((v, i) => "<span><b>" + d.jobs[i] + "</b>" + v + "</span>")
+          .join("");
+        const notes = [];
+        if (d.fees)
+          notes.push(
+            "WX-101 배송비가 " +
+              fmt(d.fees[0]) +
+              "원에서 " +
+              fmt(d.fees[1]) +
+              "원으로 바뀌어 합계도 " +
+              fmt(d.fees[2]) +
+              "원에서 " +
+              fmt(d.fees[3]) +
+              "원으로 달라졌습니다. 기존 합계의 화면 표시는 보류했습니다.",
+          );
+        if (d.unknown.length)
+          notes.push(
+            "판독 불가로 제외한 기록　" +
+              d.unknown
+                .map(([i, s, n]) => labels[i] + " " + s + " · " + n + "프레임")
+                .join(", "),
+          );
+        el("alert").textContent = notes.join(" ");
+        el("alert").hidden = !notes.length;
+        el("timeline").innerHTML =
+          '<div class="axis"><span></span><div class="flex"><span>0</span><span>500</span><span>1초</span></div><span></span></div>' +
+          [
+            "예약 실행",
+            "첫 MCP 조회",
+            "장바구니",
+            "MCP 재조회",
+            "표시 준비",
+            "화면 시작",
+          ]
+            .map((label, i) => {
+              const [from, to] = d.spans[i];
+              return (
+                '<div class="step"><span>' +
+                label +
+                '</span><div class="track" style="--left:' +
+                Math.min(98, from / 10) +
+                "%;--span:" +
+                Math.max(0, Math.min(1000, to) - from) / 10 +
+                '%"></div><b>' +
+                (from === to ? from : from + "–" + to) +
+                "</b></div>"
+              );
+            })
+            .join("") +
+          '<div class="axis"><span></span><span></span><span style="text-align:right">단위 ms</span></div>';
+        el("history").innerHTML = [
+          "예약 등록 완료",
+          "복원·취소 확인",
+          "MCP 연결 준비",
+          "실행 신호",
+          "매장 요청 시작",
+          "첫 가격표 응답",
+          "장바구니 검산 종료",
+          "두 번째 가격표 응답",
+          "표시 준비 완료",
+          "합계 대조 종료",
+          "화면 제거 완료",
+          "표시 결과 정리",
+          "재방문 MCP 응답",
+          "예약 작업 완료",
+          "남은 예약 확인",
+        ]
+          .map(
+            (label, i) =>
+              "<div><dt>" +
+              label +
+              "</dt><dd>" +
+              time(d.history[i]) +
+              "</dd></div>",
+          )
+          .join("");
+        el("screens").innerHTML = d.rows
+          .map(
+            ([sku, start, dwell, clear, total, result]) =>
+              '<tr class="' +
+              (result === "유효" ? "ok" : "hold") +
+              '"><th scope="row">' +
+              sku +
+              "</th>" +
+              [start, dwell, clear, result]
+                .map(
+                  (x) =>
+                    "<td>" +
+                    (x == null ? "—" : typeof x === "number" ? fmt(x) : x) +
+                    "</td>",
+                )
+                .join("") +
+              "</tr>",
+          )
+          .join("");
+        el("amounts").textContent =
+          "MCP 표시 확인 합계　" +
+          d.rows
+            .filter((x) => x[5] === "유효")
+            .map((x) => x[0] + " " + fmt(x[4]) + "원")
+            .join(", ");
+        el("modes").innerHTML = d.scores
+          .map(
+            (score, i) =>
+              '<tr class="' +
+              (i === 4 ? "ok" : "") +
+              '"><th scope="row">' +
+              labels[i] +
+              "</th>" +
+              score.map((v) => "<td>" + v + "</td>").join("") +
+              "</tr>",
+          )
+          .join("");
+        project();
+      }
+      for (const key of Object.keys(names)) el(key).onclick = () => show(key);
+      el("delay").oninput = project;
+      el("reset").onclick = () => {
+        el("delay").value = 0;
+        project();
+      };
+      show("A");
+    </script>
+  </body>
+</html>

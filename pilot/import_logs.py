@@ -94,8 +94,9 @@ def parse_row(row, index):
     times = {
         k: timestamp(v, index, k) for k, v in row.items() if k.endswith("_utc") and v
     }
+    read_count = None
     if row["read_count"]:
-        integer(row["read_count"], index, "read_count")
+        read_count = integer(row["read_count"], index, "read_count")
     recorded = [
         row[k] for k in ("received_at_utc", "observed_sku", "observed_total_krw")
     ]
@@ -134,6 +135,9 @@ def parse_row(row, index):
         index,
         "expected a positive whole-minute truth window",
     )
+    read = times.get("read_at_utc")
+    if read is not None and start <= read < end:
+        require(read_count != 0, index, "in-window read conflicts with zero read_count")
     revoked = times.get("revoked_at_utc")
     if mode == "revoked":
         require(

@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; script-src 'sha256-@HASH@'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>한도 안으로 다시 들어왔을까? · OfferWatch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #112c43;
+        --dim: #50667a;
+        --green: #006355;
+        --blue: #1e57bb;
+        --paper: #f1f6fa;
+        --line: #d2dfe8;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      main {
+        max-width: 1040px;
+        padding: 20px;
+        margin: auto;
+      }
+      header,
+      .controls,
+      .row,
+      .actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .brand {
+        font-size: 1.18rem;
+        color: var(--green);
+        letter-spacing: -0.03em;
+      }
+      .brand:before {
+        content: "";
+        display: inline-block;
+        height: 14px;
+        width: 14px;
+        border-radius: 50%;
+        margin-right: 10px;
+        background: #008971;
+        box-shadow: 0 0 0 3px #c4e9dd;
+      }
+      nav,
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        justify-content: flex-start;
+      }
+      nav a,
+      a {
+        color: var(--blue);
+        text-underline-offset: 3px;
+      }
+      h1,
+      h2,
+      p,
+      h3 {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3,
+      summary {
+        letter-spacing: -0.04em;
+        line-height: 1.3;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(1.8rem, 4.3vw, 2.7rem);
+        margin: 24px 0 6px;
+      }
+      h2 {
+        font-size: 1.33rem;
+      }
+      h3 {
+        font-size: 1.05rem;
+      }
+      p,
+      .note,
+      nav,
+      small {
+        color: var(--dim);
+      }
+      p {
+        margin-top: 7px;
+      }
+      .note,
+      small,
+      nav {
+        font-size: 0.915rem;
+      }
+      .panel {
+        padding: 20px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: white;
+        margin-top: 16px;
+      }
+      .controls {
+        align-items: end;
+      }
+      .controls > label {
+        flex: 1;
+        min-width: 104px;
+      }
+      .controls .choice {
+        flex: 2.3;
+      }
+      label {
+        font-weight: 650;
+        font-size: 0.94rem;
+        display: block;
+      }
+      input:not([type="checkbox"]),
+      select,
+      button,
+      textarea {
+        border: 1px solid #99adbf;
+        border-radius: 10px;
+        color: var(--ink);
+        background: #fff;
+        font: inherit;
+        padding: 9px 11px;
+        min-height: 44px;
+        max-width: 100%;
+      }
+      button,
+      select,
+      summary {
+        cursor: pointer;
+      }
+      input:not([type="checkbox"]),
+      select,
+      textarea {
+        width: 100%;
+        margin-top: 6px;
+      }
+      input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        vertical-align: middle;
+        accent-color: var(--green);
+      }
+      button {
+        font-weight: 650;
+      }
+      button.primary {
+        background: var(--green);
+        color: white;
+        border-color: var(--green);
+      }
+      button:hover,
+      select:hover {
+        box-shadow: 0 0 0 2px #b6dbd5;
+      }
+      :focus-visible {
+        outline: 3px solid #bf6411;
+        outline-offset: 3px;
+      }
+      .panel details {
+        border-top: 1px solid var(--line);
+        padding-top: 13px;
+        margin-top: 14px;
+      }
+      summary {
+        color: var(--blue);
+        font-weight: 700;
+        line-height: 1.6;
+      }
+      textarea,
+      pre,
+      code {
+        font-family: ui-monospace, monospace;
+      }
+      textarea {
+        resize: vertical;
+        font-size: 1rem;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #custom {
+        margin: 12px 0;
+      }
+      #err {
+        padding: 12px;
+        border-radius: 12px;
+        font-weight: 600;
+        color: #992e13;
+        background: #ffefdf;
+      }
+      #source {
+        margin: 11px 0 0;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+      .metric {
+        background: #edf3f9;
+        border-radius: 12px;
+        padding: 13px 16px;
+        min-width: 0;
+      }
+      .metric b {
+        display: block;
+        font-size: clamp(1.22rem, 3.1vw, 1.85rem);
+        font-variant-numeric: tabular-nums;
+      }
+      .metric:last-child {
+        color: var(--green);
+        background: #e2f6ed;
+      }
+      .metric:last-child small {
+        color: inherit;
+      }
+      #story[data-quiet] .metric:last-child {
+        background: #f9eed9;
+        color: #804410;
+      }
+      #detail {
+        margin: 12px 0 10px;
+        font-weight: 620;
+        color: var(--ink);
+      }
+      #graph {
+        display: block;
+        width: 100%;
+        height: 174px;
+      }
+      .keys {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+        font-size: 0.9rem;
+        color: var(--dim);
+      }
+      .keys i {
+        display: inline-block;
+        width: 18px;
+        border-top: 3px solid var(--green);
+        vertical-align: middle;
+      }
+      .keys .cap {
+        border-top: 2px dashed #bd592c;
+      }
+      .keys .focus {
+        background: #d3f0e8;
+        height: 12px;
+        border: none;
+      }
+      .times {
+        font-size: 0.86rem;
+        display: flex;
+        justify-content: space-between;
+        color: var(--dim);
+        gap: 1em;
+      }
+      #records {
+        font-variant-numeric: tabular-nums;
+      }
+      #records ol {
+        padding-left: 22px;
+        margin: 8px 0;
+      }
+      #frozen {
+        padding: 12px 14px;
+        border-left: 4px solid #2258ac;
+        background: #f0f5ff;
+        margin-top: 14px;
+        border-radius: 4px;
+        color: #193968;
+      }
+      #frozen[data-change] {
+        border-color: #b45119;
+        color: #7d3919;
+        background: #fff3e8;
+      }
+      .actions {
+        margin-top: 12px;
+      }
+      pre {
+        white-space: pre-wrap;
+        background: #142d42;
+        color: #efefec;
+        border-radius: 10px;
+        padding: 14px;
+        overflow-wrap: anywhere;
+      }
+      table {
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+        width: 100%;
+        margin: 12px 0;
+        font-size: 0.95rem;
+      }
+      td,
+      th {
+        padding: 9px 6px;
+        border-bottom: 1px solid var(--line);
+        text-align: right;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      tbody tr:last-child {
+        background: #e3f6ef;
+        color: var(--green);
+        font-weight: 750;
+      }
+      fieldset {
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+      #study h2 {
+        margin-bottom: 10px;
+      }
+      #study .controls {
+        margin-top: 14px;
+      }
+      #headline {
+        font-weight: 700;
+        color: var(--ink);
+      }
+      footer {
+        margin: 16px 0 6px;
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 13px 10px;
+        }
+        .panel {
+          padding: 14px;
+          border-radius: 13px;
+        }
+        .controls .choice {
+          flex: 1 0 100%;
+        }
+        .metrics {
+          grid-template-columns: 1fr 1fr;
+          gap: 7px;
+        }
+        .metric {
+          padding: 10px 12px;
+        }
+        .metric:last-child {
+          grid-column: 1/-1;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 5px;
+        }
+        .keys,
+        .note,
+        small,
+        nav {
+          font-size: 0.84rem;
+        }
+        td,
+        th {
+          padding: 8px 3px;
+          font-size: 0.83rem;
+        }
+        #graph {
+          height: 145px;
+        }
+        #study .controls > label {
+          min-width: 86px;
+        }
+        .controls {
+          gap: 10px;
+        }
+        h2 {
+          font-size: 1.21rem;
+        }
+      }
+      @media (max-width: 390px) {
+        td,
+        th {
+          font-size: 0.76rem;
+        }
+        th:first-child {
+          max-width: 78px;
+        }
+        .panel {
+          padding: 11px;
+        }
+        .metric {
+          padding: 8px;
+        }
+        .times {
+          font-size: 0.77rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong class="brand">OfferWatch</strong>
+        <nav>
+          <a href="#study">실제 가격 검증</a><a href="#packet">개발자 실습</a>
+        </nav>
+      </header>
+      <h1>최근 3시간 안에 다시 저렴해졌을까요?</h1>
+      <p>
+        판매자가 현재가와 3시간 최고가를 공개하면 비서는 기기에 저장한 한도로 새
+        할인인지 판단합니다.
+      </p>
+      <noscript
+        >이 실습을 사용하려면 브라우저에서 JavaScript를 켜세요.</noscript
+      >
+      <section class="panel" aria-label="실험 조건">
+        <div class="controls">
+          <label class="choice"
+            >가격 이력<select id="case">
+              <option value="demo">같은 가격으로 돌아온 상품</option>
+              <option value="new">호주 · 복귀 후 새 인하</option>
+              <option value="expired">호주 · 확인 중 기한 경과</option>
+              <option value="changed">호주 · 확인 중 금액 변경</option>
+              <option value="stale">호주 · 한도 안에서 연속 인하</option>
+              <option value="custom">내 가격 이력 CSV</option>
+            </select></label
+          >
+          <label
+            >내 한도 <span id="unit"></span
+            ><input id="limit" inputmode="numeric" autocomplete="off"
+          /></label>
+          <label
+            >복귀 후 판단<select id="delay">
+              <option value="0">바로</option>
+              <option value="15">15분 뒤</option>
+              <option value="60">60분 뒤</option>
+            </select></label
+          >
+          <button id="reset">초기화</button>
+        </div>
+        <div id="custom" hidden>
+          <p>
+            한 상품의 같은 옵션·통화·배송 지역에서 등록한 순간을 0분으로 두세요.
+            이후 총액이 바뀔 때마다 한 줄을 넣습니다. 가격은 정수, 경과 시간은
+            분입니다. 1MB 이하 CSV를 이 기기에서만 읽습니다.
+          </p>
+          <div class="controls">
+            <label class="choice"
+              >내 CSV 열기<input id="file" type="file" accept=".csv,text/csv"
+            /></label>
+            <label
+              >등록 후 복귀까지(분)<input
+                id="wake"
+                inputmode="numeric"
+                autocomplete="off"
+            /></label>
+          </div>
+          <label
+            >가격표 붙여넣기<textarea
+              rows="5"
+              id="csv"
+              spellcheck="false"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              translate="no"
+            ></textarea>
+          </label>
+          <label
+            ><input type="checkbox" id="agree" /> 등록부터 복귀 60분 뒤까지 가격
+            변경이 빠짐없이 기록됐고 재고와 판매 조건이 유지됐습니다.</label
+          >
+          <div class="actions">
+            <button id="apply" class="primary">이력 비교하기</button
+            ><button id="template">예제 CSV 받기</button>
+          </div>
+        </div>
+        <p class="note" id="source"></p>
+        <p id="err" role="alert" hidden></p>
+      </section>
+      <div id="results" hidden>
+        <section class="panel" id="story" aria-label="기기에서 판단한 결과">
+          <div aria-live="polite">
+            <div class="metrics">
+              <div class="metric">
+                <small>판단 시점 현재가</small><b id="current"></b>
+              </div>
+              <div class="metric">
+                <small>최근 3시간 최고가</small><b id="peak"></b>
+              </div>
+              <div class="metric">
+                <small>비서의 판단</small><b id="verdict"></b>
+              </div>
+            </div>
+            <p id="detail"></p>
+          </div>
+          <div class="keys">
+            <span><i></i> 총액</span><span><i class="cap"></i> 내 한도</span
+            ><span><i class="focus"></i> 최근 3시간</span>
+          </div>
+          <svg
+            id="graph"
+            role="img"
+            aria-label="시간 순서대로 본 가격과 한도"
+          ></svg>
+          <div class="times">
+            <span id="begin"></span><span id="finish"></span>
+          </div>
+          <p id="frozen"></p>
+          <details id="records">
+            <summary>시각별 금액과 판단 근거</summary>
+            <p class="note">
+              최근 진입 시각은 사후 검산에만 원본을 사용합니다. 최고가 한 값으로
+              정확한 진입 시각은 알 수 없습니다.
+            </p>
+            <ol id="changes"></ol>
+          </details>
+        </section>
+        <section id="packet" class="panel">
+          <h2>판매자가 공개하는 값</h2>
+          <p>
+            같은 상품과 시각에서 한도만 바꿔 보세요. 아래 공개 응답은
+            그대로입니다. 한도와 개인의 판단은 응답에 넣지 않습니다.
+          </p>
+          <pre id="json"></pre>
+          <details>
+            <summary>같은 정보가 담긴 상점 HTML 보기</summary>
+            <pre id="markup"></pre>
+            <p class="note">
+              기준 시각은 예시의 시작부터 지난 분입니다. 한도와 통화 단위는 각
+              실습에 맞춰 해석합니다. 판독기는 제공한 HTML 양식만 지원합니다.
+            </p>
+          </details>
+          <div class="actions">
+            <button id="download" class="primary">공개 예시 JSON 받기</button
+            ><button id="htmlfile">HTML 조각 받기</button
+            ><button id="reader">판독기 JS 받기</button>
+          </div>
+          <p class="note">
+            표시한 응답은 실습용입니다. 조회 시각이 바뀌면 새로 받습니다. 등록
+            후 3시간이 지나지 않았으면 등록 이후 이력을 따로 확인합니다. 가격이
+            맞아도 동의·재고·배송비·행사 종료를 검산하기 전에는 알리지 않습니다.
+          </p>
+        </section>
+      </div>
+      <section class="panel" id="study">
+        <h2>호주 주유소에서 얼마나 달라졌을까요?</h2>
+        <p>
+          2025년 2~11월 하루 네 번, 등록 24시간 뒤에 복귀했다고 가정했습니다.
+          한도는 등록가에서 뺀 값으로 정했습니다. 실제 고객의 수신과 구매는
+          측정하지 않았습니다.
+        </p>
+        <div class="controls">
+          <label
+            >유종<select id="fuel">
+              <option value="Unleaded">일반 휘발유</option>
+              <option value="Diesel">경유</option>
+            </select></label
+          >
+          <label
+            >리터당 인하 폭<select id="cut">
+              <option value="20">2센트</option>
+              <option value="0">0센트</option>
+              <option value="50">5센트</option>
+            </select></label
+          >
+          <label
+            >판단 시점<select id="lag">
+              <option value="0">복귀 즉시</option>
+              <option value="15">15분 뒤</option>
+              <option value="60">60분 뒤</option>
+            </select></label
+          >
+        </div>
+        <p id="headline" aria-live="polite"></p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">받은 정보</th>
+              <th scope="col">정확</th>
+              <th scope="col">불필요</th>
+              <th scope="col">금액 오류</th>
+              <th scope="col">누락</th>
+            </tr>
+          </thead>
+          <tbody id="scores"></tbody>
+        </table>
+        <p class="note">
+          앞 네 행은 복귀 때 받은 정보로 판단합니다. 마지막 행은 같은 횟수로 두
+          번째 조회를 판단 직전으로 옮깁니다. 누락은 검토조차 하지 않은 유효
+          기회입니다. 금액이 틀린 기회는 따로 셉니다.
+        </p>
+        <p id="border" class="note"></p>
+      </section>
+      <footer class="note">
+        호주 사례와 표는
+        <a
+          href="https://www.data.qld.gov.au/dataset/fuel-price-reporting-2025"
+          rel="noreferrer"
+          >Queensland Treasury, Fuel price reporting 2025</a
+        >
+        · State of Queensland ·
+        <a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer"
+          >CC BY 4.0</a
+        >
+        원본을 가공했습니다. 시간은 현지 UTC+10 기준입니다. 실습은 외부로
+        데이터를 전송하지 않습니다. 출처 링크를 누르면 외부 사이트가 열립니다.
+      </footer>
+      <script>
+        @SCRIPT@
+      </script>
+    </main>
+  </body>
+</html>

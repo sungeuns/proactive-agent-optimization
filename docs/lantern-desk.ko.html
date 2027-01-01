@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>결제 전 금액 재확인 · OfferWatch</title>
+    <script defer src="lantern-desk.js"></script>
+    <style>
+      :root {
+        --ink: #123847;
+        --muted: #415f68;
+        --line: #c9d7d0;
+        --leaf: #00634e;
+        --pale: #e0eee7;
+        --mint: #75e0c2;
+        --apricot: #ffbd9f;
+        --gold: #ffdc87;
+        color: var(--ink);
+        background: #f6f7f1;
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 1120px;
+        margin: auto;
+        padding: 0 clamp(14px, 4vw, 42px) 24px;
+      }
+      header,
+      footer,
+      .brand,
+      .row,
+      label {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+      }
+      header,
+      footer,
+      .row {
+        justify-content: space-between;
+      }
+      header,
+      footer {
+        padding-block: 15px;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-size: 1.18rem;
+        letter-spacing: -0.03em;
+        color: var(--ink);
+      }
+      .brand::before {
+        content: "";
+        width: 21px;
+        height: 21px;
+        border-radius: 55% 55% 3px 55%;
+        background: radial-gradient(circle, white 2px, var(--leaf) 3px);
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(1.65rem, 3.45vw, 2.45rem);
+        line-height: 1.26;
+        letter-spacing: -0.045em;
+        margin: 22px 0 8px;
+      }
+      p {
+        color: var(--muted);
+      }
+      h2 {
+        font-size: 1.14rem;
+        letter-spacing: -0.025em;
+      }
+      h3 {
+        font-size: 1rem;
+        font-weight: 650;
+      }
+      .intro b {
+        color: var(--leaf);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 0.83fr 1.17fr;
+        gap: 18px;
+        margin: 18px 0;
+      }
+      .panel {
+        min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: clamp(16px, 2vw, 23px);
+        background: white;
+      }
+      #settings {
+        background: var(--pale);
+      }
+      fieldset {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        min-width: 0;
+      }
+      legend {
+        padding: 0;
+        font-weight: 650;
+      }
+      label,
+      button {
+        min-height: 44px;
+        font-size: 0.92rem;
+        cursor: pointer;
+      }
+      label {
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+      input {
+        accent-color: var(--leaf);
+        margin: 0;
+        width: 17px;
+        height: 17px;
+        flex: none;
+      }
+      button {
+        color: var(--leaf);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        background: transparent;
+        border: 0;
+        font-family: inherit;
+      }
+      :focus-visible {
+        outline: 3px solid #235bc3;
+        outline-offset: 3px;
+      }
+      .choices,
+      .comparison,
+      .terms {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .choices {
+        margin-block: 10px 8px;
+      }
+      .choices label {
+        border-radius: 9px;
+        padding: 8px 9px;
+        border: 1px solid #829c99;
+        background: white;
+      }
+      .choices label:hover {
+        background: #daf4e8;
+      }
+      .choices label:last-child {
+        grid-column: 1 / -1;
+      }
+      .choices label:has(:checked) {
+        background: #d1f4e6;
+        border-color: var(--leaf);
+        box-shadow: inset 0 0 0 1px var(--leaf);
+        color: var(--leaf);
+        font-weight: 650;
+      }
+      .note {
+        font-size: 0.89rem;
+      }
+      .scope {
+        border-top: 1px solid #b5cec1;
+        margin-top: 17px;
+        padding-top: 13px;
+      }
+      #settings .row {
+        margin-bottom: 10px;
+      }
+      #mobile {
+        display: none;
+      }
+      .report {
+        background: var(--ink);
+        color: white;
+        border-color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 15px;
+      }
+      .report h2 {
+        color: #b7efe0;
+        font-size: 1rem;
+      }
+      .report p {
+        color: #e5f2f2;
+      }
+      #difference {
+        color: var(--gold);
+        font-size: clamp(1.1rem, 2vw, 1.4rem);
+        letter-spacing: -0.03em;
+      }
+      .comparison {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-block: 12px;
+      }
+      .bill {
+        padding: 14px 16px;
+        background: #204756;
+        border: 1px solid #476773;
+        border-radius: 12px;
+      }
+      .bill strong {
+        display: block;
+        font-size: clamp(1.42rem, 2.6vw, 1.96rem);
+        line-height: 1.23;
+        letter-spacing: -0.03em;
+        margin: 7px 0 2px;
+      }
+      .bill span {
+        display: block;
+        color: #d2e5e8;
+        font-size: 0.9rem;
+      }
+      .bill b {
+        display: inline-block;
+        margin-top: 11px;
+        color: var(--gold);
+        font-size: 0.97rem;
+      }
+      [data-state="correct"] b {
+        color: var(--mint);
+      }
+      [data-state="wrong"] b {
+        color: var(--apricot);
+      }
+      [data-state="empty"] strong {
+        color: #d2e5e8;
+        text-decoration: line-through;
+      }
+      #reason {
+        font-size: 0.95rem;
+        min-height: 3.1em;
+      }
+      .receipt {
+        border-top: 1px solid #54717c;
+        padding-top: 13px;
+      }
+      .receipt dl {
+        margin: 7px 0 0;
+        font-size: 0.92rem;
+      }
+      .receipt .row {
+        padding-block: 3px;
+      }
+      .receipt dd {
+        margin: 0;
+      }
+      .receipt .total {
+        font-weight: 650;
+        color: var(--mint);
+      }
+      .receipt .fresh {
+        margin-top: 5px;
+        border-top: 1px dashed #77979e;
+        padding-top: 8px;
+        color: var(--gold);
+        font-weight: 650;
+      }
+      .terms {
+        gap: 12px 28px;
+      }
+      .terms p {
+        font-size: 0.93rem;
+        margin-top: 5px;
+      }
+      a {
+        color: var(--leaf);
+        text-underline-offset: 4px;
+      }
+      @media (max-width: 900px) {
+        .grid,
+        .terms {
+          grid-template-columns: 1fr;
+        }
+        #mobile {
+          display: block;
+          margin-top: 10px;
+          border-radius: 9px;
+          color: white;
+          background: var(--ink);
+          padding: 11px 13px;
+          font-size: 0.92rem;
+          white-space: pre-line;
+        }
+      }
+      @media (max-width: 540px) {
+        .comparison {
+          grid-template-columns: 1fr;
+        }
+        .choices {
+          gap: 7px;
+        }
+        .choices label {
+          font-size: 0.88rem;
+          padding-inline: 6px;
+          gap: 5px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b class="brand">OfferWatch</b
+      ><span>결제 전 금액 확인 · 오프라인 실습</span>
+    </header>
+    <main>
+      <h1>예산 안에 들어도 세 개가 다 있을까요?</h1>
+      <p class="intro">
+        <b>TEA-51 두 개</b>와 <b>TEA-52 한 개</b>를 합쳐 <b>297,700원 이하</b>일
+        때만 알림을 받기로 했습니다. 처음 단가는 각각 104,200원과
+        104,300원입니다. 개당 5,000원씩 할인되고 배송비는 무료입니다.
+      </p>
+      <div class="grid">
+        <section class="panel" id="settings" aria-labelledby="scenario">
+          <div class="row">
+            <h2 id="scenario">첫 확인 이후의 변화</h2>
+            <button type="button" id="reset">처음으로</button>
+          </div>
+          <fieldset>
+            <legend>어떤 일이 생겼나요?</legend>
+            <div class="choices">
+              <label
+                ><input type="radio" name="change" value="base" />변화
+                없음</label
+              >
+              <label
+                ><input type="radio" name="change" value="limit" checked />할인
+                한도 축소</label
+              >
+              <label
+                ><input type="radio" name="change" value="one" />재고 1개</label
+              >
+              <label
+                ><input type="radio" name="change" value="none" />재고
+                0개</label
+              >
+              <label
+                ><input type="radio" name="change" value="rise" />단가 1원
+                상승</label
+              >
+              <label
+                ><input type="radio" name="change" value="fall" />단가 1원
+                하락</label
+              >
+              <label
+                ><input type="radio" name="change" value="race" />두 조회 사이에
+                할인 한도 축소</label
+              >
+            </div>
+            <p class="note">
+              할인 한도 축소를 선택하면 3개 중 2개만 할인됩니다. TEA-51의 재고와
+              단가도 바꿔 보세요.
+            </p>
+          </fieldset>
+          <div class="scope">
+            <h3>조회 전 확인</h3>
+            <label
+              ><input type="checkbox" id="other" />다른 세션의
+              장바구니입니다.</label
+            >
+            <label
+              ><input type="checkbox" id="revoked" />사용자가 알림 동의를
+              철회했습니다.</label
+            >
+          </div>
+          <p id="mobile" aria-hidden="true"></p>
+        </section>
+        <section class="panel report" aria-labelledby="result">
+          <div>
+            <div class="row">
+              <h2 id="result">매장 응답과 안내 판단</h2>
+              <strong id="difference"></strong>
+            </div>
+            <div role="status" aria-atomic="true">
+              <div class="comparison">
+                <article class="bill" id="direct">
+                  <h3>결제 합계만 본 예시</h3>
+                  <strong id="direct-price"></strong>
+                  <span id="direct-qty"></span>
+                  <span id="direct-basis"></span>
+                  <b id="direct-status"></b>
+                </article>
+                <article class="bill" id="verified">
+                  <h3>장바구니 먼저 확인</h3>
+                  <strong id="verified-price"></strong>
+                  <span id="verified-qty"></span>
+                  <span id="verified-basis"></span>
+                  <b id="verified-status"></b>
+                </article>
+              </div>
+              <p id="reason"></p>
+            </div>
+          </div>
+          <div class="receipt">
+            <h3 id="receipt-title">장바구니 조회 시점의 계산 내역</h3>
+            <dl id="details">
+              <div class="row">
+                <dt>TEA-51</dt>
+                <dd id="tea51"></dd>
+              </div>
+              <div class="row">
+                <dt>TEA-52</dt>
+                <dd>104,300원 × 1개</dd>
+              </div>
+              <div class="row">
+                <dt>상품 합계</dt>
+                <dd id="gross"></dd>
+              </div>
+              <div class="row">
+                <dt>할인</dt>
+                <dd id="discount"></dd>
+              </div>
+              <div class="row total">
+                <dt>장바구니 합계</dt>
+                <dd id="total"></dd>
+              </div>
+              <div class="row fresh">
+                <dt>결제 조회 때 매장이 재계산하면</dt>
+                <dd id="fresh"></dd>
+              </div>
+            </dl>
+            <p id="unavailable" hidden></p>
+          </div>
+        </section>
+      </div>
+      <section class="panel terms" aria-label="실습 해설">
+        <div>
+          <h2>배송비가 비어 있으면 무료일까요?</h2>
+          <p>
+            결제 합계만 보는 방식은 참고용입니다. 결제 응답에 배송비가
+            <code>null</code>이고 <code>has_calculated_shipping</code>이
+            <code>false</code>라면 합계가 같아도 다시 확인해야 합니다.
+            장바구니에서는 배송비 0원과 그 시점의 합계를 확인했습니다.
+          </p>
+        </div>
+        <div>
+          <h2>두 응답이 같아도 다시 계산하는 이유</h2>
+          <p>
+            장바구니를 확인한 뒤 할인 한도가 줄면 결제 화면에 같은 297,700원이
+            남을 수 있습니다. 매장이 결제 조회 중 배송비와 합계를 다시 계산하면
+            배송비 0원과 새 합계 302,700원을 확인할 수 있습니다.
+          </p>
+        </div>
+        <div>
+          <h2>언제 확인한 금액인가요?</h2>
+          <p>
+            장바구니를 먼저 확인한 경우에는 같은 세션의 장바구니를 계산한 시점이
+            기준입니다. 결제 화면을 열었다고 확인 시각을 늦추지 않습니다. 상품과
+            수량이 다르거나 오류가 있으면 안내를 보류합니다.
+          </p>
+        </div>
+        <div>
+          <h2>이 금액으로 재고도 확보했나요?</h2>
+          <p>
+            이 실습은 격리 매장의 조회 결과를 재현한 모형입니다. 여기서는
+            <code>checkout-draft</code>가 표시돼도 <code>order_id</code>가
+            0이었고 예약된 재고도 0개였습니다. 조회 시점의 금액만 확인하며
+            결제나 재고 확보를 보장하지 않습니다.
+          </p>
+        </div>
+      </section>
+      <noscript><p>실습에는 자바스크립트가 필요합니다.</p></noscript>
+    </main>
+    <footer>
+      <a href="lantern-pledge.ko.html">내 장바구니에 남은 할인 실습으로</a>
+      <span>실제 매장 연결·저장·알림 발송·주문 없음</span>
+    </footer>
+  </body>
+</html>

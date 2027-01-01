@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>같은 할인을 두 번 만났을 때 · OfferWatch</title>
+    <script defer src="lantern-bridge-data.js"></script>
+    <script defer src="lantern-bridge.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #132f47;
+        --muted: #4a6274;
+        --line: #d6e1ec;
+        --blue: #1651c6;
+        --green: #075d51;
+        --tint: #eff4ff;
+      }
+      body {
+        margin: 0;
+        background: #f3f5f9;
+        color: var(--ink);
+        font:
+          16px/1.65 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      main {
+        max-width: 1060px;
+        padding: 22px;
+        margin: auto;
+      }
+      header,
+      .bar,
+      .row,
+      .legend,
+      .actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      header {
+        margin: 0 3px 20px;
+      }
+      header strong {
+        letter-spacing: -0.4px;
+        font-size: 20px;
+      }
+      header span {
+        font-weight: 700;
+        font-size: 13px;
+        color: var(--green);
+        background: #d7f2ea;
+        padding: 4px 12px;
+        border-radius: 30px;
+      }
+      section {
+        background: white;
+        padding: clamp(16px, 3vw, 34px);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        margin: 18px 0;
+      }
+      .hero {
+        color: white;
+        background: #122e4b;
+        border-color: #122e4b;
+      }
+      h1,
+      h2,
+      p,
+      h3 {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        letter-spacing: -0.045em;
+        line-height: 1.34;
+      }
+      h1 {
+        font-size: clamp(26px, 4.5vw, 40px);
+        margin: 8px 0 14px;
+      }
+      h2 {
+        font-size: clamp(22px, 3.5vw, 29px);
+        margin-bottom: 9px;
+      }
+      p {
+        max-width: 830px;
+      }
+      .hero p {
+        color: #d5e4f9;
+      }
+      .tag {
+        font-size: 14px;
+        color: #a2d5ff;
+        font-weight: bold;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 14px;
+        margin-top: 22px;
+      }
+      .stats div {
+        border-left: 2px solid #557aa5;
+        padding: 0 16px;
+      }
+      .stats b {
+        font-size: clamp(27px, 4vw, 36px);
+        display: block;
+        line-height: 1.3;
+        color: white;
+      }
+      .stats div:last-child b {
+        color: #a6f2da;
+      }
+      .stats small {
+        font-size: 14px;
+        color: #d5e4f9;
+      }
+      select,
+      button,
+      textarea,
+      input {
+        font: inherit;
+        color: inherit;
+        background: #fff;
+        border: 1px solid #94a9bf;
+        border-radius: 9px;
+        padding: 9px 12px;
+        max-width: 100%;
+        min-width: 0;
+      }
+      select,
+      button,
+      summary {
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid #157cd5;
+        outline-offset: 3px;
+      }
+      .bar {
+        margin: 20px 0;
+        justify-content: flex-start;
+      }
+      label {
+        font-weight: 680;
+        font-size: 15px;
+      }
+      select {
+        margin-left: 8px;
+      }
+      .row {
+        flex-wrap: nowrap;
+        border-top: 1px solid var(--line);
+        gap: 14px;
+        padding: 13px 0;
+      }
+      .row strong {
+        flex: 0 0 136px;
+        font-size: 15px;
+      }
+      .row .metric {
+        flex: 0 0 136px;
+        text-align: right;
+        font-size: 14px;
+      }
+      .track {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 5px;
+        flex: 1;
+      }
+      .dot {
+        padding: 5px 0;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        line-height: 1.75;
+        text-align: center;
+        font-weight: bold;
+        font-size: 14px;
+      }
+      button.dot[aria-pressed="true"] {
+        outline: 2px solid #162d46;
+        outline-offset: 1px;
+      }
+      .ok {
+        color: #fff;
+        background: #007969;
+      }
+      .late {
+        color: #794500;
+        background: #ffe5aa;
+      }
+      .blank {
+        background: #e8eef5;
+        color: #455e75;
+      }
+      .dup {
+        background: #af3d28;
+        color: white;
+      }
+      .legend {
+        color: var(--muted);
+        justify-content: flex-start;
+        gap: 14px;
+        font-size: 13px;
+      }
+      .legend i {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        margin-right: 5px;
+      }
+      #detail {
+        margin: 12px 0;
+        padding: 14px 16px;
+        background: var(--tint);
+        border-radius: 12px;
+      }
+      #reason {
+        font-weight: bold;
+      }
+      .note,
+      footer,
+      details {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      summary {
+        font-weight: bold;
+        color: var(--blue);
+        margin-top: 12px;
+      }
+      details p {
+        margin-top: 8px;
+      }
+      .editor {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin: 18px 0;
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        font:
+          14px/1.5 ui-monospace,
+          monospace;
+        background: #f8fafc;
+        resize: vertical;
+        margin: 6px 0 10px;
+      }
+      input {
+        width: 116px;
+      }
+      #phase {
+        width: 100%;
+        padding: 0;
+        accent-color: var(--blue);
+        cursor: pointer;
+      }
+      .params label {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+        margin: 0 0 10px;
+      }
+      .actions {
+        justify-content: flex-start;
+        gap: 8px;
+      }
+      button {
+        font-size: 14px;
+        font-weight: 700;
+      }
+      button#run {
+        background: var(--blue);
+        border-color: var(--blue);
+        color: white;
+      }
+      .output {
+        padding: 16px;
+        border-radius: 12px;
+        background: #eff7f5;
+      }
+      #estimate {
+        font-weight: 740;
+        color: #04594f;
+      }
+      #tasks {
+        max-height: 255px;
+        overflow: auto;
+        margin: 12px 0 0;
+        padding-left: 26px;
+        font-size: 14px;
+      }
+      #error {
+        color: #9b381b;
+        font-weight: 700;
+      }
+      footer {
+        text-align: center;
+      }
+      @media (max-width: 740px) {
+        main {
+          padding: 12px;
+        }
+        header {
+          margin-bottom: 8px;
+        }
+        header strong {
+          font-size: 17px;
+        }
+        section {
+          margin: 12px 0;
+          border-radius: 14px;
+        }
+        .stats {
+          gap: 8px;
+        }
+        .stats div {
+          padding: 0 6px;
+        }
+        .stats small {
+          font-size: 12px;
+        }
+        .stats b {
+          font-size: 23px;
+        }
+        .bar label,
+        .editor {
+          width: 100%;
+        }
+        select {
+          display: block;
+          width: 100%;
+          margin: 5px 0 0;
+        }
+        .row {
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        .row strong,
+        .row .metric {
+          flex: auto;
+        }
+        .track {
+          order: 3;
+          flex: 1 0 100%;
+          gap: 4px;
+        }
+        .dot {
+          font-size: 12px;
+        }
+        .legend {
+          gap: 8px;
+        }
+        .editor {
+          grid-template-columns: 1fr;
+          gap: 6px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong>◉　OfferWatch</strong><span>오프라인 · 외부 전송 없음</span>
+      </header>
+      <noscript>자바스크립트를 켜고 열어 주세요.</noscript>
+      <section class="hero">
+        <div class="tag">가격 알림 실험　/　PriceBuddy 1.1.7</div>
+        <h1>같은 할인이 다시 열리면 알 수 있을까요?</h1>
+        <p>
+          10,000원짜리 차를 9,000원에 파는 3초 행사를 12번 열었습니다. 9,500원
+          이하일 때마다 알려 달라는 요청에 같은 횟수로 확인 시점을 바꿔
+          봤습니다.
+        </p>
+        <div class="stats">
+          <div><small>행사 중 두 번</small><b id="a"></b></div>
+          <div><small>3초마다</small><b id="b"></b></div>
+          <div><small>시작과 종료</small><b id="c"></b></div>
+        </div>
+      </section>
+      <section>
+        <h2>어느 행사에서 놓쳤을까요?</h2>
+        <p class="note">
+          실험 매장 응답을 PriceBuddy가 처리했습니다. 기한 안에 별도 Chromium
+          화면에서 500ms 이상 보인 행사를 셉니다. 번호를 누르면 해당 결과가
+          열립니다.
+        </p>
+        <div class="bar">
+          <label
+            >실행<select id="runId">
+              <option value="repeat">재시험 · 등록 후 대기</option>
+              <option value="first">최초 · 등록 직후</option>
+            </select></label
+          ><label
+            >매장 공지<select id="fmt">
+              <option value="json">JSON-LD 추가</option>
+              <option value="html">일반 HTML + CSS 선택자</option>
+            </select></label
+          >
+        </div>
+        <div class="legend">
+          <span><i class="ok"></i>제때 표시</span
+          ><span><i class="late"></i>표시 시간 부족</span
+          ><span><i class="blank"></i>알림 없음</span
+          ><span><i class="dup"></i>중복 발생</span>
+        </div>
+        <div id="chart"></div>
+        <div id="detail" aria-live="polite">
+          <p id="reason"></p>
+          <p id="detailText"></p>
+        </div>
+        <p class="note">
+          표시 횟수는 중복이 있어도 행사당 최대 1건입니다. 등록 때 한 번 읽은
+          비용은 전체 방식에서 제외했습니다.
+        </p>
+        <details>
+          <summary>캐시와 반복 알림을 어떻게 시험했나요?</summary>
+          <p>
+            페이지 내용을 720분간 저장하는 기본 설정에서는 등록한 정상가를 다시
+            사용했습니다. 다른 방식은 실험에서만 매번 원본을 새로 요청했습니다.
+            알림함 기록이 있어도 남은 시간이 짧으면 제때 표시로 세지 않았습니다.
+          </p>
+          <p>
+            행사 안에서만 여러 번 읽으면 정상가로 돌아간 사실을 확인할 수
+            없습니다. 첫 실행에서 중복이 나와 등록과 첫 인하를 같은 초에
+            저장하는 별도 시험으로 이를 재현했습니다. 재시험은 등록 후 2.2초를
+            더 기다렸습니다. 실제 매장에 접속하거나 외부 기기로 보내지
+            않았습니다.
+          </p>
+        </details>
+      </section>
+      <section>
+        <h2>정기 확인으로도 12건을 잡을 수 있을까요?</h2>
+        <p class="note">
+          아래는 앞의 12개 행사 일정을 다시 계산한 모형입니다. 첫 시각을 바꿔
+          3초 간격으로 24번 조회합니다. 원본을 즉시 읽고 정상가를 본 뒤 처음
+          만난 할인에만 알린다고 가정합니다.
+        </p>
+        <div class="bar">
+          <label
+            >처리와 표시에 필요한 시간<select id="cost">
+              <option value="500">500ms</option>
+              <option value="700" selected>700ms</option>
+              <option value="1000">1,000ms</option>
+              <option value="1500">1,500ms</option>
+            </select></label
+          >
+          <label
+            >판매자 공지 오차 범위<select id="bound">
+              <option value="0">정확함</option>
+              <option value="100">±100ms</option>
+              <option value="250">±250ms</option>
+              <option value="500" selected>±500ms</option>
+              <option value="1000">±1,000ms</option>
+            </select></label
+          >
+        </div>
+        <label for="phase"
+          >첫 정기 확인 시각 · <output id="phaseTime" for="phase"></output
+        ></label>
+        <input
+          id="phase"
+          type="range"
+          min="0"
+          max="2999"
+          step="1"
+          value="1000"
+        />
+        <div class="output" aria-live="polite">
+          <strong id="periodic"></strong>
+          <p id="periodicMean"></p>
+          <p id="shiftMean"></p>
+        </div>
+        <p class="note">
+          공지 오차는 행사마다 독립이고, 50ms 단위의 모든 오차가 같은 확률이라고
+          가정합니다. 한 행사의 공지 시작과 종료는 같은 방향으로 함께
+          움직입니다. 공지 오차는 정기 확인에는 영향을 주지 않습니다.
+        </p>
+      </section>
+      <section>
+        <h2>우리 매장의 일정으로 확인하기</h2>
+        <p class="note">
+          한 상품의 같은 가격·재고 조건만 넣으세요. 첫 줄을 유지하고 시작과 끝을
+          같은 기준의 밀리초로 입력합니다. 겹치거나 맞닿은 구간은 하나로
+          합칩니다.
+        </p>
+        <div class="editor">
+          <label
+            >할인 구간 CSV<textarea
+              id="csv"
+              rows="8"
+              spellcheck="false"
+              autocomplete="off"
+            ></textarea>
+          </label>
+          <div class="params">
+            <label
+              >신호 지연 (ms)<input id="delay" value="100" inputmode="numeric"
+            /></label>
+            <label
+              >가격 확인 시간 (ms)<input
+                id="reading"
+                value="200"
+                inputmode="numeric"
+            /></label>
+            <label
+              >필요한 표시 시간 (ms)<input
+                id="display"
+                value="500"
+                inputmode="numeric"
+            /></label>
+            <div class="actions">
+              <button id="run">일정 계산</button
+              ><button id="sample">예시 복원</button
+              ><button id="clear">비우기</button>
+            </div>
+          </div>
+        </div>
+        <p role="alert" id="error" hidden></p>
+        <div class="output" id="answer" aria-live="polite">
+          <p id="estimate"></p>
+          <ol id="tasks"></ol>
+        </div>
+        <details>
+          <summary>일정표를 읽는 방법</summary>
+          <p>
+            할인 중 확인과 종료 후 정상가 확인을 제안합니다. 새 가격을 읽고
+            표시를 마칠 시간, 다음 행사 전 정상가를 확인할 시간이 모자라면
+            표시합니다. 마지막 종료 뒤에는 다음 일정이 없다고 가정합니다.
+          </p>
+          <p>
+            실제 확인 작업을 예약하거나 가격을 검증하지 않습니다. 공개를 승인한
+            일정과 사용자의 동의 범위만 사용하세요. 입력은 쉼표로 구분한 정수
+            2개씩 최대 1,000행입니다.
+          </p>
+        </details>
+      </section>
+      <footer>실험용 모의 매장 · 내부 알림 기록 · 별도 가상 화면</footer>
+    </main>
+  </body>
+</html>

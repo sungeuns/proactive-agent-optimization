@@ -1,0 +1,2178 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <title>신호가 늦으면 언제 가격을 확인할까? · 오퍼워치</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #123c34;
+        --green: #006449;
+        --muted: #49665f;
+        --line: #d9e4da;
+        --lime: #c0f784;
+        --rust: #943b12;
+      }
+      body {
+        margin: 0;
+        background: #f6f6f0;
+        color: var(--ink);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      header,
+      main,
+      footer {
+        width: min(1060px, 100% - 52px);
+        margin: auto;
+      }
+      header,
+      .head,
+      .shortcuts,
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 23px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      header b {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 19px;
+      }
+      header span,
+      footer,
+      small,
+      p,
+      .hint {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        line-height: 1.3;
+        letter-spacing: -0.04em;
+      }
+      h1 {
+        font-size: clamp(26px, 4vw, 40px);
+        margin: 24px 0 8px;
+      }
+      h2 {
+        font-size: 21px;
+      }
+      .lead {
+        font-size: 16px;
+      }
+      .fields {
+        display: grid;
+        grid-template-columns: 1.4fr 1.1fr 1fr;
+        gap: 13px;
+        margin: 20px 0 10px;
+      }
+      label {
+        font-size: 14px;
+        font-weight: 700;
+        min-width: 0;
+      }
+      button,
+      select {
+        font: inherit;
+        color: var(--ink);
+        border-radius: 11px;
+        min-width: 0;
+        cursor: pointer;
+        background: white;
+        border: 1px solid #acc7ba;
+        font-weight: 650;
+      }
+      select {
+        margin-top: 5px;
+        width: 100%;
+        padding: 10px 12px;
+        display: block;
+        min-height: 44px;
+        font-size: 16px;
+      }
+      button {
+        font-size: 13px;
+        padding: 8px 13px;
+        border-radius: 25px;
+      }
+      button:hover,
+      button[aria-pressed="true"] {
+        background: #d9f3c6;
+        border-color: #517c60;
+      }
+      :focus-visible {
+        outline: 3px solid #1669bb;
+        outline-offset: 3px;
+      }
+      .shortcuts {
+        justify-content: flex-start;
+        margin: 14px 0;
+        gap: 7px;
+      }
+      .shortcuts small {
+        margin-right: 6px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 1fr 1.08fr;
+        gap: 14px;
+        margin-top: 18px;
+      }
+      article,
+      section {
+        border: 1px solid var(--line);
+        background: white;
+        border-radius: 20px;
+        padding: 23px;
+        min-width: 0;
+      }
+      .hero {
+        background: var(--ink);
+        color: white;
+        border-color: var(--ink);
+        display: flex;
+        flex-direction: column;
+      }
+      .hero p,
+      .hero small {
+        color: #d7e9de;
+      }
+      .hero h2 {
+        font-size: clamp(24px, 2.7vw, 31px);
+        color: var(--lime);
+        margin: 9px 0 12px;
+      }
+      .hero b {
+        font-size: clamp(19px, 2.2vw, 24px);
+        display: block;
+      }
+      .hero .loss {
+        color: #ffc5a3;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        margin-top: 14px;
+        border-top: 1px solid #4c7064;
+        padding: 12px 0;
+        gap: 5px;
+      }
+      #trade {
+        border-top: 1px solid #4c7064;
+        padding-top: 12px;
+      }
+      #basis {
+        margin-top: 4px;
+      }
+      .limits {
+        margin-top: 1rem;
+        padding-top: 10px;
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+      }
+      .list {
+        margin-top: 14px;
+        display: grid;
+        gap: 10px;
+      }
+      .top {
+        font-size: 14px;
+        gap: 5px;
+      }
+      .top strong {
+        font-weight: 600;
+      }
+      .top span {
+        margin-left: auto;
+      }
+      .track {
+        height: 10px;
+        border-radius: 7px;
+        background: #e8eee7;
+        margin-top: 4px;
+        overflow: hidden;
+      }
+      .track i {
+        display: block;
+        height: 100%;
+        background: #849e93;
+        border-radius: 7px;
+      }
+      #bar-hybrid {
+        background: var(--green);
+      }
+      #bar-unbounded {
+        background: #b3673c;
+      }
+      #bar-signal {
+        background: #5c829a;
+      }
+      #hybrid {
+        font-weight: 750;
+        color: var(--green);
+      }
+      section {
+        margin: 14px 0;
+      }
+      .head {
+        margin-bottom: 12px;
+      }
+      .head span {
+        font-size: 14px;
+        font-weight: 650;
+        background: #e9f1e4;
+        padding: 5px 9px;
+        border-radius: 9px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: right;
+        font-size: 14px;
+      }
+      th,
+      td {
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--line);
+      }
+      thead th {
+        color: var(--muted);
+        font-weight: 550;
+      }
+      th:first-child {
+        text-align: left;
+      }
+      tbody tr:first-child {
+        background: #ecf7e9;
+      }
+      td:nth-child(4) {
+        color: var(--rust);
+      }
+      #extra {
+        margin-top: 13px;
+      }
+      details {
+        margin: 18px 4px;
+      }
+      details p {
+        margin: 9px 0;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 700;
+      }
+      footer {
+        padding: 15px 0 28px;
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+      }
+      @media (max-width: 810px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        article,
+        section {
+          padding: 17px;
+        }
+        table {
+          font-size: 13px;
+        }
+        td,
+        th {
+          padding: 9px 4px;
+        }
+      }
+      @media (max-width: 695px) {
+        header,
+        main,
+        footer {
+          width: calc(100% - 28px);
+        }
+        header {
+          padding: 15px 0;
+        }
+        .fields {
+          grid-template-columns: 1.2fr 1fr;
+          gap: 9px;
+        }
+        label:first-child {
+          grid-column: 1/-1;
+        }
+        select {
+          padding: 8px;
+          font-size: 14px;
+        }
+        .shortcuts small {
+          width: 100%;
+        }
+        button {
+          padding: 8px 10px;
+        }
+        .shortcuts {
+          gap: 5px;
+        }
+        article,
+        section {
+          padding: 15px;
+        }
+        .hero small,
+        .top {
+          font-size: 13px;
+        }
+        table,
+        tbody {
+          display: block;
+        }
+        thead {
+          position: absolute;
+          clip-path: inset(100%);
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+        }
+        tbody tr {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 8px 4px;
+          padding: 11px;
+          border-bottom: 1px solid var(--line);
+        }
+        tbody th {
+          grid-column: 1/-1;
+        }
+        th,
+        td {
+          padding: 0;
+          border: 0;
+          text-align: left;
+          font-size: 14px;
+        }
+        td:before {
+          content: attr(data-label);
+          display: block;
+          color: var(--muted);
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b
+        ><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+          <rect x="1" y="1" width="26" height="26" rx="9" fill="#006449" />
+          <path
+            d="M7 11h4l3 7 6-10"
+            fill="none"
+            stroke="#c0f784"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="3"
+          /></svg
+        >오퍼워치</b
+      ><span>오프라인 실험실</span>
+    </header>
+    <main>
+      <h1>재할인 신호가 늦어도 기회를 잡을 수 있을까요?</h1>
+      <p class="lead">
+        호주 매장의 과거 가격표에 가상의 신호 지연을 적용했어요. 한 판은 한 번
+        수집한 가격표로, 판 사이의 시간은 일정하지 않아요.
+      </p>
+      <noscript>이 비교표를 보려면 자바스크립트를 켜 주세요.</noscript>
+      <div class="fields">
+        <label
+          >매장과 가격표<select id="store">
+            <option value="earlier">콜스 · 이전 기간 36판</option>
+            <option value="holdout">콜스 · 검증 기간 22판</option>
+            <option value="extension">울워스 · 확장 기간 22판</option>
+          </select></label
+        >
+        <label
+          >신호 도착 조건<select id="mode">
+            <option value="mixed">지연과 누락 혼합</option>
+            <option value="0">즉시 도착</option>
+            <option value="1">1판 지연</option>
+            <option value="2">2판 지연</option>
+            <option value="3">3판 지연</option>
+            <option value="4">4판 지연</option>
+            <option value="lost">전부 누락</option>
+          </select></label
+        >
+        <label
+          >정기 확인 간격<select id="period">
+            <option value="7">7판마다</option>
+            <option value="14">14판마다</option>
+          </select></label
+        >
+      </div>
+      <p id="scenario"></p>
+      <div class="shortcuts">
+        <small>같은 매장에서 비교하기</small
+        ><button id="mix" type="button">7판 · 혼합</button
+        ><button id="late" type="button">7판 · 늦은 신호의 손해</button
+        ><button id="sparse" type="button">14판 · 즉시 받아도 놓칠 때</button>
+      </div>
+      <div class="layout">
+        <article class="hero" aria-live="polite">
+          <small>예약 당기기 · 2판 이내에 도착한 신호만 사용</small>
+          <h2 id="headline"></h2>
+          <p>
+            신호가 제때 오면 다음 확인을 앞당기고, 늦거나 빠지면 예정대로
+            확인해요. 예약을 당기면 원래 예정일에는 다시 확인하지 않아요.
+          </p>
+          <div class="stats">
+            <div><small>정기보다 추가</small><b id="gain"></b></div>
+            <div>
+              <small>정기보다 손실</small><b class="loss" id="loss"></b>
+            </div>
+            <div><small>신호만 대비</small><b id="vsSignal"></b></div>
+          </div>
+          <p id="trade"></p>
+        </article>
+        <article>
+          <h2>종료까지 관측한 재할인 적중률</h2>
+          <p id="basis"></p>
+          <div id="bars" class="list"></div>
+          <p class="limits">
+            같은 구간을 여러 번 재생한 합계예요. 확인할 때마다 그 판의 가격과
+            최근 정상가를 대조했어요. 실제 알림 수신은 측정하지 않았어요.
+          </p>
+        </article>
+      </div>
+      <section>
+        <div class="head">
+          <h2>같은 한도에서 가격을 확인한 횟수</h2>
+          <span id="budget"></span>
+        </div>
+        <table
+          aria-label="네 가지 확인 방식별 재할인 적중과 정기 대비 추가·손실, 가격 확인·앞당김과 종료 미확인"
+        >
+          <thead>
+            <tr>
+              <th scope="col">확인 방식</th>
+              <th scope="col">적중</th>
+              <th scope="col">정기 대비 추가</th>
+              <th scope="col">정기 대비 손실</th>
+              <th scope="col">가격 확인</th>
+              <th scope="col">앞당김</th>
+              <th scope="col">종료 미확인</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p id="extra"></p>
+        <p>
+          추가와 손실은 같은 기회를 정기 확인과 비교한 값이에요. 앞당김은 가격
+          확인에 포함돼요. 종료를 확인하지 못한 선택은 적중과 손실 계산에서
+          뺐어요.
+        </p>
+      </section>
+      <details>
+        <summary>무엇을 세고 무엇을 가정했나요?</summary>
+        <p>
+          처음 할인가를 본 상품에 관심을 등록했다고 가정해요. 판매자가 기록한
+          등록 후 정상가와 해당 판의 현재 가격을 매번 다시 대조해요. 그
+          정상가보다 낮은 할인을 한 번만 선택해요. 자료가 끊기면 추적을 멈춰요.
+        </p>
+        <p>
+          정기는 예정일마다 확인해요. 신호만 쓰면 수신할 때만 확인하고 신호의
+          정상가 근거가 현재도 일치해야 해요. 예약을 당기는 두 방식은 도착한
+          신호로 확인 시점만 정해요. 제한 없는 방식은 3판 이상 늦은 신호도 써요.
+        </p>
+        <p>
+          등록 뒤 첫 확인 위치를 간격만큼 바꿔 모두 재생했어요. 혼합 조건은 신호
+          발행 순서에 따라 즉시 도착, 1판 지연, 4판 지연, 누락을 반복하고 네
+          시작 위치를 똑같이 반영해요. 같은 상품과 구간을 반복해서 센 합계예요.
+        </p>
+        <p>
+          가격 확인 한도는 상품·시작 위치별로 수집 일정 끝까지 미리 배정해요.
+          상품 사이에 남는 횟수를 옮기지 않아요. 신호 수집·전송 비용은 포함하지
+          않았어요. 두 매장의 일부 가격 기록으로 계산한 결과이며 실제 알림
+          도착률이나 구매율은 알 수 없어요.
+        </p>
+      </details>
+    </main>
+    <footer>
+      호주 공개 가격 자료 · 리브레 · 2024년 · 재생 실험 전용 · 외부 연결과 알림
+      발송 없음
+    </footer>
+    <script id="samples" type="application/json">
+      {
+        "earlier": {
+          "14": {
+            "allocated": 413308,
+            "cases": {
+              "0": {
+                "hybrid": {
+                  "checks": 115902,
+                  "gain": 28570,
+                  "hit": 37741,
+                  "loss": 4008,
+                  "moved": 48185,
+                  "partial": 13824
+                },
+                "periodic": {
+                  "checks": 100999,
+                  "gain": 0,
+                  "hit": 13179,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 5258
+                },
+                "signal": {
+                  "checks": 61886,
+                  "gain": 31528,
+                  "hit": 43572,
+                  "loss": 1135,
+                  "moved": 0,
+                  "partial": 18314
+                },
+                "unbounded": {
+                  "checks": 115902,
+                  "gain": 28570,
+                  "hit": 37741,
+                  "loss": 4008,
+                  "moved": 48185,
+                  "partial": 13824
+                }
+              },
+              "1": {
+                "hybrid": {
+                  "checks": 113463,
+                  "gain": 28255,
+                  "hit": 37970,
+                  "loss": 3464,
+                  "moved": 42610,
+                  "partial": 11172
+                },
+                "periodic": {
+                  "checks": 100999,
+                  "gain": 0,
+                  "hit": 13179,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 5258
+                },
+                "signal": {
+                  "checks": 58762,
+                  "gain": 31528,
+                  "hit": 43572,
+                  "loss": 1135,
+                  "moved": 0,
+                  "partial": 15190
+                },
+                "unbounded": {
+                  "checks": 113463,
+                  "gain": 28255,
+                  "hit": 37970,
+                  "loss": 3464,
+                  "moved": 42610,
+                  "partial": 11172
+                }
+              },
+              "2": {
+                "hybrid": {
+                  "checks": 111436,
+                  "gain": 27928,
+                  "hit": 38187,
+                  "loss": 2920,
+                  "moved": 37613,
+                  "partial": 8931
+                },
+                "periodic": {
+                  "checks": 100999,
+                  "gain": 0,
+                  "hit": 13179,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 5258
+                },
+                "signal": {
+                  "checks": 55902,
+                  "gain": 31516,
+                  "hit": 43558,
+                  "loss": 1137,
+                  "moved": 0,
+                  "partial": 12330
+                },
+                "unbounded": {
+                  "checks": 111436,
+                  "gain": 27928,
+                  "hit": 38187,
+                  "loss": 2920,
+                  "moved": 37613,
+                  "partial": 8931
+                }
+              },
+              "3": {
+                "hybrid": {
+                  "checks": 100999,
+                  "gain": 0,
+                  "hit": 13179,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 5258
+                },
+                "periodic": {
+                  "checks": 100999,
+                  "gain": 0,
+                  "hit": 13179,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 5258
+                },
+                "signal": {
+                  "checks": 51611,
+                  "gain": 16376,
+                  "hit": 24433,
+                  "loss": 5122,
+                  "moved": 0,
+                  "partial": 8039
+                },
+                "unbounded": {
+                  "checks": 108712,
+                  "gain": 14721,
+                  "hit": 24984,
+                  "loss": 2916,
+                  "moved": 32064,
+                  "partial": 5992
+                }
+              },
+              "4": {
+                "hybrid": {
+                  "checks": 100999,
+                  "gain": 0,
+                  "hit": 13179,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 5258
+                },
+                "periodic": {
+                  "checks": 100999,
+                  "gain": 0,
+                  "hit": 13179,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 5258
+                },
+                "signal": {
+                  "checks": 44494,
+                  "gain": 2284,
+                  "hit": 4655,
+                  "loss": 10808,
+                  "moved": 0,
+                  "partial": 1820
+                },
+                "unbounded": {
+                  "checks": 106434,
+                  "gain": 2122,
+                  "hit": 11320,
+                  "loss": 3981,
+                  "moved": 27380,
+                  "partial": 3854
+                }
+              },
+              "lost": {
+                "hybrid": {
+                  "checks": 100999,
+                  "gain": 0,
+                  "hit": 13179,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 5258
+                },
+                "periodic": {
+                  "checks": 100999,
+                  "gain": 0,
+                  "hit": 13179,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 5258
+                },
+                "signal": {
+                  "checks": 0,
+                  "gain": 0,
+                  "hit": 0,
+                  "loss": 13179,
+                  "moved": 0,
+                  "partial": 0
+                },
+                "unbounded": {
+                  "checks": 100999,
+                  "gain": 0,
+                  "hit": 13179,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 5258
+                }
+              },
+              "mixed": {
+                "hybrid": {
+                  "checks": 432287,
+                  "gain": 60166,
+                  "hit": 105311,
+                  "loss": 7571,
+                  "moved": 98894,
+                  "partial": 36216
+                },
+                "periodic": {
+                  "checks": 403996,
+                  "gain": 0,
+                  "hit": 52716,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 21032
+                },
+                "signal": {
+                  "checks": 176777,
+                  "gain": 70293,
+                  "hit": 98473,
+                  "loss": 24536,
+                  "moved": 0,
+                  "partial": 39578
+                },
+                "unbounded": {
+                  "checks": 437844,
+                  "gain": 62168,
+                  "hit": 103060,
+                  "loss": 11824,
+                  "moved": 126864,
+                  "partial": 34501
+                }
+              }
+            },
+            "eligible": 47838,
+            "partial_events": 22008,
+            "profiles": 14346
+          },
+          "7": {
+            "allocated": 413308,
+            "cases": {
+              "0": {
+                "hybrid": {
+                  "checks": 105961,
+                  "gain": 10788,
+                  "hit": 23918,
+                  "loss": 1,
+                  "moved": 28598,
+                  "partial": 9668
+                },
+                "periodic": {
+                  "checks": 100999,
+                  "gain": 0,
+                  "hit": 13131,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 5201
+                },
+                "signal": {
+                  "checks": 34923,
+                  "gain": 10788,
+                  "hit": 23919,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 11004
+                },
+                "unbounded": {
+                  "checks": 105961,
+                  "gain": 10788,
+                  "hit": 23918,
+                  "loss": 1,
+                  "moved": 28598,
+                  "partial": 9668
+                }
+              },
+              "1": {
+                "hybrid": {
+                  "checks": 104570,
+                  "gain": 10788,
+                  "hit": 23919,
+                  "loss": 0,
+                  "moved": 22451,
+                  "partial": 8276
+                },
+                "periodic": {
+                  "checks": 100999,
+                  "gain": 0,
+                  "hit": 13131,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 5201
+                },
+                "signal": {
+                  "checks": 33292,
+                  "gain": 10788,
+                  "hit": 23919,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 9373
+                },
+                "unbounded": {
+                  "checks": 104570,
+                  "gain": 10788,
+                  "hit": 23919,
+                  "loss": 0,
+                  "moved": 22451,
+                  "partial": 8276
+                }
+              },
+              "2": {
+                "hybrid": {
+                  "checks": 103527,
+                  "gain": 10783,
+                  "hit": 23914,
+                  "loss": 0,
+                  "moved": 16863,
+                  "partial": 7233
+                },
+                "periodic": {
+                  "checks": 100999,
+                  "gain": 0,
+                  "hit": 13131,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 5201
+                },
+                "signal": {
+                  "checks": 31815,
+                  "gain": 10783,
+                  "hit": 23912,
+                  "loss": 2,
+                  "moved": 0,
+                  "partial": 7896
+                },
+                "unbounded": {
+                  "checks": 103527,
+                  "gain": 10783,
+                  "hit": 23914,
+                  "loss": 0,
+                  "moved": 16863,
+                  "partial": 7233
+                }
+              },
+              "3": {
+                "hybrid": {
+                  "checks": 100999,
+                  "gain": 0,
+                  "hit": 13131,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 5201
+                },
+                "periodic": {
+                  "checks": 100999,
+                  "gain": 0,
+                  "hit": 13131,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 5201
+                },
+                "signal": {
+                  "checks": 29435,
+                  "gain": 4651,
+                  "hit": 13181,
+                  "loss": 4601,
+                  "moved": 0,
+                  "partial": 5516
+                },
+                "unbounded": {
+                  "checks": 102192,
+                  "gain": 4651,
+                  "hit": 17781,
+                  "loss": 1,
+                  "moved": 11324,
+                  "partial": 5898
+                }
+              },
+              "4": {
+                "hybrid": {
+                  "checks": 100999,
+                  "gain": 0,
+                  "hit": 13131,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 5201
+                },
+                "periodic": {
+                  "checks": 100999,
+                  "gain": 0,
+                  "hit": 13131,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 5201
+                },
+                "signal": {
+                  "checks": 24381,
+                  "gain": 1,
+                  "hit": 2331,
+                  "loss": 10801,
+                  "moved": 0,
+                  "partial": 959
+                },
+                "unbounded": {
+                  "checks": 101624,
+                  "gain": 1,
+                  "hit": 13020,
+                  "loss": 112,
+                  "moved": 8298,
+                  "partial": 5093
+                }
+              },
+              "lost": {
+                "hybrid": {
+                  "checks": 100999,
+                  "gain": 0,
+                  "hit": 13131,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 5201
+                },
+                "periodic": {
+                  "checks": 100999,
+                  "gain": 0,
+                  "hit": 13131,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 5201
+                },
+                "signal": {
+                  "checks": 0,
+                  "gain": 0,
+                  "hit": 0,
+                  "loss": 13131,
+                  "moved": 0,
+                  "partial": 0
+                },
+                "unbounded": {
+                  "checks": 100999,
+                  "gain": 0,
+                  "hit": 13131,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 5201
+                }
+              },
+              "mixed": {
+                "hybrid": {
+                  "checks": 412529,
+                  "gain": 21576,
+                  "hit": 74099,
+                  "loss": 1,
+                  "moved": 51049,
+                  "partial": 28346
+                },
+                "periodic": {
+                  "checks": 403996,
+                  "gain": 0,
+                  "hit": 52524,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 20804
+                },
+                "signal": {
+                  "checks": 92596,
+                  "gain": 21577,
+                  "hit": 50169,
+                  "loss": 23932,
+                  "moved": 0,
+                  "partial": 21336
+                },
+                "unbounded": {
+                  "checks": 413135,
+                  "gain": 21577,
+                  "hit": 73982,
+                  "loss": 119,
+                  "moved": 59215,
+                  "partial": 28257
+                }
+              }
+            },
+            "eligible": 23919,
+            "partial_events": 11004,
+            "profiles": 14346
+          }
+        },
+        "holdout": {
+          "14": {
+            "allocated": 159707,
+            "cases": {
+              "0": {
+                "hybrid": {
+                  "checks": 75557,
+                  "gain": 10219,
+                  "hit": 17648,
+                  "loss": 1341,
+                  "moved": 18936,
+                  "partial": 4208
+                },
+                "periodic": {
+                  "checks": 72732,
+                  "gain": 0,
+                  "hit": 8770,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 2463
+                },
+                "signal": {
+                  "checks": 42231,
+                  "gain": 22433,
+                  "hit": 30752,
+                  "loss": 451,
+                  "moved": 0,
+                  "partial": 11479
+                },
+                "unbounded": {
+                  "checks": 75557,
+                  "gain": 10219,
+                  "hit": 17648,
+                  "loss": 1341,
+                  "moved": 18936,
+                  "partial": 4208
+                }
+              },
+              "1": {
+                "hybrid": {
+                  "checks": 75186,
+                  "gain": 10219,
+                  "hit": 17648,
+                  "loss": 1341,
+                  "moved": 16032,
+                  "partial": 3837
+                },
+                "periodic": {
+                  "checks": 72732,
+                  "gain": 0,
+                  "hit": 8770,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 2463
+                },
+                "signal": {
+                  "checks": 36529,
+                  "gain": 22433,
+                  "hit": 30752,
+                  "loss": 451,
+                  "moved": 0,
+                  "partial": 5777
+                },
+                "unbounded": {
+                  "checks": 75186,
+                  "gain": 10219,
+                  "hit": 17648,
+                  "loss": 1341,
+                  "moved": 16032,
+                  "partial": 3837
+                }
+              },
+              "2": {
+                "hybrid": {
+                  "checks": 75010,
+                  "gain": 10211,
+                  "hit": 17640,
+                  "loss": 1341,
+                  "moved": 13352,
+                  "partial": 3661
+                },
+                "periodic": {
+                  "checks": 72732,
+                  "gain": 0,
+                  "hit": 8770,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 2463
+                },
+                "signal": {
+                  "checks": 36121,
+                  "gain": 22422,
+                  "hit": 30739,
+                  "loss": 453,
+                  "moved": 0,
+                  "partial": 5369
+                },
+                "unbounded": {
+                  "checks": 75010,
+                  "gain": 10211,
+                  "hit": 17640,
+                  "loss": 1341,
+                  "moved": 13352,
+                  "partial": 3661
+                }
+              },
+              "3": {
+                "hybrid": {
+                  "checks": 72732,
+                  "gain": 0,
+                  "hit": 8770,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 2463
+                },
+                "periodic": {
+                  "checks": 72732,
+                  "gain": 0,
+                  "hit": 8770,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 2463
+                },
+                "signal": {
+                  "checks": 32476,
+                  "gain": 7463,
+                  "hit": 10822,
+                  "loss": 5411,
+                  "moved": 0,
+                  "partial": 1724
+                },
+                "unbounded": {
+                  "checks": 73327,
+                  "gain": 2825,
+                  "hit": 10254,
+                  "loss": 1341,
+                  "moved": 9416,
+                  "partial": 1978
+                }
+              },
+              "4": {
+                "hybrid": {
+                  "checks": 72732,
+                  "gain": 0,
+                  "hit": 8770,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 2463
+                },
+                "periodic": {
+                  "checks": 72732,
+                  "gain": 0,
+                  "hit": 8770,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 2463
+                },
+                "signal": {
+                  "checks": 23043,
+                  "gain": 623,
+                  "hit": 1246,
+                  "loss": 8147,
+                  "moved": 0,
+                  "partial": 336
+                },
+                "unbounded": {
+                  "checks": 73037,
+                  "gain": 89,
+                  "hit": 7518,
+                  "loss": 1341,
+                  "moved": 7480,
+                  "partial": 1786
+                }
+              },
+              "lost": {
+                "hybrid": {
+                  "checks": 72732,
+                  "gain": 0,
+                  "hit": 8770,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 2463
+                },
+                "periodic": {
+                  "checks": 72732,
+                  "gain": 0,
+                  "hit": 8770,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 2463
+                },
+                "signal": {
+                  "checks": 0,
+                  "gain": 0,
+                  "hit": 0,
+                  "loss": 8770,
+                  "moved": 0,
+                  "partial": 0
+                },
+                "unbounded": {
+                  "checks": 72732,
+                  "gain": 0,
+                  "hit": 8770,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 2463
+                }
+              },
+              "mixed": {
+                "hybrid": {
+                  "checks": 296302,
+                  "gain": 20885,
+                  "hit": 53283,
+                  "loss": 2682,
+                  "moved": 36531,
+                  "partial": 13066
+                },
+                "periodic": {
+                  "checks": 290928,
+                  "gain": 0,
+                  "hit": 35080,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 9852
+                },
+                "signal": {
+                  "checks": 113485,
+                  "gain": 49959,
+                  "hit": 67671,
+                  "loss": 17368,
+                  "moved": 0,
+                  "partial": 24353
+                },
+                "unbounded": {
+                  "checks": 296607,
+                  "gain": 20974,
+                  "hit": 52031,
+                  "loss": 4023,
+                  "moved": 44011,
+                  "partial": 12389
+                }
+              }
+            },
+            "eligible": 36078,
+            "partial_events": 19138,
+            "profiles": 10153
+          },
+          "7": {
+            "allocated": 159707,
+            "cases": {
+              "0": {
+                "hybrid": {
+                  "checks": 74327,
+                  "gain": 6446,
+                  "hit": 15216,
+                  "loss": 0,
+                  "moved": 15267,
+                  "partial": 3995
+                },
+                "periodic": {
+                  "checks": 72732,
+                  "gain": 0,
+                  "hit": 8770,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 2463
+                },
+                "signal": {
+                  "checks": 27598,
+                  "gain": 9269,
+                  "hit": 18039,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 9559
+                },
+                "unbounded": {
+                  "checks": 74327,
+                  "gain": 6446,
+                  "hit": 15216,
+                  "loss": 0,
+                  "moved": 15267,
+                  "partial": 3995
+                }
+              },
+              "1": {
+                "hybrid": {
+                  "checks": 74006,
+                  "gain": 6446,
+                  "hit": 15216,
+                  "loss": 0,
+                  "moved": 11902,
+                  "partial": 3674
+                },
+                "periodic": {
+                  "checks": 72732,
+                  "gain": 0,
+                  "hit": 8770,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 2463
+                },
+                "signal": {
+                  "checks": 21308,
+                  "gain": 9269,
+                  "hit": 18039,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 3269
+                },
+                "unbounded": {
+                  "checks": 74006,
+                  "gain": 6446,
+                  "hit": 15216,
+                  "loss": 0,
+                  "moved": 11902,
+                  "partial": 3674
+                }
+              },
+              "2": {
+                "hybrid": {
+                  "checks": 73887,
+                  "gain": 6441,
+                  "hit": 15211,
+                  "loss": 0,
+                  "moved": 8770,
+                  "partial": 3555
+                },
+                "periodic": {
+                  "checks": 72732,
+                  "gain": 0,
+                  "hit": 8770,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 2463
+                },
+                "signal": {
+                  "checks": 21091,
+                  "gain": 9264,
+                  "hit": 18032,
+                  "loss": 2,
+                  "moved": 0,
+                  "partial": 3052
+                },
+                "unbounded": {
+                  "checks": 73887,
+                  "gain": 6441,
+                  "hit": 15211,
+                  "loss": 0,
+                  "moved": 8770,
+                  "partial": 3555
+                }
+              },
+              "3": {
+                "hybrid": {
+                  "checks": 72732,
+                  "gain": 0,
+                  "hit": 8770,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 2463
+                },
+                "periodic": {
+                  "checks": 72732,
+                  "gain": 0,
+                  "hit": 8770,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 2463
+                },
+                "signal": {
+                  "checks": 18907,
+                  "gain": 2052,
+                  "hit": 5411,
+                  "loss": 5411,
+                  "moved": 0,
+                  "partial": 868
+                },
+                "unbounded": {
+                  "checks": 72942,
+                  "gain": 2052,
+                  "hit": 10822,
+                  "loss": 0,
+                  "moved": 5125,
+                  "partial": 2610
+                }
+              },
+              "4": {
+                "hybrid": {
+                  "checks": 72732,
+                  "gain": 0,
+                  "hit": 8770,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 2463
+                },
+                "periodic": {
+                  "checks": 72732,
+                  "gain": 0,
+                  "hit": 8770,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 2463
+                },
+                "signal": {
+                  "checks": 11522,
+                  "gain": 0,
+                  "hit": 623,
+                  "loss": 8147,
+                  "moved": 0,
+                  "partial": 168
+                },
+                "unbounded": {
+                  "checks": 72876,
+                  "gain": 0,
+                  "hit": 8770,
+                  "loss": 0,
+                  "moved": 4140,
+                  "partial": 2282
+                }
+              },
+              "lost": {
+                "hybrid": {
+                  "checks": 72732,
+                  "gain": 0,
+                  "hit": 8770,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 2463
+                },
+                "periodic": {
+                  "checks": 72732,
+                  "gain": 0,
+                  "hit": 8770,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 2463
+                },
+                "signal": {
+                  "checks": 0,
+                  "gain": 0,
+                  "hit": 0,
+                  "loss": 8770,
+                  "moved": 0,
+                  "partial": 0
+                },
+                "unbounded": {
+                  "checks": 72732,
+                  "gain": 0,
+                  "hit": 8770,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 2463
+                }
+              },
+              "mixed": {
+                "hybrid": {
+                  "checks": 293797,
+                  "gain": 12892,
+                  "hit": 47972,
+                  "loss": 0,
+                  "moved": 27169,
+                  "partial": 12595
+                },
+                "periodic": {
+                  "checks": 290928,
+                  "gain": 0,
+                  "hit": 35080,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 9852
+                },
+                "signal": {
+                  "checks": 60428,
+                  "gain": 18538,
+                  "hit": 36701,
+                  "loss": 16917,
+                  "moved": 0,
+                  "partial": 12996
+                },
+                "unbounded": {
+                  "checks": 293941,
+                  "gain": 12892,
+                  "hit": 47972,
+                  "loss": 0,
+                  "moved": 31309,
+                  "partial": 12414
+                }
+              }
+            },
+            "eligible": 18039,
+            "partial_events": 9569,
+            "profiles": 10153
+          }
+        },
+        "extension": {
+          "14": {
+            "allocated": 257526,
+            "cases": {
+              "0": {
+                "hybrid": {
+                  "checks": 211222,
+                  "gain": 41853,
+                  "hit": 64741,
+                  "loss": 5386,
+                  "moved": 67302,
+                  "partial": 10843
+                },
+                "periodic": {
+                  "checks": 204873,
+                  "gain": 0,
+                  "hit": 28274,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 9491
+                },
+                "signal": {
+                  "checks": 128103,
+                  "gain": 65886,
+                  "hit": 92520,
+                  "loss": 1640,
+                  "moved": 0,
+                  "partial": 35583
+                },
+                "unbounded": {
+                  "checks": 211222,
+                  "gain": 41853,
+                  "hit": 64741,
+                  "loss": 5386,
+                  "moved": 67302,
+                  "partial": 10843
+                }
+              },
+              "1": {
+                "hybrid": {
+                  "checks": 210551,
+                  "gain": 41819,
+                  "hit": 64707,
+                  "loss": 5386,
+                  "moved": 58430,
+                  "partial": 10172
+                },
+                "periodic": {
+                  "checks": 204873,
+                  "gain": 0,
+                  "hit": 28274,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 9491
+                },
+                "signal": {
+                  "checks": 126797,
+                  "gain": 65779,
+                  "hit": 92402,
+                  "loss": 1651,
+                  "moved": 0,
+                  "partial": 34277
+                },
+                "unbounded": {
+                  "checks": 210551,
+                  "gain": 41819,
+                  "hit": 64707,
+                  "loss": 5386,
+                  "moved": 58430,
+                  "partial": 10172
+                }
+              },
+              "2": {
+                "hybrid": {
+                  "checks": 209333,
+                  "gain": 41779,
+                  "hit": 64667,
+                  "loss": 5386,
+                  "moved": 50651,
+                  "partial": 8954
+                },
+                "periodic": {
+                  "checks": 204873,
+                  "gain": 0,
+                  "hit": 28274,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 9491
+                },
+                "signal": {
+                  "checks": 101249,
+                  "gain": 65683,
+                  "hit": 92290,
+                  "loss": 1667,
+                  "moved": 0,
+                  "partial": 8798
+                },
+                "unbounded": {
+                  "checks": 209333,
+                  "gain": 41779,
+                  "hit": 64667,
+                  "loss": 5386,
+                  "moved": 50651,
+                  "partial": 8954
+                }
+              },
+              "3": {
+                "hybrid": {
+                  "checks": 204873,
+                  "gain": 0,
+                  "hit": 28274,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 9491
+                },
+                "periodic": {
+                  "checks": 204873,
+                  "gain": 0,
+                  "hit": 28274,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 9491
+                },
+                "signal": {
+                  "checks": 97949,
+                  "gain": 36468,
+                  "hit": 55435,
+                  "loss": 9307,
+                  "moved": 0,
+                  "partial": 5498
+                },
+                "unbounded": {
+                  "checks": 207759,
+                  "gain": 21781,
+                  "hit": 44669,
+                  "loss": 5386,
+                  "moved": 42721,
+                  "partial": 7388
+                }
+              },
+              "4": {
+                "hybrid": {
+                  "checks": 204873,
+                  "gain": 0,
+                  "hit": 28274,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 9491
+                },
+                "periodic": {
+                  "checks": 204873,
+                  "gain": 0,
+                  "hit": 28274,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 9491
+                },
+                "signal": {
+                  "checks": 95766,
+                  "gain": 2906,
+                  "hit": 6069,
+                  "loss": 25111,
+                  "moved": 0,
+                  "partial": 3819
+                },
+                "unbounded": {
+                  "checks": 206760,
+                  "gain": 1968,
+                  "hit": 24856,
+                  "loss": 5386,
+                  "moved": 35380,
+                  "partial": 6630
+                }
+              },
+              "lost": {
+                "hybrid": {
+                  "checks": 204873,
+                  "gain": 0,
+                  "hit": 28274,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 9491
+                },
+                "periodic": {
+                  "checks": 204873,
+                  "gain": 0,
+                  "hit": 28274,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 9491
+                },
+                "signal": {
+                  "checks": 0,
+                  "gain": 0,
+                  "hit": 0,
+                  "loss": 28274,
+                  "moved": 0,
+                  "partial": 0
+                },
+                "unbounded": {
+                  "checks": 204873,
+                  "gain": 0,
+                  "hit": 28274,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 9491
+                }
+              },
+              "mixed": {
+                "hybrid": {
+                  "checks": 832001,
+                  "gain": 87295,
+                  "hit": 189619,
+                  "loss": 10772,
+                  "moved": 135527,
+                  "partial": 40414
+                },
+                "periodic": {
+                  "checks": 819492,
+                  "gain": 0,
+                  "hit": 113096,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 37964
+                },
+                "signal": {
+                  "checks": 378128,
+                  "gain": 144153,
+                  "hit": 202213,
+                  "loss": 55036,
+                  "moved": 0,
+                  "partial": 89912
+                },
+                "unbounded": {
+                  "checks": 833888,
+                  "gain": 89263,
+                  "hit": 186201,
+                  "loss": 16158,
+                  "moved": 170907,
+                  "partial": 37553
+                }
+              }
+            },
+            "eligible": 104258,
+            "partial_events": 53242,
+            "profiles": 15434
+          },
+          "7": {
+            "allocated": 257526,
+            "cases": {
+              "0": {
+                "hybrid": {
+                  "checks": 207676,
+                  "gain": 21676,
+                  "hit": 49880,
+                  "loss": 0,
+                  "moved": 50575,
+                  "partial": 11941
+                },
+                "periodic": {
+                  "checks": 204873,
+                  "gain": 0,
+                  "hit": 28204,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 9380
+                },
+                "signal": {
+                  "checks": 78744,
+                  "gain": 23925,
+                  "hit": 52129,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 26615
+                },
+                "unbounded": {
+                  "checks": 207676,
+                  "gain": 21676,
+                  "hit": 49880,
+                  "loss": 0,
+                  "moved": 50575,
+                  "partial": 11941
+                }
+              },
+              "1": {
+                "hybrid": {
+                  "checks": 207164,
+                  "gain": 21641,
+                  "hit": 49845,
+                  "loss": 0,
+                  "moved": 38931,
+                  "partial": 11429
+                },
+                "periodic": {
+                  "checks": 204873,
+                  "gain": 0,
+                  "hit": 28204,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 9380
+                },
+                "signal": {
+                  "checks": 77947,
+                  "gain": 23847,
+                  "hit": 52038,
+                  "loss": 13,
+                  "moved": 0,
+                  "partial": 25818
+                },
+                "unbounded": {
+                  "checks": 207164,
+                  "gain": 21641,
+                  "hit": 49845,
+                  "loss": 0,
+                  "moved": 38931,
+                  "partial": 11429
+                }
+              },
+              "2": {
+                "hybrid": {
+                  "checks": 206501,
+                  "gain": 21609,
+                  "hit": 49813,
+                  "loss": 0,
+                  "moved": 30102,
+                  "partial": 10764
+                },
+                "periodic": {
+                  "checks": 204873,
+                  "gain": 0,
+                  "hit": 28204,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 9380
+                },
+                "signal": {
+                  "checks": 57162,
+                  "gain": 23807,
+                  "hit": 51982,
+                  "loss": 29,
+                  "moved": 0,
+                  "partial": 5089
+                },
+                "unbounded": {
+                  "checks": 206501,
+                  "gain": 21609,
+                  "hit": 49813,
+                  "loss": 0,
+                  "moved": 30102,
+                  "partial": 10764
+                }
+              },
+              "3": {
+                "hybrid": {
+                  "checks": 204873,
+                  "gain": 0,
+                  "hit": 28204,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 9380
+                },
+                "periodic": {
+                  "checks": 204873,
+                  "gain": 0,
+                  "hit": 28204,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 9380
+                },
+                "signal": {
+                  "checks": 55237,
+                  "gain": 12255,
+                  "hit": 31766,
+                  "loss": 8693,
+                  "moved": 0,
+                  "partial": 3164
+                },
+                "unbounded": {
+                  "checks": 205517,
+                  "gain": 10057,
+                  "hit": 38261,
+                  "loss": 0,
+                  "moved": 21227,
+                  "partial": 9786
+                }
+              },
+              "4": {
+                "hybrid": {
+                  "checks": 204873,
+                  "gain": 0,
+                  "hit": 28204,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 9380
+                },
+                "periodic": {
+                  "checks": 204873,
+                  "gain": 0,
+                  "hit": 28204,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 9380
+                },
+                "signal": {
+                  "checks": 53935,
+                  "gain": 0,
+                  "hit": 3171,
+                  "loss": 25033,
+                  "moved": 0,
+                  "partial": 2163
+                },
+                "unbounded": {
+                  "checks": 205084,
+                  "gain": 0,
+                  "hit": 28055,
+                  "loss": 149,
+                  "moved": 13954,
+                  "partial": 9390
+                }
+              },
+              "lost": {
+                "hybrid": {
+                  "checks": 204873,
+                  "gain": 0,
+                  "hit": 28204,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 9380
+                },
+                "periodic": {
+                  "checks": 204873,
+                  "gain": 0,
+                  "hit": 28204,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 9380
+                },
+                "signal": {
+                  "checks": 0,
+                  "gain": 0,
+                  "hit": 0,
+                  "loss": 28204,
+                  "moved": 0,
+                  "partial": 0
+                },
+                "unbounded": {
+                  "checks": 204873,
+                  "gain": 0,
+                  "hit": 28204,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 9380
+                }
+              },
+              "mixed": {
+                "hybrid": {
+                  "checks": 824586,
+                  "gain": 43317,
+                  "hit": 156133,
+                  "loss": 0,
+                  "moved": 89510,
+                  "partial": 42130
+                },
+                "periodic": {
+                  "checks": 819492,
+                  "gain": 0,
+                  "hit": 112816,
+                  "loss": 0,
+                  "moved": 0,
+                  "partial": 37520
+                },
+                "signal": {
+                  "checks": 210633,
+                  "gain": 47772,
+                  "hit": 107338,
+                  "loss": 53250,
+                  "moved": 0,
+                  "partial": 54603
+                },
+                "unbounded": {
+                  "checks": 824797,
+                  "gain": 43317,
+                  "hit": 155984,
+                  "loss": 149,
+                  "moved": 103464,
+                  "partial": 42140
+                }
+              }
+            },
+            "eligible": 52129,
+            "partial_events": 26621,
+            "profiles": 15434
+          }
+        }
+      }
+    </script>
+    <script id="model">
+      "use strict";
+      function compare(data, store, mode, period) {
+        const dates = {
+          earlier: "3월 5일~5월 13일",
+          holdout: "5월 15일~6월 26일",
+          extension: "3월 23일~5월 4일",
+        };
+        const num = (n) => n.toLocaleString("ko-KR"),
+          delta = (n) => (n > 0 ? "+" : "") + num(n);
+        const group = data[store][period],
+          methods = group.cases[mode],
+          repeats = mode === "mixed" ? 4 : 1,
+          opportunities = group.eligible * repeats;
+        const { hybrid: h, periodic: p, signal: s, unbounded: u } = methods;
+        const net = h.hit - p.hit;
+        const headline =
+          net === 0
+            ? "정기와 적중 수가 같아요"
+            : "정기보다 " +
+              num(Math.abs(net)) +
+              "건 " +
+              (net > 0 ? "더" : "덜") +
+              " 찾았어요";
+        const trade =
+          h.hit === s.hit
+            ? "신호만 써도 같은 수를 찾았어요."
+            : h.hit < s.hit
+              ? "신호만 쓰면 " + num(s.hit - h.hit) + "건 더 찾아요."
+              : "신호만 쓰면 " + num(h.hit - s.hit) + "건 덜 찾아요.";
+        const caution =
+          h.hit === u.hit
+            ? "지연 제한을 풀어도 적중 수는 같아요."
+            : "지연 제한을 풀면 " +
+              num(Math.abs(h.hit - u.hit)) +
+              "건 " +
+              (h.hit > u.hit ? "덜" : "더") +
+              " 찾아요.";
+        const cycle =
+          mode === "mixed"
+            ? "즉시 → 1판 지연 → 4판 지연 → 누락을 순환해요."
+            : mode === "lost"
+              ? "모든 신호가 누락돼요."
+              : mode === "0"
+                ? "모든 신호가 같은 판에 도착해요."
+                : "모든 신호가 " + mode + "판 뒤에 도착해요.";
+        const summary = {
+          headline,
+          gain: num(h.gain),
+          loss: num(h.loss),
+          vsSignal: delta(h.hit - s.hit),
+          trade: trade + " " + caution,
+          scenario:
+            "2024년 " +
+            dates[store] +
+            " · 상품 " +
+            num(group.profiles) +
+            "개 · " +
+            cycle,
+          basis:
+            num(group.eligible / period) +
+            "구간 × 첫 확인 위치 " +
+            period +
+            "개" +
+            (repeats === 4 ? " × 지연 시작 위치 4개" : "") +
+            " = " +
+            num(opportunities) +
+            "건",
+          budget: "방식별 배정 한도 " + num(group.allocated * repeats) + "회",
+          extra:
+            "2판 이내 신호로 예약을 당길 때 가격 확인은 정기 대비 " +
+            delta(h.checks - p.checks) +
+            "회예요. 종료 미확인 구간은 반복 재생을 합쳐 " +
+            num(group.partial_events * repeats) +
+            "건이에요.",
+        };
+        const rows = {};
+        for (const method of ["hybrid", "periodic", "signal", "unbounded"]) {
+          const r = methods[method],
+            rate = (100 * r.hit) / opportunities;
+          rows[method] = {
+            rate,
+            score: num(r.hit) + "건 · " + rate.toFixed(3) + "%",
+            values: ["hit", "gain", "loss", "checks", "moved", "partial"].map(
+              (k) => num(r[k]),
+            ),
+          };
+        }
+        return { summary, rows };
+      }
+    </script>
+    <script>
+      "use strict";
+      const el = (id) => document.getElementById(id);
+      const data = JSON.parse(el("samples").textContent);
+      const names = {
+        hybrid: "예약 당기기",
+        periodic: "정기 확인",
+        signal: "신호만",
+        unbounded: "제한 없이 당기기",
+      };
+      const examples = { mix: ["mixed", 7], late: ["4", 7], sparse: ["0", 14] };
+      for (const [method, name] of Object.entries(names)) {
+        const group = document.createElement("div");
+        group.id = method;
+        const top = document.createElement("div");
+        top.className = "top";
+        const title = document.createElement("strong");
+        title.textContent = name;
+        const value = document.createElement("span");
+        value.id = "score-" + method;
+        top.append(title, value);
+        const track = document.createElement("div");
+        track.className = "track";
+        track.setAttribute("aria-hidden", "true");
+        const bar = document.createElement("i");
+        bar.id = "bar-" + method;
+        track.append(bar);
+        group.append(top, track);
+        el("bars").append(group);
+        const row = el("rows").insertRow();
+        row.id = "row-" + method;
+        const th = document.createElement("th");
+        th.scope = "row";
+        th.textContent = name;
+        row.append(th);
+        for (const label of [
+          "적중",
+          "정기 대비 추가",
+          "정기 대비 손실",
+          "가격 확인",
+          "앞당김",
+          "종료 미확인",
+        ]) {
+          row.insertCell().dataset.label = label;
+        }
+      }
+      function render() {
+        const store = el("store").value,
+          mode = el("mode").value,
+          period = Number(el("period").value);
+        const { summary, rows } = compare(data, store, mode, period);
+        for (const [key, text] of Object.entries(summary))
+          el(key).textContent = text;
+        for (const [method, row] of Object.entries(rows)) {
+          el("score-" + method).textContent = row.score;
+          el("bar-" + method).style.width = row.rate + "%";
+          row.values.forEach(
+            (v, i) => (el("row-" + method).cells[i + 1].textContent = v),
+          );
+        }
+        for (const [id, [m, p]] of Object.entries(examples))
+          el(id).setAttribute(
+            "aria-pressed",
+            String(mode === m && period === p),
+          );
+      }
+      for (const [id, [mode, period]] of Object.entries(examples))
+        el(id).addEventListener("click", () => {
+          el("mode").value = mode;
+          el("period").value = String(period);
+          render();
+        });
+      for (const id of ["store", "period", "mode"])
+        el(id).addEventListener("change", render);
+      render();
+    </script>
+  </body>
+</html>

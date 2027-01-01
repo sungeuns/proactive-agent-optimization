@@ -1,0 +1,1473 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>비서와 화면을 다시 열었을 때 · WatchTray 실험 결과</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #172c33;
+        --deep: #103f42;
+        --lime: #d6ffa8;
+        --teal: #07604d;
+        --line: #d9e3df;
+        --muted: #4d6468;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: #f3f5f2;
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        letter-spacing: -0.025em;
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      main {
+        max-width: 1040px;
+        margin: auto;
+        padding: 0 23px 35px;
+      }
+      header,
+      .row,
+      .brand {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 17px 0;
+        color: var(--deep);
+      }
+      .brand {
+        font-weight: 800;
+        letter-spacing: -0.04em;
+      }
+      .mark {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 3px;
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        background: var(--deep);
+      }
+      .mark i {
+        width: 4px;
+        height: 10px;
+        background: var(--lime);
+        transform: skew(-15deg);
+      }
+      .mark i + i {
+        height: 18px;
+      }
+      a {
+        font-size: 14px;
+        display: inline-block;
+        font-weight: 750;
+        color: var(--deep);
+        padding: 10px 12px;
+        border-radius: 12px;
+        text-decoration: none;
+        background: #e1ede5;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #d17230;
+        outline-offset: 2px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(27px, 3.3vw, 37px);
+        line-height: 1.24;
+        letter-spacing: -0.055em;
+      }
+      h2 {
+        font-size: 22px;
+        letter-spacing: -0.04em;
+      }
+      h3 {
+        font-size: 17px;
+      }
+      p,
+      small,
+      footer {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .hero,
+      section {
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 23px;
+        background: white;
+        margin-bottom: 15px;
+      }
+      .hero {
+        background: var(--deep);
+        color: white;
+        display: grid;
+        gap: 24px;
+        grid-template-columns: 1.15fr 1fr;
+        align-items: center;
+        padding: 26px;
+      }
+      .hero b {
+        color: var(--lime);
+      }
+      .hero p {
+        color: #d9eee7;
+        font-size: 15px;
+        margin-top: 10px;
+      }
+      .counts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .counts div {
+        padding: 12px 16px;
+        border-radius: 14px;
+        background: #205355;
+      }
+      .counts b {
+        display: block;
+        line-height: 1.2;
+        font-size: 30px;
+      }
+      .counts p {
+        grid-column: span 2;
+        font-size: 14px;
+        margin: 0;
+      }
+      #math {
+        font-weight: 700;
+      }
+      .picks {
+        margin-top: 4px;
+      }
+      table {
+        width: 100%;
+        border-spacing: 6px;
+        table-layout: fixed;
+        text-align: center;
+        margin-top: 9px;
+        font-size: 14px;
+      }
+      th:first-child {
+        text-align: left;
+        width: 136px;
+      }
+      th {
+        font-weight: 700;
+      }
+      th,
+      td {
+        padding: 0;
+      }
+      thead th {
+        color: var(--muted);
+      }
+      button {
+        border: 2px solid transparent;
+        border-radius: 10px;
+        padding: 7px 0;
+        min-height: 44px;
+        cursor: pointer;
+        font-weight: 750;
+        font-size: 14px;
+        font-family: inherit;
+      }
+      td button {
+        width: 100%;
+      }
+      button:hover {
+        border-color: #248573;
+      }
+      .banner {
+        background: #d9f2e4;
+        color: #075b46;
+      }
+      .only {
+        background: #ffe2c8;
+        color: #8b3e0f;
+      }
+      .revisit {
+        background: #e3e9ff;
+        color: #334987;
+      }
+      .high,
+      .retired,
+      .hidden {
+        background: #edf0ef;
+        color: #435858;
+      }
+      button[aria-pressed="true"] {
+        border-color: var(--deep);
+        box-shadow: 0 0 0 1px var(--deep);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .legend {
+        margin-top: 8px;
+      }
+      strong {
+        color: var(--teal);
+      }
+      .record {
+        margin-top: 17px;
+        border-top: 1px solid var(--line);
+        padding-top: 17px;
+      }
+      .phases {
+        margin-top: 12px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .phase {
+        padding: 14px 17px;
+        border-radius: 14px;
+        background: #f2f5f3;
+      }
+      .phase .row {
+        font-size: 14px;
+        font-weight: 750;
+      }
+      .phase span {
+        display: block;
+        font-size: 14px;
+        border-radius: 7px;
+        padding: 2px 7px;
+      }
+      .phase strong {
+        font-size: 23px;
+        display: block;
+        letter-spacing: -0.045em;
+        margin: 4px 0;
+      }
+      #way {
+        margin-top: 11px;
+        font-size: 15px;
+      }
+      #outcome {
+        font-weight: 750;
+        color: var(--deep);
+        font-size: 16px;
+      }
+      .call {
+        background: #edf5f0;
+        border-radius: 13px;
+        padding: 13px 16px;
+        margin-top: 11px;
+      }
+      .call p + p {
+        margin-top: 4px;
+      }
+      #count {
+        font-weight: 700;
+        color: var(--teal);
+      }
+      details {
+        font-size: 15px;
+        color: var(--muted);
+        margin: 4px 0 12px;
+      }
+      summary {
+        color: var(--ink);
+        font-weight: 750;
+        cursor: pointer;
+        padding: 4px 0 9px;
+      }
+      details p + p {
+        margin-top: 7px;
+      }
+      footer {
+        padding: 0 3px;
+      }
+      @media (max-width: 830px) {
+        .hero {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+        .counts div {
+          padding: 10px 14px;
+        }
+        .counts b {
+          font-size: 24px;
+        }
+        th:first-child {
+          width: 95px;
+        }
+        table {
+          border-spacing: 4px;
+        }
+        h2 {
+          font-size: 20px;
+        }
+      }
+      @media (max-width: 620px) {
+        main {
+          padding: 0 11px 24px;
+        }
+        header {
+          padding: 10px 0;
+          font-size: 14px;
+        }
+        .brand {
+          gap: 5px;
+        }
+        .mark {
+          width: 26px;
+          height: 26px;
+        }
+        a {
+          font-size: 13px;
+          padding: 12px 5px;
+        }
+        .hero,
+        section {
+          padding: 15px;
+          border-radius: 16px;
+        }
+        .hero p {
+          font-size: 14px;
+        }
+        .counts p,
+        p,
+        small,
+        footer {
+          font-size: 13px;
+        }
+        .counts div {
+          font-size: 14px;
+        }
+        .phases {
+          grid-template-columns: 1fr;
+          gap: 7px;
+        }
+        .phase {
+          padding: 11px 13px;
+        }
+        .phase strong {
+          font-size: 20px;
+        }
+        .record {
+          margin-top: 13px;
+          padding-top: 13px;
+        }
+        .call {
+          padding: 10px 12px;
+        }
+        table {
+          border-spacing: 3px;
+          font-size: 12px;
+          line-height: 1.3;
+        }
+        th:first-child {
+          width: 53px;
+        }
+        td button {
+          font-size: 12px;
+          border-radius: 7px;
+          padding: 4px 0;
+          letter-spacing: -0.04em;
+        }
+        #way {
+          font-size: 14px;
+        }
+        #outcome {
+          font-size: 15px;
+        }
+        .picks {
+          margin-top: 5px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <span class="mark" aria-hidden="true"><i></i><i></i></span>WatchTray ·
+          실측
+        </div>
+        <a href="renew-watchtray.ko.html">수신함 직접 열기 →</a>
+      </header>
+      <div class="hero">
+        <div>
+          <h1>배너를 놓쳐도<br /><b>할인 카드는 남을까요?</b></h1>
+          <p>
+            비서와 브라우저를 함께 강제 종료한 뒤 시험기가 수신함을 다시
+            열었습니다. 30번의 격리 매장 실험에서 새 할인 배너와 현재 가격
+            카드를 따로 확인했습니다.
+          </p>
+        </div>
+        <div class="counts">
+          <div>첫 카드 표시<b id="cards"></b></div>
+          <div>새 할인 배너<b id="banners"></b></div>
+          <p id="math"></p>
+        </div>
+      </div>
+      <section>
+        <div class="row">
+          <h2>다시 열었을 때의 결과</h2>
+          <small>중단 시점 5가지 × 가격 변화 6가지</small>
+        </div>
+        <p class="picks">
+          행은 강제 종료 직전의 상황, 열은 멈춘 동안의 할인율입니다. 처음에는
+          모두 5% 할인이고 예산은 28만 원입니다. 칸을 눌러 두 시점의 기록을
+          비교하세요.
+        </p>
+        <table
+          aria-label="가격 경로와 강제 종료 시점별 다시 열었을 때의 수신함"
+        >
+          <thead>
+            <tr>
+              <th>종료 전</th>
+              <th>5%<br />유지</th>
+              <th>9%<br />확대</th>
+              <th>6%<br />→5%</th>
+              <th>할인<br />종료</th>
+              <th>종료<br />→5%</th>
+              <th>종료<br />→9%</th>
+            </tr>
+          </thead>
+          <tbody id="matrix"></tbody>
+        </table>
+        <p class="legend">
+          <strong>배너</strong>는 카드와 함께 보였습니다. <b>카드</b> 3건은 배너
+          없이 처음 보인 할인입니다. <b>다시</b> 3건은 이미 본 카드를 최신
+          금액으로 다시 연 경우입니다. 배너 중복은 0건입니다.
+        </p>
+        <div class="record" aria-live="polite">
+          <div class="row">
+            <h3 id="scene"></h3>
+            <small id="count"></small>
+          </div>
+          <div class="phases">
+            <div class="phase" id="first"></div>
+            <div class="phase" id="back"></div>
+          </div>
+          <p id="way"></p>
+          <div class="call">
+            <p id="outcome"></p>
+            <p id="detail"></p>
+          </div>
+        </div>
+      </section>
+      <footer>
+        <details>
+          <summary>40번의 기회와 표시 횟수를 어떻게 셌나요?</summary>
+          <p>
+            WooCommerce 비회원 카트에 A 두 개와 B 한 개를 담아 289,000원으로
+            무음 등록했습니다. A에만 5% 할인해 279,400원으로 시작했습니다.
+            배송비·세금·쿠폰은 없고 예산은 28만 원입니다.
+          </p>
+          <p>
+            처음 한도 이내에 진입한 30건과 정상가를 거쳐 다시 진입한 10건을
+            셌습니다. 철회 후 새로 생긴 기회 2건은 대상에서 제외했습니다. 남은
+            38건 중 6건은 첫 표시 전 꺼졌다가 재시작하기 전에 끝났습니다. 카드
+            32건은 배너와 함께 나온 29건과 다시 열어서 처음 본 3건을 합한
+            수입니다.
+          </p>
+          <p>
+            첫 방문은 할인 저장 요청, 다음 방문은 복귀 시작부터 시간을 쟀습니다.
+            2초 미만이면서 다음 변경 전에 전경 Chromium에서 두 프레임을 거쳐
+            정확한 가격이 보일 때만 셌습니다. 화면을 열 때마다 새 장바구니를
+            확인하되, 철회 뒤에는 조회를 건너뛰었습니다.
+          </p>
+          <p>
+            시험기가 버튼을 누른 경우 선택의 저장까지 마친 뒤 비서와 브라우저를
+            SIGKILL로 종료했습니다. 같은 비서 저장소와 새 브라우저 프로필로 다시
+            열었습니다. 버튼 저장 중 중단, 기기 전체 전원 차단과 실제 고객의
+            열람은 측정하지 않았습니다.
+          </p>
+        </details>
+        이 페이지는 기기에 저장된 관측값만 읽습니다. 배너는 시험 화면 안의
+        표시이며 외부 알림을 보내지 않습니다.
+      </footer>
+    </main>
+    <script id="data" type="application/json">
+      {
+        "rows": {
+          "saved_inside": {
+            "num": 1,
+            "firstEntry": 2,
+            "lastEntry": 2,
+            "prices": [279400, 277480, 279400],
+            "entries": 1,
+            "skipped": 0,
+            "ended": 0,
+            "a": {
+              "status": "interrupted",
+              "checked": 279400,
+              "ms": null,
+              "banner": false,
+              "shown": null
+            },
+            "b": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 495,
+              "banner": false,
+              "shown": 279400
+            },
+            "action": null,
+            "mark": 2,
+            "result": "only"
+          },
+          "staged_end": {
+            "num": 2,
+            "firstEntry": 6,
+            "lastEntry": null,
+            "prices": [279400, 289000],
+            "entries": 1,
+            "skipped": 0,
+            "ended": 1,
+            "a": {
+              "status": "interrupted",
+              "checked": 279400,
+              "ms": null,
+              "banner": false,
+              "shown": null
+            },
+            "b": {
+              "status": "high",
+              "checked": 289000,
+              "ms": 528,
+              "banner": false,
+              "shown": null
+            },
+            "action": null,
+            "mark": 0,
+            "result": "high"
+          },
+          "paint_return": {
+            "num": 3,
+            "firstEntry": 8,
+            "lastEntry": 10,
+            "prices": [279400, 289000, 279400],
+            "entries": 2,
+            "skipped": 0,
+            "ended": 0,
+            "a": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 733,
+              "banner": true,
+              "shown": 279400
+            },
+            "b": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 496,
+              "banner": true,
+              "shown": 279400
+            },
+            "action": null,
+            "mark": 8,
+            "result": "banner"
+          },
+          "dismiss_same": {
+            "num": 4,
+            "firstEntry": 12,
+            "lastEntry": 12,
+            "prices": [279400, 279400],
+            "entries": 1,
+            "skipped": 0,
+            "ended": 0,
+            "a": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 693,
+              "banner": true,
+              "shown": 279400
+            },
+            "b": {
+              "status": "hidden",
+              "checked": 279400,
+              "ms": 512,
+              "banner": false,
+              "shown": null
+            },
+            "action": "dismiss",
+            "mark": 12,
+            "result": "hidden"
+          },
+          "dismiss_end": {
+            "num": 5,
+            "firstEntry": 14,
+            "lastEntry": null,
+            "prices": [279400, 289000],
+            "entries": 1,
+            "skipped": 0,
+            "ended": 0,
+            "a": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 779,
+              "banner": true,
+              "shown": 279400
+            },
+            "b": {
+              "status": "high",
+              "checked": 289000,
+              "ms": 540,
+              "banner": false,
+              "shown": null
+            },
+            "action": "dismiss",
+            "mark": 14,
+            "result": "high"
+          },
+          "retire_inside": {
+            "num": 6,
+            "firstEntry": 16,
+            "lastEntry": 16,
+            "prices": [279400, 277480, 279400],
+            "entries": 1,
+            "skipped": 0,
+            "ended": 0,
+            "a": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 722,
+              "banner": true,
+              "shown": 279400
+            },
+            "b": {
+              "status": "retired",
+              "checked": null,
+              "ms": 292,
+              "banner": false,
+              "shown": null
+            },
+            "action": "retire",
+            "mark": null,
+            "result": "retired"
+          },
+          "dismiss_inside": {
+            "num": 7,
+            "firstEntry": 20,
+            "lastEntry": 20,
+            "prices": [279400, 277480, 279400],
+            "entries": 1,
+            "skipped": 0,
+            "ended": 0,
+            "a": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 670,
+              "banner": true,
+              "shown": 279400
+            },
+            "b": {
+              "status": "hidden",
+              "checked": 279400,
+              "ms": 478,
+              "banner": false,
+              "shown": null
+            },
+            "action": "dismiss",
+            "mark": 20,
+            "result": "hidden"
+          },
+          "paint_end": {
+            "num": 8,
+            "firstEntry": 24,
+            "lastEntry": null,
+            "prices": [279400, 289000],
+            "entries": 1,
+            "skipped": 0,
+            "ended": 0,
+            "a": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 718,
+              "banner": true,
+              "shown": 279400
+            },
+            "b": {
+              "status": "high",
+              "checked": 289000,
+              "ms": 507,
+              "banner": false,
+              "shown": null
+            },
+            "action": null,
+            "mark": 24,
+            "result": "high"
+          },
+          "staged_same": {
+            "num": 9,
+            "firstEntry": 26,
+            "lastEntry": 26,
+            "prices": [279400, 279400],
+            "entries": 1,
+            "skipped": 0,
+            "ended": 0,
+            "a": {
+              "status": "interrupted",
+              "checked": 279400,
+              "ms": null,
+              "banner": false,
+              "shown": null
+            },
+            "b": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 490,
+              "banner": true,
+              "shown": 279400
+            },
+            "action": null,
+            "mark": 0,
+            "result": "banner"
+          },
+          "dismiss_lower": {
+            "num": 10,
+            "firstEntry": 28,
+            "lastEntry": 28,
+            "prices": [279400, 271720],
+            "entries": 1,
+            "skipped": 0,
+            "ended": 0,
+            "a": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 659,
+              "banner": true,
+              "shown": 279400
+            },
+            "b": {
+              "status": "hidden",
+              "checked": 271720,
+              "ms": 486,
+              "banner": false,
+              "shown": null
+            },
+            "action": "dismiss",
+            "mark": 28,
+            "result": "hidden"
+          },
+          "dismiss_return": {
+            "num": 11,
+            "firstEntry": 31,
+            "lastEntry": 33,
+            "prices": [279400, 289000, 279400],
+            "entries": 2,
+            "skipped": 0,
+            "ended": 0,
+            "a": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 685,
+              "banner": true,
+              "shown": 279400
+            },
+            "b": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 499,
+              "banner": true,
+              "shown": 279400
+            },
+            "action": "dismiss",
+            "mark": 31,
+            "result": "banner"
+          },
+          "paint_other": {
+            "num": 12,
+            "firstEntry": 35,
+            "lastEntry": 37,
+            "prices": [279400, 289000, 271720],
+            "entries": 2,
+            "skipped": 0,
+            "ended": 0,
+            "a": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 689,
+              "banner": true,
+              "shown": 279400
+            },
+            "b": {
+              "status": "card",
+              "checked": 271720,
+              "ms": 562,
+              "banner": true,
+              "shown": 271720
+            },
+            "action": null,
+            "mark": 35,
+            "result": "banner"
+          },
+          "paint_lower": {
+            "num": 13,
+            "firstEntry": 39,
+            "lastEntry": 39,
+            "prices": [279400, 271720],
+            "entries": 1,
+            "skipped": 0,
+            "ended": 0,
+            "a": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 717,
+              "banner": true,
+              "shown": 279400
+            },
+            "b": {
+              "status": "card",
+              "checked": 271720,
+              "ms": 537,
+              "banner": false,
+              "shown": 271720
+            },
+            "action": null,
+            "mark": 39,
+            "result": "revisit"
+          },
+          "staged_lower": {
+            "num": 14,
+            "firstEntry": 42,
+            "lastEntry": 42,
+            "prices": [279400, 271720],
+            "entries": 1,
+            "skipped": 0,
+            "ended": 0,
+            "a": {
+              "status": "interrupted",
+              "checked": 279400,
+              "ms": null,
+              "banner": false,
+              "shown": null
+            },
+            "b": {
+              "status": "card",
+              "checked": 271720,
+              "ms": 560,
+              "banner": true,
+              "shown": 271720
+            },
+            "action": null,
+            "mark": 0,
+            "result": "banner"
+          },
+          "paint_same": {
+            "num": 15,
+            "firstEntry": 45,
+            "lastEntry": 45,
+            "prices": [279400, 279400],
+            "entries": 1,
+            "skipped": 0,
+            "ended": 0,
+            "a": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 778,
+              "banner": true,
+              "shown": 279400
+            },
+            "b": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 507,
+              "banner": false,
+              "shown": 279400
+            },
+            "action": null,
+            "mark": 45,
+            "result": "revisit"
+          },
+          "retire_same": {
+            "num": 16,
+            "firstEntry": 47,
+            "lastEntry": 47,
+            "prices": [279400, 279400],
+            "entries": 1,
+            "skipped": 0,
+            "ended": 0,
+            "a": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 692,
+              "banner": true,
+              "shown": 279400
+            },
+            "b": {
+              "status": "retired",
+              "checked": null,
+              "ms": 291,
+              "banner": false,
+              "shown": null
+            },
+            "action": "retire",
+            "mark": null,
+            "result": "retired"
+          },
+          "saved_other": {
+            "num": 17,
+            "firstEntry": 49,
+            "lastEntry": 51,
+            "prices": [279400, 289000, 271720],
+            "entries": 2,
+            "skipped": 0,
+            "ended": 1,
+            "a": {
+              "status": "interrupted",
+              "checked": 279400,
+              "ms": null,
+              "banner": false,
+              "shown": null
+            },
+            "b": {
+              "status": "card",
+              "checked": 271720,
+              "ms": 476,
+              "banner": true,
+              "shown": 271720
+            },
+            "action": null,
+            "mark": 49,
+            "result": "banner"
+          },
+          "saved_same": {
+            "num": 18,
+            "firstEntry": 53,
+            "lastEntry": 53,
+            "prices": [279400, 279400],
+            "entries": 1,
+            "skipped": 0,
+            "ended": 0,
+            "a": {
+              "status": "interrupted",
+              "checked": 279400,
+              "ms": null,
+              "banner": false,
+              "shown": null
+            },
+            "b": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 512,
+              "banner": false,
+              "shown": 279400
+            },
+            "action": null,
+            "mark": 53,
+            "result": "only"
+          },
+          "saved_return": {
+            "num": 19,
+            "firstEntry": 55,
+            "lastEntry": 57,
+            "prices": [279400, 289000, 279400],
+            "entries": 2,
+            "skipped": 0,
+            "ended": 1,
+            "a": {
+              "status": "interrupted",
+              "checked": 279400,
+              "ms": null,
+              "banner": false,
+              "shown": null
+            },
+            "b": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 481,
+              "banner": true,
+              "shown": 279400
+            },
+            "action": null,
+            "mark": 55,
+            "result": "banner"
+          },
+          "staged_inside": {
+            "num": 20,
+            "firstEntry": 59,
+            "lastEntry": 59,
+            "prices": [279400, 277480, 279400],
+            "entries": 1,
+            "skipped": 0,
+            "ended": 0,
+            "a": {
+              "status": "interrupted",
+              "checked": 279400,
+              "ms": null,
+              "banner": false,
+              "shown": null
+            },
+            "b": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 449,
+              "banner": true,
+              "shown": 279400
+            },
+            "action": null,
+            "mark": 0,
+            "result": "banner"
+          },
+          "retire_end": {
+            "num": 21,
+            "firstEntry": 63,
+            "lastEntry": null,
+            "prices": [279400, 289000],
+            "entries": 1,
+            "skipped": 0,
+            "ended": 0,
+            "a": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 601,
+              "banner": true,
+              "shown": 279400
+            },
+            "b": {
+              "status": "retired",
+              "checked": null,
+              "ms": 278,
+              "banner": false,
+              "shown": null
+            },
+            "action": "retire",
+            "mark": null,
+            "result": "retired"
+          },
+          "saved_end": {
+            "num": 22,
+            "firstEntry": 65,
+            "lastEntry": null,
+            "prices": [279400, 289000],
+            "entries": 1,
+            "skipped": 0,
+            "ended": 1,
+            "a": {
+              "status": "interrupted",
+              "checked": 279400,
+              "ms": null,
+              "banner": false,
+              "shown": null
+            },
+            "b": {
+              "status": "high",
+              "checked": 289000,
+              "ms": 412,
+              "banner": false,
+              "shown": null
+            },
+            "action": null,
+            "mark": 65,
+            "result": "high"
+          },
+          "retire_other": {
+            "num": 23,
+            "firstEntry": 67,
+            "lastEntry": 69,
+            "prices": [279400, 289000, 271720],
+            "entries": 2,
+            "skipped": 1,
+            "ended": 0,
+            "a": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 606,
+              "banner": true,
+              "shown": 279400
+            },
+            "b": {
+              "status": "retired",
+              "checked": null,
+              "ms": 281,
+              "banner": false,
+              "shown": null
+            },
+            "action": "retire",
+            "mark": null,
+            "result": "retired"
+          },
+          "retire_return": {
+            "num": 24,
+            "firstEntry": 71,
+            "lastEntry": 73,
+            "prices": [279400, 289000, 279400],
+            "entries": 2,
+            "skipped": 1,
+            "ended": 0,
+            "a": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 594,
+              "banner": true,
+              "shown": 279400
+            },
+            "b": {
+              "status": "retired",
+              "checked": null,
+              "ms": 268,
+              "banner": false,
+              "shown": null
+            },
+            "action": "retire",
+            "mark": null,
+            "result": "retired"
+          },
+          "retire_lower": {
+            "num": 25,
+            "firstEntry": 75,
+            "lastEntry": 75,
+            "prices": [279400, 271720],
+            "entries": 1,
+            "skipped": 0,
+            "ended": 0,
+            "a": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 715,
+              "banner": true,
+              "shown": 279400
+            },
+            "b": {
+              "status": "retired",
+              "checked": null,
+              "ms": 315,
+              "banner": false,
+              "shown": null
+            },
+            "action": "retire",
+            "mark": null,
+            "result": "retired"
+          },
+          "paint_inside": {
+            "num": 26,
+            "firstEntry": 78,
+            "lastEntry": 78,
+            "prices": [279400, 277480, 279400],
+            "entries": 1,
+            "skipped": 0,
+            "ended": 0,
+            "a": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 703,
+              "banner": true,
+              "shown": 279400
+            },
+            "b": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 452,
+              "banner": false,
+              "shown": 279400
+            },
+            "action": null,
+            "mark": 78,
+            "result": "revisit"
+          },
+          "dismiss_other": {
+            "num": 27,
+            "firstEntry": 82,
+            "lastEntry": 84,
+            "prices": [279400, 289000, 271720],
+            "entries": 2,
+            "skipped": 0,
+            "ended": 0,
+            "a": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 608,
+              "banner": true,
+              "shown": 279400
+            },
+            "b": {
+              "status": "card",
+              "checked": 271720,
+              "ms": 459,
+              "banner": true,
+              "shown": 271720
+            },
+            "action": "dismiss",
+            "mark": 82,
+            "result": "banner"
+          },
+          "staged_other": {
+            "num": 28,
+            "firstEntry": 86,
+            "lastEntry": 88,
+            "prices": [279400, 289000, 271720],
+            "entries": 2,
+            "skipped": 0,
+            "ended": 1,
+            "a": {
+              "status": "interrupted",
+              "checked": 279400,
+              "ms": null,
+              "banner": false,
+              "shown": null
+            },
+            "b": {
+              "status": "card",
+              "checked": 271720,
+              "ms": 460,
+              "banner": true,
+              "shown": 271720
+            },
+            "action": null,
+            "mark": 0,
+            "result": "banner"
+          },
+          "staged_return": {
+            "num": 29,
+            "firstEntry": 90,
+            "lastEntry": 92,
+            "prices": [279400, 289000, 279400],
+            "entries": 2,
+            "skipped": 0,
+            "ended": 1,
+            "a": {
+              "status": "interrupted",
+              "checked": 279400,
+              "ms": null,
+              "banner": false,
+              "shown": null
+            },
+            "b": {
+              "status": "card",
+              "checked": 279400,
+              "ms": 470,
+              "banner": true,
+              "shown": 279400
+            },
+            "action": null,
+            "mark": 0,
+            "result": "banner"
+          },
+          "saved_lower": {
+            "num": 30,
+            "firstEntry": 94,
+            "lastEntry": 94,
+            "prices": [279400, 271720],
+            "entries": 1,
+            "skipped": 0,
+            "ended": 0,
+            "a": {
+              "status": "interrupted",
+              "checked": 279400,
+              "ms": null,
+              "banner": false,
+              "shown": null
+            },
+            "b": {
+              "status": "card",
+              "checked": 271720,
+              "ms": 545,
+              "banner": false,
+              "shown": 271720
+            },
+            "action": null,
+            "mark": 94,
+            "result": "only"
+          }
+        },
+        "stats": {
+          "total": 40,
+          "revoked": 2,
+          "consented": 38,
+          "ended": 6,
+          "cards": 32,
+          "banners": 29,
+          "only": 3,
+          "reopened": 3,
+          "repeat": 0,
+          "noCheck": 6
+        }
+      }
+    </script>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        set = (id, s) => ($(id).textContent = s),
+        won = (p) => p.toLocaleString("ko-KR") + "원";
+      const { rows, stats } = JSON.parse($("data").textContent);
+      const stages = {
+        staged: "저장 도중",
+        saved: "저장 직후",
+        paint: "표시 후",
+        dismiss: "할인 닫기",
+        retire: "관심 철회",
+      };
+      const paths = {
+        same: "5% 유지",
+        lower: "9%로 확대",
+        inside: "6% 뒤 5%로 복귀",
+        end: "할인 종료",
+        return: "종료 후 5% 재개",
+        other: "종료 후 9% 재개",
+      };
+      const labels = {
+        banner: "배너",
+        only: "카드",
+        revisit: "다시",
+        high: "종료",
+        hidden: "닫힘",
+        retired: "철회",
+      };
+      set("cards", stats.cards + "건");
+      set("banners", stats.banners + "건");
+      set(
+        "math",
+        "전체 " +
+          stats.total +
+          "건 중 철회 뒤 생긴 " +
+          stats.revoked +
+          "건을 뺀 " +
+          stats.consented +
+          "건이 대상입니다. " +
+          stats.ended +
+          "건은 첫 표시 전에 비서가 꺼지고, 다시 켜지기 전에 끝났습니다.",
+      );
+      function add(el, tag, s = "", cls = "") {
+        let item = document.createElement(tag);
+        item.textContent = s;
+        item.className = cls;
+        el.append(item);
+        return item;
+      }
+      for (const [key, label] of Object.entries(stages)) {
+        const tr = add($("matrix"), "tr");
+        add(tr, "th", label).scope = "row";
+        for (const [route, desc] of Object.entries(paths)) {
+          const k = key + "_" + route,
+            r = rows[k],
+            btn = add(add(tr, "td"), "button", labels[r.result], r.result);
+          btn.dataset.key = k;
+          btn.setAttribute(
+            "aria-label",
+            label + " · " + desc + " · " + labels[r.result],
+          );
+          btn.onclick = () => draw(k);
+        }
+      }
+      function phase(id, d, caption, entry) {
+        const el = $(id);
+        el.replaceChildren();
+        const top = add(el, "div", "", "row");
+        add(top, "b", caption);
+        add(
+          top,
+          "span",
+          d.banner ? "새 할인 배너" : "배너 없음",
+          d.banner ? "banner" : "high",
+        );
+        const message = {
+          card: d.shown && won(d.shown),
+          interrupted: "표시 전 중단",
+          hidden: "이번 할인 닫힘",
+          high: "예산 초과",
+          retired: "관심 철회됨",
+        };
+        add(el, "strong", message[d.status]);
+        add(
+          el,
+          "p",
+          d.checked === null
+            ? "공지와 카트 모두 조회 생략"
+            : "카트 확인 " +
+                won(d.checked) +
+                (entry ? " · 기회 #" + entry : ""),
+        );
+        if (d.ms !== null)
+          add(
+            el,
+            "p",
+            d.ms +
+              "ms 후 " +
+              (d.shown ? "카드 표시 확인" : "가격이 없는 화면 확인"),
+          );
+      }
+      function draw(k) {
+        const [cut, route] = k.split("_"),
+          r = rows[k];
+        for (const b of $("matrix").querySelectorAll("button"))
+          b.setAttribute("aria-pressed", b.dataset.key === k);
+        set("scene", stages[cut] + " · " + paths[route]);
+        set(
+          "count",
+          "실행 " +
+            r.num +
+            "번 · 동의한 기회 " +
+            (r.entries - r.skipped) +
+            "건",
+        );
+        phase(
+          "first",
+          r.a,
+          r.action ? "버튼 누르기 전" : "종료 전",
+          r.firstEntry,
+        );
+        phase("back", r.b, "다시 열었을 때", r.lastEntry);
+        set(
+          "way",
+          (r.action === "retire"
+            ? "시험기가 별도 확인한 매장 가격"
+            : "매장 가격 변화") +
+            " · " +
+            r.prices.map(won).join(" → "),
+        );
+        const decision = {
+          staged:
+            "배너를 허용한 기록을 저장하기 전에 비서와 브라우저가 종료됐습니다.",
+          saved: "배너를 허용한 기록은 남았지만 화면이 뜨기 전에 종료됐습니다.",
+          paint: "처음에 카드와 배너를 모두 표시했습니다.",
+          dismiss:
+            "시험기가 ‘이번 할인 닫기’를 누르자 가격이 사라졌습니다. 닫은 대상은 기회 #" +
+            r.firstEntry +
+            " 한 건입니다.",
+          retire:
+            "시험기가 ‘관심 철회’를 누르자 가격이 사라지고 구독 기록을 지웠습니다. 재시작 뒤 비서는 가격을 묻지 않았습니다.",
+        };
+        const result = {
+          banner:
+            r.entries === 2
+              ? "정상가를 거쳐 새 기회가 생겼습니다. 이번 할인은 카드와 배너가 함께 보였습니다."
+              : "다시 열었을 때 카드와 배너가 처음 표시됐습니다.",
+          only: "다시 열어야 보인 첫 카드입니다. 이 할인에서는 배너가 한 번도 뜨지 않았습니다.",
+          revisit:
+            "같은 기회를 다시 열어 카드만 표시했습니다. 첫 표시 횟수에 더하지 않습니다.",
+          high: "다시 열었을 때 할인이 끝나 가격을 표시하지 않았습니다.",
+          hidden:
+            "할인이 이어져 닫은 상태를 유지했습니다. 관심 등록은 남아 있습니다.",
+          retired: r.skipped
+            ? "철회 뒤 생긴 새 할인은 집계 대상에서 제외했습니다."
+            : "철회 상태를 유지해 카드를 표시하지 않았습니다.",
+        };
+        set("outcome", result[r.result]);
+        set(
+          "detail",
+          decision[cut] +
+            (r.ended ? " 중단 중 첫 할인이 끝나 그 기회는 놓쳤습니다." : ""),
+        );
+      }
+      draw("saved_inside");
+    </script>
+  </body>
+</html>

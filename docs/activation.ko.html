@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'none';form-action 'none';base-uri 'none';object-src 'none'">
+<title>할인 시작을 놓치지 않는 조회 계획 · OfferWatch</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#172d34;background:#f4f6f4;font:16px/1.65 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(100%,1024px);margin:auto;padding:22px clamp(14px,4vw,44px) 70px}
+nav,.head,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav{padding-bottom:15px;border-bottom:1px solid #cbd6d4}nav b{letter-spacing:-.05em;font-size:21px}a{color:#00675d}
+h1,h2,p{margin:0}h1{font-size:clamp(31px,4.9vw,52px);line-height:1.25;letter-spacing:-.06em;margin:35px 0 12px}h2{font-size:23px;line-height:1.34;letter-spacing:-.04em}
+section{border:1px solid #d4e1dc;background:white;border-radius:20px;margin-top:22px;padding:clamp(15px,3vw,30px)}
+.hero{background:#113842;color:#fff;border:0}
+small,.fine{display:block;font-size:14px;line-height:1.65;color:#506669;margin-top:9px}
+.hero .fine,.hero small{color:#c6dbd9}
+.tag{color:#95f0d6;font-size:14px;font-weight:700}
+button,select,input,textarea{font:inherit;border-radius:9px;border:1px solid #8aa3a3;min-width:0;max-width:100%;background:white;color:#183c42}
+button{cursor:pointer;font-weight:650;padding:9px 15px;line-height:1.45}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #af6912;outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+.hero button{border:1px solid #60888c;background:transparent;color:white;flex:auto}
+.hero button[aria-pressed=true]{background:#cff5e6;color:#103641;border-color:#cff5e6}
+.actions{justify-content:flex-start;margin:16px 0 4px}
+.row{margin:15px 0 5px}.row strong{font-size:19px;font-variant-numeric:tabular-nums}
+.track{height:14px;background:#325660;border-radius:9px;overflow:hidden}.fill{height:100%;background:#5ae1ba}.dim{background:#ffbd78}
+.box{background:#eaf5f0;border-radius:12px;margin-top:16px;padding:14px;color:#114e45}
+.warn{background:#fff3dc;color:#805012}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin-top:16px}
+label{display:block;font-weight:640;font-size:14px;min-width:0}
+input,textarea,select{display:block;padding:9px;width:100%;margin-top:5px;font-size:16px;font-weight:450}
+textarea,code{font:14px/1.58 ui-monospace,monospace;overflow-wrap:anywhere}
+textarea{resize:vertical}
+.code{display:block;white-space:pre-wrap;margin-top:13px;color:#174c4c;background:#edf4f2;padding:12px;border-radius:10px}
+summary{font-weight:700;cursor:pointer;margin-top:14px}
+.primary{background:#09675c;color:white;border-color:#09675c}
+ul{margin:6px 0 0;padding-left:20px}footer{margin-top:18px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}nav{font-size:14px}.hero button{flex:1 1 40%}.row strong{font-size:17px}input{max-width:100%;min-width:0}h2{font-size:21px}}
+</style>
+</head>
+<body><main>
+<nav><b>OfferWatch</b><a href="return.ko.html">판매자용 공지 만들기 ↗</a></nav>
+<h1>할인이 시작됐는데<br>목록에는 왜 안 보일까요?</h1>
+<p>할인 목록이 갱신되기 전에도 상품을 직접 조회하면 새 가격이 보일 수 있습니다. 할인 시작을 알 때와 모를 때의 조회 계획을 만들어 보세요.</p>
+<section class="hero">
+<div class="head"><h2>후보 80개 중 얼마나 찾았을까요?</h2><span class="tag">WooCommerce · 임시 매장 실측</span></div>
+<p class="fine">상품 100개가 동시에 할인에 들어갔습니다. 각 방법은 목록을 한 번씩 조회합니다. 처리된 예약 작업 수를 바꿔 보세요.</p>
+<div id="stages" role="group" aria-label="처리된 작업 수" class="actions">
+<button data-n="0">0개</button><button data-n="1">1개</button><button data-n="10">10개</button><button data-n="100">100개</button>
+</div>
+<div aria-live="polite">
+<div class="row">상품 ID로 일괄 조회<strong id="all"></strong></div><div class="track"><div id="a" class="fill"></div></div>
+<div class="row">할인 중인 상품만 요청<strong id="sale"></strong></div><div class="track"><div id="s" class="fill dim"></div></div>
+<div class="row">가격 상한을 넣어 요청<strong id="cap"></strong></div><div class="track"><div id="c" class="fill dim"></div></div>
+<p class="fine" id="difference"></p>
+</div>
+<details><summary>무엇을 측정했나요?</summary>
+<p class="fine">배송비와 쿠폰을 적용하기 전, 98,000원 이내로 구매 가능한 재고가 있는 단순 상품을 골랐습니다. 10개는 품절이고 10개는 가격을 넘습니다. 처리 시점을 직접 조절한 실험입니다. 모든 처리 작업을 마치면 세 방식이 같아집니다.</p>
+<p class="fine">상품 ID 방식으로 받은 응답은 38,921바이트였습니다. 예약 작업 하나가 끝난 시점의 두 필터 응답은 각각 390바이트입니다. 후보를 더 찾는 만큼 읽는 데이터도 늘어납니다. 실제 고객 알림 성공률은 측정하지 않았습니다.</p>
+</details>
+</section>
+<section>
+<h2>시작을 알면 조회 시각 계산하기</h2>
+<p class="fine">한국 시각으로 입력합니다. 예시는 70초간 열리는 할인에서 구매에 60초, 조회와 표시에 2초를 남깁니다. 실제 서비스에 맞게 바꾸세요.</p>
+<div class="grid">
+<label>지금 또는 에이전트 복귀 시각<input type="datetime-local" step="1" id="now"></label>
+<label>사용자가 허용한 종료 시각<input type="datetime-local" step="1" id="expires"></label>
+<label>할인 시작<input type="datetime-local" step="1" id="open"></label>
+<label>할인 종료<input type="datetime-local" step="1" id="end"></label>
+<label>구매에 필요한 시간 (초)<input inputmode="numeric" id="lead" value="60"></label>
+<label>조회와 표시에 남길 시간 (초)<input inputmode="numeric" id="reserve" value="2"></label>
+<label>최대 조회 횟수<select id="checks"><option value="1">첫 기회에 한 번</option><option value="2">첫 기회와 마지막 기회</option><option value="3" selected>첫 기회, 중간, 마지막 기회</option></select></label>
+</div>
+<div id="agenda" class="box" role="status"></div>
+<div class="actions"><button id="reset">70초 예시로 돌아가기</button><button id="late">시작 후 6초에 복귀</button></div>
+<small>조회 시각은 제안입니다. 승인이 철회됐거나 이미 알렸다면 중단하세요. 화면에 나타나기 전 최신 행사 번호, 실제 판매 상태, 배송 포함 총액과 남은 시간을 다시 확인합니다.</small>
+</section>
+<section>
+<h2>시작을 모르면 관심 상품 묶어 보기</h2>
+<p class="fine">한 매장의 승인된 단순 상품 ID와 SKU를 한 줄에 하나씩 쉼표로 구분합니다. 한 묶음에는 최대 100개를 넣을 수 있습니다. 이 화면은 네트워크에 연결하지 않습니다.</p>
+<div class="grid">
+<label>상품 ID와 SKU<textarea id="rows" rows="4" autocomplete="off" spellcheck="false" maxlength="9000">14,P-BOTH</textarea></label>
+<div><label>배송 포함 개인 한도 (원)<input id="ceiling" value="98000" inputmode="numeric" autocomplete="off"></label>
+<label>상품에 추가로 가능한 최대 할인 (원)<input id="reduction" value="0" inputmode="numeric" autocomplete="off"></label></div>
+</div>
+<small>장바구니에서 쿠폰 등을 적용할 수 있으면 가능한 추가 할인의 상한을 입력하세요. 너무 작게 잡으면 대상 상품을 놓칠 수 있습니다. 한도와 추가 할인값은 로컬 파일에만 남습니다.</small>
+<div class="actions"><button id="single">1개 예시</button><button id="hundred">100개 예시</button></div>
+<div id="advice" class="box" role="status"></div>
+<code class="code" id="path"></code>
+<div class="actions"><button id="copy">조회 경로 복사</button><button class="primary" id="save">로컬 목록 저장</button></div>
+<small id="note" role="status"></small>
+<details><summary>조회 경로와 로컬 목록 사용법</summary>
+<p class="fine">조회 경로는 신뢰하는 WooCommerce 매장의 REST API 기본 주소에 붙입니다. 일반적인 기본 경로는 /wp-json 입니다. 공개 요청에 상품 ID가 포함돼 관심 상품이 매장에 알려질 수 있습니다. 허용된 매장에서만 사용하세요.</p>
+<p class="fine">에이전트가 받은 공개 응답을 products.json으로 보관합니다. 아래 명령으로 배송과 개인 혜택 확인이 필요한 상품을 분류합니다. 로컬 목록은 외부에 보내지 마세요.</p>
+<code class="code">python3 -I -B OfferWatch-Card.zip watch review watches.json products.json</code>
+<small>confirm_cart는 장바구니 확인 후보입니다. 누락된 값은 unknown으로 남기고 실제 상품을 다시 확인합니다. 이 도구는 주문·알림·예약을 하지 않습니다.</small>
+</details>
+</section>
+<footer class="fine">OfferWatch · 이 페이지에는 로그인이나 설치가 필요 없습니다.</footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),out=(id,s)=>{$(id).textContent=s};
+function phase(n){
+ const counts={0:0,1:1,10:8,100:80},found=counts[n];
+ for(const b of $("stages").querySelectorAll("button"))b.setAttribute("aria-pressed",String(+b.dataset.n===n));
+ for(const [label,bar,value] of [["all","a",80],["sale","s",found],["cap","c",found]]){
+   out(label,value+" / 80");$(bar).style.width=(100*value/80)+"%";
+ }
+ out("difference",found===80?"모든 작업을 처리하자 세 방법의 결과가 같아졌습니다.":"이 시점에는 필터를 적용한 두 조회에서 각각 "+(80-found)+"개가 빠졌습니다.");
+}
+for(const b of $("stages").querySelectorAll("button"))b.onclick=()=>phase(+b.dataset.n);
+phase(1);
+const kst=t=>new Date(t+32400000).toISOString().slice(0,19);
+function from(id){
+ const s=$(id).value;
+ if(!/^20\d\d-\d\d-\d\dT\d\d:\d\d(:\d\d)?$/.test(s))return NaN;
+ const d=Date.parse(s+"+09:00");
+ return Number.isFinite(d)&&kst(d).slice(0,s.length)===s?d:NaN;
+}
+function number(id,min,max){
+ const s=$(id).value;
+ return /^(0|[1-9]\d{0,12})$/.test(s)&&+s>=min&&+s<=max?+s:NaN;
+}
+function status(id,msg,warn=false){$(id).className=warn?"box warn":"box";out(id,msg)}
+function compute(){
+ const [start,end,now,expires]=["open","end","now","expires"].map(from);
+ const lead=number("lead",1,604800),reserve=number("reserve",1,3600);
+ if(![start,end,now,expires,lead,reserve].every(Number.isFinite)||start>=end)
+   return status("agenda","시작과 종료 시각, 1초 이상의 구매 시간과 검증 시간을 확인하세요.",true);
+ const first=Math.max(now,start),cut=Math.min(end,expires)-lead*1000,last=cut-reserve*1000;
+ if(last<first)return status("agenda","안전하게 확인할 시간이 남지 않았습니다. 조회와 알림을 보류합니다.",true);
+ const attempts=+$("checks").value,slots=[first];
+ if(attempts===3)slots.push(first+Math.floor((last-first)/2000)*1000);
+ if(attempts>=2)slots.push(last);
+ const times=Array.from(new Set(slots));
+ status("agenda","한국 시각으로 "+times.length+"회 확인합니다. 화면 표시는 "+kst(cut).replace("T"," ")+" 이전까지입니다.");
+ const ul=document.createElement("ul");
+ for(const t of times){const li=document.createElement("li");li.textContent=kst(t).replace("T"," ");ul.appendChild(li)}
+ $("agenda").appendChild(ul);
+}
+function setExample(late){
+ const t=Math.ceil(Date.now()/60000)*60000+60000;
+ for(const [id,s] of Object.entries({open:0,end:70,now:late?6:-90,expires:100}))$(id).value=kst(t+s*1000);
+ $("lead").value="60";$("reserve").value="2";$("checks").value="3";compute();
+}
+for(const id of ["open","end","now","expires","lead","reserve","checks"])$(id).oninput=compute;
+$("late").onclick=()=>setExample(true);$("reset").onclick=()=>setExample(false);setExample(false);
+let local=[];
+function batch(){
+ local=[];out("path","");out("note","");$("save").disabled=$("copy").disabled=true;
+ const lines=$("rows").value.trim().split(/\r?\n/),limit=number("ceiling",1,1e12),max=number("reduction",0,1e12);
+ if(!Number.isFinite(limit+max)||lines.length>100)return status("advice","한도, 추가 할인 상한과 상품 수를 확인하세요.",true);
+ const ids=new Set(),skus=new Set(),items=[];
+ for(const line of lines){
+   const [key,sku,...rest]=line.split(",").map(x=>x.trim());
+   if(!/^[1-9]\d{0,12}$/.test(key)||+key>1e12||!sku||!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/.test(sku)||rest.length||ids.has(+key)||skus.has(sku.toLowerCase()))
+      return status("advice","ID와 SKU를 정확히 한 번씩 입력하세요. 빈 줄과 중복을 확인하세요.",true);
+   ids.add(+key);skus.add(sku.toLowerCase());items.push({id:+key,sku,limit_krw:limit,max_discount_krw:max});
+ }
+ local=items.sort((x,y)=>x.id-y.id);
+ out("path","/wc/store/v1/products?per_page=100&_fields=id,sku,type,prices,is_purchasable,is_in_stock,is_on_backorder&include="+local.map(x=>x.id).join(","));
+ status("advice",local.length+"개 상품을 한 요청으로 조회할 수 있습니다. 개인 한도와 SKU는 아래 경로에 넣지 않습니다.");
+ $("save").disabled=$("copy").disabled=false;
+}
+for(const id of ["rows","ceiling","reduction"])$(id).oninput=batch;
+$("hundred").onclick=()=>{$("rows").value=Array.from({length:100},(_,i)=>(10+i)+",START-"+String(i+1).padStart(3,"0")).join("\n");batch()};
+$("single").onclick=()=>{$("rows").value="14,P-BOTH";batch()};
+$("copy").onclick=async()=>{
+ try{await navigator.clipboard.writeText($("path").textContent);out("note","상품 ID가 든 경로를 복사했습니다.")}
+ catch{out("note","위의 공개 경로를 직접 선택해 복사하세요.")}
+};
+$("save").onclick=()=>{
+ if(!local.length)return;
+ const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify(local)],{type:"application/json"}));
+ a.href=url;a.download="watches.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);out("note","개인 한도가 든 파일을 저장했습니다. 기기 안에서만 사용하세요.");
+};
+batch();
+</script></body></html>

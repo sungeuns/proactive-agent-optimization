@@ -1,0 +1,1648 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>할인 알림 지연 진단 · OfferWatch</title>
+    <style>
+      :root {
+        --ink: #142f3e;
+        --sub: #4c6572;
+        --edge: #d7e1e2;
+        --green: #00675e;
+        --mint: #d9f5ec;
+        --orange: #9c3b12;
+        --sand: #fff0de;
+        --fog: #f2f6f6;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        background: var(--fog);
+        color: var(--ink);
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      header,
+      main,
+      footer {
+        width: min(1120px, 93%);
+        margin: auto;
+      }
+      header {
+        padding: 28px 0 18px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        letter-spacing: -0.04em;
+        line-height: 1.35;
+      }
+      h1 {
+        font-size: clamp(27px, 3.1vw, 39px);
+        margin: 8px 0;
+      }
+      h2 {
+        font-size: 21px;
+      }
+      h3 {
+        font-size: 17px;
+      }
+      p,
+      small,
+      footer {
+        color: var(--sub);
+      }
+      small,
+      .note,
+      footer {
+        font-size: 14px;
+      }
+      button,
+      select,
+      summary,
+      .open {
+        cursor: pointer;
+        font: inherit;
+        font-weight: 650;
+        min-height: 44px;
+        color: inherit;
+      }
+      button,
+      select,
+      .open {
+        background: white;
+        border: 1px solid #a7bcbf;
+        border-radius: 9px;
+        padding: 8px 13px;
+        max-width: 100%;
+        font-size: 15px;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.48;
+      }
+      button:hover:enabled,
+      .open:hover {
+        background: var(--fog);
+        border-color: var(--green);
+        color: var(--green);
+      }
+      .open {
+        display: inline-flex;
+        align-items: center;
+        background: var(--green);
+        color: white;
+        border-color: var(--green);
+      }
+      select {
+        display: block;
+        width: 100%;
+        text-overflow: ellipsis;
+      }
+      label {
+        display: block;
+        font-weight: 700;
+        font-size: 14px;
+      }
+      :focus-visible,
+      .open:focus-within {
+        outline: 3px solid #3464db;
+        outline-offset: 3px;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      .flex,
+      .between,
+      .tools {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .between {
+        justify-content: space-between;
+      }
+      .brand {
+        font:
+          800 15px system-ui,
+          sans-serif;
+        letter-spacing: 0.02em;
+        color: var(--green);
+      }
+      .stamp {
+        display: inline-grid;
+        place-items: center;
+        font:
+          900 13px/1 system-ui,
+          sans-serif;
+        color: white;
+        background: var(--green);
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+      }
+      .card,
+      details {
+        border: 1px solid var(--edge);
+        background: white;
+        border-radius: 16px;
+        padding: clamp(14px, 2.2vw, 24px);
+        margin-bottom: 16px;
+      }
+      .tools {
+        gap: 8px;
+      }
+      #source {
+        font-weight: 700;
+      }
+      #problem {
+        background: var(--sand);
+        padding: 18px;
+        border-radius: 12px;
+        color: var(--orange);
+        margin: 16px 0;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+        align-items: end;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .controls select {
+        margin-top: 4px;
+      }
+      #pages {
+        min-width: 66px;
+        text-align: center;
+        font-size: 14px;
+      }
+      .feature {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr);
+        border: 1px solid var(--edge);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .brief,
+      .chart {
+        padding: clamp(16px, 2.2vw, 26px);
+      }
+      .brief {
+        background: #143745;
+        color: white;
+      }
+      .brief p {
+        color: #dce9eb;
+        margin-top: 12px;
+      }
+      .brief h2 {
+        font-size: clamp(22px, 2.3vw, 28px);
+        margin: 18px 0 8px;
+      }
+      .brief .note {
+        color: #bcd5dc;
+      }
+      .brief .rule {
+        border-top: 1px solid #43616d;
+        margin-top: 18px;
+        padding-top: 14px;
+      }
+      .chip {
+        display: inline-block;
+        width: fit-content;
+        padding: 4px 9px;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: 750;
+        background: #e6eef0;
+        color: var(--ink);
+      }
+      .ok {
+        background: var(--mint);
+        color: var(--green);
+      }
+      .warn {
+        background: var(--sand);
+        color: var(--orange);
+      }
+      .barline {
+        display: grid;
+        grid-template-columns: 86px 1fr 106px;
+        align-items: center;
+        gap: 8px;
+        margin: 15px 0;
+        font-size: 15px;
+      }
+      .barline b {
+        text-align: right;
+      }
+      .track {
+        height: 14px;
+        position: relative;
+        background: #ecf1f2;
+        border-radius: 3px;
+      }
+      .track::after {
+        content: "";
+        position: absolute;
+        left: var(--limit);
+        top: -5px;
+        bottom: -5px;
+        border-left: 2px dashed #7a4d2f;
+      }
+      .fill {
+        display: block;
+        height: 100%;
+        background: #098378;
+        border-radius: 3px;
+      }
+      .tight {
+        color: var(--orange);
+      }
+      .tight .fill {
+        background: #d85c23;
+      }
+      .missing {
+        color: var(--sub);
+      }
+      .missing .track {
+        background: repeating-linear-gradient(
+          135deg,
+          #fff,
+          #fff 4px,
+          #e6ebed 4px,
+          #e6ebed 8px
+        );
+      }
+      .footline {
+        margin-top: 15px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+        margin: 16px 0;
+      }
+      .stat {
+        padding: 14px;
+        border-radius: 10px;
+        background: var(--fog);
+        font-size: 14px;
+        color: var(--sub);
+      }
+      .stat b {
+        display: block;
+        font-size: 24px;
+        color: var(--ink);
+        line-height: 1.4;
+        margin-top: 6px;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin: 22px 0 16px;
+        padding-top: 20px;
+        border-top: 1px solid var(--edge);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        margin: 10px 0;
+        font-size: 14px;
+      }
+      th,
+      td {
+        padding: 8px 4px;
+        text-align: right;
+        border-bottom: 1px solid var(--edge);
+      }
+      th:first-child {
+        text-align: left;
+        width: 28%;
+      }
+      thead {
+        color: var(--sub);
+        font-size: 13px;
+      }
+      summary {
+        display: list-item;
+        padding: 8px 0;
+      }
+      code {
+        font-size: 14px;
+      }
+      details p {
+        margin: 8px 0;
+      }
+      details code {
+        display: block;
+        background: var(--fog);
+        padding: 12px;
+        border-radius: 8px;
+      }
+      footer {
+        margin-bottom: 32px;
+      }
+      @media (max-width: 900px) {
+        .feature,
+        .cols {
+          grid-template-columns: 1fr;
+        }
+        .stats {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .barline {
+          grid-template-columns: 86px 1fr 150px;
+        }
+      }
+      @media (max-width: 660px) {
+        .controls {
+          grid-template-columns: 1fr 1fr;
+        }
+        .controls .flex {
+          grid-column: 1/-1;
+          justify-content: space-between;
+        }
+        .stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .stat:first-child {
+          grid-column: 1/-1;
+        }
+        .barline {
+          grid-template-columns: 80px 1fr 92px;
+          font-size: 14px;
+        }
+        .barline b {
+          grid-column: 2/-1;
+          grid-row: 1;
+        }
+        .track {
+          grid-column: 1/-1;
+        }
+        .brief,
+        .chart {
+          padding: 15px;
+        }
+        .tools {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          width: 100%;
+        }
+        .tools > * {
+          padding: 8px 5px;
+          text-align: center;
+          justify-content: center;
+          font-size: 14px;
+        }
+        .card {
+          padding: 12px;
+        }
+        header {
+          padding-top: 18px;
+        }
+        th,
+        td {
+          padding: 7px 2px;
+        }
+        h2 {
+          font-size: 19px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="between">
+        <div class="flex brand">
+          <span class="stamp" aria-hidden="true">OW</span>OfferWatch · 판매자
+          진단
+        </div>
+        <small>오프라인 전용</small>
+      </div>
+      <h1>할인 알림은 어디서 늦었을까?</h1>
+      <p>
+        HTTP 204는 수신 서버가 요청을 처리했다는 뜻입니다. 행사 종료 전에 기기
+        화면까지 도착했는지 확인하세요.
+      </p>
+    </header>
+    <main>
+      <section class="card" aria-label="기록 가져오기">
+        <div class="between">
+          <div>
+            <div id="source" role="status"></div>
+            <small
+              >파일은 이 창에서만 읽습니다. 개인정보와 인증 정보는
+              빼세요.</small
+            >
+          </div>
+          <div class="tools">
+            <label class="open"
+              ><input
+                class="sr"
+                id="file"
+                type="file"
+                accept=".csv,text/csv"
+              />내 CSV 열기</label
+            >
+            <button id="reset">예시로 복귀</button>
+            <button id="save">입력 CSV 저장</button>
+            <button id="summary">집계 JSON 저장</button>
+          </div>
+        </div>
+      </section>
+      <p id="problem" role="alert" hidden></p>
+      <div id="dashboard" hidden>
+        <section class="card" aria-label="한 건의 단계별 진단">
+          <div class="controls">
+            <label>전달 경로<select id="route"></select></label>
+            <label>비교 사례<select id="event"></select></label>
+            <div class="flex">
+              <button id="prev" aria-label="이전 사례">← 이전</button
+              ><span id="pages"></span
+              ><button id="next" aria-label="다음 사례">다음 →</button>
+            </div>
+          </div>
+          <div class="feature">
+            <div class="brief" aria-live="polite" aria-atomic="true">
+              <div class="flex">
+                <span class="chip" id="expected"></span
+                ><span class="chip" id="http"></span
+                ><span class="chip" id="verdict"></span>
+              </div>
+              <h2 id="title"></h2>
+              <p id="reason"></p>
+              <p class="rule" id="action"></p>
+              <p class="note" id="observed"></p>
+            </div>
+            <div class="chart">
+              <h3>행사 종료까지 남은 시간</h3>
+              <div id="bars"></div>
+              <p class="note">
+                점선은 1,420ms 여유 기준입니다. 주황색은 기준 미달, 빗금은 기록
+                누락입니다. 음수는 이미 마감된 시간입니다.
+              </p>
+            </div>
+          </div>
+          <div class="footline" id="peer">
+            <div class="between">
+              <h3>같은 사례의 다른 경로</h3>
+              <button id="swap">이 경로로 전환</button>
+            </div>
+            <p id="delta"></p>
+          </div>
+          <div class="footline" id="formats" hidden>
+            <div class="between">
+              <h3>같은 경로에서 형식만 바꾸면</h3>
+              <button id="flip">형식 바꾸기</button>
+            </div>
+            <p id="twin"></p>
+          </div>
+          <p class="note footline" id="switch"></p>
+        </section>
+        <section class="card" aria-labelledby="report">
+          <div class="between">
+            <h2 id="report"></h2>
+            <span id="total" class="chip"></span>
+          </div>
+          <div class="stats" id="stats"></div>
+          <p id="counts"></p>
+          <div class="cols">
+            <div>
+              <h3>알림 대상의 단계별 여유</h3>
+              <table aria-label="알림 대상의 단계별 잔여 시간 판정 건수">
+                <thead>
+                  <tr>
+                    <th scope="col">단계</th>
+                    <th scope="col">충분</th>
+                    <th scope="col">부족</th>
+                    <th scope="col">미기록</th>
+                  </tr>
+                </thead>
+                <tbody id="headroom"></tbody>
+              </table>
+              <p class="note">
+                마감까지 1,420ms 이상이면 충분으로 집계합니다. 같은 사례가 여러
+                단계에서 부족할 수 있습니다.
+              </p>
+            </div>
+            <div>
+              <h3>구간별 소요 시간 · ms</h3>
+              <table aria-label="두 시각이 모두 있는 기록의 구간별 소요 시간">
+                <thead>
+                  <tr>
+                    <th scope="col">구간</th>
+                    <th scope="col">건수</th>
+                    <th scope="col">중앙</th>
+                    <th scope="col">95%</th>
+                    <th scope="col">최대</th>
+                  </tr>
+                </thead>
+                <tbody id="lags"></tbody>
+              </table>
+              <p class="note">
+                양쪽 시각이 있는 전체 행을 사용합니다. 중앙값과 95백분위수는
+                올림 순위로 구하며, 표본이 없으면 —로 표시합니다.
+              </p>
+            </div>
+          </div>
+          <h3>같은 사례를 다른 경로로 보냈을 때</h3>
+          <p id="compare" class="footline"></p>
+          <p class="note" id="basis"></p>
+        </section>
+      </div>
+      <details id="details">
+        <summary>CSV 작성법과 판정 기준</summary>
+        <p>
+          한 행에 한 사례와 한 전달 경로를 적으세요. 예시에서 입력 CSV를
+          저장하면 아래 열 순서를 그대로 쓸 수 있습니다.
+        </p>
+        <code id="header"></code>
+        <p>
+          <b>case · route</b>는 각각 영문자나 숫자로 시작하는 1~48자의
+          가명입니다. 뒤에는 영문자, 숫자, 마침표, 밑줄, 붙임표를 쓸 수
+          있습니다. 같은 조합은 한 번만 쓰세요.
+        </p>
+        <p>
+          <b>expected</b>는 알림 대상이면 1, 비대상이면 0, 모르면 빈칸입니다.
+          같은 사례의 대상 여부, 저장 시각, 마감 시각은 모든 경로에서 같아야
+          합니다.
+        </p>
+        <p>
+          <b>saved_ms · deadline_ms</b>에 저장과 마감 시각을 반드시 적으세요.
+          저장이 마감보다 빨라야 합니다. 모든 시각은 같은 시계 기준의 Unix
+          밀리초로, 1~15자리 양의 정수를 씁니다.
+        </p>
+        <p>
+          <b>worker_ms → received_ms → cart_ms</b>는 첫 발송 본문 준비, 본문
+          수신, 기기별 마지막 장바구니 재확인 완료 시각입니다. 모르는 시각은
+          비워 두세요. HTTP 응답 코드는 <b>http</b>에 100~599 또는 빈칸으로
+          씁니다.
+        </p>
+        <p>
+          <b>screen</b>에는 실제 표시를 확인하면 shown, 표시되지 않았음을
+          확인하면 quiet, 확인하지 못했으면 unknown을 씁니다. shown일 때만
+          <b>shown_ms → last_ms → hidden_ms</b>에 처음 보인 시각, 마지막으로
+          보인 시각, 사라진 뒤 첫 확인 시각을 모두 적으세요. 저장부터 사라질
+          때까지 기록된 시각이 거꾸로 갈 수 없습니다.
+        </p>
+        <p>
+          <b>유효 표시</b>는 알림 대상에 대해 장바구니 재확인을 기록하고 처음과
+          마지막 표시 사이가 1,000ms 이상이며 사라진 시각이 마감 전인
+          경우입니다. 1,420ms는 지연을 살피기 위한 별도 기준입니다. 실제 표시
+          판정에는 사용하지 않습니다.
+        </p>
+        <p>
+          UTF-8 CSV로 1~10,000행, 최대 2MiB까지 읽습니다. 쉼표로만 구분하고
+          따옴표, 공백, 앞자리 0, 빈 행은 빼세요. 줄바꿈은 LF 또는 CRLF 한
+          종류로 맞추세요.
+        </p>
+      </details>
+    </main>
+    <footer>
+      이 화면은 기록된 시각과 판정만 비교합니다. 고객에게 알림을 보내거나 실제
+      구매, 고객의 열람, 지연의 원인을 확인하지 않습니다.
+    </footer>
+    <script id="model">
+      "use strict";
+      const HEADER =
+        "case,route,expected,saved_ms,deadline_ms,worker_ms,received_ms,http,cart_ms,shown_ms,last_ms,hidden_ms,screen";
+      const LIMIT = 2 * 1024 * 1024,
+        RESERVE = 1420;
+      const stages = {
+        saved_ms: "저장",
+        worker_ms: "발송 준비",
+        received_ms: "수신",
+        cart_ms: "카트 확인",
+        shown_ms: "첫 표시",
+      };
+      const intervals = {
+        saved_worker: ["저장 → 준비", "saved_ms", "worker_ms"],
+        worker_received: ["준비 → 수신", "worker_ms", "received_ms"],
+        received_cart: ["수신 → 카트", "received_ms", "cart_ms"],
+        cart_shown: ["카트 → 표시", "cart_ms", "shown_ms"],
+        saved_shown: ["저장 → 표시", "saved_ms", "shown_ms"],
+      };
+      const stampKeys = [...Object.keys(stages), "last_ms", "hidden_ms"];
+      function parseCSV(text) {
+        if (
+          text.length > LIMIT ||
+          new TextEncoder().encode(text).length > LIMIT
+        )
+          throw Error("2MiB 이하의 파일을 선택하세요.");
+        if (text.startsWith("\ufeff")) text = text.slice(1);
+        const lines = text.split(text.includes("\r\n") ? "\r\n" : "\n", 10003);
+        if (lines.at(-1) === "") lines.pop();
+        if (lines.shift() !== HEADER)
+          throw Error(
+            "열 이름과 순서를 확인하세요. 아래의 CSV 작성법에서 첫 행을 복사할 수 있습니다.",
+          );
+        if (!lines.length || lines.length > 10000)
+          throw Error("제목 행을 제외하고 1~10,000행을 넣으세요.");
+        const cases = new Map(),
+          names = HEADER.split(",");
+        return lines.map((line, i) => {
+          const fail = (message) => {
+            throw Error(i + 2 + "행 · " + message);
+          };
+          const parts = line.split(",", names.length + 1);
+          if (parts.length !== names.length || /[\r\n]/.test(line))
+            fail("13개 열과 줄바꿈을 확인하세요.");
+          const r = Object.fromEntries(
+            names.map((name, n) => [name, parts[n]]),
+          );
+          for (const name of ["case", "route"])
+            if (!/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,47}$/.test(r[name]))
+              fail(name + "에는 1~48자 가명을 넣으세요.");
+          if (!["", "0", "1"].includes(r.expected))
+            fail("expected는 0, 1, 빈칸 중 하나입니다.");
+          if (r.http !== "" && !/^[1-5][0-9]{2}$/.test(r.http))
+            fail("http 응답 코드를 확인하세요.");
+          for (const name of [...stampKeys, "deadline_ms"]) {
+            if (r[name] === "" && name !== "saved_ms" && name !== "deadline_ms")
+              r[name] = null;
+            else if (!/^[1-9][0-9]{0,14}$/.test(r[name]))
+              fail(name + "에 1~15자리 양의 정수를 적으세요.");
+            else r[name] = Number(r[name]);
+          }
+          if (r.deadline_ms <= r.saved_ms)
+            fail("마감은 저장보다 늦어야 합니다.");
+          let prev = 0;
+          for (const name of stampKeys)
+            if (r[name] !== null) {
+              if (r[name] < prev) fail(name + " 시각이 앞 단계보다 빠릅니다.");
+              prev = r[name];
+            }
+          if (!["quiet", "shown", "unknown"].includes(r.screen))
+            fail("screen 값은 quiet, shown, unknown 중 하나입니다.");
+          for (const name of stampKeys.slice(-3))
+            if ((r[name] !== null) !== (r.screen === "shown"))
+              fail("shown인 경우에만 표시 시각 세 개를 모두 입력하세요.");
+          if (!cases.has(r.case))
+            cases.set(r.case, { first: r, routes: new Set() });
+          const { first, routes } = cases.get(r.case);
+          if (routes.has(r.route)) fail("같은 사례와 경로가 중복됐습니다.");
+          routes.add(r.route);
+          if (
+            ["expected", "saved_ms", "deadline_ms"].some(
+              (k) => r[k] !== first[k],
+            )
+          )
+            fail("같은 사례의 대상 여부, 저장, 마감이 다릅니다.");
+          return r;
+        });
+      }
+      function flags(r) {
+        const positive = r.expected === "1",
+          shown = r.screen === "shown",
+          known = r.screen !== "unknown";
+        const late = positive && shown && r.hidden_ms >= r.deadline_ms,
+          short = positive && shown && r.last_ms - r.shown_ms < 1000;
+        const unverified = positive && shown && r.cart_ms === null;
+        return {
+          expected: positive,
+          negative: r.expected === "0",
+          unlabelled: r.expected === "",
+          correct: positive && shown && !late && !short && !unverified,
+          missed: positive && r.screen === "quiet",
+          wrong: r.expected === "0" && shown,
+          quiet: r.screen === "quiet",
+          unknown: !known,
+          unverified,
+          late,
+          short,
+        };
+      }
+      function describe(numbers) {
+        numbers.sort((a, b) => a - b);
+        const count = numbers.length,
+          rank = (p) => numbers[Math.ceil((p * count) / 100) - 1] ?? null;
+        return {
+          count,
+          median_ms: rank(50),
+          p95_ms: rank(95),
+          max_ms: rank(100),
+        };
+      }
+      function aggregate(group) {
+        const result = { rows: group.length };
+        for (const r of group)
+          for (const [key, flag] of Object.entries(flags(r)))
+            result[key] = (result[key] || 0) + Number(flag);
+        result.headroom = {};
+        for (const stage of Object.keys(stages).slice(1)) {
+          const counts = { missing: 0, late: 0, ready: 0 };
+          for (const r of group)
+            if (r.expected === "1")
+              counts[
+                r[stage] === null
+                  ? "missing"
+                  : r.deadline_ms - r[stage] < RESERVE
+                    ? "late"
+                    : "ready"
+              ]++;
+          result.headroom[stage] = counts;
+        }
+        result.lags = {};
+        for (const [key, [, a, b]] of Object.entries(intervals)) {
+          const numbers = [];
+          for (const r of group)
+            if (r[a] !== null && r[b] !== null) numbers.push(r[b] - r[a]);
+          result.lags[key] = describe(numbers);
+        }
+        return result;
+      }
+      function analyse(text) {
+        const rows = parseCSV(text),
+          groups = new Map(),
+          routes = Object.create(null),
+          pairs = [],
+          cases = new Set();
+        for (const r of rows) {
+          cases.add(r.case);
+          if (!groups.has(r.route)) groups.set(r.route, []);
+          groups.get(r.route).push(r);
+        }
+        const names = [...groups.keys()].sort();
+        for (const name of names) routes[name] = aggregate(groups.get(name));
+        const [a, ...others] = names;
+        const reference = new Map(groups.get(a).map((r) => [r.case, flags(r)]));
+        for (const b of others) {
+          const p = {
+            a,
+            b,
+            comparable: 0,
+            both: 0,
+            a_only: 0,
+            b_only: 0,
+            neither: 0,
+          };
+          for (const row of groups.get(b)) {
+            const x = reference.get(row.case),
+              y = flags(row);
+            if (
+              !x?.expected ||
+              x.unknown ||
+              y.unknown ||
+              x.unverified ||
+              y.unverified
+            )
+              continue;
+            p.comparable++;
+            p[
+              x.correct
+                ? y.correct
+                  ? "both"
+                  : "a_only"
+                : y.correct
+                  ? "b_only"
+                  : "neither"
+            ]++;
+          }
+          pairs.push(p);
+        }
+        return {
+          groups,
+          names,
+          report: { rows: rows.length, cases: cases.size, routes, pairs },
+        };
+      }
+    </script>
+    <!-- prettier-ignore -->
+    <script id="sample" type="text/plain">case,route,expected,saved_ms,deadline_ms,worker_ms,received_ms,http,cart_ms,shown_ms,last_ms,hidden_ms,screen
+first.already,a_queue.html,0,1798625672168,1798625676168,1798625672445,1798625672446,204,,,,,quiet
+first.already,a_queue.json,0,1798625672168,1798625676168,1798625672445,1798625672446,204,,,,,quiet
+first.already,b_ledger.html,0,1798625672168,1798625676168,1798625672436,1798625672438,204,,,,,quiet
+first.already,b_ledger.json,0,1798625672168,1798625676168,1798625672436,1798625672438,204,,,,,quiet
+first.already,c_direct.html,0,1798625672168,1798625676168,1798625672221,1798625672221,204,,,,,quiet
+first.already,c_direct.json,0,1798625672168,1798625676168,1798625672221,1798625672221,204,,,,,quiet
+first.already,d_both.html,0,1798625672168,1798625676168,1798625672213,1798625672215,204,,,,,quiet
+first.already,d_both.json,0,1798625672168,1798625676168,1798625672213,1798625672215,204,,,,,quiet
+first.already,e_latest.html,0,1798625672168,1798625676168,1798625672445,1798625672446,204,1798625672554,1798625672575,1798625675847,1798625675872,shown
+first.already,e_latest.json,0,1798625672168,1798625676168,1798625672445,1798625672446,204,1798625672621,1798625672643,1798625675843,1798625675868,shown
+first.direct_503,a_queue.html,1,1798625654508,1798625658508,1798625654809,1798625654810,204,1798625655217,1798625655236,1798625658187,1798625658212,shown
+first.direct_503,a_queue.json,1,1798625654508,1798625658508,1798625654809,1798625654810,204,1798625655100,1798625655117,1798625658168,1798625658193,shown
+first.direct_503,b_ledger.html,1,1798625654508,1798625658508,1798625654799,1798625654801,204,1798625654917,1798625654937,1798625658188,1798625658213,shown
+first.direct_503,b_ledger.json,1,1798625654508,1798625658508,1798625654799,1798625654801,204,1798625654976,1798625655008,1798625658183,1798625658208,shown
+first.direct_503,c_direct.html,1,1798625654508,1798625658508,1798625654566,1798625654567,503,,,,,quiet
+first.direct_503,c_direct.json,1,1798625654508,1798625658508,1798625654566,1798625654567,503,,,,,quiet
+first.direct_503,d_both.html,1,1798625654508,1798625658508,1798625654558,1798625654560,503,,,,,quiet
+first.direct_503,d_both.json,1,1798625654508,1798625658508,1798625654558,1798625654560,503,,,,,quiet
+first.direct_503,e_latest.html,1,1798625654508,1798625658508,1798625654809,1798625654810,204,1798625655158,1798625655190,1798625658167,1798625658192,shown
+first.direct_503,e_latest.json,1,1798625654508,1798625658508,1798625654809,1798625654810,204,1798625655034,1798625655060,1798625658186,1798625658211,shown
+first.drained,a_queue.html,1,1798625616284,1798625620284,1798625616587,1798625616588,204,1798625616791,1798625616809,1798625619959,1798625619984,shown
+first.drained,a_queue.json,1,1798625616284,1798625620284,1798625616587,1798625616588,204,1798625617074,1798625618163,1798625619963,1798625619988,shown
+first.drained,b_ledger.html,1,1798625616284,1798625620284,1798625616574,1798625616576,204,1798625616868,1798625617910,1798625619960,1798625619985,shown
+first.drained,b_ledger.json,1,1798625616284,1798625620284,1798625616574,1798625616576,204,1798625617192,1798625618067,1798625619964,1798625619989,shown
+first.drained,c_direct.html,1,1798625616284,1798625620284,1798625616342,1798625616342,204,1798625616586,1798625617490,1798625619960,1798625619985,shown
+first.drained,c_direct.json,1,1798625616284,1798625620284,1798625616342,1798625616342,204,1798625616720,1798625617797,1798625619965,1798625619990,shown
+first.drained,d_both.html,1,1798625616284,1798625620284,1798625616334,1798625616335,204,1798625616522,1798625617414,1798625619961,1798625619986,shown
+first.drained,d_both.json,1,1798625616284,1798625620284,1798625616334,1798625616335,204,1798625616651,1798625617700,1798625619966,1798625619991,shown
+first.drained,e_latest.html,1,1798625616284,1798625620284,1798625616587,1798625616588,204,1798625616970,1798625617991,1798625619962,1798625619987,shown
+first.drained,e_latest.json,1,1798625616284,1798625620284,1798625616587,1798625616588,204,1798625617294,1798625618242,1798625619967,1798625619992,shown
+first.fee,a_queue.html,0,1798625684985,1798625688985,1798625685259,1798625685260,204,,,,,quiet
+first.fee,a_queue.json,0,1798625684985,1798625688985,1798625685259,1798625685260,204,,,,,quiet
+first.fee,b_ledger.html,0,1798625684985,1798625688985,1798625685249,1798625685251,204,,,,,quiet
+first.fee,b_ledger.json,0,1798625684985,1798625688985,1798625685249,1798625685251,204,,,,,quiet
+first.fee,c_direct.html,0,1798625684985,1798625688985,1798625685037,1798625685038,204,,,,,quiet
+first.fee,c_direct.json,0,1798625684985,1798625688985,1798625685037,1798625685038,204,,,,,quiet
+first.fee,d_both.html,0,1798625684985,1798625688985,1798625685030,1798625685032,204,,,,,quiet
+first.fee,d_both.json,0,1798625684985,1798625688985,1798625685030,1798625685032,204,,,,,quiet
+first.fee,e_latest.html,0,1798625684985,1798625688985,1798625685259,1798625685260,204,,,,,quiet
+first.fee,e_latest.json,0,1798625684985,1798625688985,1798625685259,1798625685260,204,,,,,quiet
+first.first_503,a_queue.html,1,1798625648087,1798625652087,1798625648410,1798625648411,204,1798625648818,1798625648841,1798625651766,1798625651791,shown
+first.first_503,a_queue.json,1,1798625648087,1798625652087,1798625648410,1798625648411,204,1798625648633,1798625648662,1798625651762,1798625651787,shown
+first.first_503,b_ledger.html,1,1798625648087,1798625652087,1798625648399,1798625648401,204,1798625648500,1798625648517,1798625651767,1798625651792,shown
+first.first_503,b_ledger.json,1,1798625648087,1798625652087,1798625648399,1798625648401,204,1798625648692,1798625648713,1798625651763,1798625651788,shown
+first.first_503,c_direct.html,1,1798625648087,1798625652087,1798625648144,1798625648145,204,,,,,quiet
+first.first_503,c_direct.json,1,1798625648087,1798625652087,1798625648144,1798625648145,204,,,,,quiet
+first.first_503,d_both.html,1,1798625648087,1798625652087,1798625648136,1798625648138,204,1798625648335,1798625648345,1798625651769,1798625651794,shown
+first.first_503,d_both.json,1,1798625648087,1798625652087,1798625648136,1798625648138,204,1798625648397,1798625648415,1798625651764,1798625651789,shown
+first.first_503,e_latest.html,1,1798625648087,1798625652087,1798625648410,1798625648411,204,1798625648756,1798625648772,1798625651745,1798625651770,shown
+first.first_503,e_latest.json,1,1798625648087,1798625652087,1798625648410,1798625648411,204,1798625648565,1798625648591,1798625651765,1798625651790,shown
+first.flash,a_queue.html,0,1798625665814,1798625669814,1798625666097,1798625666098,204,,,,,quiet
+first.flash,a_queue.json,0,1798625665814,1798625669814,1798625666097,1798625666098,204,,,,,quiet
+first.flash,b_ledger.html,0,1798625665814,1798625669814,1798625666087,1798625666089,204,,,,,quiet
+first.flash,b_ledger.json,0,1798625665814,1798625669814,1798625666087,1798625666089,204,,,,,quiet
+first.flash,c_direct.html,0,1798625665814,1798625669814,1798625665867,1798625665867,204,,,,,quiet
+first.flash,c_direct.json,0,1798625665814,1798625669814,1798625665867,1798625665867,204,,,,,quiet
+first.flash,d_both.html,0,1798625665814,1798625669814,1798625665859,1798625665861,204,,,,,quiet
+first.flash,d_both.json,0,1798625665814,1798625669814,1798625665859,1798625665861,204,,,,,quiet
+first.flash,e_latest.html,0,1798625665814,1798625669814,1798625666097,1798625666098,204,1798625666258,1798625666269,1798625669470,1798625669515,shown
+first.flash,e_latest.json,0,1798625665814,1798625669814,1798625666097,1798625666098,204,1798625666202,1798625666214,1798625669493,1798625669525,shown
+first.merged,a_queue.html,1,1798625622644,1798625626644,1798625622936,1798625622937,204,,,,,quiet
+first.merged,a_queue.json,1,1798625622644,1798625626644,1798625622936,1798625622937,204,,,,,quiet
+first.merged,b_ledger.html,1,1798625622644,1798625626644,1798625622924,1798625622927,204,1798625623195,1798625623219,1798625626319,1798625626344,shown
+first.merged,b_ledger.json,1,1798625622644,1798625626644,1798625622924,1798625622927,204,1798625623256,1798625623273,1798625626323,1798625626348,shown
+first.merged,c_direct.html,1,1798625622644,1798625626644,1798625622701,1798625622702,204,1798625622961,1798625622970,1798625626319,1798625626345,shown
+first.merged,c_direct.json,1,1798625622644,1798625626644,1798625622701,1798625622702,204,1798625623034,1798625623053,1798625626324,1798625626349,shown
+first.merged,d_both.html,1,1798625622644,1798625626644,1798625622693,1798625622695,204,1798625622885,1798625622896,1798625626320,1798625626345,shown
+first.merged,d_both.json,1,1798625622644,1798625626644,1798625622693,1798625622695,204,1798625623113,1798625623129,1798625626325,1798625626350,shown
+first.merged,e_latest.html,1,1798625622644,1798625626644,1798625622936,1798625622937,204,1798625623317,1798625623346,1798625626321,1798625626346,shown
+first.merged,e_latest.json,1,1798625622644,1798625626644,1798625622936,1798625622937,204,1798625623380,1798625623401,1798625626326,1798625626351,shown
+first.queue_503,a_queue.html,1,1798625660836,1798625664836,1798625661113,1798625661114,503,,,,,quiet
+first.queue_503,a_queue.json,1,1798625660836,1798625664836,1798625661113,1798625661114,503,,,,,quiet
+first.queue_503,b_ledger.html,1,1798625660836,1798625664836,1798625661103,1798625661105,503,,,,,quiet
+first.queue_503,b_ledger.json,1,1798625660836,1798625664836,1798625661103,1798625661105,503,,,,,quiet
+first.queue_503,c_direct.html,1,1798625660836,1798625664836,1798625660890,1798625660891,204,1798625661172,1798625661190,1798625664519,1798625664541,shown
+first.queue_503,c_direct.json,1,1798625660836,1798625664836,1798625660890,1798625660891,204,1798625661115,1798625661136,1798625664511,1798625664536,shown
+first.queue_503,d_both.html,1,1798625660836,1798625664836,1798625660882,1798625660884,204,1798625661282,1798625661291,1798625664520,1798625664542,shown
+first.queue_503,d_both.json,1,1798625660836,1798625664836,1798625660882,1798625660884,204,1798625661227,1798625661237,1798625664515,1798625664537,shown
+first.queue_503,e_latest.html,1,1798625660836,1798625664836,1798625661113,1798625661114,503,,,,,quiet
+first.queue_503,e_latest.json,1,1798625660836,1798625664836,1798625661113,1798625661114,503,,,,,quiet
+first.stalled,a_queue.html,1,1798625635360,1798625639360,1798625638324,1798625638325,204,,,,,quiet
+first.stalled,a_queue.json,1,1798625635360,1798625639360,1798625638324,1798625638325,204,,,,,quiet
+first.stalled,b_ledger.html,1,1798625635360,1798625639360,1798625638313,1798625638315,204,,,,,quiet
+first.stalled,b_ledger.json,1,1798625635360,1798625639360,1798625638313,1798625638315,204,,,,,quiet
+first.stalled,c_direct.html,1,1798625635360,1798625639360,1798625635417,1798625635418,204,1798625635602,1798625635619,1798625639042,1798625639068,shown
+first.stalled,c_direct.json,1,1798625635360,1798625639360,1798625635417,1798625635418,204,1798625635784,1798625635813,1798625639038,1798625639063,shown
+first.stalled,d_both.html,1,1798625635360,1798625639360,1798625635409,1798625635411,204,1798625635725,1798625635735,1798625639035,1798625639060,shown
+first.stalled,d_both.json,1,1798625635360,1798625639360,1798625635409,1798625635411,204,1798625635666,1798625635689,1798625639039,1798625639064,shown
+first.stalled,e_latest.html,1,1798625635360,1798625639360,1798625638324,1798625638325,204,,,,,quiet
+first.stalled,e_latest.json,1,1798625635360,1798625639360,1798625638324,1798625638325,204,,,,,quiet
+first.stalled_merged,a_queue.html,1,1798625641715,1798625645715,1798625644682,1798625644683,204,,,,,quiet
+first.stalled_merged,a_queue.json,1,1798625641715,1798625645715,1798625644682,1798625644683,204,,,,,quiet
+first.stalled_merged,b_ledger.html,1,1798625641715,1798625645715,1798625644672,1798625644674,204,,,,,quiet
+first.stalled_merged,b_ledger.json,1,1798625641715,1798625645715,1798625644672,1798625644674,204,,,,,quiet
+first.stalled_merged,c_direct.html,1,1798625641715,1798625645715,1798625641773,1798625641774,204,1798625642133,1798625642147,1798625645397,1798625645422,shown
+first.stalled_merged,c_direct.json,1,1798625641715,1798625645715,1798625641773,1798625641774,204,1798625641959,1798625641967,1798625645392,1798625645417,shown
+first.stalled_merged,d_both.html,1,1798625641715,1798625645715,1798625641765,1798625641767,204,1798625642017,1798625642048,1798625645398,1798625645423,shown
+first.stalled_merged,d_both.json,1,1798625641715,1798625645715,1798625641765,1798625641767,204,1798625642075,1798625642093,1798625645393,1798625645418,shown
+first.stalled_merged,e_latest.html,1,1798625641715,1798625645715,1798625644682,1798625644683,204,,,,,quiet
+first.stalled_merged,e_latest.json,1,1798625641715,1798625645715,1798625644682,1798625644683,204,,,,,quiet
+first.wait,a_queue.html,1,1798625628995,1798625632995,1798625630564,1798625630565,204,1798625631026,1798625631052,1798625632677,1798625632702,shown
+first.wait,a_queue.json,1,1798625628995,1798625632995,1798625630564,1798625630565,204,1798625631086,1798625631097,1798625632672,1798625632697,shown
+first.wait,b_ledger.html,1,1798625628995,1798625632995,1798625630552,1798625630554,204,1798625630964,1798625630978,1798625632653,1798625632678,shown
+first.wait,b_ledger.json,1,1798625628995,1798625632995,1798625630552,1798625630554,204,1798625630904,1798625630923,1798625632673,1798625632698,shown
+first.wait,c_direct.html,1,1798625628995,1798625632995,1798625629052,1798625629053,204,1798625629413,1798625629420,1798625632670,1798625632695,shown
+first.wait,c_direct.json,1,1798625628995,1798625632995,1798625629052,1798625629053,204,1798625629295,1798625629325,1798625632674,1798625632699,shown
+first.wait,d_both.html,1,1798625628995,1798625632995,1798625629044,1798625629046,204,1798625629352,1798625629371,1798625632671,1798625632695,shown
+first.wait,d_both.json,1,1798625628995,1798625632995,1798625629044,1798625629046,204,1798625629237,1798625629251,1798625632675,1798625632700,shown
+first.wait,e_latest.html,1,1798625628995,1798625632995,1798625630564,1798625630565,204,1798625630753,1798625630772,1798625632671,1798625632696,shown
+first.wait,e_latest.json,1,1798625628995,1798625632995,1798625630564,1798625630565,204,1798625630816,1798625630827,1798625632676,1798625632701,shown
+first.weak_week,a_queue.html,0,1798625691581,1798625695581,1798625691855,1798625691856,204,,,,,quiet
+first.weak_week,a_queue.json,0,1798625691581,1798625695581,1798625691855,1798625691856,204,,,,,quiet
+first.weak_week,b_ledger.html,0,1798625691581,1798625695581,1798625691845,1798625691847,204,,,,,quiet
+first.weak_week,b_ledger.json,0,1798625691581,1798625695581,1798625691845,1798625691847,204,,,,,quiet
+first.weak_week,c_direct.html,0,1798625691581,1798625695581,1798625691635,1798625691635,204,,,,,quiet
+first.weak_week,c_direct.json,0,1798625691581,1798625695581,1798625691635,1798625691635,204,,,,,quiet
+first.weak_week,d_both.html,0,1798625691581,1798625695581,1798625691627,1798625691629,204,,,,,quiet
+first.weak_week,d_both.json,0,1798625691581,1798625695581,1798625691627,1798625691629,204,,,,,quiet
+first.weak_week,e_latest.html,0,1798625691581,1798625695581,1798625691855,1798625691856,204,,,,,quiet
+first.weak_week,e_latest.json,0,1798625691581,1798625695581,1798625691855,1798625691856,204,,,,,quiet
+first.withdraw,a_queue.html,0,1798625678611,1798625682611,1798625678890,1798625678891,204,1798625679166,,,,quiet
+first.withdraw,a_queue.json,0,1798625678611,1798625682611,1798625678890,1798625678891,204,1798625679328,,,,quiet
+first.withdraw,b_ledger.html,0,1798625678611,1798625682611,1798625678878,1798625678880,204,1798625679275,,,,quiet
+first.withdraw,b_ledger.json,0,1798625678611,1798625682611,1798625678878,1798625678880,204,1798625679220,,,,quiet
+first.withdraw,c_direct.html,0,1798625678611,1798625682611,1798625678665,1798625678665,204,1798625678830,,,,quiet
+first.withdraw,c_direct.json,0,1798625678611,1798625682611,1798625678665,1798625678665,204,1798625679002,,,,quiet
+first.withdraw,d_both.html,0,1798625678611,1798625682611,1798625678657,1798625678659,204,1798625678884,,,,quiet
+first.withdraw,d_both.json,0,1798625678611,1798625682611,1798625678657,1798625678659,204,1798625678940,,,,quiet
+first.withdraw,e_latest.html,0,1798625678611,1798625682611,1798625678890,1798625678891,204,1798625679113,,,,quiet
+first.withdraw,e_latest.json,0,1798625678611,1798625682611,1798625678890,1798625678891,204,1798625679060,,,,quiet
+repeat.already,a_queue.html,0,1798625741231,1798625745231,1798625741501,1798625741502,204,,,,,quiet
+repeat.already,a_queue.json,0,1798625741231,1798625745231,1798625741501,1798625741502,204,,,,,quiet
+repeat.already,b_ledger.html,0,1798625741231,1798625745231,1798625741491,1798625741493,204,,,,,quiet
+repeat.already,b_ledger.json,0,1798625741231,1798625745231,1798625741491,1798625741493,204,,,,,quiet
+repeat.already,c_direct.html,0,1798625741231,1798625745231,1798625741284,1798625741285,204,,,,,quiet
+repeat.already,c_direct.json,0,1798625741231,1798625745231,1798625741284,1798625741285,204,,,,,quiet
+repeat.already,d_both.html,0,1798625741231,1798625745231,1798625741277,1798625741278,204,,,,,quiet
+repeat.already,d_both.json,0,1798625741231,1798625745231,1798625741277,1798625741278,204,,,,,quiet
+repeat.already,e_latest.html,0,1798625741231,1798625745231,1798625741501,1798625741502,204,1798625741666,1798625742358,1798625744908,1798625744933,shown
+repeat.already,e_latest.json,0,1798625741231,1798625745231,1798625741501,1798625741502,204,1798625741612,1798625742286,1798625744889,1798625744914,shown
+repeat.direct_503,a_queue.html,1,1798625758878,1798625762878,1798625759151,1798625759152,204,1798625759334,1798625760007,1798625762556,1798625762581,shown
+repeat.direct_503,a_queue.json,1,1798625758878,1798625762878,1798625759151,1798625759152,204,1798625759388,1798625760086,1798625762536,1798625762562,shown
+repeat.direct_503,b_ledger.html,1,1798625758878,1798625762878,1798625759141,1798625759143,204,1798625759228,1798625759254,1798625762555,1798625762580,shown
+repeat.direct_503,b_ledger.json,1,1798625758878,1798625762878,1798625759141,1798625759143,204,1798625759281,1798625759309,1798625762560,1798625762585,shown
+repeat.direct_503,c_direct.html,1,1798625758878,1798625762878,1798625758929,1798625758929,503,,,,,quiet
+repeat.direct_503,c_direct.json,1,1798625758878,1798625762878,1798625758929,1798625758929,503,,,,,quiet
+repeat.direct_503,d_both.html,1,1798625758878,1798625762878,1798625758922,1798625758923,503,,,,,quiet
+repeat.direct_503,d_both.json,1,1798625758878,1798625762878,1798625758922,1798625758923,503,,,,,quiet
+repeat.direct_503,e_latest.html,1,1798625758878,1798625762878,1798625759151,1798625759152,204,1798625759443,1798625760135,1798625762538,1798625762563,shown
+repeat.direct_503,e_latest.json,1,1798625758878,1798625762878,1798625759151,1798625759152,204,1798625759503,1798625760181,1798625762557,1798625762582,shown
+repeat.drained,a_queue.html,1,1798625796914,1798625800914,1798625797197,1798625797198,204,1798625797675,1798625797695,1798625800595,1798625800620,shown
+repeat.drained,a_queue.json,1,1798625796914,1798625800914,1798625797197,1798625797198,204,1798625797620,1798625797640,1798625800591,1798625800616,shown
+repeat.drained,b_ledger.html,1,1798625796914,1798625800914,1798625797183,1798625797185,204,1798625797405,1798625797419,1798625800594,1798625800619,shown
+repeat.drained,b_ledger.json,1,1798625796914,1798625800914,1798625797183,1798625797185,204,1798625797514,1798625797539,1798625800590,1798625800615,shown
+repeat.drained,c_direct.html,1,1798625796914,1798625800914,1798625796966,1798625796967,204,1798625797297,1798625797318,1798625800594,1798625800619,shown
+repeat.drained,c_direct.json,1,1798625796914,1798625800914,1798625796966,1798625796967,204,1798625797183,1798625797215,1798625800589,1798625800614,shown
+repeat.drained,d_both.html,1,1798625796914,1798625800914,1798625796959,1798625796961,204,1798625797351,1798625797367,1798625800593,1798625800618,shown
+repeat.drained,d_both.json,1,1798625796914,1798625800914,1798625796959,1798625796961,204,1798625797242,1798625797272,1798625800597,1798625800622,shown
+repeat.drained,e_latest.html,1,1798625796914,1798625800914,1798625797197,1798625797198,204,1798625797567,1798625797591,1798625800592,1798625800617,shown
+repeat.drained,e_latest.json,1,1798625796914,1798625800914,1798625797197,1798625797198,204,1798625797459,1798625797471,1798625800596,1798625800621,shown
+repeat.fee,a_queue.html,0,1798625728449,1798625732449,1798625728723,1798625728723,204,,,,,quiet
+repeat.fee,a_queue.json,0,1798625728449,1798625732449,1798625728723,1798625728723,204,,,,,quiet
+repeat.fee,b_ledger.html,0,1798625728449,1798625732449,1798625728712,1798625728714,204,,,,,quiet
+repeat.fee,b_ledger.json,0,1798625728449,1798625732449,1798625728712,1798625728714,204,,,,,quiet
+repeat.fee,c_direct.html,0,1798625728449,1798625732449,1798625728501,1798625728501,204,,,,,quiet
+repeat.fee,c_direct.json,0,1798625728449,1798625732449,1798625728501,1798625728501,204,,,,,quiet
+repeat.fee,d_both.html,0,1798625728449,1798625732449,1798625728494,1798625728495,204,,,,,quiet
+repeat.fee,d_both.json,0,1798625728449,1798625732449,1798625728494,1798625728495,204,,,,,quiet
+repeat.fee,e_latest.html,0,1798625728449,1798625732449,1798625728723,1798625728723,204,,,,,quiet
+repeat.fee,e_latest.json,0,1798625728449,1798625732449,1798625728723,1798625728723,204,,,,,quiet
+repeat.first_503,a_queue.html,1,1798625765230,1798625769230,1798625765514,1798625765515,204,1798625765900,1798625765931,1798625768907,1798625768932,shown
+repeat.first_503,a_queue.json,1,1798625765230,1798625769230,1798625765514,1798625765515,204,1798625765847,1798625765861,1798625768912,1798625768937,shown
+repeat.first_503,b_ledger.html,1,1798625765230,1798625769230,1798625765504,1798625765506,204,1798625765621,1798625765631,1798625768906,1798625768931,shown
+repeat.first_503,b_ledger.json,1,1798625765230,1798625769230,1798625765504,1798625765506,204,1798625765792,1798625765810,1798625768911,1798625768936,shown
+repeat.first_503,c_direct.html,1,1798625765230,1798625769230,1798625765287,1798625765288,204,,,,,quiet
+repeat.first_503,c_direct.json,1,1798625765230,1798625769230,1798625765287,1798625765288,204,,,,,quiet
+repeat.first_503,d_both.html,1,1798625765230,1798625769230,1798625765279,1798625765281,204,1798625765482,1798625765512,1798625768889,1798625768914,shown
+repeat.first_503,d_both.json,1,1798625765230,1798625769230,1798625765279,1798625765281,204,1798625765538,1798625765558,1798625768909,1798625768934,shown
+repeat.first_503,e_latest.html,1,1798625765230,1798625769230,1798625765514,1798625765515,204,1798625765684,1798625765712,1798625768913,1798625768938,shown
+repeat.first_503,e_latest.json,1,1798625765230,1798625769230,1798625765514,1798625765515,204,1798625765739,1798625765757,1798625768908,1798625768933,shown
+repeat.flash,a_queue.html,0,1798625746215,1798625750215,1798625746485,1798625746486,204,,,,,quiet
+repeat.flash,a_queue.json,0,1798625746215,1798625750215,1798625746485,1798625746486,204,,,,,quiet
+repeat.flash,b_ledger.html,0,1798625746215,1798625750215,1798625746475,1798625746477,204,,,,,quiet
+repeat.flash,b_ledger.json,0,1798625746215,1798625750215,1798625746475,1798625746477,204,,,,,quiet
+repeat.flash,c_direct.html,0,1798625746215,1798625750215,1798625746267,1798625746268,204,,,,,quiet
+repeat.flash,c_direct.json,0,1798625746215,1798625750215,1798625746267,1798625746268,204,,,,,quiet
+repeat.flash,d_both.html,0,1798625746215,1798625750215,1798625746260,1798625746262,204,,,,,quiet
+repeat.flash,d_both.json,0,1798625746215,1798625750215,1798625746260,1798625746262,204,,,,,quiet
+repeat.flash,e_latest.html,0,1798625746215,1798625750215,1798625746485,1798625746486,204,1798625746667,1798625747340,1798625749891,1798625749916,shown
+repeat.flash,e_latest.json,0,1798625746215,1798625750215,1798625746485,1798625746486,204,1798625746612,1798625747295,1798625749896,1798625749921,shown
+repeat.merged,a_queue.html,1,1798625790609,1798625794609,1798625790910,1798625790911,204,,,,,quiet
+repeat.merged,a_queue.json,1,1798625790609,1798625794609,1798625790910,1798625790911,204,,,,,quiet
+repeat.merged,b_ledger.html,1,1798625790609,1798625794609,1798625790898,1798625790900,204,1798625791227,1798625791240,1798625794291,1798625794316,shown
+repeat.merged,b_ledger.json,1,1798625790609,1798625794609,1798625790898,1798625790900,204,1798625791069,1798625791085,1798625794286,1798625794311,shown
+repeat.merged,c_direct.html,1,1798625790609,1798625794609,1798625790668,1798625790669,204,1798625790902,1798625790914,1798625794290,1798625794315,shown
+repeat.merged,c_direct.json,1,1798625790609,1798625794609,1798625790668,1798625790669,204,1798625791015,1798625791035,1798625794285,1798625794310,shown
+repeat.merged,d_both.html,1,1798625790609,1798625794609,1798625790660,1798625790662,204,1798625790844,1798625790863,1798625794289,1798625794314,shown
+repeat.merged,d_both.json,1,1798625790609,1798625794609,1798625790660,1798625790662,204,1798625790960,1798625790984,1798625794284,1798625794309,shown
+repeat.merged,e_latest.html,1,1798625790609,1798625794609,1798625790910,1798625790911,204,1798625791122,1798625791137,1798625794288,1798625794313,shown
+repeat.merged,e_latest.json,1,1798625790609,1798625794609,1798625790910,1798625790911,204,1798625791176,1798625791191,1798625794269,1798625794294,shown
+repeat.queue_503,a_queue.html,1,1798625752551,1798625756551,1798625752829,1798625752830,503,,,,,quiet
+repeat.queue_503,a_queue.json,1,1798625752551,1798625756551,1798625752829,1798625752830,503,,,,,quiet
+repeat.queue_503,b_ledger.html,1,1798625752551,1798625756551,1798625752819,1798625752821,503,,,,,quiet
+repeat.queue_503,b_ledger.json,1,1798625752551,1798625756551,1798625752819,1798625752821,503,,,,,quiet
+repeat.queue_503,c_direct.html,1,1798625752551,1798625756551,1798625752604,1798625752605,204,1798625752855,1798625752878,1798625756228,1798625756253,shown
+repeat.queue_503,c_direct.json,1,1798625752551,1798625756551,1798625752604,1798625752605,204,1798625752908,1798625752932,1798625756232,1798625756258,shown
+repeat.queue_503,d_both.html,1,1798625752551,1798625756551,1798625752596,1798625752597,204,1798625752794,1798625752801,1798625756227,1798625756252,shown
+repeat.queue_503,d_both.json,1,1798625752551,1798625756551,1798625752596,1798625752597,204,1798625752961,1798625752981,1798625756231,1798625756257,shown
+repeat.queue_503,e_latest.html,1,1798625752551,1798625756551,1798625752829,1798625752830,503,,,,,quiet
+repeat.queue_503,e_latest.json,1,1798625752551,1798625756551,1798625752829,1798625752830,503,,,,,quiet
+repeat.stalled,a_queue.html,1,1798625777898,1798625781898,1798625780852,1798625780852,204,,,,,quiet
+repeat.stalled,a_queue.json,1,1798625777898,1798625781898,1798625780852,1798625780852,204,,,,,quiet
+repeat.stalled,b_ledger.html,1,1798625777898,1798625781898,1798625780842,1798625780844,204,,,,,quiet
+repeat.stalled,b_ledger.json,1,1798625777898,1798625781898,1798625780842,1798625780844,204,,,,,quiet
+repeat.stalled,c_direct.html,1,1798625777898,1798625781898,1798625777950,1798625777951,204,1798625778173,,,,unknown
+repeat.stalled,c_direct.json,1,1798625777898,1798625781898,1798625777950,1798625777951,204,1798625778226,1798625778251,1798625781577,1798625781602,shown
+repeat.stalled,d_both.html,1,1798625777898,1798625781898,1798625777943,1798625777945,204,1798625778279,1798625778304,1798625781557,1798625781582,shown
+repeat.stalled,d_both.json,1,1798625777898,1798625781898,1798625777943,1798625777945,204,1798625778120,1798625778149,1798625781575,1798625781600,shown
+repeat.stalled,e_latest.html,1,1798625777898,1798625781898,1798625780852,1798625780852,204,,,,,quiet
+repeat.stalled,e_latest.json,1,1798625777898,1798625781898,1798625780852,1798625780852,204,,,,,quiet
+repeat.stalled_merged,a_queue.html,1,1798625771542,1798625775542,1798625774487,1798625774488,204,,,,,quiet
+repeat.stalled_merged,a_queue.json,1,1798625771542,1798625775542,1798625774487,1798625774488,204,,,,,quiet
+repeat.stalled_merged,b_ledger.html,1,1798625771542,1798625775542,1798625774478,1798625774480,204,,,,,quiet
+repeat.stalled_merged,b_ledger.json,1,1798625771542,1798625775542,1798625774478,1798625774480,204,,,,,quiet
+repeat.stalled_merged,c_direct.html,1,1798625771542,1798625775542,1798625771597,1798625771598,204,1798625771926,1798625771949,1798625775224,1798625775249,shown
+repeat.stalled_merged,c_direct.json,1,1798625771542,1798625775542,1798625771597,1798625771598,204,1798625771749,1798625771770,1798625775220,1798625775245,shown
+repeat.stalled_merged,d_both.html,1,1798625771542,1798625775542,1798625771589,1798625771591,204,1798625771866,1798625771875,1798625775223,1798625775248,shown
+repeat.stalled_merged,d_both.json,1,1798625771542,1798625775542,1798625771589,1798625771591,204,1798625771811,1798625771820,1798625775219,1798625775244,shown
+repeat.stalled_merged,e_latest.html,1,1798625771542,1798625775542,1798625774487,1798625774488,204,,,,,quiet
+repeat.stalled_merged,e_latest.json,1,1798625771542,1798625775542,1798625774487,1798625774488,204,,,,,quiet
+repeat.wait,a_queue.html,1,1798625784247,1798625788247,1798625785799,1798625785799,204,1798625785887,1798625785905,1798625787906,1798625787932,shown
+repeat.wait,a_queue.json,1,1798625784247,1798625788247,1798625785799,1798625785799,204,1798625785995,1798625786025,1798625787926,1798625787951,shown
+repeat.wait,b_ledger.html,1,1798625784247,1798625788247,1798625785789,1798625785791,204,1798625786049,1798625786079,1798625787905,1798625787931,shown
+repeat.wait,b_ledger.json,1,1798625784247,1798625788247,1798625785789,1798625785791,204,1798625786103,1798625786124,1798625787925,1798625787950,shown
+repeat.wait,c_direct.html,1,1798625784247,1798625788247,1798625784298,1798625784299,204,1798625784471,1798625784479,1798625787930,1798625787954,shown
+repeat.wait,c_direct.json,1,1798625784247,1798625788247,1798625784298,1798625784299,204,1798625784523,1798625784548,1798625787924,1798625787949,shown
+repeat.wait,d_both.html,1,1798625784247,1798625788247,1798625784291,1798625784293,204,1798625784633,1798625784652,1798625787928,1798625787953,shown
+repeat.wait,d_both.json,1,1798625784247,1798625788247,1798625784291,1798625784293,204,1798625784575,1798625784597,1798625787923,1798625787948,shown
+repeat.wait,e_latest.html,1,1798625784247,1798625788247,1798625785799,1798625785799,204,1798625785941,1798625786576,1798625787927,1798625787952,shown
+repeat.wait,e_latest.json,1,1798625784247,1798625788247,1798625785799,1798625785799,204,1798625786158,1798625786172,1798625787922,1798625787947,shown
+repeat.weak_week,a_queue.html,0,1798625722106,1798625726106,1798625722377,1798625722378,204,,,,,quiet
+repeat.weak_week,a_queue.json,0,1798625722106,1798625726106,1798625722377,1798625722378,204,,,,,quiet
+repeat.weak_week,b_ledger.html,0,1798625722106,1798625726106,1798625722367,1798625722369,204,,,,,quiet
+repeat.weak_week,b_ledger.json,0,1798625722106,1798625726106,1798625722367,1798625722369,204,,,,,quiet
+repeat.weak_week,c_direct.html,0,1798625722106,1798625726106,1798625722159,1798625722160,204,,,,,quiet
+repeat.weak_week,c_direct.json,0,1798625722106,1798625726106,1798625722159,1798625722160,204,,,,,quiet
+repeat.weak_week,d_both.html,0,1798625722106,1798625726106,1798625722152,1798625722154,204,,,,,quiet
+repeat.weak_week,d_both.json,0,1798625722106,1798625726106,1798625722152,1798625722154,204,,,,,quiet
+repeat.weak_week,e_latest.html,0,1798625722106,1798625726106,1798625722377,1798625722378,204,,,,,quiet
+repeat.weak_week,e_latest.json,0,1798625722106,1798625726106,1798625722377,1798625722378,204,,,,,quiet
+repeat.withdraw,a_queue.html,0,1798625734938,1798625738938,1798625735227,1798625735228,204,1798625735545,,,,quiet
+repeat.withdraw,a_queue.json,0,1798625734938,1798625738938,1798625735227,1798625735228,204,1798625735601,,,,quiet
+repeat.withdraw,b_ledger.html,0,1798625734938,1798625738938,1798625735215,1798625735217,204,1798625735492,,,,quiet
+repeat.withdraw,b_ledger.json,0,1798625734938,1798625738938,1798625735215,1798625735217,204,1798625735385,,,,quiet
+repeat.withdraw,c_direct.html,0,1798625734938,1798625738938,1798625734993,1798625734994,204,1798625735277,,,,quiet
+repeat.withdraw,c_direct.json,0,1798625734938,1798625738938,1798625734993,1798625734994,204,1798625735332,,,,quiet
+repeat.withdraw,d_both.html,0,1798625734938,1798625738938,1798625734985,1798625734987,204,1798625735168,,,,quiet
+repeat.withdraw,d_both.json,0,1798625734938,1798625738938,1798625734985,1798625734987,204,1798625735223,,,,quiet
+repeat.withdraw,e_latest.html,0,1798625734938,1798625738938,1798625735227,1798625735228,204,1798625735655,,,,quiet
+repeat.withdraw,e_latest.json,0,1798625734938,1798625738938,1798625735227,1798625735228,204,1798625735439,,,,quiet
+</script>
+    <script>
+      "use strict";
+      const at = (id) => document.getElementById(id);
+      const sample = at("sample").textContent;
+      const num = (n) => (n === null ? "—" : n.toLocaleString("ko-KR"));
+      const ms = (n) => num(n) + "ms";
+      const put = (id, value) => (at(id).textContent = value);
+      const el = (tag, value, klass) => {
+        const node = document.createElement(tag);
+        if (value !== undefined) node.textContent = value;
+        if (klass) node.className = klass;
+        return node;
+      };
+      function chip(id, text, tone = "") {
+        put(id, text);
+        at(id).className = "chip " + tone;
+      }
+      function outcome(f) {
+        if (f.correct) return "유효 표시";
+        if (f.wrong) return "잘못된 표시";
+        if (f.missed) return "표시 누락";
+        if (f.unverified) return "카트 미확인";
+        if (f.late || f.short) return "표시 기준 미달";
+        if (f.unknown) return "화면 미확인";
+        return f.quiet ? "미표시 확인" : "표시 확인";
+      }
+      function tell(r) {
+        const f = flags(r),
+          positive = f.expected;
+        const audience = positive
+          ? "알림 대상"
+          : f.negative
+            ? "비대상"
+            : "대상 미확인";
+        chip("expected", audience);
+        chip("http", "HTTP " + (r.http || "미기록"));
+        chip(
+          "verdict",
+          outcome(f),
+          f.correct
+            ? "ok"
+            : f.wrong || f.missed || f.late || f.short
+              ? "warn"
+              : "",
+        );
+        const steps = Object.keys(stages);
+        const k = steps.findIndex(
+          (s) => r[s] !== null && r.deadline_ms - r[s] < RESERVE,
+        );
+        const first = steps[k],
+          before = steps[k - 1];
+        const limit =
+          k < 0
+            ? ""
+            : stages[first] +
+              " 시점의 잔여 시간은 " +
+              ms(r.deadline_ms - r[first]) +
+              "입니다. ";
+        let title, reason, action;
+        if (!positive) {
+          title = f.unlabelled
+            ? "알림 대상 여부를 알 수 없습니다"
+            : f.wrong
+              ? "비대상 기기에 표시됐습니다"
+              : f.unknown
+                ? "비대상 화면을 확인하지 못했습니다"
+                : "비대상 기기에 표시되지 않았습니다";
+          reason =
+            "대상 여부와 화면 관측을 먼저 확인합니다. 이 행은 알림 대상의 지연 통계에 들어가지 않습니다.";
+          action = f.unlabelled
+            ? "가격 조건과 관심 등록을 독립적으로 확인하고 expected 값을 채우세요."
+            : f.wrong
+              ? "관심 해제와 상품 옵션, 배송비를 포함한 최종 가격을 확인하세요."
+              : "알림 대상이었던 같은 경로의 사례도 살펴보세요.";
+        } else if (f.missed && Number(r.http) >= 400) {
+          title = "수신 서버에서 오류를 반환했습니다";
+          reason =
+            "HTTP " +
+            r.http +
+            " 응답이 기록됐습니다. 요청이 도착해도 본문이 처리되지 않았을 수 있습니다.";
+          action =
+            "수신 기록과 재시도 결과를 함께 확인하세요. 이 응답만으로 표시 누락의 원인을 확정할 수 없습니다.";
+        } else if (k === 0) {
+          title = "저장할 때부터 시간이 부족했습니다";
+          reason = limit + "발송 대기만 줄여도 충분할지는 알 수 없습니다.";
+          action = "할인 시작과 종료 시각이 매장에 언제 기록됐는지 확인하세요.";
+        } else if (k > 0 && r[before] === null) {
+          title = "지연 구간을 좁힐 수 없습니다";
+          reason =
+            limit + "바로 앞 단계인 " + stages[before] + " 시각이 없습니다.";
+          action =
+            "저장부터 첫 표시까지 같은 시계로 기록하세요. 빠진 단계의 지연을 0으로 간주할 수 없습니다.";
+        } else if (k === 1) {
+          title = "본문을 준비할 때 이미 시간이 부족했습니다";
+          reason =
+            limit +
+            "저장부터 본문 준비까지 " +
+            ms(r.worker_ms - r.saved_ms) +
+            "가 걸렸습니다.";
+          action =
+            "매장의 웹훅 예약 시각과 대기열 실행 주기를 먼저 확인하세요. 이 구간에는 대기 시간과 본문을 만드는 시간이 함께 들어 있습니다.";
+        } else if (k === 2) {
+          title = "본문 준비와 수신 사이에 여유가 줄었습니다";
+          reason =
+            limit +
+            "본문 준비 뒤 수신까지 " +
+            ms(r.received_ms - r.worker_ms) +
+            "가 걸렸습니다.";
+          action =
+            "첫 발송 시도와 실제 본문 접수 기록을 대조해 재시도와 전송 지연을 확인하세요.";
+        } else if (k >= 3) {
+          title = "수신 이후에 시간이 부족해졌습니다";
+          reason =
+            limit +
+            stages[before] +
+            "부터 " +
+            stages[first] +
+            "까지 " +
+            ms(r[first] - r[before]) +
+            "가 걸렸습니다.";
+          action =
+            k === 3
+              ? "수신 뒤 기기가 깨어난 시각과 장바구니 확인 시간을 나눠 기록하세요."
+              : "장바구니 확인 뒤 기기 알림을 준비하고 표시하는 시간을 확인하세요.";
+        } else if (f.correct) {
+          title = "행사 종료 전에 표시를 확인했습니다";
+          reason =
+            "기록된 모든 단계에서 마감까지 1,420ms 이상 남아 있었습니다.";
+          action =
+            "다른 경로에서 같은 사례를 선택해 어느 구간에서 시간이 달라졌는지 확인하세요.";
+        } else if (f.late || f.short) {
+          title = f.late
+            ? "마감 전에 사라졌는지 확인되지 않았습니다"
+            : "표시 시간이 짧았습니다";
+          reason =
+            "기록된 단계에는 여유가 있었습니다. 첫 표시 뒤에 화면이 얼마나 오래 남았는지 살펴보세요.";
+          action = "표시 유지 시간과 마감 전 알림 해제 기록을 함께 확인하세요.";
+        } else if (
+          state.demo &&
+          r.case.endsWith(".merged") &&
+          r.route.startsWith("a_queue.") &&
+          f.missed
+        ) {
+          title = "두 가격 변경이 한 작업에 합쳐졌습니다";
+          reason =
+            "이 실험에서는 정상가 복귀와 재할인 뒤에 발송 작업을 실행했습니다. 현재 가격 하나로는 새 할인을 알아보기 어려웠습니다.";
+          action =
+            "같은 사례에서 b_ledger 경로를 선택해 이전 가격 정보를 더했을 때의 결과를 확인하세요.";
+        } else {
+          title = "지연 지점을 판단할 기록이 부족합니다";
+          reason =
+            "기록된 단계에서는 잔여 시간이 기준보다 짧아진 시점을 찾을 수 없습니다.";
+          action = f.unknown
+            ? "기기 화면 관측 기록을 추가하세요. 미관측은 표시 누락과 구분합니다."
+            : f.unverified
+              ? "장바구니에서 최종 상태를 다시 확인한 시각을 추가하세요."
+              : "수신 뒤의 판단 기록을 확인하세요. 표시되지 않은 이유가 지연인지는 알 수 없습니다.";
+        }
+        put("title", title);
+        put("reason", reason);
+        put("action", action);
+        const evidence = [];
+        if (r.screen === "shown") {
+          evidence.push(
+            "표시 간격 " + ms(r.last_ms - r.shown_ms),
+            "화면에서 사라짐 " +
+              (r.hidden_ms < r.deadline_ms
+                ? "마감 " + ms(r.deadline_ms - r.hidden_ms) + " 전"
+                : r.hidden_ms === r.deadline_ms
+                  ? "마감과 동시"
+                  : "마감 " + ms(r.hidden_ms - r.deadline_ms) + " 후"),
+          );
+          if (f.unverified) evidence.push("카트 기록 없음");
+        } else
+          evidence.push(
+            f.quiet
+              ? "실제 화면에서 미표시 확인"
+              : "화면을 관측하지 못해 표시 여부 불명",
+          );
+        if (f.correct && k >= 0)
+          evidence.push("여유 기준에 미달했어도 실제 표시 기준은 충족");
+        put("observed", evidence.join(" · "));
+      }
+      function chart(r) {
+        const box = at("bars");
+        box.replaceChildren();
+        const span = Math.max(RESERVE, r.deadline_ms - r.saved_ms);
+        box.style.setProperty("--limit", (RESERVE / span) * 100 + "%");
+        for (const [stage, label] of Object.entries(stages)) {
+          const missing = r[stage] === null;
+          const remaining = missing ? null : r.deadline_ms - r[stage];
+          const row = el(
+            "div",
+            undefined,
+            "barline " +
+              (missing ? "missing" : remaining < RESERVE ? "tight" : ""),
+          );
+          const track = el("div", undefined, "track");
+          track.setAttribute("aria-hidden", "true");
+          if (!missing) {
+            const fill = el("span", undefined, "fill");
+            fill.style.width = Math.max(0, (remaining / span) * 100) + "%";
+            track.append(fill);
+          }
+          const value = el("b", missing ? "미기록" : ms(remaining));
+          if (!missing)
+            value.append(
+              el("span", remaining < RESERVE ? " 부족" : " 충분", "sr"),
+            );
+          row.append(el("span", label), track, value);
+          box.append(row);
+        }
+      }
+      function tabulate(id, data) {
+        const body = at(id);
+        body.replaceChildren();
+        for (const [heading, ...values] of data) {
+          const tr = el("tr"),
+            th = el("th", heading);
+          th.scope = "row";
+          tr.append(th, ...values.map((v) => el("td", num(v))));
+          body.append(tr);
+        }
+      }
+      let state,
+        source,
+        revision = 0;
+      function reportRoute(route) {
+        const { routes, pairs } = state.report;
+        const v = routes[route];
+        put("report", "경로별 집계 · " + route);
+        put("total", num(v.rows) + "건");
+        const accepted = state.groups
+          .get(route)
+          .filter((r) => r.http === "204" && r.expected === "1");
+        const share = (n, total) =>
+          total ? num(n) + " / " + num(total) : "해당 없음";
+        const stats = [
+          ["대상 중 유효 표시", share(v.correct, v.expected)],
+          ["대상 중 표시 누락", num(v.missed) + "건"],
+          [
+            "204 응답 중 누락",
+            share(
+              accepted.filter((r) => r.screen === "quiet").length,
+              accepted.length,
+            ),
+          ],
+          ["비대상 중 잘못된 표시", share(v.wrong, v.negative)],
+          ["전체 화면 미확인", num(v.unknown) + "건"],
+        ];
+        at("stats").replaceChildren(
+          ...stats.map(([name, value]) => {
+            const item = el("div", name, "stat");
+            item.append(el("b", value));
+            return item;
+          }),
+        );
+        put(
+          "counts",
+          "전체 미표시 " +
+            num(v.quiet) +
+            "건, 대상 여부 미확인 " +
+            num(v.unlabelled) +
+            "건입니다. 대상에 표시된 건 중 카트 미확인 " +
+            num(v.unverified) +
+            "건, 마감 전 해제 미확인 " +
+            num(v.late) +
+            "건, 1초 미만 표시 " +
+            num(v.short) +
+            "건은 서로 겹칠 수 있습니다. 204 통계는 알림 대상에서만 셉니다.",
+        );
+        tabulate(
+          "headroom",
+          Object.entries(v.headroom).map(([k, x]) => [
+            stages[k],
+            x.ready,
+            x.late,
+            x.missing,
+          ]),
+        );
+        tabulate(
+          "lags",
+          Object.entries(v.lags).map(([k, x]) => [
+            intervals[k][0],
+            x.count,
+            x.median_ms,
+            x.p95_ms,
+            x.max_ms,
+          ]),
+        );
+        const p = pairs.find((x) => x.b === route) ?? pairs[0];
+        put(
+          "compare",
+          !p
+            ? "다른 경로도 같은 사례로 기록하면 유효 표시 결과를 비교할 수 있습니다."
+            : p.comparable === 0
+              ? p.a +
+                "와 " +
+                p.b +
+                "에 공통으로 판정할 수 있는 대상이 없습니다."
+              : p.a +
+                "와 " +
+                p.b +
+                "의 공통 대상 " +
+                num(p.comparable) +
+                "건 중 양쪽 모두 유효 " +
+                num(p.both) +
+                "건, " +
+                p.a +
+                "만 유효 " +
+                num(p.a_only) +
+                "건, " +
+                p.b +
+                "만 유효 " +
+                num(p.b_only) +
+                "건, 양쪽 모두 미충족 " +
+                num(p.neither) +
+                "건입니다.",
+        );
+        put(
+          "basis",
+          p
+            ? "경로명을 ASCII 순으로 정렬한 첫 경로가 기준입니다. 양쪽에 화면 관측이 있고 표시된 경우 카트 기록이 있는 대상만 비교합니다. 다른 경로를 선택하면 해당 경로와 기준 경로를 비교합니다."
+            : "",
+        );
+      }
+      function showPeer(row) {
+        // Fix the comparison before looking at the outcomes.
+        const [method, fmt] = row.route.split(".");
+        const peers = {
+          a_queue: "c_direct",
+          c_direct: "a_queue",
+          b_ledger: "d_both",
+          d_both: "b_ledger",
+          e_latest: "a_queue",
+        };
+        const routes = state.demo ? [peers[method] + "." + fmt] : state.names;
+        const twinRoute = method + (fmt === "html" ? ".json" : ".html");
+        const twin =
+          state.demo &&
+          state.groups.get(twinRoute)?.find((r) => r.case === row.case);
+        at("formats").hidden = !twin;
+        at("flip").onclick = null;
+        put("twin", "");
+        if (twin) {
+          put(
+            "twin",
+            twin.route +
+              " · HTTP " +
+              (twin.http || "미기록") +
+              " · " +
+              outcome(flags(twin)) +
+              " — 같은 가격과 행사 조건에서 표현 형식만 달리한 관측입니다.",
+          );
+          at("flip").onclick = () => {
+            at("route").value = twin.route;
+            changeRoute(row.case);
+            at("route").focus();
+          };
+        }
+        let peer;
+        for (const route of routes) {
+          if (route === row.route) continue;
+          peer = state.groups.get(route)?.find((r) => r.case === row.case);
+          if (peer) break;
+        }
+        at("peer").hidden = !peer;
+        if (!peer) {
+          put("delta", "");
+          at("swap").onclick = null;
+          return;
+        }
+        const lag =
+          peer.worker_ms === null || row.worker_ms === null
+            ? null
+            : peer.worker_ms - row.worker_ms;
+        const timing =
+          lag === null
+            ? "발송 준비 시각이 빠져 대기 시간 차이를 비교할 수 없습니다."
+            : lag === 0
+              ? "두 경로의 발송 준비 시각이 같습니다."
+              : "선택한 경로보다 본문을 " +
+                ms(Math.abs(lag)) +
+                (lag < 0 ? " 일찍 준비했습니다." : " 늦게 준비했습니다.");
+        put(
+          "delta",
+          peer.route +
+            " · HTTP " +
+            (peer.http || "미기록") +
+            " · " +
+            outcome(flags(peer)) +
+            " — " +
+            timing,
+        );
+        at("swap").onclick = () => {
+          at("route").value = peer.route;
+          changeRoute(row.case);
+          at("route").focus();
+        };
+      }
+      function choose(index) {
+        const group = state.groups.get(at("route").value);
+        at("event").selectedIndex = index;
+        const row = group[index];
+        tell(row);
+        chart(row);
+        showPeer(row);
+        put("pages", num(index + 1) + " / " + num(group.length));
+        at("prev").disabled = index === 0;
+        at("next").disabled = index === group.length - 1;
+        put(
+          "switch",
+          state.demo
+            ? "격리된 WooCommerce와 가상 화면에서 13개 상황을 두 번 실행했습니다. queue는 대기열, direct는 즉시 발송입니다. ledger와 both는 두 방식에 각각 이전 가격 정보를 더했습니다. latest는 대기열에서 현재 가격만 확인합니다."
+            : state.names.length > 1
+              ? "전달 경로를 바꾸면 같은 사례를 우선 보여 줍니다. 해당 사례가 없으면 새 경로의 첫 사례로 이동합니다."
+              : "한 경로의 기록입니다. 지연 진단은 최초로 여유가 부족해진 구간을 보여 줍니다.",
+        );
+      }
+      function changeRoute(wanted) {
+        const route = at("route").value,
+          group = state.groups.get(route);
+        at("event").replaceChildren(
+          ...group.map((r) => new Option(r.case, r.case)),
+        );
+        choose(
+          Math.max(
+            0,
+            group.findIndex((r) => r.case === wanted),
+          ),
+        );
+        reportRoute(route);
+      }
+      function clearData() {
+        revision++;
+        state = null;
+        source = null;
+        at("route").replaceChildren();
+        at("event").replaceChildren();
+        at("swap").onclick = null;
+        at("flip").onclick = null;
+        for (const id of ["report", "compare", "delta", "twin"]) put(id, "");
+        at("dashboard").hidden = true;
+        at("problem").hidden = true;
+        at("summary").disabled = at("save").disabled = true;
+        put("source", "CSV를 확인하고 있습니다.");
+      }
+      function problem(message) {
+        put("source", "분석할 수 없는 기록");
+        put("problem", message);
+        at("problem").hidden = false;
+      }
+      function load(raw, demo) {
+        try {
+          state = analyse(raw);
+        } catch (e) {
+          problem(e.message);
+          return;
+        }
+        source = raw;
+        state.demo = demo;
+        at("route").replaceChildren(
+          ...state.names.map((s) => new Option(s, s)),
+        );
+        let focus;
+        if (demo) {
+          for (const name of state.names) {
+            focus = state.groups
+              .get(name)
+              .find(
+                (r) =>
+                  r.http === "204" &&
+                  flags(r).missed &&
+                  r.worker_ms !== null &&
+                  r.deadline_ms - r.worker_ms < RESERVE,
+              );
+            if (focus) break;
+          }
+        }
+        if (focus) at("route").value = focus.route;
+        changeRoute(focus?.case);
+        put(
+          "source",
+          (demo ? "격리 실험 기록" : "내 CSV") +
+            " · 사례 " +
+            num(state.report.cases) +
+            "개 · 경로 " +
+            num(state.names.length) +
+            "개",
+        );
+        at("summary").disabled = at("save").disabled = false;
+        at("dashboard").hidden = false;
+      }
+      function reset() {
+        clearData();
+        load(sample, true);
+      }
+      function save(name, text, type) {
+        const url = URL.createObjectURL(new Blob([text], { type }));
+        const a = el("a");
+        a.href = url;
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      at("file").onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        e.target.value = "";
+        clearData();
+        const current = revision;
+        if (file.size > LIMIT) {
+          problem("2MiB 이하의 파일을 선택하세요.");
+          return;
+        }
+        let raw;
+        try {
+          raw = new TextDecoder("utf-8", {
+            fatal: true,
+            ignoreBOM: true,
+          }).decode(await file.arrayBuffer());
+        } catch {
+          if (current === revision)
+            problem("UTF-8로 저장된 CSV를 읽을 수 없습니다.");
+          return;
+        }
+        if (current === revision) load(raw, false);
+      };
+      at("route").onchange = () => changeRoute(at("event").value);
+      at("event").onchange = (e) => choose(e.target.selectedIndex);
+      at("prev").onclick = () => choose(at("event").selectedIndex - 1);
+      at("next").onclick = () => choose(at("event").selectedIndex + 1);
+      at("reset").onclick = reset;
+      at("save").onclick = () =>
+        save("observations.csv", source, "text/csv;charset=utf-8");
+      at("summary").onclick = () =>
+        save(
+          "diagnosis.json",
+          JSON.stringify(state.report, null, 2) + "\n",
+          "application/json",
+        );
+      put("header", HEADER);
+      reset();
+    </script>
+  </body>
+</html>

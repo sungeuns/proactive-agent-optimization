@@ -1,0 +1,66 @@
+<section id="when" hidden>
+<div class="hero">
+<div><h1>언제 가격표를 읽어야 할까요?</h1>
+<p>관심 상품 5개를 한꺼번에 확인할 때, 같은 조회 횟수로 잡을 수 있는 할인을 비교하세요.</p></div>
+</div>
+<div class="cols" id="compareTiming">
+<section class="paper">
+<div class="eyebrow">01　가상 매장 실습</div>
+<div class="line"><h2>할인 시간표</h2><label>조회 횟수<select id="budget"><option value="1">1번</option><option value="2" selected>2번</option><option value="3">3번</option><option value="4">4번</option></select></label></div>
+<div class="switch" role="group" aria-label="실제 진행 상황"><button id="onTime" aria-pressed="true">예고대로 진행</button><button id="changed" aria-pressed="false">일정과 재고 변경</button></div>
+<label id="arrivalLine" hidden>정정을 받는 시점<select id="arrival">
+<option value="0">첫 조회 기회 전에 따로 받기</option>
+<option value="inside" selected>첫 가격표에 함께 받기</option>
+<option value="5">5회차 직후 따로 받기</option>
+<option value="8">8회차 직후 따로 받기</option>
+</select></label>
+<label class="check" id="resetOnlyLine" hidden><input type="checkbox" id="resetOnly">새 날짜 없이 기존 예고 철회만 받기</label>
+<div id="timeline"></div>
+<label class="check" style="margin-top:16px"><input type="checkbox" id="preferStarts">같은 수의 할인을 잡는다면 시작 시각을 더 많이 맞추기</label>
+<p class="muted"><i class="swatch"></i> 총액 10만원 이내　 <i class="swatch unavailable"></i> 판매 조건 불일치</p>
+<p id="explain"></p>
+</section>
+<section class="agent">
+<div class="eyebrow">02　개인 에이전트</div>
+<h2>기한 안에 확인한 상품</h2>
+<div aria-live="polite" id="timingResults">
+<div><span>최초 예고대로 읽으면</span><strong id="noticeCount"></strong></div>
+<p id="noticeTime"></p>
+<div><span>고르게 나눠 읽으면</span><strong id="evenCount"></strong></div>
+<p id="evenTime"></p>
+<div id="repairResult" hidden><span id="repairLabel">정정을 반영하면</span><strong id="repairCount"></strong></div>
+<p id="repairTime" hidden></p>
+</div>
+<p id="finding"></p>
+<small>각 번호는 같은 간격의 조회 기회입니다. 정정은 남은 조회에만 적용됩니다. 예시 상품만 사용하며 실제 알림을 보내지 않습니다.</small>
+</section>
+</div>
+<section class="paper" id="merchantDates">
+<div class="eyebrow">03　내 매장에 적용</div>
+<div class="line"><h2>상품 파일에서 할인 일정 추출</h2><button id="wipeDates" class="reset">입력 지우기</button></div>
+<p>정상가 상품도 함께 들어 있다면 <a href="#mixed">상품 피드</a>에서 최초 예고를 만들 수 있습니다.</p>
+<p>Google 상품 CSV·TSV의 id와 sale_price_effective_date를 사용합니다. 최초 작성일로부터 30일 안에 시작하는 일정만 넣으세요. 4 MiB, 2,000건까지 가능합니다.</p>
+<details><summary>파일 형식과 주의사항</summary><p>시간대가 있는 시작과 종료를 /로 나눕니다. 예를 들어 2030-06-01T09:00+0900/2030-06-01T13:00+0900처럼 적으세요. 실제 사용 시 오늘 이후 날짜를 넣으세요. 같은 매장과 시장, 같은 SKU 버전에 속하는 한 상품당 한 행사만 지원합니다. ID와 SKU가 다르면 연결하지 마세요.</p></details>
+<label class="check" id="editLine"><input type="checkbox" id="amend" autocomplete="off">이미 만든 일정 정정하기</label>
+<div id="amendOptions" hidden>
+<label>최초 발행한 일정 JSON<input id="originalFile" type="file" accept=".json"></label>
+<p>최초 상품 중 아직 남겨 둘 행사만 CSV에 모두 넣으세요. 빠진 상품의 ID도 철회 목록에 포함됩니다. 단순 누락인지 확인하세요. 진행 중인 행사도 넣을 수 있습니다.</p>
+<label class="check"><input type="checkbox" id="withdrawAll" autocomplete="off">모든 일정을 철회합니다. 새 CSV를 쓰지 않습니다.</label>
+</div>
+<div class="three">
+<label class="wide">할인 일정 파일<input id="whenFile" type="file" accept=".csv,.tsv"></label>
+<label>시장<select id="whenMarket"><option>KR-KRW</option><option>US-USD</option><option>JP-JPY</option><option>DE-EUR</option><option>MY-MYR</option></select></label>
+<label>매장 코드<input id="whenStore" maxlength="50" placeholder="my-shop" autocomplete="off"></label>
+<label>SKU 버전<input id="whenEdition" maxlength="50" value="one" autocomplete="off"></label>
+<button id="readDates" class="primary">일정 검토</button>
+</div>
+<p class="muted" id="whenStatus" role="status">파일은 기기 안에서만 읽습니다. 고객 정보는 제외하세요.</p>
+<div id="scheduleReview" hidden>
+<div class="scroll"><table><thead><tr><th>상품 ID</th><th>시작 · UTC</th><th>종료 · UTC</th></tr></thead><tbody id="dates"></tbody></table></div>
+<p id="reviewChange" hidden></p>
+<label class="check" id="confirmLine" hidden><input id="confirmDrop" type="checkbox" autocomplete="off">누락한 상품을 모두 확인했고 해당 일정을 철회합니다.</label>
+<div class="action"><label class="check"><input id="allowDates" type="checkbox" autocomplete="off">상품 ID가 SKU와 같고, 이 매장 정보와 모든 상품의 시작·종료 시각을 공개해도 됩니다.</label><button id="exportDates" disabled>일정 JSON 저장 ↓</button></div>
+<small>금액, 상품명과 개인별 관심 목록은 포함하지 않습니다. 저장한 파일은 승인한 에이전트에만 전달하세요.</small>
+</div>
+</section>
+</section>

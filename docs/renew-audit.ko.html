@@ -1,0 +1,1296 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <title>할인 알림 성과 검산 · OfferWatch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #123c34;
+        --green: #00664d;
+        --line: #d8e2d9;
+        --muted: #4c6760;
+        --cream: #f5f6f0;
+        --rust: #8c380e;
+        --lime: #c0f784;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--cream);
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      main,
+      header,
+      footer {
+        width: min(1080px, 100% - 44px);
+        margin: auto;
+      }
+      header,
+      footer,
+      .line,
+      .brand,
+      .buttons,
+      .barLabel,
+      .heading {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      header,
+      footer,
+      .line,
+      .barLabel,
+      .heading {
+        justify-content: space-between;
+      }
+      header {
+        padding: 22px 0 18px;
+        border-bottom: 1px solid var(--line);
+      }
+      footer {
+        padding: 4px 0 26px;
+      }
+      .brand {
+        font-size: 19px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+      }
+      header span,
+      small,
+      p,
+      footer {
+        color: var(--muted);
+      }
+      small,
+      .note,
+      header span,
+      footer {
+        font-size: 14px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        letter-spacing: -0.04em;
+        line-height: 1.3;
+      }
+      h1 {
+        font-size: clamp(27px, 4.1vw, 44px);
+        margin: 30px 0 10px;
+      }
+      h2 {
+        font-size: 21px;
+        margin-bottom: 8px;
+      }
+      h3 {
+        font-size: 17px;
+      }
+      button,
+      select {
+        cursor: pointer;
+        background: white;
+        border: 1px solid #b5cbbf;
+        border-radius: 10px;
+        color: var(--ink);
+        padding: 9px 13px;
+        min-height: 44px;
+        font: inherit;
+        font-weight: 650;
+        max-width: 100%;
+        font-size: 15px;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--green);
+      }
+      .primary,
+      button[aria-pressed="true"] {
+        background: var(--green);
+        color: white;
+        border-color: var(--green);
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 3px solid #ac4909;
+        outline-offset: 4px;
+      }
+      label {
+        font-weight: 700;
+      }
+      #actions {
+        margin: 22px 0 14px;
+      }
+      #contrast {
+        display: block;
+        margin-top: 6px;
+      }
+      #actions .line {
+        align-items: flex-end;
+      }
+      #source {
+        background: #e8f1e9;
+        color: var(--green);
+        font-weight: 700;
+        padding: 10px 15px;
+        border-radius: 10px;
+        margin-top: 12px;
+      }
+      #source[data-error="true"],
+      .warning {
+        background: #fff0d9;
+        color: var(--rust);
+      }
+      .card,
+      .hero {
+        background: white;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        padding: 24px;
+        margin-bottom: 16px;
+        min-width: 0;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1fr 1.1fr;
+        gap: 26px;
+        color: #fff;
+        background: #113f34;
+        border: none;
+      }
+      .hero p,
+      .hero small {
+        color: #d3e8da;
+      }
+      #delta {
+        display: block;
+        font-size: clamp(34px, 5vw, 51px);
+        font-weight: 800;
+        color: var(--lime);
+        line-height: 1.3;
+        letter-spacing: -0.04em;
+      }
+      .bars {
+        padding-left: 24px;
+        border-left: 1px solid #496e60;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 10px;
+      }
+      .bar {
+        height: 13px;
+        border-radius: 6px;
+        background: #356458;
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: #abc9c2;
+      }
+      #rightBar {
+        background: var(--lime);
+      }
+      #metrics {
+        margin: 16px 0 10px;
+        gap: 6px;
+      }
+      #metrics button {
+        font-size: 14px;
+      }
+      #metrics span {
+        margin-right: 6px;
+        font-weight: 650;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 9px;
+        margin: 15px 0;
+      }
+      .stats div {
+        background: #eff7f0;
+        border-radius: 12px;
+        padding: 14px;
+      }
+      .stats b {
+        display: block;
+        font-size: 25px;
+      }
+      .stats span {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .stats div:nth-child(2) {
+        background: #fff1e3;
+      }
+      #bounds {
+        margin-top: 8px;
+      }
+      .warning {
+        border-radius: 12px;
+        padding: 12px 15px;
+        font-size: 14px;
+        margin-top: 12px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 12px 0 10px;
+        font-size: 15px;
+      }
+      th,
+      td {
+        text-align: right;
+        border-bottom: 1px solid var(--line);
+        padding: 8px 5px;
+      }
+      th:first-child {
+        text-align: left;
+      }
+      tbody th {
+        font-weight: 500;
+      }
+      td {
+        font-weight: 650;
+      }
+      #safety tr[data-warn="true"] td:not([data-zero="true"]) {
+        color: var(--rust);
+      }
+      #scope {
+        margin: 10px 0;
+      }
+      #export {
+        min-width: 145px;
+      }
+      details {
+        font-size: 14px;
+      }
+      summary {
+        font-weight: 700;
+        cursor: pointer;
+        padding: 6px 0;
+      }
+      details p {
+        margin: 6px 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 845px) {
+        .grid,
+        .hero {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+        .bars {
+          margin-top: 16px;
+          padding: 16px 0 0;
+          border-left: 0;
+          border-top: 1px solid #496e60;
+        }
+        #actions .line {
+          align-items: stretch;
+        }
+        #contrast {
+          width: 100%;
+        }
+      }
+      @media (max-width: 555px) {
+        header,
+        main,
+        footer {
+          width: calc(100% - 24px);
+        }
+        body {
+          font-size: 15px;
+        }
+        header {
+          padding: 14px 0;
+        }
+        .brand {
+          font-size: 17px;
+          gap: 6px;
+        }
+        header span,
+        small,
+        .note,
+        footer {
+          font-size: 13px;
+        }
+        h1 {
+          margin-top: 20px;
+        }
+        h2 {
+          font-size: 18px;
+        }
+        .card,
+        .hero {
+          padding: 16px;
+          border-radius: 15px;
+          margin-bottom: 12px;
+        }
+        #actions .buttons {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          width: 100%;
+        }
+        #actions label,
+        #metrics span {
+          width: 100%;
+        }
+        button,
+        select,
+        #metrics button {
+          font-size: 13px;
+          padding: 7px;
+        }
+        .stats {
+          grid-template-columns: 1fr 1fr;
+        }
+        .stats div {
+          padding: 10px 12px;
+        }
+        table {
+          font-size: 13px;
+        }
+        th,
+        td {
+          padding: 8px 2px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#00664d" />
+          <path
+            d="m7 16 6 6L25 9"
+            stroke="#c0f784"
+            stroke-width="3"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >OfferWatch
+      </div>
+      <span>오프라인 실험실</span>
+    </header>
+    <main>
+      <h1>어느 방식이 마감 전에 더 정확했나요?</h1>
+      <p>
+        같은 상품과 행사에 두 방식을 적용한 기록을 비교합니다. 알림이 오지 않은
+        경우와 수신 기록이 없는 경우를 구분합니다.
+      </p>
+      <noscript>파일을 검사하려면 자바스크립트가 필요합니다.</noscript>
+      <section id="actions">
+        <div class="line">
+          <label
+            >먼저 비교할 두 방식을 고르세요
+            <select id="contrast">
+              <option value="history">A 현재 가격 → B 정상가 이력</option>
+              <option value="AB">A 일반 HTML → B JSON-LD</option>
+              <option value="BC">B JSON-LD → C 행사 일정 추가</option>
+            </select></label
+          >
+          <div class="buttons">
+            <button type="button" id="measured">매장 실측 24쌍</button>
+            <button type="button" id="sample">연습용 11쌍</button>
+            <button type="button" id="download">예제 CSV 받기</button>
+            <button type="button" id="choose" class="primary">
+              내 CSV 열기
+            </button>
+            <input type="file" id="file" accept=".csv,text/csv" hidden />
+            <button type="button" id="clear">기록 지우기</button>
+          </div>
+        </div>
+        <p class="note" id="source" role="status" aria-live="polite"></p>
+      </section>
+      <div id="results" hidden>
+        <div class="buttons" id="metrics" role="group" aria-label="성공 기준">
+          <span>성공 기준</span>
+          <button id="before_expiry">마감 전</button>
+          <button id="under_15_minutes">15분 미만</button>
+          <button id="one_valid_only">정확히 한 번</button>
+        </div>
+        <section class="hero" aria-live="polite">
+          <div>
+            <small id="contrastTitle"></small>
+            <strong id="delta"></strong>
+            <p id="summary"></p>
+          </div>
+          <div class="bars">
+            <div class="barLabel">
+              <b id="leftName"></b><span id="leftRate"></span>
+            </div>
+            <div class="bar" aria-hidden="true"><i id="leftBar"></i></div>
+            <div class="barLabel">
+              <b id="rightName"></b><span id="rightRate"></span>
+            </div>
+            <div class="bar" aria-hidden="true"><i id="rightBar"></i></div>
+          </div>
+        </section>
+        <section class="card">
+          <h2>같은 기회끼리 비교한 결과</h2>
+          <p id="scope"></p>
+          <div class="stats">
+            <div><span>비교 방식만 성공</span><b id="gain"></b></div>
+            <div><span>기존 방식만 성공</span><b id="loss"></b></div>
+            <div><span>둘 다 성공</span><b id="both"></b></div>
+            <div><span>둘 다 실패</span><b id="neither"></b></div>
+          </div>
+          <p id="metric"></p>
+          <p class="note" id="bounds"></p>
+          <p class="warning" id="caution"></p>
+        </section>
+        <div class="grid">
+          <section class="card">
+            <h2>수신 증거와 잘못된 알림</h2>
+            <p class="note">
+              각 방식의 전체 지원 기록을 봅니다. 같은 알림에서 여러 문제가
+              발견될 수 있습니다.
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">항목</th>
+                  <th scope="col" class="control"></th>
+                  <th scope="col" class="treatment"></th>
+                </tr>
+              </thead>
+              <tbody id="safety"></tbody>
+            </table>
+            <p class="note">
+              중복은 같은 기회에서 첫 번째 이후에 다시 받은 유효 알림 수입니다.
+              마감 시각에 도착하면 만료입니다.
+            </p>
+          </section>
+          <section class="card">
+            <h2>같은 기회에 든 시간과 비용</h2>
+            <p class="note">
+              항목별로 양쪽의 측정값이 있는 쌍만 평균에 넣습니다. 누락된 비용은
+              0으로 채우지 않습니다.
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">평균</th>
+                  <th scope="col">쌍</th>
+                  <th scope="col" class="control"></th>
+                  <th scope="col" class="treatment"></th>
+                </tr>
+              </thead>
+              <tbody id="effort"></tbody>
+            </table>
+            <p class="note" id="budget"></p>
+            <p class="note">
+              시간은 양쪽 모두 마감 전에 정확히 받은 경우에만 행사 시작부터 첫
+              유효 수신까지 잽니다. 조회와 바이트는 양쪽의 수신 여부가 확인된
+              대상 쌍에서 비교합니다. 위의 성공 기준을 바꿔도 이 표는 같습니다.
+            </p>
+          </section>
+        </div>
+        <section class="card">
+          <div class="heading">
+            <h2>집계만 따로 보관하기</h2>
+            <button id="export" class="primary">집계 JSON 저장</button>
+          </div>
+          <p>
+            원본 행, 식별자, 가격, 파일 이름과 절대 시각을 제외합니다. 적은 수의
+            집계에서도 개별 사례를 추정할 수 있습니다. 공유 전 파일 내용을
+            확인하세요.
+          </p>
+          <details>
+            <summary>집계 내용 미리 보기</summary>
+            <pre
+              id="preview"
+              style="white-space: pre-wrap; overflow-wrap: anywhere"
+            ></pre>
+          </details>
+        </section>
+      </div>
+      <section class="card">
+        <details>
+          <summary>CSV 작성법과 판정 기준</summary>
+          <p>
+            예제 CSV를 받아 열 이름과 순서를 그대로 사용하세요. UTF-8, 최대 2
+            MiB, 최대 10,000행입니다. 선택 항목인 마지막 bytes_total 열은 생략할
+            수 있습니다.
+          </p>
+          <p>
+            같은 pair_id에 방식별 run_id를 하나씩 넣습니다. 같은 조건에서
+            상품·배송비 포함 원화 총액·시작과 마감·재고·동의를 고정합니다.
+            시각은 UTC로 씁니다. 정상가 이력 비교에서는 짧은 행사도 지원합니다.
+            철회나 가격 변경 때 구간을 나눕니다.
+          </p>
+          <p>
+            수신 증거가 있으면 received, 받지 않았음을 확인했으면 silent, 관찰할
+            수 없으면 unknown, 지원하지 않는 방식은 unsupported입니다. 여러 번
+            받으면 같은 run_id에 수신 시각이 다른 행을 추가합니다. 기간별 총
+            조회 횟수와 바이트는 행마다 같은 값으로 반복합니다.
+          </p>
+          <p>
+            알림을 요청했고 조건을 충족한 상품만 기회로 셉니다. 정확한 상품과
+            총액이 시작 시각 이상, 마감 시각 미만에 도착해야 합니다. 화면 표시와
+            고객 수신을 같은 실험에 섞지 마세요. 이 계산기는 제출한 판정을
+            독립적으로 확인할 수 없습니다.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      이 페이지는 선택한 파일을 브라우저 안에서만 읽습니다. 외부 요청과 자동
+      저장은 없습니다.
+    </footer>
+    <script>
+      "use strict";
+      const fields =
+        "run_id,pair_id,arm,intent,platform,version,region,consent_mode,scheduled_at_utc,truth_start_utc,truth_end_utc,visible_at_utc,feed_at_utc,read_at_utc,sent_at_utc,received_at_utc,revoked_at_utc,sku,expected_total_krw,observed_sku,observed_total_krw,stock,qualifies,evidence_status,read_count,notes_code".split(
+          ",",
+        );
+      const choices = {
+        history: ["A", "B", "현재 가격", "정상가 이력"],
+        AB: ["A", "B", "일반 HTML", "JSON-LD"],
+        BC: ["B", "C", "JSON-LD", "행사 일정 추가"],
+      };
+      const cap = 2 * 1024 * 1024;
+      const requireValid = (ok, line, problem) => {
+        if (!ok)
+          throw new RangeError(
+            (line ? "자료 " + line + "행 · " : "") + problem,
+          );
+      };
+      const pairFields = [
+        "platform",
+        "version",
+        "region",
+        "intent",
+        "consent_mode",
+      ];
+      const perReceipt = [
+        "received_at_utc",
+        "observed_sku",
+        "observed_total_krw",
+        "sent_at_utc",
+        "read_at_utc",
+        "notes_code",
+      ];
+      function csvLine(line, index) {
+        const out = [];
+        let pos = 0;
+        for (;;) {
+          requireValid(
+            out.length <= fields.length,
+            index,
+            "열 개수가 다릅니다.",
+          );
+          let val = "";
+          if (line[pos] === '"') {
+            pos++;
+            for (;;) {
+              const at = line.indexOf('"', pos);
+              requireValid(at !== -1, index, "닫히지 않은 따옴표입니다.");
+              val += line.slice(pos, at);
+              pos = at + 1;
+              if (line[pos] !== '"') break;
+              val += '"';
+              pos++;
+            }
+          } else {
+            const end = line.indexOf(",", pos);
+            val = line.slice(pos, end < 0 ? line.length : end);
+            pos += val.length;
+            requireValid(
+              !val.includes('"'),
+              index,
+              "따옴표 위치를 확인하세요.",
+            );
+          }
+          requireValid(
+            val.length <= 256 && !/[\x00-\x1F\x7F]/.test(val),
+            index,
+            "필드의 길이 또는 제어 문자를 확인하세요.",
+          );
+          out.push(val);
+          if (pos === line.length) return out;
+          requireValid(line[pos++] === ",", index, "구분자를 확인하세요.");
+        }
+      }
+      function stamp(v, i) {
+        const hit =
+          /^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2})(?:\.([0-9]{1,6}))?(?:Z|\+00:00)$/.exec(
+            v,
+          );
+        const date = hit && Date.parse(hit[1] + "Z");
+        requireValid(
+          hit &&
+            Number.isFinite(date) &&
+            !v.startsWith("0000") &&
+            new Date(date).toISOString().slice(0, 19) === hit[1],
+          i,
+          "UTC 시각을 확인하세요.",
+        );
+        return BigInt(date) * 1000n + BigInt((hit[2] || "").padEnd(6, "0"));
+      }
+      function integer(v, i, min = 0, max = Number.MAX_SAFE_INTEGER) {
+        requireValid(
+          /^[0-9]{1,16}$/.test(v) && Number(v) >= min && Number(v) <= max,
+          i,
+          "정수 금액 또는 횟수, 바이트를 확인하세요.",
+        );
+        return Number(v);
+      }
+      function parseLedger(text, mode) {
+        requireValid(
+          Object.hasOwn(choices, mode) &&
+            typeof text === "string" &&
+            text.length <= cap &&
+            new TextEncoder().encode(text).length <= cap,
+          0,
+          "비교 방식과 파일 크기를 확인하세요.",
+        );
+        const lines = text
+          .replace(/^\uFEFF/, "")
+          .replace(/\r\n/g, "\n")
+          .replace(/\n$/, "")
+          .split("\n");
+        requireValid(
+          lines.length >= 2 && lines.length <= 10001,
+          0,
+          "머리글과 자료 1~10,000행을 넣으세요.",
+        );
+        const names = csvLine(lines[0], 0);
+        requireValid(
+          [fields.length, fields.length + 1].includes(names.length) &&
+            names.every((n, i) => n === (fields[i] || "bytes_total")),
+          0,
+          "예제 CSV의 열 이름과 순서를 확인하세요.",
+        );
+        const runs = new Map(),
+          pairs = new Map();
+        let context = null;
+        for (let i = 1; i < lines.length; i++) {
+          const values = csvLine(lines[i], i);
+          const ok = (v, msg) => requireValid(v, i, msg);
+          ok(values.length === names.length, "열 개수가 다릅니다.");
+          const r = Object.fromEntries(names.map((key, k) => [key, values[k]]));
+          const status = r.evidence_status,
+            modeKey = r.consent_mode;
+          for (const k of [
+            "run_id",
+            "pair_id",
+            "platform",
+            "version",
+            "region",
+            "intent",
+            "consent_mode",
+          ])
+            ok(r[k] && r[k].trim() === r[k], k + " 값을 확인하세요.");
+          ok(
+            choices[mode].slice(0, 2).includes(r.arm),
+            "선택한 두 방식의 arm을 확인하세요.",
+          );
+          ok(
+            ["received", "silent", "unknown", "unsupported"].includes(status),
+            "evidence_status를 확인하세요.",
+          );
+          ok(
+            ["watch", "browse", "interest"].includes(r.intent) &&
+              (modeKey === r.intent ||
+                (modeKey === "revoked" && r.intent === "watch")),
+            "동의와 관심 유형이 다릅니다.",
+          );
+          const group = JSON.stringify([r.platform, r.version, r.region]);
+          if (context === null) context = group;
+          ok(context === group, "플랫폼·버전·지역별로 파일을 분리하세요.");
+          const t = {};
+          for (const name of names)
+            if (name.endsWith("_utc") && r[name]) t[name] = stamp(r[name], i);
+          const start = t.truth_start_utc,
+            end = t.truth_end_utc,
+            rev = t.revoked_at_utc,
+            at = t.received_at_utc;
+          const reads =
+            r.read_count === "" ? null : integer(r.read_count, i, 0, 1e9);
+          const bytes = !r.bytes_total
+            ? null
+            : integer(r.bytes_total, i, 0, 1e12);
+          ok(
+            [r.received_at_utc, r.observed_sku, r.observed_total_krw].every(
+              (v) => Boolean(v) === (status === "received"),
+            ),
+            "수신 증거 세 칸과 상태가 다릅니다.",
+          );
+          if (status === "unsupported")
+            ok(!r.sent_at_utc, "미지원 방식의 발송 기록입니다.");
+          else {
+            ok(
+              r.sku &&
+                r.sku.trim() === r.sku &&
+                r.observed_sku.trim() === r.observed_sku,
+              "상품 코드를 확인하세요.",
+            );
+            ok(
+              start !== undefined &&
+                end !== undefined &&
+                start < end &&
+                (mode === "history" || (end - start) % 60000000n === 0n),
+              "유효한 행사 구간을 확인하세요.",
+            );
+            ok(
+              [r.stock, r.qualifies].every((x) =>
+                ["true", "false"].includes(x),
+              ) && !(r.stock === "false" && r.qualifies === "true"),
+              "재고와 충족 여부를 확인하세요.",
+            );
+            ok(
+              modeKey === "revoked"
+                ? rev !== undefined && rev <= start
+                : rev === undefined || (modeKey === "watch" && rev >= end),
+              "철회 시각에서 구간을 나누세요.",
+            );
+            ok(
+              !(reads === 0 && t.read_at_utc >= start && t.read_at_utc < end),
+              "조회 횟수와 시각이 다릅니다.",
+            );
+            integer(r.expected_total_krw, i, 1);
+          }
+          const signature = JSON.stringify(
+            names.filter((k) => !perReceipt.includes(k)).map((k) => r[k]),
+          );
+          let run = runs.get(r.run_id);
+          if (run)
+            ok(
+              signature === run.signature && status === "received",
+              "같은 실행의 반복 행이 충돌합니다.",
+            );
+          else {
+            run = {
+              r,
+              t,
+              signature,
+              reads,
+              bytes,
+              events: new Map(),
+              i,
+              start,
+              end,
+              status,
+              eligible: modeKey === "watch" && r.qualifies === "true",
+            };
+            runs.set(r.run_id, run);
+            if (!pairs.has(r.pair_id)) pairs.set(r.pair_id, new Map());
+            const pair = pairs.get(r.pair_id);
+            ok(!pair.has(r.arm), "한 쌍에 같은 방식의 실행이 여러 개입니다.");
+            pair.set(r.arm, run);
+          }
+          if (status === "received") {
+            ok(!run.events.has(at), "같은 수신 시각을 중복 기록했습니다.");
+            ok(!r.sent_at_utc || t.sent_at_utc <= at, "발송 전 수신입니다.");
+            ok(
+              rev === undefined || at >= rev === (modeKey === "revoked"),
+              "수신 시각에 맞는 동의 구간에 넣으세요.",
+            );
+            run.events.set(at, {
+              sku: r.observed_sku === r.sku,
+              price:
+                integer(r.observed_total_krw, i) ===
+                Number(r.expected_total_krw),
+            });
+          }
+        }
+        return pairs;
+      }
+      const legend = {
+        observed: "수신 여부 확인 구간",
+        unknown: "수신 증거 미확인 구간",
+        unsupported: "미지원 구간",
+        eligible: "관측된 알림 대상",
+        hits: "마감 전 성공",
+        silent: "무수신 확인 대상",
+        missed: "유효 수신 없는 대상",
+        negative: "관측된 비대상",
+        false_windows: "알림이 온 비대상",
+        duplicate: "유효 알림 중복",
+        wrong_price: "합계 오류",
+        wrong_sku: "상품 오류",
+        early: "행사 전",
+        expired: "만료 후",
+        revoked: "철회 후",
+        outside: "그 외 비대상 수신",
+        invalid: "무효 알림 전체",
+      };
+      function grade(run, s) {
+        if (["unknown", "unsupported"].includes(run.status)) {
+          s[run.status]++;
+          return null;
+        }
+        s.observed++;
+        if (run.eligible) s.eligible++;
+        else {
+          s.negative++;
+          if (run.events.size) s.false_windows++;
+        }
+        let earliest = null,
+          valid = 0;
+        for (const [at, ev] of run.events) {
+          const early = at < run.start,
+            expired = at >= run.end;
+          if (early) s.early++;
+          if (expired) s.expired++;
+          if (!ev.price) s.wrong_price++;
+          if (!ev.sku) s.wrong_sku++;
+          if (run.r.consent_mode === "revoked") s.revoked++;
+          else if (!run.eligible) s.outside++;
+          if (!run.eligible || early || expired || !ev.price || !ev.sku) {
+            s.invalid++;
+            continue;
+          }
+          valid++;
+          if (earliest === null || at < earliest) earliest = at;
+        }
+        s.duplicate += Math.max(0, valid - 1);
+        if (run.eligible) {
+          if (valid) s.hits++;
+          else s.missed++;
+          if (!run.events.size) s.silent++;
+        }
+        const hit = valid > 0;
+        return {
+          before_expiry: hit,
+          under_15_minutes: hit && earliest - run.start < 900000000n,
+          one_valid_only: hit && run.events.size === 1,
+          latency: hit ? Number(earliest - run.start) / 1000 : null,
+        };
+      }
+      const metrics = {
+        before_expiry: "마감 전 유효한 수신이 한 번이라도 있으면 성공입니다.",
+        under_15_minutes:
+          "마감 전이면서 시작 후 15분 미만에 정확히 받은 경우입니다.",
+        one_valid_only:
+          "전체 기록에서 정확한 알림을 마감 전에 한 번만 받고 다른 알림이 없어야 합니다.",
+      };
+      const round = (n) => Math.round(n * 1000) / 1000;
+      function outcomes(pairs, key) {
+        let both = 0,
+          neither = 0,
+          control_only = 0,
+          treatment_only = 0,
+          low = 0,
+          high = 0;
+        for (const [a, b] of pairs) {
+          const x = a?.[key],
+            y = b?.[key];
+          low += Number(y === true) - Number(x !== false);
+          high += Number(y !== false) - Number(x === true);
+          if (!a || !b) continue;
+          if (x && y) both++;
+          else if (x) control_only++;
+          else if (y) treatment_only++;
+          else neither++;
+        }
+        const n = both + neither + control_only + treatment_only;
+        return {
+          both,
+          neither,
+          control_only,
+          treatment_only,
+          complete_pairs: n,
+          delta_pp: n
+            ? round((100 * (treatment_only - control_only)) / n)
+            : null,
+          missingness_bounds_pp: pairs.length
+            ? [low, high].map((v) => round((100 * v) / pairs.length))
+            : null,
+        };
+      }
+      function cost(values) {
+        const pairs = values.length;
+        const avg = (k) =>
+          pairs ? round(values.reduce((a, v) => a + v[k], 0) / pairs) : null;
+        return { pairs, control: avg(0), treatment: avg(1) };
+      }
+      function auditLedger(text, contrast) {
+        const list = parseLedger(text, contrast),
+          [a, b] = choices[contrast];
+        const arms = [0, 1].map(() =>
+          Object.fromEntries(Object.keys(legend).map((k) => [k, 0])),
+        );
+        const eligible = [],
+          latencies = [],
+          reads = [],
+          bytes = [];
+        let negative = 0,
+          unsupported = 0;
+        for (const pair of list.values()) {
+          const [x, y] = [pair.get(a), pair.get(b)];
+          const ok = (v, msg) => requireValid(v, (x || y).i, msg);
+          ok(x && y, "한 쌍에 양쪽 실행을 모두 넣으세요.");
+          ok(
+            pairFields.every((k) => x.r[k] === y.r[k]),
+            "두 방식의 동의 또는 맥락이 다릅니다.",
+          );
+          const l = grade(x, arms[0]),
+            r = grade(y, arms[1]);
+          if ([x, y].some((s) => s.status === "unsupported")) {
+            unsupported++;
+            continue;
+          }
+          ok(
+            ["sku", "stock", "qualifies"].every((k) => x.r[k] === y.r[k]) &&
+              Number(x.r.expected_total_krw) ===
+                Number(y.r.expected_total_krw) &&
+              x.start === y.start &&
+              x.end === y.end &&
+              x.t.revoked_at_utc === y.t.revoked_at_utc,
+            "상품, 금액, 구간, 동의 시각 또는 대상 여부가 다릅니다.",
+          );
+          if (!x.eligible) {
+            negative++;
+            continue;
+          }
+          eligible.push([l, r]);
+          if (!l || !r) continue;
+          if (l.before_expiry && r.before_expiry)
+            latencies.push([l.latency, r.latency]);
+          if (x.reads !== null && y.reads !== null)
+            reads.push([x.reads, y.reads]);
+          if (x.bytes !== null && y.bytes !== null)
+            bytes.push([x.bytes, y.bytes]);
+        }
+        requireValid(
+          arms.some((s) => s.observed + s.unknown > 0),
+          0,
+          "지원되는 기록이 없습니다.",
+        );
+        return {
+          schema: "offerwatch-paired-1",
+          contrast,
+          pairs: list.size,
+          unsupported_pairs: unsupported,
+          negative_pairs: negative,
+          eligible_pairs: eligible.length,
+          control: arms[0],
+          treatment: arms[1],
+          ...Object.fromEntries(
+            Object.keys(metrics).map((k) => [k, outcomes(eligible, k)]),
+          ),
+          effort: {
+            first_valid_ms: cost(latencies),
+            reads: cost(reads),
+            bytes: cost(bytes),
+            unequal_read_pairs: reads.filter(([x, y]) => x !== y).length,
+          },
+        };
+      }
+      function worked(contrast) {
+        const arms = choices[contrast].slice(0, 2),
+          names = fields.concat("bytes_total");
+        const rows = [names];
+        const example = [
+          ["silent", ["03:00"]],
+          [["15:00"], ["03:00"]],
+          [["02:00"], ["30:00"]],
+          [["01:30!"], ["01:35", "02:20"]],
+          ["unknown", ["01:01"]],
+          ["silent", ["01:40?"]],
+          [["06:00"], ["02:00"]],
+          ["silent", ["01:00"], "revoked"],
+          [["01:00"], "silent", "interest"],
+          ["unsupported", "silent"],
+          ["silent", "silent", "outside"],
+        ];
+        for (const [j, p] of example.entries()) {
+          const day = "2030-04-" + String(j + 1).padStart(2, "0") + "T03:",
+            sku = "WX-" + (101 + j);
+          for (const [i, arm] of arms.entries()) {
+            const incoming = Array.isArray(p[i]);
+            for (const time of incoming ? p[i] : [""]) {
+              const row = {
+                run_id: "r" + j + arm,
+                pair_id: "p" + j,
+                arm,
+                intent: p[2] === "interest" ? "interest" : "watch",
+                platform: "demo",
+                version: "v1",
+                region: "KR",
+                consent_mode: ["revoked", "interest"].includes(p[2])
+                  ? p[2]
+                  : "watch",
+                truth_start_utc: day + "00:00Z",
+                truth_end_utc: day + "30:00Z",
+                revoked_at_utc: p[2] === "revoked" ? day + "00:00Z" : "",
+                sku,
+                expected_total_krw: 99000,
+                stock: "true",
+                qualifies: String(p[2] !== "outside"),
+                evidence_status: incoming ? "received" : p[i],
+                received_at_utc: incoming ? day + time.slice(0, 5) + "Z" : "",
+                observed_sku: incoming
+                  ? time.endsWith("?")
+                    ? "OTHER"
+                    : sku
+                  : "",
+                observed_total_krw: incoming
+                  ? time.endsWith("!")
+                    ? 95000
+                    : 99000
+                  : "",
+                read_count: p[2] ? 0 : 2,
+                notes_code: "synthetic",
+                bytes_total: p[2] ? "" : i ? 3500 : 4200,
+              };
+              rows.push(names.map((n) => row[n] ?? ""));
+            }
+          }
+        }
+        return rows.map((row) => row.join(",")).join("\r\n") + "\r\n";
+      }
+      const el = (id) => document.getElementById(id);
+      const fmt = (n) => (n === null ? "—" : n.toLocaleString("ko-KR"));
+      const pp = (n) => (n > 0 ? "+" : "") + fmt(n) + "%p";
+      let active = null,
+        metric = "before_expiry",
+        generation = 0;
+      function message(s, error = false) {
+        el("source").dataset.error = String(error);
+        el("source").textContent = s;
+      }
+      function clearReport(s) {
+        generation++;
+        active = null;
+        el("download").textContent = "예제 CSV 받기";
+        el("file").value = "";
+        el("results").hidden = true;
+        el("export").disabled = true;
+        el("preview").textContent = "";
+        message(s);
+      }
+      function show() {
+        const report = active;
+        const [a, b, x, y] = choices[report.contrast],
+          m = report[metric],
+          n = m.complete_pairs;
+        const txt = (id, v) => (el(id).textContent = v);
+        for (const btn of el("metrics").querySelectorAll("button"))
+          btn.setAttribute("aria-pressed", String(btn.id === metric));
+        for (const [id, letter, label, hits, cls] of [
+          ["left", a, x, m.both + m.control_only, "control"],
+          ["right", b, y, m.both + m.treatment_only, "treatment"],
+        ]) {
+          txt(id + "Name", letter + " · " + label);
+          txt(
+            id + "Rate",
+            n
+              ? hits + " / " + n + " · " + fmt(round((100 * hits) / n)) + "%"
+              : "자료 없음",
+          );
+          el(id + "Bar").style.width = (n ? (100 * hits) / n : 0) + "%";
+          for (const th of document.querySelectorAll("." + cls))
+            th.textContent = letter;
+        }
+        txt("contrastTitle", y + " − " + x + " · 성공률 차이");
+        txt("delta", n ? pp(m.delta_pp) : "비교 보류");
+        txt(
+          "summary",
+          "알림 대상 " +
+            report.eligible_pairs +
+            "쌍 중 양쪽 모두 관측한 " +
+            n +
+            "쌍 기준",
+        );
+        txt(
+          "scope",
+          "전체 " +
+            report.pairs +
+            "쌍 · 미지원 " +
+            report.unsupported_pairs +
+            "쌍 · 비대상 " +
+            report.negative_pairs +
+            "쌍 · 알림 대상 " +
+            report.eligible_pairs +
+            "쌍",
+        );
+        txt("gain", m.treatment_only);
+        txt("loss", m.control_only);
+        txt("both", m.both);
+        txt("neither", m.neither);
+        txt("metric", metrics[metric]);
+        txt(
+          "bounds",
+          m.missingness_bounds_pp
+            ? "미확인 " +
+                (report.eligible_pairs - n) +
+                "쌍을 포함한 성공률 차이 범위는 " +
+                m.missingness_bounds_pp.map(pp).join(" ~ ") +
+                "입니다. 미확인 결과를 성공 또는 실패로 둔 범위이며 신뢰구간과는 다릅니다."
+            : "두 방식 모두 지원하는 알림 대상이 없습니다.",
+        );
+        const unsafe = report.control.invalid + report.treatment.invalid;
+        const dup = report.control.duplicate + report.treatment.duplicate;
+        txt(
+          "caution",
+          "두 방식 합계 · 무효 알림 " +
+            unsafe +
+            "건 · 유효 알림 중복 " +
+            dup +
+            "건. 정확한 알림이 있었더라도 오표시와 중복은 따로 확인하세요.",
+        );
+        el("safety").innerHTML = Object.entries(legend)
+          .map(
+            ([k, label]) =>
+              `<tr data-warn="${["expired", "wrong_price", "wrong_sku", "early", "outside", "revoked", "duplicate", "invalid", "false_windows"].includes(k)}"><th scope="row">${label}</th>${[report.control, report.treatment].map((s) => `<td data-zero="${s[k] === 0}">${fmt(s[k])}</td>`).join("")}</tr>`,
+          )
+          .join("");
+        el("effort").innerHTML = [
+          ["first_valid_ms", "첫 수신 (ms)"],
+          ["reads", "조회 (회)"],
+          ["bytes", "전송 (B)"],
+        ]
+          .map(([k, label]) => {
+            const v = report.effort[k];
+            return `<tr><th scope="row">${label}</th><td>${v.pairs}</td><td>${fmt(v.control)}</td><td>${fmt(v.treatment)}</td></tr>`;
+          })
+          .join("");
+        txt(
+          "budget",
+          "조회 횟수가 다른 쌍은 " +
+            report.effort.reads.pairs +
+            "쌍 중 " +
+            report.effort.unequal_read_pairs +
+            "쌍입니다.",
+        );
+        el("preview").textContent = JSON.stringify(report, null, 2);
+        el("export").disabled = false;
+        el("results").hidden = false;
+      }
+      const screens =
+        "run_id,pair_id,arm,intent,platform,version,region,consent_mode,scheduled_at_utc,truth_start_utc,truth_end_utc,visible_at_utc,feed_at_utc,read_at_utc,sent_at_utc,received_at_utc,revoked_at_utc,sku,expected_total_krw,observed_sku,observed_total_krw,stock,qualifies,evidence_status,read_count,notes_code\nA-WX-101-A,A-WX-101,A,watch,local-lab,1,KR,watch,2026-12-29T17:13:55.000Z,2026-12-29T17:13:55.000Z,2026-12-29T17:14:05.000Z,2026-12-29T17:13:52.481Z,,2026-12-29T17:13:55.133Z,,,,WX-101,99000,,,true,true,silent,,isolated\nA-WX-101-B,A-WX-101,B,watch,local-lab,1,KR,watch,2026-12-29T17:13:55.000Z,2026-12-29T17:13:55.000Z,2026-12-29T17:14:05.000Z,2026-12-29T17:13:52.481Z,2026-12-29T17:13:55.145Z,2026-12-29T17:13:55.148Z,2026-12-29T17:13:55.455Z,2026-12-29T17:13:55.466Z,,WX-101,99000,WX-101,99000,true,true,received,,isolated\nA-WX-102-A,A-WX-102,A,watch,local-lab,1,KR,watch,2026-12-29T17:13:55.000Z,2026-12-29T17:13:55.000Z,2026-12-29T17:14:05.000Z,2026-12-29T17:13:52.481Z,,2026-12-29T17:13:55.133Z,,,,WX-102,98900,,,true,false,silent,,isolated\nA-WX-102-B,A-WX-102,B,watch,local-lab,1,KR,watch,2026-12-29T17:13:55.000Z,2026-12-29T17:13:55.000Z,2026-12-29T17:14:05.000Z,2026-12-29T17:13:52.481Z,2026-12-29T17:13:55.145Z,2026-12-29T17:13:55.148Z,,,,WX-102,98900,,,true,false,silent,,isolated\nA-WX-103-A,A-WX-103,A,watch,local-lab,1,KR,watch,2026-12-29T17:13:55.000Z,2026-12-29T17:13:55.000Z,2026-12-29T17:14:05.000Z,2026-12-29T17:13:52.481Z,,2026-12-29T17:13:55.133Z,,,,WX-103,98800,,,true,false,silent,,isolated\nA-WX-103-B,A-WX-103,B,watch,local-lab,1,KR,watch,2026-12-29T17:13:55.000Z,2026-12-29T17:13:55.000Z,2026-12-29T17:14:05.000Z,2026-12-29T17:13:52.481Z,2026-12-29T17:13:55.145Z,2026-12-29T17:13:55.148Z,,,,WX-103,98800,,,true,false,silent,,isolated\nA-WX-104-A,A-WX-104,A,watch,local-lab,1,KR,watch,2026-12-29T17:13:55.000Z,2026-12-29T17:13:55.000Z,2026-12-29T17:14:05.000Z,2026-12-29T17:13:52.481Z,,2026-12-29T17:13:55.133Z,,,,WX-104,98700,,,true,true,silent,,isolated\nA-WX-104-B,A-WX-104,B,watch,local-lab,1,KR,watch,2026-12-29T17:13:55.000Z,2026-12-29T17:13:55.000Z,2026-12-29T17:14:05.000Z,2026-12-29T17:13:52.481Z,2026-12-29T17:13:55.145Z,2026-12-29T17:13:55.148Z,2026-12-29T17:13:55.452Z,2026-12-29T17:13:55.457Z,,WX-104,98700,WX-104,98700,true,true,received,,isolated\nA-WX-105-A,A-WX-105,A,watch,local-lab,1,KR,watch,2026-12-29T17:13:55.000Z,2026-12-29T17:13:55.000Z,2026-12-29T17:14:05.000Z,2026-12-29T17:13:52.481Z,,2026-12-29T17:13:55.133Z,2026-12-29T17:13:55.427Z,2026-12-29T17:13:55.434Z,,WX-105,98600,WX-105,98600,true,true,received,,isolated\nA-WX-105-B,A-WX-105,B,watch,local-lab,1,KR,watch,2026-12-29T17:13:55.000Z,2026-12-29T17:13:55.000Z,2026-12-29T17:14:05.000Z,2026-12-29T17:13:52.481Z,2026-12-29T17:13:55.145Z,2026-12-29T17:13:55.148Z,2026-12-29T17:13:55.450Z,2026-12-29T17:13:55.456Z,,WX-105,98600,WX-105,98600,true,true,received,,isolated\nA-WX-106-A,A-WX-106,A,watch,local-lab,1,KR,watch,2026-12-29T17:13:55.000Z,2026-12-29T17:13:55.000Z,2026-12-29T17:14:05.000Z,2026-12-29T17:13:52.481Z,,2026-12-29T17:13:55.133Z,2026-12-29T17:13:55.426Z,2026-12-29T17:13:55.435Z,,WX-106,98500,WX-106,98500,true,false,received,,isolated\nA-WX-106-B,A-WX-106,B,watch,local-lab,1,KR,watch,2026-12-29T17:13:55.000Z,2026-12-29T17:13:55.000Z,2026-12-29T17:14:05.000Z,2026-12-29T17:13:52.481Z,2026-12-29T17:13:55.145Z,2026-12-29T17:13:55.148Z,,,,WX-106,98500,,,true,false,silent,,isolated\nA-WX-107-A,A-WX-107,A,watch,local-lab,1,KR,watch,2026-12-29T17:13:55.000Z,2026-12-29T17:13:55.000Z,2026-12-29T17:14:05.000Z,2026-12-29T17:13:52.481Z,,2026-12-29T17:13:55.133Z,2026-12-29T17:13:55.425Z,2026-12-29T17:13:55.433Z,,WX-107,98400,WX-107,98400,true,false,received,,isolated\nA-WX-107-B,A-WX-107,B,watch,local-lab,1,KR,watch,2026-12-29T17:13:55.000Z,2026-12-29T17:13:55.000Z,2026-12-29T17:14:05.000Z,2026-12-29T17:13:52.481Z,2026-12-29T17:13:55.145Z,2026-12-29T17:13:55.148Z,,,,WX-107,98400,,,true,false,silent,,isolated\nA-WX-108-A,A-WX-108,A,watch,local-lab,1,KR,watch,2026-12-29T17:13:55.000Z,2026-12-29T17:13:55.000Z,2026-12-29T17:14:05.000Z,2026-12-29T17:13:52.481Z,,2026-12-29T17:13:55.133Z,2026-12-29T17:13:55.424Z,2026-12-29T17:13:55.432Z,,WX-108,98300,WX-108,98300,true,true,received,,isolated\nA-WX-108-B,A-WX-108,B,watch,local-lab,1,KR,watch,2026-12-29T17:13:55.000Z,2026-12-29T17:13:55.000Z,2026-12-29T17:14:05.000Z,2026-12-29T17:13:52.481Z,2026-12-29T17:13:55.145Z,2026-12-29T17:13:55.148Z,2026-12-29T17:13:55.449Z,2026-12-29T17:13:55.452Z,,WX-108,98300,WX-108,98300,true,true,received,,isolated\nB-WX-101-A,B-WX-101,A,watch,local-lab,1,KR,watch,2026-12-29T17:14:57.000Z,2026-12-29T17:14:57.000Z,2026-12-29T17:15:07.000Z,2026-12-29T17:14:54.462Z,,2026-12-29T17:14:57.090Z,,,,WX-101,99000,,,true,false,silent,,isolated\nB-WX-101-B,B-WX-101,B,watch,local-lab,1,KR,watch,2026-12-29T17:14:57.000Z,2026-12-29T17:14:57.000Z,2026-12-29T17:15:07.000Z,2026-12-29T17:14:54.462Z,2026-12-29T17:14:57.093Z,2026-12-29T17:14:57.097Z,,,,WX-101,99000,,,true,false,silent,,isolated\nB-WX-102-A,B-WX-102,A,watch,local-lab,1,KR,watch,2026-12-29T17:14:57.000Z,2026-12-29T17:14:57.000Z,2026-12-29T17:15:07.000Z,2026-12-29T17:14:54.462Z,,2026-12-29T17:14:57.090Z,,,,WX-102,98900,,,true,true,silent,,isolated\nB-WX-102-B,B-WX-102,B,watch,local-lab,1,KR,watch,2026-12-29T17:14:57.000Z,2026-12-29T17:14:57.000Z,2026-12-29T17:15:07.000Z,2026-12-29T17:14:54.462Z,2026-12-29T17:14:57.093Z,2026-12-29T17:14:57.097Z,2026-12-29T17:14:57.433Z,2026-12-29T17:14:57.440Z,,WX-102,98900,WX-102,98900,true,true,received,,isolated\nB-WX-103-A,B-WX-103,A,watch,local-lab,1,KR,watch,2026-12-29T17:14:57.000Z,2026-12-29T17:14:57.000Z,2026-12-29T17:15:07.000Z,2026-12-29T17:14:54.462Z,,2026-12-29T17:14:57.090Z,,,,WX-103,98800,,,true,true,silent,,isolated\nB-WX-103-B,B-WX-103,B,watch,local-lab,1,KR,watch,2026-12-29T17:14:57.000Z,2026-12-29T17:14:57.000Z,2026-12-29T17:15:07.000Z,2026-12-29T17:14:54.462Z,2026-12-29T17:14:57.093Z,2026-12-29T17:14:57.097Z,2026-12-29T17:14:57.432Z,2026-12-29T17:14:57.445Z,,WX-103,98800,WX-103,98800,true,true,received,,isolated\nB-WX-104-A,B-WX-104,A,watch,local-lab,1,KR,watch,2026-12-29T17:14:57.000Z,2026-12-29T17:14:57.000Z,2026-12-29T17:15:07.000Z,2026-12-29T17:14:54.462Z,,2026-12-29T17:14:57.090Z,,,,WX-104,98700,,,true,false,silent,,isolated\nB-WX-104-B,B-WX-104,B,watch,local-lab,1,KR,watch,2026-12-29T17:14:57.000Z,2026-12-29T17:14:57.000Z,2026-12-29T17:15:07.000Z,2026-12-29T17:14:54.462Z,2026-12-29T17:14:57.093Z,2026-12-29T17:14:57.097Z,,,,WX-104,98700,,,true,false,silent,,isolated\nB-WX-105-A,B-WX-105,A,watch,local-lab,1,KR,watch,2026-12-29T17:14:57.000Z,2026-12-29T17:14:57.000Z,2026-12-29T17:15:07.000Z,2026-12-29T17:14:54.462Z,,2026-12-29T17:14:57.090Z,2026-12-29T17:14:57.462Z,2026-12-29T17:14:57.469Z,,WX-105,98600,WX-105,98600,true,false,received,,isolated\nB-WX-105-B,B-WX-105,B,watch,local-lab,1,KR,watch,2026-12-29T17:14:57.000Z,2026-12-29T17:14:57.000Z,2026-12-29T17:15:07.000Z,2026-12-29T17:14:54.462Z,2026-12-29T17:14:57.093Z,2026-12-29T17:14:57.097Z,,,,WX-105,98600,,,true,false,silent,,isolated\nB-WX-106-A,B-WX-106,A,watch,local-lab,1,KR,watch,2026-12-29T17:14:57.000Z,2026-12-29T17:14:57.000Z,2026-12-29T17:15:07.000Z,2026-12-29T17:14:54.462Z,,2026-12-29T17:14:57.090Z,2026-12-29T17:14:57.461Z,2026-12-29T17:14:57.470Z,,WX-106,98500,WX-106,98500,true,true,received,,isolated\nB-WX-106-B,B-WX-106,B,watch,local-lab,1,KR,watch,2026-12-29T17:14:57.000Z,2026-12-29T17:14:57.000Z,2026-12-29T17:15:07.000Z,2026-12-29T17:14:54.462Z,2026-12-29T17:14:57.093Z,2026-12-29T17:14:57.097Z,2026-12-29T17:14:57.431Z,2026-12-29T17:14:57.439Z,,WX-106,98500,WX-106,98500,true,true,received,,isolated\nB-WX-107-A,B-WX-107,A,watch,local-lab,1,KR,watch,2026-12-29T17:14:57.000Z,2026-12-29T17:14:57.000Z,2026-12-29T17:15:07.000Z,2026-12-29T17:14:54.462Z,,2026-12-29T17:14:57.090Z,2026-12-29T17:14:57.457Z,2026-12-29T17:14:57.468Z,,WX-107,98400,WX-107,98400,true,true,received,,isolated\nB-WX-107-B,B-WX-107,B,watch,local-lab,1,KR,watch,2026-12-29T17:14:57.000Z,2026-12-29T17:14:57.000Z,2026-12-29T17:15:07.000Z,2026-12-29T17:14:54.462Z,2026-12-29T17:14:57.093Z,2026-12-29T17:14:57.097Z,2026-12-29T17:14:57.429Z,2026-12-29T17:14:57.438Z,,WX-107,98400,WX-107,98400,true,true,received,,isolated\nB-WX-108-A,B-WX-108,A,watch,local-lab,1,KR,watch,2026-12-29T17:14:57.000Z,2026-12-29T17:14:57.000Z,2026-12-29T17:15:07.000Z,2026-12-29T17:14:54.462Z,,2026-12-29T17:14:57.090Z,2026-12-29T17:14:57.454Z,2026-12-29T17:14:57.465Z,,WX-108,98300,WX-108,98300,true,false,received,,isolated\nB-WX-108-B,B-WX-108,B,watch,local-lab,1,KR,watch,2026-12-29T17:14:57.000Z,2026-12-29T17:14:57.000Z,2026-12-29T17:15:07.000Z,2026-12-29T17:14:54.462Z,2026-12-29T17:14:57.093Z,2026-12-29T17:14:57.097Z,,,,WX-108,98300,,,true,false,silent,,isolated\nfare-WX-101-A,fare-WX-101,A,watch,local-lab,1,KR,watch,2026-12-29T17:15:59.000Z,2026-12-29T17:15:59.000Z,2026-12-29T17:16:09.000Z,2026-12-29T17:15:56.527Z,,2026-12-29T17:15:59.133Z,,,,WX-101,95000,,,true,true,silent,,isolated\nfare-WX-101-B,fare-WX-101,B,watch,local-lab,1,KR,watch,2026-12-29T17:15:59.000Z,2026-12-29T17:15:59.000Z,2026-12-29T17:16:09.000Z,2026-12-29T17:15:56.527Z,2026-12-29T17:15:59.144Z,2026-12-29T17:15:59.147Z,,,,WX-101,95000,,,true,true,silent,,isolated\nfare-WX-102-A,fare-WX-102,A,watch,local-lab,1,KR,watch,2026-12-29T17:15:59.000Z,2026-12-29T17:15:59.000Z,2026-12-29T17:16:09.000Z,2026-12-29T17:15:56.527Z,,2026-12-29T17:15:59.133Z,,,,WX-102,98900,,,true,false,silent,,isolated\nfare-WX-102-B,fare-WX-102,B,watch,local-lab,1,KR,watch,2026-12-29T17:15:59.000Z,2026-12-29T17:15:59.000Z,2026-12-29T17:16:09.000Z,2026-12-29T17:15:56.527Z,2026-12-29T17:15:59.144Z,2026-12-29T17:15:59.147Z,,,,WX-102,98900,,,true,false,silent,,isolated\nfare-WX-103-A,fare-WX-103,A,watch,local-lab,1,KR,watch,2026-12-29T17:15:59.000Z,2026-12-29T17:15:59.000Z,2026-12-29T17:16:09.000Z,2026-12-29T17:15:56.527Z,,2026-12-29T17:15:59.133Z,,,,WX-103,98800,,,true,false,silent,,isolated\nfare-WX-103-B,fare-WX-103,B,watch,local-lab,1,KR,watch,2026-12-29T17:15:59.000Z,2026-12-29T17:15:59.000Z,2026-12-29T17:16:09.000Z,2026-12-29T17:15:56.527Z,2026-12-29T17:15:59.144Z,2026-12-29T17:15:59.147Z,,,,WX-103,98800,,,true,false,silent,,isolated\nfare-WX-104-A,fare-WX-104,A,watch,local-lab,1,KR,watch,2026-12-29T17:15:59.000Z,2026-12-29T17:15:59.000Z,2026-12-29T17:16:09.000Z,2026-12-29T17:15:56.527Z,,2026-12-29T17:15:59.133Z,,,,WX-104,98700,,,true,true,silent,,isolated\nfare-WX-104-B,fare-WX-104,B,watch,local-lab,1,KR,watch,2026-12-29T17:15:59.000Z,2026-12-29T17:15:59.000Z,2026-12-29T17:16:09.000Z,2026-12-29T17:15:56.527Z,2026-12-29T17:15:59.144Z,2026-12-29T17:15:59.147Z,2026-12-29T17:15:59.498Z,2026-12-29T17:15:59.514Z,,WX-104,98700,WX-104,98700,true,true,received,,isolated\nfare-WX-105-A,fare-WX-105,A,watch,local-lab,1,KR,watch,2026-12-29T17:15:59.000Z,2026-12-29T17:15:59.000Z,2026-12-29T17:16:09.000Z,2026-12-29T17:15:56.527Z,,2026-12-29T17:15:59.133Z,2026-12-29T17:15:59.477Z,2026-12-29T17:15:59.482Z,,WX-105,98600,WX-105,98600,true,true,received,,isolated\nfare-WX-105-B,fare-WX-105,B,watch,local-lab,1,KR,watch,2026-12-29T17:15:59.000Z,2026-12-29T17:15:59.000Z,2026-12-29T17:16:09.000Z,2026-12-29T17:15:56.527Z,2026-12-29T17:15:59.144Z,2026-12-29T17:15:59.147Z,2026-12-29T17:15:59.497Z,2026-12-29T17:15:59.503Z,,WX-105,98600,WX-105,98600,true,true,received,,isolated\nfare-WX-106-A,fare-WX-106,A,watch,local-lab,1,KR,watch,2026-12-29T17:15:59.000Z,2026-12-29T17:15:59.000Z,2026-12-29T17:16:09.000Z,2026-12-29T17:15:56.527Z,,2026-12-29T17:15:59.133Z,2026-12-29T17:15:59.476Z,2026-12-29T17:15:59.484Z,,WX-106,98500,WX-106,98500,true,false,received,,isolated\nfare-WX-106-B,fare-WX-106,B,watch,local-lab,1,KR,watch,2026-12-29T17:15:59.000Z,2026-12-29T17:15:59.000Z,2026-12-29T17:16:09.000Z,2026-12-29T17:15:56.527Z,2026-12-29T17:15:59.144Z,2026-12-29T17:15:59.147Z,,,,WX-106,98500,,,true,false,silent,,isolated\nfare-WX-107-A,fare-WX-107,A,watch,local-lab,1,KR,watch,2026-12-29T17:15:59.000Z,2026-12-29T17:15:59.000Z,2026-12-29T17:16:09.000Z,2026-12-29T17:15:56.527Z,,2026-12-29T17:15:59.133Z,2026-12-29T17:15:59.474Z,2026-12-29T17:15:59.483Z,,WX-107,98400,WX-107,98400,true,false,received,,isolated\nfare-WX-107-B,fare-WX-107,B,watch,local-lab,1,KR,watch,2026-12-29T17:15:59.000Z,2026-12-29T17:15:59.000Z,2026-12-29T17:16:09.000Z,2026-12-29T17:15:56.527Z,2026-12-29T17:15:59.144Z,2026-12-29T17:15:59.147Z,,,,WX-107,98400,,,true,false,silent,,isolated\nfare-WX-108-A,fare-WX-108,A,watch,local-lab,1,KR,watch,2026-12-29T17:15:59.000Z,2026-12-29T17:15:59.000Z,2026-12-29T17:16:09.000Z,2026-12-29T17:15:56.527Z,,2026-12-29T17:15:59.133Z,2026-12-29T17:15:59.473Z,2026-12-29T17:15:59.485Z,,WX-108,98300,WX-108,98300,true,true,received,,isolated\nfare-WX-108-B,fare-WX-108,B,watch,local-lab,1,KR,watch,2026-12-29T17:15:59.000Z,2026-12-29T17:15:59.000Z,2026-12-29T17:16:09.000Z,2026-12-29T17:15:56.527Z,2026-12-29T17:15:59.144Z,2026-12-29T17:15:59.147Z,2026-12-29T17:15:59.491Z,2026-12-29T17:15:59.495Z,,WX-108,98300,WX-108,98300,true,true,received,,isolated\n";
+      function measured() {
+        clearReport("");
+        el("contrast").value = "history";
+        evaluate(screens, "screens");
+      }
+      el("measured").onclick = measured;
+      function evaluate(text, source) {
+        el("download").textContent =
+          source === "screens" ? "실측 CSV 받기" : "예제 CSV 받기";
+        const result = auditLedger(text, el("contrast").value);
+        active = { ...result, source };
+        metric = "before_expiry";
+        show();
+        message(
+          source === "screens"
+            ? "격리한 WooCommerce의 여덟 상품을 세 조건에서 시험했습니다. 배송비가 바뀐 한 건은 보류했습니다. 수신은 기기 화면에서 확인한 표시이며 고객 열람은 측정하지 않았습니다."
+            : source === "demo"
+              ? "연습용 합성 자료입니다. 실제 이용자의 결과가 아닙니다."
+              : "선택한 CSV를 기기 안에서 검사했습니다. 원본 행은 집계에 넣지 않았습니다.",
+        );
+      }
+      function demo() {
+        clearReport("");
+        evaluate(worked(el("contrast").value), "demo");
+      }
+      function download(name, type, text) {
+        const link = document.createElement("a");
+        const uri = URL.createObjectURL(new Blob([text], { type }));
+        link.href = uri;
+        link.download = name;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(uri), 3000);
+      }
+      el("download").onclick = () =>
+        download(
+          active?.source === "screens"
+            ? "OfferWatch-screens.csv"
+            : "OfferWatch-example.csv",
+          "text/csv;charset=utf-8",
+          active?.source === "screens" ? screens : worked(el("contrast").value),
+        );
+      el("export").onclick = () => {
+        if (active)
+          download(
+            "OfferWatch-summary.json",
+            "application/json",
+            el("preview").textContent + "\n",
+          );
+      };
+      el("sample").onclick = demo;
+      el("choose").onclick = () => el("file").click();
+      el("clear").onclick = () =>
+        clearReport("집계를 지웠습니다. 원본 파일은 기기에 그대로 있습니다.");
+      el("contrast").onchange = () => {
+        if (active?.source === "demo") demo();
+        else
+          clearReport("비교 방식을 바꿨습니다. 해당 기록을 새로 선택하세요.");
+      };
+      for (const key of Object.keys(metrics))
+        el(key).onclick = () => {
+          if (active) {
+            metric = key;
+            show();
+          }
+        };
+      el("file").onchange = async () => {
+        const file = el("file").files[0];
+        if (!file) return;
+        clearReport("파일 검사 중…");
+        const ticket = generation;
+        try {
+          requireValid(
+            file.size > 0 && file.size <= cap,
+            0,
+            "비어 있지 않은 2 MiB 이하 CSV를 선택하세요.",
+          );
+          const raw = await file.arrayBuffer();
+          if (ticket !== generation) return;
+          evaluate(
+            new TextDecoder("utf-8", { fatal: true }).decode(raw),
+            "local",
+          );
+        } catch (err) {
+          if (ticket !== generation) return;
+          clearReport("");
+          message(
+            err instanceof RangeError
+              ? err.message
+              : "UTF-8 CSV 파일을 확인하세요.",
+            true,
+          );
+        }
+      };
+      measured();
+    </script>
+  </body>
+</html>

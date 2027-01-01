@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>할인과 무료배송 · OfferWatch</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f1;color:#15372f;font:16px/1.55 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+header,main,footer{width:min(1060px,93%);margin:auto}
+header,.line,.choices,.key{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding:14px 0;border-bottom:1px solid #c7d5ce}
+header strong{font-size:21px;letter-spacing:-.6px;margin-right:auto}
+header small{display:none}
+footer{padding:20px 0 38px}
+h1,h2,h3,p,dl,dd{margin:0}
+h1{font-size:clamp(29px,4.5vw,47px);letter-spacing:-.065em;line-height:1.23;margin:25px 0 12px}
+h2{font-size:clamp(20px,2.3vw,25px);letter-spacing:-.04em;line-height:1.35}
+h3{font-size:17px}
+p,small,footer{color:#435f57}
+small,footer{font-size:14px}
+button,input{font:inherit;color:inherit;min-width:0;max-width:100%;background:#fff;border:1px solid #8fa59d;border-radius:9px;padding:7px 10px;min-height:44px}
+button{font-weight:650;cursor:pointer;font-size:15px}
+button:hover,button[aria-pressed=true],#kit{background:#10574b;border-color:#10574b;color:white}
+button:disabled{background:#eef2ef;color:#526860;cursor:default;border-color:#c6d2cc}
+:focus-visible{outline:3px solid #aa4d0b;outline-offset:3px}
+.choices{margin-top:18px;gap:7px}
+.choices button{flex:1 1 44%}
+.line{justify-content:space-between}
+.layout,.shops{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.layout,.panel{margin-top:16px}
+.panel,.calc,#answer{min-width:0;background:white;border:1px solid #d3e1d8;border-radius:18px;padding:15px}
+.calc{padding:15px 10px}
+.calc h2{font-size:20px}
+.calc small{display:block;margin-top:12px}
+.prices{display:grid;grid-template-columns:minmax(0,.95fr) repeat(2,minmax(0,1fr));gap:10px 6px;align-items:center;text-align:right;margin-top:14px}
+.prices>span,.prices>strong:first-child{text-align:left;font-size:14px;color:#405b54}
+.prices label{display:block;min-width:0}
+.prices input{width:100%;padding:7px 4px;text-align:right}
+.prices b{font-weight:600;font-size:14px}
+.prices .total{font-weight:750;border-top:1px solid #becfc6;padding-top:9px}
+.prices span.total{color:#15372f}
+#err{color:#982b08;font-weight:650}
+#err:not(:empty){margin-top:12px}
+#answer{background:#103f36;color:white;display:flex;flex-direction:column;gap:14px;border-color:#103f36}
+#answer[data-status=quiet],#answer[data-status=error]{background:#354e4b;border-color:#354e4b}
+#answer p,#answer small{color:#d7e9e4}
+#answer h2{font-size:clamp(24px,3.1vw,32px);line-height:1.24;margin:4px 0 10px}
+#answer h3{font-size:16px}
+#chart{margin-top:auto;padding-top:13px;border-top:1px solid #ffffff42}
+.key{margin:7px 0 12px;font-size:13px;gap:14px;color:#e9f7f1}
+.key span{display:flex;align-items:center;gap:5px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.paid{background:#fac382}
+.saved{background:#65dcc2}
+.higher{background:repeating-linear-gradient(60deg,#ffc6bc 0 3px,#9f463e 3px 5px)}
+.track{display:flex;height:12px;margin:5px 0 12px;border-radius:4px;overflow:hidden;background:#ffffff24}
+.track:last-child{margin-bottom:0}
+#bars .line{font-size:14px;gap:1px 8px}
+#bars .line span{color:#e1eee9}
+.panel>p{margin:7px 0 14px}
+.head{display:none}
+.row{font-size:15px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:6px 10px;border-bottom:1px solid #dbe5df;padding:12px 6px}
+.row span:nth-child(even){text-align:right}
+.row span:first-child,.row span:last-child{font-weight:700}
+.row[data-mode=rules]{border-radius:9px;background:#edf7f1}
+.row[data-status=hit] span:last-child{color:#086452}
+.row:is([data-status=miss],[data-status=extra]) span:last-child{color:#8e3b02}
+.panel>small{display:block;margin-top:14px}
+summary{font-weight:650;cursor:pointer;margin-top:12px}
+details p{margin-top:8px}
+.shops article{background:#f2f6f3;padding:14px;border-radius:12px}
+.shops p{margin:6px 0 12px}
+.shops button{margin-top:12px}
+.shops b{color:#173b31;display:block}
+#probe{margin-top:18px;border-block:1px solid #d3e1d8;padding:12px 0}
+#probe summary{margin:0}
+#probe .samples{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));margin:14px 0}
+#probe label{font-weight:650;font-size:15px}
+#probe label small{display:block;font-weight:450}
+#probe input{display:block;width:100%;margin-top:5px;text-align:right}
+#probeResult{padding:12px;background:#edf3f0;border-radius:9px;color:#24433b}
+#probeResult[data-status=match]{background:#e2f5eb;color:#12574a}
+#probeResult:is([data-status=conflict],[data-status=error],[data-status=range]){background:#fff1db;color:#813c07}
+pre{background:#143c35;color:#effaf6;white-space:pre-wrap;word-break:break-all;overflow:auto;max-height:20em;border-radius:9px;padding:12px;font:14px/1.5 ui-monospace,monospace}
+pre:empty{display:none}
+@media(min-width:400px){
+.panel,.calc,#answer{padding:20px}
+.prices{gap:12px}
+.prices input{padding:8px}
+.prices b,.prices>span{font-size:15px}
+.prices .total{font-size:17px}
+}
+@media(min-width:640px){
+header small{display:block}
+h1{margin-top:35px}
+.choices button{flex:0 0 auto;padding:8px 13px}
+.calc h2{font-size:23px}
+.prices{gap:12px 16px}
+.prices input{padding:9px 14px}
+.prices b,.prices>span{font-size:16px}
+.prices .total{font-size:18px}
+.shops{grid-template-columns:repeat(2,minmax(0,1fr))}
+.row,.head{display:grid;grid-template-columns:1.5fr .65fr 1fr 1.25fr;align-items:center;gap:10px;padding:12px 10px;font-size:16px}
+.row span:nth-child(2),.head span:nth-child(2){text-align:center}
+.row span:nth-child(n+3),.head span:nth-child(n+3){text-align:right}
+.head{color:#48635d;font-size:14px;padding-bottom:5px}
+}
+@media(min-width:880px){
+.layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.panel,.calc,#answer{padding:24px}
+.shops article{padding:18px}
+}
+</style>
+</head>
+<body>
+<header><strong>OfferWatch</strong><small>가격 알림 실습 · 기기 안에서만 계산</small><button id="kit" hidden>실습 ZIP 받기</button></header>
+<main>
+<h1>5천 원 할인인데 결제 금액은 그대로?</h1>
+<p>두 매장 중 어디서든 배송비를 포함해 10만 원보다 싸지면 알려 달라고 했습니다. 한 곳만 확인할 수 있다면 비서는 어디를 골라야 할까요?</p>
+<div class="choices" role="group" aria-label="예시로 입력값 바꾸기">
+<button id="reset">5천 원 할인</button>
+<button id="swap">두 매장 뒤바꾸기</button>
+<button id="boundary">무료배송 경계</button>
+<button id="quiet">둘 다 10만 원</button>
+<button id="both">둘 다 저렴할 때</button>
+</div>
+<div class="layout">
+<section class="calc" aria-labelledby="compare">
+<div class="line"><h2 id="compare">가격과 배송 조건</h2><small>1개 · 원 단위</small></div>
+<div class="prices">
+<strong>비교 항목</strong><strong>A 매장</strong><strong>B 매장</strong>
+<span>등록 상품가</span><b>100,000</b><b>101,000</b>
+<span>현재 상품가</span>
+<label><input id="itemA" aria-label="A 매장 현재 상품가" inputmode="numeric" autocomplete="off" value="95000"></label>
+<label><input id="itemB" aria-label="B 매장 현재 상품가" inputmode="numeric" autocomplete="off" value="97000"></label>
+<span>무료배송 기준</span>
+<label><input id="minimumA" aria-label="A 매장 무료배송 기준" inputmode="numeric" autocomplete="off" value="100000"></label>
+<label><input id="minimumB" aria-label="B 매장 무료배송 기준" inputmode="numeric" autocomplete="off" value="100000"></label>
+<span>기준 미만 배송비</span>
+<label><input id="paidA" aria-label="A 매장 기준 미만 배송비" inputmode="numeric" autocomplete="off" value="5000"></label>
+<label><input id="paidB" aria-label="B 매장 기준 미만 배송비" inputmode="numeric" autocomplete="off" value="2000"></label>
+<span>적용 배송비</span><b id="feeA"></b><b id="feeB"></b>
+<span class="total">예상 합계</span><strong class="total" id="sumA"></strong><strong class="total" id="sumB"></strong>
+</div>
+<div id="err" role="alert"></div>
+<small>등록 때는 두 매장 모두 배송비가 없었습니다. 현재 상품가가 무료배송 기준과 같거나 높으면 배송비가 0원입니다. 숫자를 바꾸면 바로 계산됩니다.</small>
+</section>
+<section id="answer" aria-labelledby="verdict">
+<div role="status" aria-atomic="true">
+<small>양쪽 배송 조건을 아는 경우 · 모의 계산</small>
+<h2 id="verdict"></h2><p id="reason"></p>
+</div>
+<div id="chart">
+<h3>10만 원에서 상품가를 빼면</h3>
+<div class="key"><span><i class="paid"></i>차액에서 낸 배송비</span><span><i class="saved"></i>남는 금액</span><span><i class="higher"></i>기준 초과</span></div>
+<div id="bars"></div>
+</div>
+</section>
+</div>
+<section class="panel">
+<h2>비서가 어떤 정보를 볼 수 있나요?</h2>
+<p>같은 상품가에서 배송 조건을 얼마나 알 수 있는지 바꿉니다. 한 매장을 고른 뒤 그곳의 배송비를 더해 알림 조건을 판단합니다.</p>
+<div class="head"><span>비서가 아는 정보</span><span>선택</span><span>예상 합계</span><span>모의 판정</span></div>
+<div id="rows"></div>
+<small>가격이 10만 원과 같으면 알림을 생략합니다. 한 곳이 기준을 충족해도 다른 곳에서 더 저렴할 수 있습니다.</small>
+<details><summary>네 가지 선택 방법 보기</summary>
+<p>상품가만 알면 더 싼 상품을 고릅니다. 한 매장만 무료배송임을 알면 그곳의 상품가가 10만 원 미만일 때 그곳을, 그렇지 않으면 다른 곳을 확인합니다. 두 매장 모두 무료이거나 모두 유료면 상품가가 더 낮은 곳을 고릅니다.</p>
+<p>A 매장의 배송 조건만 알 때는 A의 예상 합계가 10만 원 미만이면 A를, 그렇지 않으면 B를 고릅니다. 두 매장의 조건을 모두 알면 합계가 더 낮은 곳을 고릅니다. 같은 금액이면 등록 때 저렴했던 A를 우선합니다.</p>
+</details>
+</section>
+<section class="panel" id="merchant">
+<h2>우리 매장은 어떻게 알려 줄까요?</h2>
+<p>무료배송 기준과 기준 미만의 요금을 함께 적으세요. 상품가를 기준보다 1원 낮췄을 때 구매자가 내는 합계도 확인해 보세요.</p>
+<div class="shops">
+<article><h3>A 매장 안내 예시</h3><p id="copyA"></p><b id="edgeA"></b><button id="belowA">A 상품가를 기준보다 1원 낮추기</button></article>
+<article><h3>B 매장 안내 예시</h3><p id="copyB"></p><b id="edgeB"></b><button id="belowB">B 상품가를 기준보다 1원 낮추기</button></article>
+</div>
+<small>한 지역의 상품 한 개에 정액 배송비만 적용한 예시입니다. 실제 매장에서는 대상 지역, 쿠폰 적용 순서, 추가 요금과 행사 기간도 확인하세요.</small>
+<details id="probe"><summary>A 매장에서 무료배송이 자동으로 선택되는지 점검하기</summary>
+<p>무료배송이 있어도 장바구니에서 유료 배송이 먼저 선택될 수 있습니다. 아래 상품가마다 새 비회원 장바구니를 열었다고 가정합니다. 배송 방법을 바꾸기 전에 선택되어 있던 배송비를 원 단위로 입력하세요. 무료면 0, 모르면 빈칸으로 둡니다.</p>
+<div class="choices">
+<button id="freeDefault">예시 · 기준부터 무료</button>
+<button id="paidDefault">예시 · 유료 배송 유지</button>
+<button id="clearFees">입력 비우기</button>
+</div>
+<div class="samples">
+<label>기준보다 1원 낮을 때<small id="belowPrice"></small><input id="belowFee" inputmode="numeric" autocomplete="off" placeholder="기본 배송비"></label>
+<label>기준과 같을 때<small id="atPrice"></small><input id="atFee" inputmode="numeric" autocomplete="off" placeholder="기본 배송비"></label>
+<label>기준보다 1원 높을 때<small id="abovePrice"></small><input id="aboveFee" inputmode="numeric" autocomplete="off" placeholder="기본 배송비"></label>
+</div>
+<p id="probeResult" role="status" aria-atomic="true"></p>
+<small>이 세 상품가만 점검합니다. A 매장 값을 바꾸거나 위 가격 예시를 누르면 입력이 지워집니다. 주소나 주문 정보는 필요 없으며 입력값은 외부로 전송되지 않습니다.</small>
+</details>
+<details id="formats"><summary>같은 조건을 HTML과 JSON-LD로 보기</summary>
+<p>우편번호 04524에 적용한 실습용 예시입니다. 두 형식에 같은 조건이 담깁니다. Google 검색 배송 정책 문서는 우편번호 지원 국가로 호주·캐나다·미국을 명시합니다. 이 한국 예시는 비서와의 로컬 실습에만 쓰세요.</p>
+<h3>A 매장</h3><pre id="htmlA"></pre><pre id="jsonA"></pre>
+<h3>B 매장</h3><pre id="htmlB"></pre><pre id="jsonB"></pre>
+</details>
+</section>
+</main>
+<footer>이 실습은 매장을 조회하거나 주문과 알림을 보내지 않습니다. 비서는 실제 알림 전에 동의와 상품, 재고, 배송지, 결제 합계, 남은 시간을 다시 확인해야 합니다.</footer>
+@@SCRIPTS@@
+</body>
+</html>

@@ -1,0 +1,1496 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';base-uri 'none';form-action 'none';connect-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';object-src 'none'"
+    />
+    <title>재실행 후 다시 열린 주문 찾기 · LotKeep · OfferWatch</title>
+    <style>
+      :root {
+        --page: #f6f4ef;
+        --paper: #fffefa;
+        --ink: #282944;
+        --dim: #605e70;
+        --border: #e2dfd9;
+        --navy: #333257;
+        --violet: #50467f;
+        --blue: #eae8f7;
+        --warm: #f8c37c;
+        --mint: #ceefe3;
+        --green: #106246;
+        --rust: #9a401b;
+        font:
+          16px/1.55 system-ui,
+          -apple-system,
+          "Apple SD Gothic Neo",
+          "Noto Sans KR",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink);
+        background: var(--page);
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        letter-spacing: -0.025em;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      header,
+      main,
+      footer {
+        width: min(1046px, 92%);
+        margin: auto;
+      }
+      header,
+      .brand,
+      .top,
+      .order,
+      #device,
+      #nav,
+      .choices button,
+      #ledger button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header,
+      .top,
+      .order,
+      .choices button {
+        justify-content: space-between;
+      }
+      .top,
+      .order {
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 14px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .brand {
+        font-weight: 790;
+        font-size: 19px;
+        letter-spacing: -0.05em;
+        gap: 8px;
+      }
+      .brand span {
+        font-size: 17px;
+        font-weight: 600;
+        color: var(--violet);
+      }
+      .badge {
+        font-size: 13px;
+        font-weight: 650;
+        color: #48405e;
+        background: #eae6ec;
+        padding: 6px 12px;
+        border-radius: 30px;
+      }
+      button {
+        font: inherit;
+        letter-spacing: inherit;
+        font-size: 14px;
+        line-height: 1.4;
+        color: var(--ink);
+        cursor: pointer;
+        appearance: none;
+        background: var(--paper);
+        border: 1px solid #ccc8d3;
+        border-radius: 11px;
+        padding: 9px 13px;
+        min-height: 43px;
+        font-weight: 650;
+      }
+      button:hover:not(:disabled) {
+        border-color: #777094;
+        background: #f5f3fb;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.48;
+      }
+      :focus-visible {
+        outline: 3px solid #bb540d;
+        outline-offset: 3px;
+      }
+      p,
+      footer {
+        color: var(--dim);
+        font-size: 14px;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.35;
+        letter-spacing: -0.048em;
+      }
+      h1 {
+        font-size: clamp(28px, 3.3vw, 38px);
+        text-wrap: balance;
+        margin: 23px 0 6px;
+      }
+      .intro {
+        font-size: 16px;
+        max-width: 900px;
+        margin-bottom: 20px;
+      }
+      h2 {
+        font-size: 22px;
+      }
+      #work {
+        display: grid;
+        grid-template-columns: 1.65fr 1fr;
+        gap: 16px;
+      }
+      .demo,
+      .panel,
+      .controls {
+        background: var(--paper);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        box-shadow: 0 4px 14px #27222b04;
+      }
+      .panel,
+      .controls {
+        padding: 22px 24px;
+      }
+      .demo {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .order {
+        color: white;
+        background: var(--navy);
+        padding: 17px 24px;
+      }
+      .order span {
+        display: block;
+        color: #e2ddf3;
+        font-weight: 550;
+        font-size: 13px;
+      }
+      .order h2,
+      .amount strong {
+        font-size: 23px;
+        letter-spacing: -0.045em;
+      }
+      .amount strong {
+        color: #ffdcaf;
+      }
+      .amount {
+        text-align: right;
+      }
+      .paper {
+        padding: 15px 24px 18px;
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+      }
+      .formula {
+        color: var(--dim);
+        font-size: 14px;
+      }
+      .strip {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin: 13px 0 10px;
+      }
+      .stage {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 2px;
+        background: #f3f1ec;
+        border: 1px solid #e5e1db;
+        border-radius: 12px;
+        padding: 13px 5px;
+        min-height: 105px;
+      }
+      .stage.active {
+        background: #eeeaf9;
+        border-color: #877ca8;
+      }
+      .stage span,
+      .stage small {
+        display: block;
+        color: var(--dim);
+        font-size: 13px;
+        font-weight: 540;
+      }
+      .stage b {
+        display: block;
+        font-size: 19px;
+        line-height: 1.5;
+        letter-spacing: -0.045em;
+      }
+      .stage.ok b {
+        color: var(--green);
+      }
+      .stage.no b {
+        color: var(--rust);
+      }
+      #curtain {
+        background: repeating-linear-gradient(
+          135deg,
+          #3c3962 0 6px,
+          #39365c 6px 12px
+        );
+        color: white;
+        border: 1px dashed #79738d;
+      }
+      #curtain:not(:disabled):hover {
+        border-color: #fbba7b;
+        box-shadow: inset 0 0 0 2px #fbba7b;
+      }
+      #curtain span {
+        color: #e0daf8;
+      }
+      #curtain small {
+        color: #ffdb9e;
+        font-weight: 650;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      #curtain b {
+        font-weight: 750;
+        font-size: 20px;
+      }
+      #curtain[aria-pressed="true"] {
+        background: #f6e9d5;
+        border-color: #d99753;
+        color: #6e340f;
+      }
+      #curtain[aria-pressed="true"] span,
+      #curtain[aria-pressed="true"] small {
+        color: #793b17;
+      }
+      #caption {
+        font-size: 14px;
+        margin-bottom: 15px;
+      }
+      #compare {
+        margin-top: auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        padding-top: 15px;
+        border-top: 2px dashed #dedad3;
+      }
+      .method {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        background: #f4f2ef;
+        border-radius: 11px;
+        padding: 13px 15px;
+      }
+      .method h3 {
+        font-weight: 620;
+        font-size: 14px;
+        letter-spacing: -0.03em;
+        color: #555367;
+      }
+      .method strong {
+        display: block;
+        font-size: 21px;
+        letter-spacing: -0.045em;
+      }
+      .method span {
+        font-size: 13px;
+        color: var(--dim);
+      }
+      #enhanced {
+        background: var(--blue);
+      }
+      #enhanced strong,
+      #enhanced h3,
+      #enhanced span {
+        color: #413a68;
+      }
+      #enhanced.yes {
+        background: #e1f2e9;
+      }
+      #enhanced.yes strong,
+      #enhanced.yes h3,
+      #enhanced.yes span {
+        color: #125840;
+      }
+      #device {
+        margin: 0 24px;
+        background: #f5f3f7;
+        border-radius: 14px;
+        border: 1px solid #e1dce9;
+        padding: 14px 16px;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      #indicator {
+        display: grid;
+        place-items: center;
+        flex: none;
+        border-radius: 11px;
+        width: 38px;
+        height: 38px;
+        background: #ded8f0;
+        color: var(--violet);
+      }
+      #status {
+        font-size: 13px;
+        font-weight: 640;
+      }
+      #result {
+        font-size: 18px;
+        margin: 2px 0 4px;
+      }
+      #device[data-notice="live"] {
+        background: #183f39;
+        color: white;
+        border-color: #183f39;
+      }
+      #device[data-notice="live"] #indicator {
+        background: var(--mint);
+        color: #19483e;
+      }
+      #device[data-notice="live"] p {
+        color: #d2ebe4;
+      }
+      #device[data-notice="withdraw"] {
+        background: #fff1e3;
+        border-color: #f4d4b2;
+      }
+      #device[data-notice="withdraw"] #indicator {
+        color: var(--rust);
+        background: #f8dfc8;
+      }
+      #device[data-notice="withdraw"] #status {
+        color: var(--rust);
+      }
+      #nav {
+        padding: 14px 24px 21px;
+        gap: 8px;
+      }
+      #nav button {
+        flex: 1;
+        padding: 8px 5px;
+      }
+      #order:focus-visible {
+        outline-color: #ffd391;
+      }
+      #jump {
+        display: none;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        background: #f3f1eb;
+        margin-top: 12px;
+        padding: 9px 12px;
+        border-radius: 10px;
+      }
+      #jump strong {
+        font-size: 14px;
+      }
+      #jump button {
+        flex: none;
+        padding: 7px 9px;
+        font-size: 13px;
+        min-height: 38px;
+      }
+      #walk {
+        background: var(--navy);
+        color: #fff;
+        border-color: var(--navy);
+      }
+      #walk:hover {
+        background: #484476;
+      }
+      .controls h2 {
+        font-size: 20px;
+      }
+      #reset {
+        font-weight: 590;
+        font-size: 13px;
+        color: var(--dim);
+        min-height: 34px;
+        padding: 5px 11px;
+      }
+      .controls h3 {
+        font-size: 16px;
+        margin: 20px 0 10px;
+      }
+      .choices {
+        display: grid;
+        gap: 6px;
+      }
+      .choices button {
+        position: relative;
+        text-align: left;
+        gap: 6px;
+        flex-wrap: wrap;
+        min-height: 48px;
+        padding: 9px 13px 9px 37px;
+      }
+      .choices button::before {
+        content: "";
+        position: absolute;
+        left: 13px;
+        width: 12px;
+        height: 12px;
+        border: 1.5px solid #aeaab9;
+        border-radius: 50%;
+      }
+      .choices button span {
+        color: var(--dim);
+        font-size: 13px;
+        font-weight: 550;
+      }
+      .choices button[aria-pressed="true"] {
+        border-color: #8176ae;
+        background: #f0ecfb;
+        color: #45396c;
+      }
+      .choices button[aria-pressed="true"] span {
+        color: #554a76;
+      }
+      .choices button[aria-pressed="true"]::before {
+        background: #574887;
+        border-color: #574887;
+        box-shadow: inset 0 0 0 3px white;
+      }
+      .controls p {
+        margin-top: 18px;
+        font-size: 13px;
+      }
+      .disclaimer {
+        margin: 11px 4px 18px;
+        font-size: 13px;
+      }
+      .panel {
+        margin-bottom: 15px;
+      }
+      #source {
+        font-size: 14px;
+        color: var(--violet);
+        font-weight: 640;
+        letter-spacing: -0.03em;
+      }
+      #meaning {
+        margin-top: 6px;
+      }
+      #ledger {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin: 14px 0;
+      }
+      #ledger button {
+        justify-content: space-between;
+        gap: 6px;
+        flex-wrap: wrap;
+        padding: 13px 16px;
+        text-align: left;
+        font-size: 15px;
+      }
+      #ledger b {
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+        border-radius: 9px;
+        min-width: 34px;
+        min-height: 34px;
+        background: #f3f1f7;
+        color: #4f476b;
+      }
+      #ledger button[aria-pressed="true"] {
+        background: var(--navy);
+        border-color: var(--navy);
+        color: white;
+      }
+      #ledger button[aria-pressed="true"] b {
+        color: var(--ink);
+        background: #ffdcaa;
+      }
+      #verdict {
+        color: var(--ink);
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 640;
+        font-size: 16px;
+      }
+      details {
+        margin-top: 14px;
+        border-top: 1px solid var(--border);
+        padding-top: 14px;
+      }
+      details p {
+        margin-top: 8px;
+      }
+      footer {
+        font-size: 13px;
+        padding-bottom: 22px;
+      }
+      @media (max-width: 980px) {
+        header,
+        main,
+        footer {
+          width: 94%;
+        }
+        #work {
+          grid-template-columns: 1.48fr 1fr;
+          gap: 12px;
+        }
+        .paper,
+        .panel,
+        .controls {
+          padding: 15px 17px;
+        }
+        .order {
+          padding: 15px 17px;
+        }
+        #device {
+          margin: 0 17px;
+        }
+        #nav {
+          padding: 12px 17px 17px;
+        }
+        .order h2,
+        .amount strong {
+          font-size: 21px;
+        }
+        .choices button {
+          padding-right: 10px;
+        }
+        .method {
+          padding: 12px 11px;
+        }
+        #ledger button {
+          padding: 12px;
+        }
+      }
+      @media (max-width: 800px) {
+        #jump {
+          display: flex;
+        }
+        #work {
+          grid-template-columns: 1fr;
+        }
+        .controls h3 {
+          margin: 12px 0 8px;
+        }
+        .controls p {
+          margin-top: 12px;
+        }
+        .choices {
+          grid-template-columns: repeat(3, 1fr);
+          gap: 8px;
+        }
+        .choices button {
+          display: block;
+        }
+        .choices button::before {
+          top: 14px;
+        }
+        .choices button span {
+          display: block;
+          margin-top: 3px;
+        }
+        #ledger {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .strip {
+          gap: 9px;
+        }
+        .stage {
+          min-height: 95px;
+        }
+        #caption {
+          margin-bottom: 13px;
+        }
+      }
+      @media (max-width: 550px) {
+        .choices button[aria-pressed="true"] {
+          box-shadow: inset 0 -3px #71619f;
+        }
+        header {
+          padding: 10px 0;
+        }
+        .brand {
+          font-size: 17px;
+          gap: 6px;
+        }
+        .brand span {
+          font-size: 15px;
+        }
+        .brand svg {
+          width: 28px;
+        }
+        .badge {
+          font-size: 12px;
+          padding: 5px 8px;
+        }
+        h1 {
+          margin-top: 16px;
+          font-size: 26px;
+        }
+        .intro {
+          margin-bottom: 15px;
+          font-size: 14px;
+        }
+        h2,
+        .controls h2 {
+          font-size: 18px;
+        }
+        .demo,
+        .panel,
+        .controls {
+          border-radius: 16px;
+        }
+        .order {
+          padding: 14px;
+          gap: 6px;
+        }
+        .order h2,
+        .amount strong {
+          font-size: 18px;
+        }
+        .order span {
+          font-size: 12px;
+        }
+        .paper,
+        .panel,
+        .controls {
+          padding: 13px 14px;
+        }
+        .strip {
+          margin: 10px 0 8px;
+          gap: 6px;
+        }
+        .stage {
+          min-height: 87px;
+          border-radius: 10px;
+          padding: 9px 3px;
+        }
+        .stage span,
+        .stage small,
+        #caption,
+        .method span {
+          font-size: 12px;
+        }
+        .stage b,
+        #curtain b {
+          font-size: 16px;
+        }
+        #compare {
+          gap: 7px;
+          padding-top: 11px;
+        }
+        .method {
+          gap: 3px;
+          padding: 10px;
+        }
+        .method h3 {
+          font-size: 13px;
+        }
+        .method strong {
+          font-size: 17px;
+        }
+        .formula {
+          font-size: 13px;
+        }
+        #device {
+          margin: 0 14px;
+          padding: 12px 11px;
+          gap: 8px;
+        }
+        #indicator {
+          width: 32px;
+          height: 32px;
+        }
+        #indicator svg {
+          width: 20px;
+        }
+        #status,
+        #detail {
+          font-size: 13px;
+        }
+        #result {
+          font-size: 16px;
+        }
+        #nav {
+          padding: 12px 14px 14px;
+          gap: 5px;
+        }
+        #nav button {
+          font-size: 13px;
+          padding: 6px 4px;
+          min-height: 42px;
+        }
+        .choices {
+          gap: 6px;
+        }
+        .choices button {
+          padding: 9px 6px;
+          text-align: center;
+        }
+        .choices button::before {
+          display: none;
+        }
+        .choices button span {
+          font-size: 12px;
+        }
+        #ledger {
+          gap: 7px;
+        }
+        #ledger button {
+          font-size: 13px;
+          padding: 10px 9px;
+        }
+        #ledger b {
+          font-size: 17px;
+          min-width: 28px;
+          min-height: 28px;
+        }
+        #source {
+          font-size: 13px;
+        }
+        summary {
+          font-size: 15px;
+        }
+      }
+      @media (max-width: 370px) {
+        header,
+        main,
+        footer {
+          width: 95%;
+        }
+        .brand {
+          font-size: 15px;
+        }
+        .brand span {
+          font-size: 14px;
+        }
+        .badge {
+          font-size: 11px;
+        }
+        h1 {
+          font-size: 23px;
+        }
+        .order {
+          padding: 10px;
+        }
+        .order h2,
+        .amount strong {
+          font-size: 16px;
+        }
+        .order span,
+        .stage small,
+        .stage span {
+          font-size: 11px;
+        }
+        .stage b,
+        #curtain b {
+          font-size: 15px;
+        }
+        .paper,
+        .panel,
+        .controls {
+          padding: 11px;
+        }
+        .method h3 {
+          font-size: 12px;
+        }
+        .method strong {
+          font-size: 16px;
+        }
+        #device {
+          margin: 0 11px;
+        }
+        #nav {
+          padding: 10px 11px 12px;
+        }
+        #nav button,
+        .choices button,
+        #ledger button {
+          font-size: 12px;
+        }
+        #ledger button {
+          padding: 9px 6px;
+          gap: 2px;
+        }
+        #ledger b {
+          font-size: 16px;
+          min-width: 24px;
+          min-height: 24px;
+        }
+        .choices button {
+          padding: 8px 4px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#35345b" />
+          <path d="M10 8h16v21l-8-5-8 5z" fill="#f4c080" />
+          <path
+            d="M14 13h8m-8 5h5"
+            stroke="#35345b"
+            stroke-width="2.5"
+            stroke-linecap="round"
+          /></svg
+        >OfferWatch<span>LotKeep</span>
+      </div>
+      <span class="badge">오프라인 모의실습</span>
+    </header>
+    <main>
+      <h1>비서가 꺼진 사이, 이 주문이 다시 열렸을까요?</h1>
+      <p class="intro">
+        처음과 재실행 때의 주문표와 가격은 같습니다. 판매자가 조합별로 마지막
+        주문 불가 순번을 남기면 비서는 그사이 막혔던 주문을 구별할 수 있습니다.
+      </p>
+      <noscript>이 화면은 JavaScript를 켜면 기기 안에서 작동합니다.</noscript>
+      <section id="work" aria-label="비서 재실행 체험">
+        <div class="demo">
+          <div class="order">
+            <div>
+              <span>기다리는 주문</span>
+              <h2 id="order" tabindex="-1"></h2>
+            </div>
+            <div class="amount">
+              <span>배송 포함 · 예산 292,000원</span>
+              <strong id="amount"></strong>
+            </div>
+          </div>
+          <div class="paper">
+            <p class="formula" id="formula"></p>
+            <div class="strip" id="strip">
+              <article id="first" class="stage">
+                <span>1판 · 처음</span><b id="before"></b
+                ><small id="registered"></small>
+              </article>
+              <button id="curtain" class="stage" aria-pressed="false">
+                <span>2판 · 꺼짐</span>
+                <b id="middle">?</b>
+                <small id="hint">판매자 표 열기</small>
+              </button>
+              <article id="third" class="stage">
+                <span>3판 · 재실행</span><b id="now"></b
+                ><small id="nowDetail"></small>
+              </article>
+            </div>
+            <p id="caption"></p>
+            <div id="compare">
+              <div class="method">
+                <h3>앞뒤 주문표만 비교</h3>
+                <strong id="plain"></strong><span id="plainHint"></span>
+              </div>
+              <div class="method" id="enhanced">
+                <h3>마지막 불가 순번도 확인</h3>
+                <strong id="count"></strong><span id="proof"></span>
+              </div>
+            </div>
+          </div>
+          <div id="device" aria-live="polite" aria-atomic="true">
+            <div id="indicator" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                width="23"
+                height="23"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.8"
+              >
+                <path
+                  d="M18.5 9a6.5 6.5 0 1 0-13 0c0 5-2 5-2 8h17c0-3-2-3-2-8ZM9 20a3.5 3.5 0 0 0 6 0"
+                />
+              </svg>
+            </div>
+            <div>
+              <p id="status"></p>
+              <h3 id="result"></h3>
+              <p id="detail"></p>
+            </div>
+          </div>
+          <div id="nav" role="group" aria-label="시간 이동">
+            <button id="walk"></button>
+            <button id="again">3판 재수신</button>
+            <button id="raise">4판 가격 인상</button>
+          </div>
+        </div>
+
+        <section class="controls" aria-labelledby="change">
+          <div class="top">
+            <h2 id="change">조건을 바꿔 보세요</h2>
+            <button id="reset">초기화</button>
+          </div>
+          <h3>비서가 꺼진 동안의 주문 규칙</h3>
+          <div
+            class="choices"
+            id="rules"
+            role="group"
+            aria-label="2판의 주문 규칙"
+          ></div>
+          <h3>주문 가능 알림 신청 시점</h3>
+          <div
+            class="choices"
+            id="subs"
+            role="group"
+            aria-label="주문 가능 알림 구독"
+          ></div>
+          <p>조건을 바꾸면 비서를 다시 켠 시점의 결과를 바로 보여 줍니다.</p>
+          <div id="jump">
+            <strong id="recap"></strong>
+            <button id="review">결과 보기 ↑</button>
+          </div>
+        </section>
+      </section>
+      <p class="disclaimer">
+        가상 주문과 가격으로 계산한 예시입니다. 매장에 접속하거나 기기에 알림을
+        보내지 않습니다.
+      </p>
+      <section id="merchant" class="panel">
+        <div class="top">
+          <h2>판매자가 남긴 숫자 네 개</h2>
+          <span id="source"></span>
+        </div>
+        <p id="meaning">
+          각 조합이 마지막으로 불가능했던 판입니다. 0은 확인된 불가 이력이
+          없다는 뜻입니다. 조합을 누르면 그 수량으로 실습합니다.
+        </p>
+        <div
+          id="ledger"
+          role="group"
+          aria-label="마지막 불가 순번과 주문 선택"
+        ></div>
+        <p id="verdict"></p>
+      </section>
+      <section class="panel" id="notes">
+        <h2>알림을 보낼 수 있는 근거</h2>
+        <details id="why">
+          <summary>가격이 같아도 왜 다시 알리나요?</summary>
+          <p>
+            처음에는 가격과 주문 가능 상태만 기억합니다. 새로운 할인과 주문 가능
+            알림은 다릅니다. 이 실습에서는 신청한 수량으로 다시 주문할 수 있을
+            때 한 번만 표시합니다.
+          </p>
+          <p>
+            마지막 불가 판이 신청한 판보다 뒤여야 합니다. 현재 표에서 원하는
+            수량이 허용되고 배송 포함 합계도 예산 안에 들어야 합니다. 확인한
+            판을 다시 받아도 알림을 더 만들지 않습니다.
+          </p>
+          <p>
+            이전 규칙이 미상이면 주문이 막혔다는 근거가 되지 않습니다. 가격이
+            올라 한도를 넘으면 표시를 거둡니다. 과거에 끝난 기회를 찾아 소급
+            안내하지 않습니다.
+          </p>
+        </details>
+        <details id="how">
+          <summary>판매자와 비서에게 무엇이 필요한가요?</summary>
+          <p>
+            판매자는 동일한 상품과 옵션 순서로 주문표를 갱신합니다. 불가가
+            확인된 조합만 마지막 불가 순번을 바꿉니다. 미확인일 때는 기존 근거를
+            유지합니다. 수량 근거는 고객별 예산과 독립적입니다.
+          </p>
+          <p>
+            비서는 사용자의 동의, 수량, 예산, 마지막으로 확인한 판을 기기에
+            보관합니다. 사용자가 구독을 해지하면 이전 기록으로 알리지 않습니다.
+            늦게 등록한 사람은 등록한 시점부터 새 기회를 기다립니다.
+          </p>
+          <p>
+            이 예시는 한 판매자의 순서가 맞고 최신인 판을 가정합니다. 확인할 수
+            없는 기록, 다른 매장과 옵션, 오래된 정보는 실제 알림에 쓰지 마세요.
+            안내 전에는 최신 주문 규칙과 장바구니 합계를 다시 검산해야 합니다.
+          </p>
+          <p>
+            숫자 네 개만으로 중간 가격이나 모든 변경 이력을 복원할 수는
+            없습니다. 화면의 2판 열기는 판매자가 본 사례를 설명하기 위한
+            기능입니다. 비서가 실제로 수신하는 표는 아닙니다.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      LotKeep · 파일 하나로 실행되며 입력한 조건은 브라우저에 저장하지 않습니다.
+    </footer>
+
+    <script id="model">
+      const PAIRS = ["11", "12", "21", "22"];
+      const RULES = {
+        even: {
+          label: "짝수만",
+          detail: "두 개 또는 네 개",
+          allowed: ["11", "22"],
+        },
+        cap3: {
+          label: "세 개까지",
+          detail: "네 개 주문만 제한",
+          allowed: ["11", "12", "21"],
+        },
+        unknown: {
+          label: "확인 불가",
+          detail: "한동안 규칙을 모름",
+          allowed: null,
+        },
+      };
+      const SUBS = {
+        early: { label: "처음부터", detail: "1판에서 신청" },
+        late: { label: "뒤늦게", detail: "3판에서 첫 신청" },
+        cancelled: { label: "미리 해지", detail: "1판 뒤에 해지" },
+      };
+      const CAP = 292000,
+        SHIP = 4000;
+      const totalFor = (code, unit) =>
+        unit === null
+          ? null
+          : unit * (Number(code[0]) + Number(code[1])) + SHIP;
+
+      // The merchant knows only the rules. Unknown does not prove unavailability.
+      // A sequence belongs to a full offer, not to a delivery attempt.
+      function publish(rule) {
+        if (!Object.hasOwn(RULES, rule)) throw new Error("알 수 없는 규칙");
+        const last = [0, 0, 0, 0];
+        const frames = [];
+        const inputs = [PAIRS, RULES[rule].allowed, PAIRS, PAIRS];
+        for (const [i, allowed] of inputs.entries()) {
+          if (allowed !== null) {
+            for (const [j, pair] of PAIRS.entries())
+              if (!allowed.includes(pair)) last[j] = i + 1;
+          }
+          frames.push({
+            seq: i + 1,
+            allowed,
+            unit: allowed === null ? null : i === 3 ? 97000 : 96000,
+            last: [...last],
+          });
+        }
+        return frames;
+      }
+
+      // Given only the prior device state and one complete packet, compare the two
+      // approaches. The missed packet is never an input to a rebooted agent.
+      function readPacket(previous, frame, code, withEvidence) {
+        if (previous && frame.seq <= previous.head)
+          return { ...previous, action: "hold" };
+        const i = PAIRS.indexOf(code);
+        const baseline = previous?.baseline ?? frame.seq;
+        const eligible =
+          frame.allowed === null
+            ? null
+            : frame.allowed.includes(code) && totalFor(code, frame.unit) <= CAP;
+        const returned =
+          previous?.eligible === false ||
+          (withEvidence &&
+            frame.last[i] > baseline &&
+            frame.last[i] < frame.seq &&
+            frame.last[i] > (previous?.head ?? frame.seq));
+        const visible = eligible === true && (previous?.visible || returned);
+        const action =
+          visible && !previous?.visible
+            ? "display"
+            : !visible && previous?.visible
+              ? "withdraw"
+              : "hold";
+        return {
+          baseline,
+          head: frame.seq,
+          eligible,
+          visible,
+          action,
+          count: (previous?.count ?? 0) + Number(action === "display"),
+        };
+      }
+
+      function replay(code, rule, subscription) {
+        if (!PAIRS.includes(code) || !Object.hasOwn(SUBS, subscription))
+          throw new Error("잘못된 주문 또는 구독");
+        const [first, missed, now, increase] = publish(rule);
+        let plain = null,
+          kept = null;
+        return [first, missed, now, now, increase].map((frame, step) => {
+          const active =
+            subscription === "early" ||
+            (subscription === "late" ? step >= 2 : step === 0);
+          const received = active && step !== 1;
+          if (!active) {
+            plain = null;
+            kept = null;
+          }
+          if (received) {
+            plain = readPacket(plain, frame, code, false);
+            kept = readPacket(kept, frame, code, true);
+          }
+          return {
+            seq: frame.seq,
+            allowed:
+              frame.allowed === null ? null : frame.allowed.includes(code),
+            total: totalFor(code, frame.unit),
+            last: [...frame.last],
+            baseline: kept?.baseline ?? null,
+            active,
+            action: received ? kept.action : "hold",
+            visible: received && !!kept.visible,
+            count: kept?.count ?? 0,
+            plainCount: plain?.count ?? 0,
+          };
+        });
+      }
+    </script>
+    <script>
+      const at = (id) => document.getElementById(id),
+        write = (id, text) => {
+          at(id).textContent = text;
+        };
+      const won = (n) => n.toLocaleString("ko-KR") + "원";
+      const label = (code) => "퀸 " + code[0] + "개 + 싱글 " + code[1] + "개";
+      let code = "21",
+        rule = "even",
+        subscription = "early",
+        step = 2,
+        revealed = false,
+        repeats = 0;
+      function press(element, on) {
+        element.setAttribute("aria-pressed", String(on));
+      }
+      function add(group, title, help, callback) {
+        const button = document.createElement("button");
+        const sub = document.createElement(group === "ledger" ? "b" : "span");
+        button.textContent = title;
+        sub.textContent = help;
+        button.append(sub);
+        button.onclick = callback;
+        at(group).append(button);
+        return button;
+      }
+      function restart() {
+        step = 2;
+        revealed = false;
+        repeats = 0;
+        render();
+      }
+      for (const [key, item] of Object.entries(RULES))
+        add("rules", item.label, item.detail, () => {
+          rule = key;
+          restart();
+        });
+      for (const [key, item] of Object.entries(SUBS))
+        add("subs", item.label, item.detail, () => {
+          subscription = key;
+          restart();
+        });
+      for (const pair of PAIRS)
+        add("ledger", label(pair), "", () => {
+          code = pair;
+          restart();
+          at("order").focus({ preventScroll: true });
+          at("work").scrollIntoView({ block: "start" });
+        });
+      function select(id, index) {
+        for (const [i, button] of Array.from(at(id).children).entries())
+          press(button, i === index);
+      }
+      function message(title, description, notice = "hold") {
+        write("result", title);
+        write("detail", description);
+        at("device").dataset.notice = notice;
+      }
+      function instruct(r, denied) {
+        if (step === 0) {
+          if (!r.active)
+            message(
+              "아직 신청하지 않았습니다",
+              "판매자는 첫 표를 공개했지만 비서는 이 주문을 보관하지 않았습니다.",
+            );
+          else
+            message(
+              "구독을 시작했습니다",
+              "첫 주문표를 기준으로 저장했습니다. 처음에는 알리지 않습니다.",
+            );
+        } else if (step === 1) {
+          message(
+            "비서가 완전히 꺼졌습니다",
+            subscription === "cancelled"
+              ? "해지한 뒤라 비서에 구독 근거가 남지 않습니다."
+              : subscription === "late"
+                ? "등록 전입니다. 이때 생긴 변화는 나중에 알리지 않습니다."
+                : "1판의 구독 기록만 기기에 남아 있습니다. 비서는 2판을 받지 못했습니다.",
+          );
+        } else if (!r.active) {
+          message(
+            "해지한 주문은 알리지 않습니다",
+            "2판 전에 해지했습니다. 판매자 쪽에 기록이 남아도 꺼진 신청을 되살리지 않습니다.",
+          );
+        } else if (r.action === "withdraw") {
+          message(
+            "예산을 넘어 표시를 거뒀습니다",
+            "배송 포함 " +
+              won(r.total) +
+              "입니다. 이미 표시한 " +
+              r.count +
+              "건은 누적 횟수에만 남습니다.",
+            "withdraw",
+          );
+        } else if (step === 4) {
+          message(
+            "가격 인상 후에도 새 알림이 없습니다",
+            r.total > CAP
+              ? "배송비를 포함하면 예산을 " +
+                  won(r.total - CAP) +
+                  " 초과합니다. 거둘 알림도 없습니다."
+              : "예산 안이지만 불가능했다가 다시 열린 주문이 아닙니다.",
+          );
+        } else if (step === 3) {
+          message(
+            r.visible ? "기존 표시 한 건만 유지합니다" : "같은 판은 건너뜁니다",
+            "같은 3판을 " +
+              repeats +
+              "회 다시 받았습니다. 한 판에서 새 알림을 거듭 만들지 않습니다.",
+            r.visible ? "live" : "hold",
+          );
+        } else if (subscription === "late") {
+          message(
+            "지금부터 기다립니다",
+            "3판에 처음 신청했습니다. 등록하기 전의 변화는 새 알림으로 보내지 않습니다.",
+          );
+        } else if (r.total > CAP) {
+          message(
+            "수량은 허용되지만 예산을 넘습니다",
+            "주문표에 있어도 배송 포함 한도를 초과하면 알리지 않습니다. 비서가 수량을 줄이지 않습니다.",
+          );
+        } else if (r.action === "display") {
+          message(
+            label(code) + " 주문이 다시 열렸어요",
+            "배송 포함 " +
+              won(r.total) +
+              ". 구독 후 " +
+              denied +
+              "판에서 막혔다가 지금 허용됐으므로 한 번 표시합니다.",
+            "live",
+          );
+        } else {
+          message(
+            "다시 열렸다는 근거가 없습니다",
+            "현재 조건이 맞더라도 주문이 막힌 기록이 없다면 알리지 않습니다. 계속 가능했는지, 미확인이었는지는 이 요약만으로는 모릅니다.",
+          );
+        }
+      }
+      function issue(r, denied) {
+        const live = step >= 2,
+          subscribed = r.active && live;
+        write("plain", live ? "알림 " + r.plainCount + "회" : "아직 비교 전");
+        write(
+          "plainHint",
+          !live
+            ? "현재 판 수신 대기"
+            : subscription === "cancelled"
+              ? "구독 해지"
+              : subscription === "late"
+                ? "1판을 저장하지 않음"
+                : "1판과 3판은 동일",
+        );
+        write("count", live ? "알림 " + r.count + "회" : "아직 비교 전");
+        write(
+          "proof",
+          !live
+            ? "현재 판 수신 대기"
+            : !subscribed
+              ? "구독 해지"
+              : !denied
+                ? "확인된 불가 기록 없음"
+                : denied +
+                  "판 불가 · " +
+                  (r.baseline < denied ? "등록 이후" : "등록 이전"),
+        );
+        at("enhanced").classList.toggle("yes", r.visible);
+        const title = [
+          "1판 · 처음",
+          "2판 · 전원 꺼짐",
+          "3판 · 재실행",
+          "3판 · 재수신",
+          "4판 · 가격 인상",
+        ][step];
+        write(
+          "status",
+          title + (r.visible ? " · 모의 알림 표시 중" : " · 표시 없음"),
+        );
+        instruct(r, denied);
+      }
+      function stages(rows) {
+        const r = rows[step],
+          left = rows[0],
+          middle = rows[1];
+        write("order", label(code));
+        const unit = step === 4 ? 97000 : 96000;
+        const amount = totalFor(code, unit);
+        write("amount", step === 1 ? "비서 종료" : won(amount));
+        write(
+          "formula",
+          step === 1
+            ? "비서는 판매자의 2판을 읽을 수 없습니다."
+            : "단가 " +
+                won(unit) +
+                " × " +
+                (+code[0] + +code[1]) +
+                "개 + 배송 4,000원" +
+                (amount > CAP ? " · 예산 초과" : ""),
+        );
+        for (const [id, yes] of [
+          ["first", step === 0],
+          ["third", step === 2 || step === 3],
+        ])
+          at(id).classList.toggle("active", yes);
+        write("before", "수량 허용");
+        write("registered", left.active ? "구독 시작" : "등록 전");
+        at("first").classList.add("ok");
+        at("curtain").disabled = step === 0;
+        press(at("curtain"), revealed);
+        write(
+          "middle",
+          step === 0
+            ? "대기"
+            : !revealed
+              ? "?"
+              : middle.allowed === null
+                ? "미확인"
+                : middle.allowed
+                  ? "수량 허용"
+                  : "수량 불가",
+        );
+        write(
+          "hint",
+          step === 0 ? "다음 판" : revealed ? "다시 가리기" : "판매자 표 열기",
+        );
+        write("now", step < 2 ? "대기" : "수량 허용");
+        at("third").classList.toggle("ok", step >= 2);
+        write(
+          "nowDetail",
+          step < 2
+            ? "아직 수신 전"
+            : subscription === "late"
+              ? "첫 신청"
+              : subscription === "cancelled"
+                ? "해지 상태"
+                : won(rows[2].total),
+        );
+        write(
+          "caption",
+          step === 0
+            ? left.active
+              ? "판매자와 비서가 첫 상태를 확인하는 시점입니다."
+              : "판매자는 첫 표를 만들었습니다. 비서는 아직 등록 전입니다."
+            : revealed
+              ? "판매자 시점 · 2판은 " +
+                RULES[rule].label +
+                " 조건이었습니다. 비서는 이 판을 받지 못했습니다."
+              : step === 4
+                ? "3판 뒤 단가가 97,000원으로 올랐습니다."
+                : step === 1
+                  ? "2판을 눌러 판매자 쪽에서 무슨 일이 있었는지 확인하세요."
+                  : "비서가 꺼져서 2판을 받지 못했습니다. 가운데를 눌러 판매자의 실제 규칙을 확인하세요.",
+        );
+      }
+      function ledger(rows) {
+        const index = PAIRS.indexOf(code),
+          r = rows[step],
+          denied = r.last[index];
+        write("source", r.seq + "판에 담긴 공개 요약");
+        for (const [i, button] of Array.from(at("ledger").children).entries()) {
+          button.lastChild.textContent = r.last[i];
+          button.setAttribute(
+            "aria-label",
+            label(PAIRS[i]) +
+              " · " +
+              (r.last[i] ? r.last[i] + "판에서 불가" : "확인된 불가 이력 없음"),
+          );
+        }
+        select("ledger", index);
+        const blocked = PAIRS.filter((_, i) => r.last[i] > 0);
+        const start =
+          step === 0
+            ? "1판에는 네 조합이 모두 허용됩니다."
+            : blocked.length
+              ? "2판에서 불가했던 조합은 " +
+                blocked.map(label).join(", ") +
+                "입니다."
+              : "2판이 미확인이어서 네 숫자 모두 그대로입니다.";
+        const end =
+          step === 0
+            ? "이때는 불가 이력이 없습니다."
+            : step === 1
+              ? "비서는 이 판을 받지 않았습니다."
+              : denied
+                ? "선택한 조합의 마지막 불가 순번은 " + denied + "입니다."
+                : "선택한 조합은 불가로 확인된 적이 없습니다.";
+        write("verdict", start + " " + end + " 예산은 비서가 따로 확인합니다.");
+        issue(r, denied);
+      }
+      function render() {
+        const rows = replay(code, rule, subscription);
+        select("rules", Object.keys(RULES).indexOf(rule));
+        select("subs", Object.keys(SUBS).indexOf(subscription));
+        stages(rows);
+        ledger(rows);
+        write("recap", at("result").textContent);
+        write(
+          "walk",
+          step === 0 ? "비서 종료" : step === 1 ? "다시 켜기" : "1판부터 체험",
+        );
+        at("again").disabled = step < 2 || step === 4;
+        at("raise").disabled = step < 2 || step === 4;
+      }
+      at("review").onclick = () => {
+        at("order").focus({ preventScroll: true });
+        at("work").scrollIntoView({ block: "start" });
+      };
+      at("walk").onclick = () => {
+        step = step === 0 ? 1 : step === 1 ? 2 : 0;
+        revealed = false;
+        repeats = 0;
+        render();
+      };
+      at("again").onclick = () => {
+        repeats++;
+        step = 3;
+        render();
+      };
+      at("raise").onclick = () => {
+        step = 4;
+        render();
+        at("walk").focus({ preventScroll: true });
+      };
+      at("curtain").onclick = () => {
+        revealed = !revealed;
+        render();
+      };
+      at("reset").onclick = () => {
+        code = "21";
+        rule = "even";
+        subscription = "early";
+        restart();
+      };
+      render();
+    </script>
+  </body>
+</html>

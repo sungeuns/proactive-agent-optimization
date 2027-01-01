@@ -1,0 +1,1831 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <title>쿠폰과 배송비 일정 만들기 · OfferWatch</title>
+    <style>
+      :root {
+        --ink: #142e33;
+        --green: #016859;
+        --mint: #a0f5c9;
+        --dark: #103b38;
+        --line: #d6e0db;
+        --muted: #526660;
+        --soft: #eff5f1;
+        --bg: #f6f7f2;
+        --warn: #913a16;
+        font:
+          16px/1.55 system-ui,
+          "Apple SD Gothic Neo",
+          "Noto Sans KR",
+          sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+        letter-spacing: -0.02em;
+        overflow-wrap: anywhere;
+        scroll-padding-top: 12px;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      ol,
+      ul,
+      p,
+      fieldset,
+      dl,
+      dd {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        letter-spacing: -0.044em;
+        line-height: 1.28;
+      }
+      h1 {
+        font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.35rem);
+      }
+      h2 {
+        font-size: 1.26rem;
+      }
+      h3 {
+        font-size: 1.08rem;
+      }
+      a {
+        color: var(--green);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 4px;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        letter-spacing: inherit;
+        color: inherit;
+      }
+      button,
+      select,
+      summary,
+      input[type="checkbox"] {
+        cursor: pointer;
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--line);
+        background: white;
+        color: var(--green);
+        font-weight: 690;
+        border-radius: 11px;
+        padding: 8px 14px;
+        gap: 8px;
+        line-height: 1.35;
+        min-height: 44px;
+      }
+      button:hover:not(:disabled),
+      .anchors a:hover {
+        background: #e9f4ed;
+      }
+      button:disabled {
+        color: #65786f;
+        background: #edf1ec;
+        cursor: default;
+      }
+      button.primary {
+        color: white;
+        background: var(--green);
+        border-color: var(--green);
+      }
+      button.primary:hover:not(:disabled) {
+        background: #084c43;
+      }
+      button.primary:disabled {
+        color: #5f7068;
+        background: #e8eee9;
+        border-color: #c9d7ce;
+      }
+      :focus-visible {
+        outline: 3px solid #2461dc;
+        outline-offset: 3px;
+      }
+      :where(input:not([type="checkbox"]), select, textarea) {
+        min-height: 46px;
+        border: 1px solid #b8cac1;
+        border-radius: 10px;
+        background: #fff;
+        padding: 9px 11px;
+        font-weight: 500;
+        letter-spacing: 0;
+        width: 100%;
+        line-height: 1.45;
+      }
+      input[aria-invalid="true"] {
+        border-color: #a73708;
+        box-shadow: 0 0 0 1px #a73708;
+        background: #fffafa;
+      }
+      input::placeholder,
+      textarea::placeholder {
+        color: #60746b;
+        opacity: 1;
+      }
+      input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        margin: 0;
+        accent-color: var(--green);
+        flex: none;
+      }
+      label {
+        display: grid;
+        align-content: start;
+        gap: 6px;
+        font-size: 0.92rem;
+        font-weight: 660;
+      }
+      label input,
+      label select {
+        font-size: 1rem;
+      }
+      summary {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        color: var(--green);
+        font-weight: 690;
+        list-style: none;
+        gap: 8px;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary:after {
+        content: "+";
+        margin-left: auto;
+        font-size: 1.3rem;
+      }
+      details[open] > summary:after {
+        content: "−";
+      }
+      .shell {
+        max-width: 1120px;
+        width: calc(100% - 64px);
+        margin: auto;
+      }
+      header,
+      .line,
+      .brand,
+      .meta,
+      .anchors,
+      .linkbar,
+      .pair {
+        display: flex;
+        align-items: center;
+      }
+      header,
+      .line,
+      .linkbar {
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header {
+        min-height: 72px;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        gap: 9px;
+        font-weight: 790;
+        font-size: 1.1rem;
+        letter-spacing: -0.04em;
+      }
+      .meta {
+        color: var(--muted);
+        gap: 7px;
+        font-size: 0.9rem;
+        font-weight: 610;
+      }
+      .meta svg {
+        color: var(--green);
+      }
+      svg {
+        flex: none;
+      }
+      .intro {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 29px 0 26px;
+      }
+      .intro p {
+        color: var(--muted);
+        margin-top: 7px;
+        max-width: 42rem;
+      }
+      .anchors {
+        gap: 8px;
+        flex: none;
+      }
+      .anchors a {
+        font-size: 0.92rem;
+        font-weight: 680;
+        text-decoration: none;
+        padding: 9px 12px;
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: 1.13fr 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+      .box {
+        background: #fff;
+        padding: 24px;
+        border-radius: 22px;
+        border: 1px solid var(--line);
+        box-shadow: 0px 3px 3px #24483a03;
+      }
+      .box + .box,
+      main > details {
+        margin-top: 18px;
+      }
+      .kicker {
+        font-size: 0.85rem;
+        color: var(--green);
+        font-weight: 730;
+        margin: 0 0 4px;
+      }
+      .badge {
+        display: inline-block;
+        padding: 5px 10px;
+        background: #e4f4e9;
+        color: #06604c;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 680;
+        text-align: center;
+      }
+      .zone {
+        width: auto;
+        min-width: 125px;
+        font-weight: 650;
+        color: #27574c;
+      }
+      .fields,
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 16px;
+      }
+      .actions {
+        margin-top: 12px;
+        gap: 10px;
+      }
+      .actions button {
+        padding-inline: 7px;
+      }
+      .wide {
+        grid-column: 1/-1;
+      }
+      .note,
+      .help p,
+      footer {
+        color: var(--muted);
+        font-size: 0.91rem;
+      }
+      .note {
+        margin-top: 9px;
+      }
+      .divider {
+        border-top: 1px solid var(--line);
+        margin-top: 17px;
+        padding-top: 15px;
+      }
+      .tabs {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .tabs select {
+        background: var(--soft);
+        font-size: 0.96rem;
+        color: #235243;
+        font-weight: 700;
+      }
+      .tabs button {
+        padding: 8px 11px;
+      }
+      .small {
+        font-size: 0.91rem;
+        padding: 8px 10px;
+      }
+      .flat {
+        padding: 4px;
+        border-color: transparent;
+        background: transparent;
+        font-size: 0.94rem;
+        min-height: 44px;
+        color: var(--green);
+      }
+      .linkbar {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 6px 16px;
+        margin-top: 5px;
+      }
+      #paste {
+        font-size: 0.92rem;
+        resize: vertical;
+        font-family: ui-monospace, monospace;
+      }
+      .preview {
+        color: white;
+        background: var(--dark);
+        padding: 22px;
+        border-radius: 17px;
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+      }
+      .preview .badge {
+        color: var(--dark);
+        background: var(--mint);
+        font-weight: 700;
+      }
+      .preview .caption {
+        color: #cbe6dc;
+        font-size: 0.9rem;
+      }
+      .preview .line {
+        flex-wrap: wrap;
+      }
+      #focus {
+        margin-top: 10px;
+        line-height: 1.2;
+        font-size: clamp(1.65rem, 2.5vw, 2.08rem);
+        font-weight: 760;
+        letter-spacing: -0.04em;
+      }
+      #explanation {
+        font-size: 0.97rem;
+        color: #c8f8e0;
+        margin-top: 8px;
+        font-weight: 530;
+      }
+      .path {
+        border-top: 1px solid #517369;
+        margin-top: 16px;
+        padding: 16px 0 0;
+        list-style: none;
+      }
+      .path li {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: start;
+        gap: 4px 10px;
+        position: relative;
+        padding: 0 0 16px 20px;
+        color: #e0eee7;
+      }
+      .path li:before,
+      .path li:not(:last-child):after {
+        content: "";
+        position: absolute;
+        left: 0;
+        border-radius: 20px;
+      }
+      .path li:before {
+        top: 7px;
+        height: 8px;
+        width: 8px;
+        box-shadow: 0 0 0 1px #a1c3b6 inset;
+      }
+      .path li:not(:last-child):after {
+        top: 19px;
+        left: 3px;
+        bottom: -3px;
+        width: 2px;
+        background: #517369;
+      }
+      .path li:last-child {
+        padding-bottom: 0;
+      }
+      .path .pick:before {
+        background: var(--mint);
+        box-shadow: 0 0 0 4px #a0f5c92a;
+      }
+      .path .pick strong,
+      .path .pick b {
+        color: var(--mint);
+      }
+      .path strong {
+        color: #fff;
+        text-align: right;
+        font-size: 1.06rem;
+      }
+      .path b {
+        display: block;
+        font-size: 0.95rem;
+      }
+      .path span {
+        display: block;
+        font-size: 0.86rem;
+        color: #c2dbd0;
+      }
+      .path small {
+        font-size: 0.85rem;
+        display: block;
+        font-weight: 530;
+        color: #ddede6;
+      }
+      #showAll {
+        background: transparent;
+        border-color: #89afa1;
+        margin-top: 14px;
+        color: #fff;
+        width: 100%;
+      }
+      #showAll:hover {
+        background: #20534e;
+      }
+      #showAll:focus-visible {
+        outline-color: white;
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 44px;
+        margin-top: 6px;
+      }
+      .alert:not(:empty) {
+        background: #fff1e4;
+        color: var(--warn);
+        font-size: 0.93rem;
+        border-radius: 11px;
+        margin-top: 12px;
+        padding: 10px 13px;
+        font-weight: 610;
+      }
+      .status:not(:empty) {
+        padding-top: 8px;
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: var(--green);
+      }
+      #totals {
+        margin-top: 13px;
+      }
+      #current {
+        background: var(--soft);
+        border-radius: 12px;
+        padding: 12px 15px;
+        display: grid;
+        gap: 6px;
+      }
+      #current > div,
+      .sums {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        align-items: baseline;
+      }
+      #current > div:last-child {
+        border-top: 1px solid #c9dbd1;
+        padding-top: 6px;
+        color: #064f40;
+        font-weight: 680;
+      }
+      #current dd {
+        text-align: right;
+      }
+      #current dt,
+      .sums {
+        font-size: 0.93rem;
+      }
+      .sums {
+        color: var(--muted);
+        margin-top: 10px;
+        flex-wrap: wrap;
+      }
+      #tip {
+        font-size: 0.92rem;
+        color: #375647;
+        line-height: 1.55;
+        margin-top: 11px;
+      }
+      .help {
+        margin-top: 16px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+      }
+      .help p {
+        margin: 10px 0 14px;
+        max-width: 55rem;
+      }
+      code {
+        font:
+          0.92em ui-monospace,
+          monospace;
+      }
+      footer {
+        padding: 18px 0 36px;
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 1000px) {
+        .shell {
+          width: calc(100% - 38px);
+        }
+        .box {
+          padding: 18px;
+        }
+        .cols {
+          gap: 14px;
+        }
+        .intro {
+          flex-wrap: wrap;
+          gap: 14px;
+        }
+        .intro > div {
+          flex: 1 1 480px;
+        }
+        .intro {
+          padding: 22px 0;
+        }
+        .preview {
+          padding: 18px;
+        }
+      }
+      @media (max-width: 900px) {
+        .cols {
+          grid-template-columns: 1fr;
+        }
+        .shell {
+          max-width: 660px;
+        }
+        .intro {
+          display: block;
+        }
+        .anchors {
+          margin-top: 13px;
+        }
+        .anchors a {
+          flex: auto;
+          justify-content: center;
+        }
+        .box + .box {
+          margin-top: 14px;
+        }
+      }
+      @media (max-width: 560px) {
+        .shell {
+          width: calc(100% - 26px);
+        }
+        header {
+          min-height: 58px;
+        }
+        .brand {
+          font-size: 1rem;
+          gap: 6px;
+        }
+        .meta {
+          font-size: 0.83rem;
+        }
+        .intro {
+          padding: 17px 0;
+        }
+        .intro p {
+          font-size: 0.94rem;
+        }
+        .box {
+          padding: 16px;
+          border-radius: 16px;
+        }
+        h2 {
+          font-size: 1.21rem;
+        }
+        .zone {
+          min-width: 110px;
+          font-size: 0.93rem;
+        }
+        .fields {
+          gap: 10px;
+          margin-top: 12px;
+        }
+        .dates,
+        .break {
+          grid-template-columns: 1fr;
+        }
+        .preview {
+          padding: 15px;
+        }
+        .anchors {
+          gap: 6px;
+        }
+        .anchors a {
+          font-size: 0.92rem;
+          padding: 8px;
+        }
+        .path li {
+          padding-left: 17px;
+        }
+        .path b,
+        .path strong {
+          font-size: 0.93rem;
+        }
+        .path span,
+        .path small {
+          font-size: 0.82rem;
+        }
+        .path li {
+          grid-template-columns: 1fr;
+        }
+        .path strong {
+          text-align: left;
+        }
+        .path small {
+          display: inline-block;
+          margin-left: 8px;
+        }
+        .tabs {
+          gap: 6px;
+        }
+        .tabs button,
+        .small {
+          padding: 7px 9px;
+        }
+        #focus {
+          font-size: 1.58rem;
+        }
+        .linkbar {
+          gap: 0 12px;
+        }
+        .note {
+          font-size: 0.89rem;
+        }
+        .actions {
+          gap: 8px;
+        }
+      }
+      @media (min-width: 901px) and (max-width: 1050px) {
+        .dates,
+        .break {
+          grid-template-columns: 1fr;
+        }
+        .path li {
+          grid-template-columns: 1fr;
+        }
+        .path strong {
+          text-align: left;
+        }
+        .path small {
+          margin-left: 7px;
+          display: inline-block;
+        }
+      }
+      @media (max-width: 468px) {
+        #throughLabel,
+        .fields label:has(#coupon) {
+          grid-column: 1/-1;
+        }
+      }
+      @media (max-width: 390px) {
+        .shell {
+          width: calc(100% - 20px);
+        }
+        .box {
+          padding: 13px;
+        }
+        h1 {
+          font-size: 1.48rem;
+        }
+        .meta svg {
+          display: none;
+        }
+        .fields {
+          gap: 9px;
+        }
+        .tabs {
+          grid-template-columns: 1fr 1fr;
+        }
+        .tabs select {
+          grid-column: 1/-1;
+        }
+        .anchors a {
+          padding: 7px 5px;
+          font-size: 0.86rem;
+        }
+        .actions {
+          grid-template-columns: 1fr;
+        }
+        .path small {
+          display: block;
+          margin-left: 0;
+        }
+        .box > .line {
+          flex-wrap: wrap;
+        }
+        #focus {
+          font-size: 1.46rem;
+        }
+        .zone {
+          min-width: 100px;
+        }
+        .logo {
+          width: 27px;
+          height: 27px;
+        }
+        .line {
+          gap: 7px;
+        }
+        .fields input {
+          padding-inline: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div class="brand">
+          <svg
+            class="logo"
+            width="32"
+            height="32"
+            viewBox="0 0 32 32"
+            aria-hidden="true"
+          >
+            <rect width="32" height="32" rx="10" fill="#103b38" />
+            <path
+              d="M6.5 20 13 13.5l5 5 7-10m-6 .5 6-.5-.5 6"
+              stroke="#a0f5c9"
+              stroke-width="2.7"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+              fill="none"
+            /></svg
+          >OfferWatch
+        </div>
+        <div class="meta">
+          <svg
+            aria-hidden="true"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+          >
+            <rect x="5" y="10" width="14" height="11" rx="3" />
+            <path d="M8 10V7a4 4 0 018 0v3m-4 5v2" /></svg
+          >기기 안에서만 계산
+        </div>
+      </header>
+      <main>
+        <div class="intro">
+          <div>
+            <h1>쿠폰과 배송비 일정 만들기</h1>
+            <p>
+              무료배송 기준이 바뀌거나 쿠폰이 끝날 때, 결제 예상액이 어떻게
+              달라질지 확인하세요.
+            </p>
+          </div>
+          <nav class="anchors" aria-label="바로가기">
+            <a href="#editor">일정 작성</a><a href="#prediction">합계 예측</a
+            ><a href="#export">파일 받기</a>
+          </nav>
+        </div>
+        <noscript
+          >브라우저에서 자바스크립트를 허용해야 이 도구를 사용할 수
+          있습니다.</noscript
+        >
+        <div class="cols">
+          <section class="box" id="editor" aria-labelledby="edTitle">
+            <div class="line">
+              <div>
+                <p class="kicker">판매자 공개 정보</p>
+                <h2 id="edTitle">배송 조건과 적용 시각</h2>
+              </div>
+              <select
+                class="zone"
+                id="zone"
+                aria-label="편집과 합계 예측 시간대"
+              >
+                <option value="9">한국 시간</option>
+                <option value="0">UTC</option>
+              </select>
+            </div>
+            <div class="fields dates">
+              <label
+                >매장 코드<input
+                  id="store"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="예) morning-shop"
+              /></label>
+              <label
+                >일정 종료 시각 (미포함)<input
+                  id="until"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="연-월-일 시:분:초"
+              /></label>
+            </div>
+            <div class="divider">
+              <div class="line">
+                <h3>적용 순서</h3>
+                <span class="badge" id="stepCount"></span>
+              </div>
+              <div class="tabs">
+                <select aria-label="편집할 조건" id="picker"></select>
+                <button id="add">+ 추가</button
+                ><button id="remove">삭제</button>
+              </div>
+              <div class="fields">
+                <label class="wide" id="fromLabel"
+                  ><span id="fromText">적용 시작</span
+                  ><input
+                    id="from"
+                    autocomplete="off"
+                    placeholder="연-월-일 시:분:초"
+                /></label>
+                <label
+                  >무료배송 최소액 (원)<input
+                    id="freeFrom"
+                    autocomplete="off"
+                    inputmode="numeric"
+                /></label>
+                <label
+                  >기본 배송비 (원)<input
+                    id="delivery"
+                    autocomplete="off"
+                    inputmode="numeric"
+                /></label>
+                <label
+                  >쿠폰 할인액 (원)<input
+                    id="coupon"
+                    autocomplete="off"
+                    inputmode="numeric"
+                /></label>
+                <label id="throughLabel"
+                  >쿠폰 유효 마지막 초<input
+                    id="through"
+                    autocomplete="off"
+                    placeholder="쿠폰 없으면 비우기"
+                /></label>
+              </div>
+              <p class="note">
+                쿠폰 적용 후 금액이 최소액 이상이면 배송비가 없습니다. 쿠폰이
+                없으면 할인액은 0원, 마지막 초는 빈칸으로 두세요.
+              </p>
+              <div class="alert" id="editError" role="alert"></div>
+              <div class="linkbar">
+                <button class="flat" id="undo">수정 취소</button
+                ><button class="flat" id="restore">예시 다시 채우기</button>
+              </div>
+            </div>
+            <details id="revision">
+              <summary>이미 공개한 일정 수정하기</summary>
+              <p class="note">
+                비서는 기준 시각이 같은 다른 내용을 거절합니다. 기기 시계를
+                확인한 뒤 현재 구간과 앞으로 바뀔 조건만 남겨 새 일정을
+                만드세요. 금액을 고치고 필요한 파일을 다시 받으세요.
+              </p>
+              <button class="small" id="reissue">
+                기준 시각을 지금으로 변경
+              </button>
+            </details>
+            <details id="import">
+              <summary>일정 JSON 붙여넣기</summary>
+              <label
+                >공개할 일정만 입력하세요<textarea
+                  autocomplete="off"
+                  id="paste"
+                  spellcheck="false"
+                  rows="5"
+                  placeholder="plan.json의 내용을 붙여넣으세요."
+                ></textarea>
+              </label>
+              <div class="actions">
+                <button class="primary" id="replace">입력한 일정 적용</button
+                ><button id="clear">붙여넣기 취소</button>
+              </div>
+              <div class="alert" id="importError" role="alert"></div>
+            </details>
+            <div id="editStatus" class="status" role="status"></div>
+          </section>
+          <div>
+            <section class="box" id="prediction" aria-labelledby="predTitle">
+              <div class="line">
+                <div>
+                  <p class="kicker">비공개 · 파일에서 제외</p>
+                  <h2 id="predTitle">예산에 맞는 시점</h2>
+                </div>
+                <span class="badge" id="clockZone">한국 시간</span>
+              </div>
+              <div class="fields">
+                <label
+                  >상품 한 개 가격 (원)<input
+                    id="price"
+                    autocomplete="off"
+                    inputmode="numeric"
+                    value="100,000"
+                /></label>
+                <label
+                  >배송 포함 한도 (원)<input
+                    id="limit"
+                    autocomplete="off"
+                    inputmode="numeric"
+                    value="100,000"
+                /></label>
+              </div>
+              <label class="check"
+                ><input id="hasCoupon" type="checkbox" checked />각 구간의
+                유효한 쿠폰 사용</label
+              >
+              <div id="privateError" class="alert" role="alert"></div>
+              <div id="result">
+                <div class="preview" aria-live="polite" aria-atomic="true">
+                  <div class="line">
+                    <span class="badge" id="flag"></span
+                    ><span class="caption" id="state"></span>
+                  </div>
+                  <p id="focus"></p>
+                  <p id="explanation"></p>
+                  <ol id="timeline" class="path"></ol>
+                  <button id="showAll" hidden aria-expanded="false"></button>
+                </div>
+                <details id="totals">
+                  <summary>현재 예상액 계산 내역</summary>
+                  <dl id="current">
+                    <div>
+                      <dt>상품가</dt>
+                      <dd id="item"></dd>
+                    </div>
+                    <div>
+                      <dt>쿠폰 할인</dt>
+                      <dd id="discount"></dd>
+                    </div>
+                    <div>
+                      <dt>쿠폰 적용 후</dt>
+                      <dd id="subtotal"></dd>
+                    </div>
+                    <div>
+                      <dt>배송비</dt>
+                      <dd id="charge"></dd>
+                    </div>
+                    <div>
+                      <dt>예상 합계</dt>
+                      <dd id="sum"></dd>
+                    </div>
+                  </dl>
+                </details>
+                <p id="tip">
+                  확인할 시점을 예상한 값입니다. 실제 재고와 결제 금액은 그때
+                  매장 장바구니에서 다시 확인하세요.
+                </p>
+              </div>
+            </section>
+            <section id="export" class="box" aria-labelledby="exportTitle">
+              <div class="line">
+                <div>
+                  <p class="kicker">판매자용 파일</p>
+                  <h2 id="exportTitle">공개 일정 받기</h2>
+                </div>
+                <span class="badge" id="exportState"></span>
+              </div>
+              <div id="exportAlert" class="alert" role="status"></div>
+              <p class="note">
+                세 파일에 같은 조건이 담깁니다. 매장 코드와 일정이 맞는지
+                확인하세요.
+              </p>
+              <div class="actions">
+                <button id="html" class="primary" disabled>
+                  <svg
+                    aria-hidden="true"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg
+                  >HTML 받기
+                </button>
+                <button id="json" disabled>JSON 받기</button
+                ><button class="wide" id="agent" disabled>
+                  비서 판독용 HTML 받기
+                </button>
+              </div>
+              <p class="note">
+                고객 안내에는 plan.html을 사용하세요. 비서가 글만 읽을 때는 부가
+                설명을 줄인 agent.html을 선택하세요.
+              </p>
+              <div class="sums">
+                <span id="sizes"></span><span>파일 시각은 UTC 기준</span>
+              </div>
+              <p id="downloadStatus" class="status" role="status"></p>
+            </section>
+          </div>
+        </div>
+        <details class="box help" id="guide">
+          <summary>공개 전 확인할 점</summary>
+          <p>
+            이 예시는 쿠폰을 적용한 뒤 배송비를 정하는 한 지역, 상품 한 개에만
+            맞습니다. 다른 할인, 세금, 수수료가 있다면 실결제액이 달라질 수
+            있습니다. 쿠폰을 쓰지 않는 경우는 체크를 해제해 비교하세요.
+          </p>
+          <p>
+            첫 구간의 시작 시각부터 전체 종료 직전까지 최대 32개 구간을 지정할
+            수 있습니다. 다음 구간이 시작되면 그 조건이 이전 조건을 대체합니다.
+            쿠폰은 입력한 마지막 초까지 유효하며 바로 다음 초부터 만료됩니다.
+          </p>
+          <p>
+            입력은 <code>2027-03-01 09:00:00</code>처럼 지정한 시간대에 맞춰
+            적습니다. JSON 파일은 UTC 유닉스 초로 기록합니다. 매장 코드에는
+            영문, 숫자, 밑줄, 하이픈을 합쳐 1~48자를 쓰세요.
+          </p>
+          <p>
+            조건 변경이나 취소가 생기면 새 일정을 만들어 다시 제공하세요. 이전에
+            받은 일정은 실제 매장과 달라질 수 있습니다. 파일을 내려받아도 매장
+            게시, 알림 전송, 주문은 일어나지 않습니다. 새로고침하면 입력한
+            내용이 사라집니다.
+          </p>
+        </details>
+      </main>
+      <footer>
+        <span>OfferWatch · 판매자 실습</span
+        ><a href="renew-firstinbox.ko.html">내 할인 수신함 열기 →</a>
+      </footer>
+    </div>
+    <script id="model">
+      "use strict";
+      function need(ok, message, field) {
+        if (!ok) throw Object.assign(new Error(message), { field });
+      }
+      const fields = ["from", "freeFrom", "delivery", "coupon", "through"];
+      const money = (k) => String(k).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      const won = (k) => money(k) + "원";
+      const integer = (k) => Number.isSafeInteger(k) && k >= 0 && k < 1e10;
+      const keys = (item, names) =>
+        item &&
+        typeof item === "object" &&
+        !Array.isArray(item) &&
+        Object.keys(item).length === names.length &&
+        names.every((k) => Object.hasOwn(item, k));
+      function amount(text, field) {
+        const v = text.trim();
+        need(
+          /^(?:0|[1-9]\d{0,9}|[1-9]\d{0,2}(?:,\d{3}){1,3})$/.test(v) &&
+            integer(Number(v.replaceAll(",", ""))),
+          "금액은 원 단위로 열 자리까지 입력하세요. 비용이 없으면 0을 쓰세요.",
+          field,
+        );
+        return Number(v.replaceAll(",", ""));
+      }
+      function iso(t) {
+        return new Date(t * 1000).toISOString().replace(".000Z", "Z");
+      }
+      function local(t, zone) {
+        return iso(t + zone * 3600)
+          .replace("T", " ")
+          .slice(0, -1);
+      }
+      function epoch(value, zone, field) {
+        const text = value.trim().replace("T", " ");
+        const m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)(?::(\d\d))?$/.exec(
+          text,
+        );
+        const msg =
+          "시각은 연-월-일 시:분:초로 입력하세요. 날짜와 시간대도 확인하세요.";
+        need(m && (zone === 9 || zone === 0), msg, field);
+        const t =
+          Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)) / 1000 -
+          zone * 3600;
+        need(
+          integer(t) && t > 0 && local(t, zone) === text + (m[6] ? "" : ":00"),
+          msg,
+          field,
+        );
+        return t;
+      }
+      function checked(d) {
+        need(
+          keys(d, ["store", "asof", "until", "steps"]),
+          "매장 코드와 기준 시각, 종료 시각, 구간만 넣으세요.",
+        );
+        need(
+          typeof d.store === "string" && /^[a-zA-Z0-9_-]{1,48}$/.test(d.store),
+          "매장 코드는 영문, 숫자, 밑줄, 하이픈만 1~48자로 쓰세요.",
+          "store",
+        );
+        need(
+          integer(d.asof) && d.asof > 0 && integer(d.until) && d.asof < d.until,
+          "일정 종료를 첫 시작보다 늦게 입력하세요.",
+          "until",
+        );
+        need(
+          Array.isArray(d.steps) && d.steps.length > 0 && d.steps.length <= 32,
+          "적용 구간을 1~32개로 지정하세요.",
+        );
+        let previous = d.asof - 1;
+        for (const [i, r] of d.steps.entries()) {
+          const msg = i + 1 + "번째 구간 · ";
+          need(
+            keys(r, fields) && fields.every((k) => integer(r[k])),
+            msg + "모든 값을 열 자리 이하의 정수로 입력하세요.",
+          );
+          need(
+            !i ? r.from === d.asof : r.from > previous,
+            i
+              ? msg + "시작 시각을 앞 구간보다 늦게 지정하세요."
+              : "첫 구간 시작이 기준 시각과 같아야 합니다.",
+            "from",
+          );
+          need(
+            r.from < d.until,
+            msg + "마지막 시작보다 늦게 일정을 끝내세요.",
+            "until",
+          );
+          need(
+            Boolean(r.coupon) === Boolean(r.through),
+            msg +
+              (r.coupon
+                ? "쿠폰이 유효한 마지막 초를 입력하세요."
+                : "쿠폰이 없으면 마지막 초를 비우세요."),
+            "through",
+          );
+          previous = r.from;
+        }
+        return d;
+      }
+      function example(t) {
+        const step = {
+          from: t - 60,
+          freeFrom: 100000,
+          delivery: 5000,
+          coupon: 3000,
+          through: t + 599,
+        };
+        return checked({
+          store: "morning-shop",
+          asof: step.from,
+          until: t + 3600,
+          steps: [
+            step,
+            {
+              ...step,
+              from: t + 1800,
+              freeFrom: 110000,
+              coupon: 0,
+              through: 0,
+            },
+          ],
+        });
+      }
+      // Parse the small public schema without losing duplicate keys or accepting floats.
+      function readPlan(input) {
+        need(
+          typeof input === "string" &&
+            input.length <= 131072 &&
+            new TextEncoder().encode(input).length <= 131072,
+          "파일 내용은 128KB 이내여야 합니다.",
+        );
+        const text = input.replace(/^\ufeff/, "");
+        let i = 0;
+        const err = "공개 일정 JSON의 형식과 필드 이름을 확인하세요.";
+        function space() {
+          while (/[ \t\r\n]/.test(text[i] || "")) i++;
+        }
+        function take(c) {
+          space();
+          if (text[i] !== c) return false;
+          i++;
+          return true;
+        }
+        function expect(c) {
+          need(take(c), err);
+        }
+        function value(pattern) {
+          space();
+          pattern.lastIndex = i;
+          const match = pattern.exec(text);
+          need(match, err);
+          i = pattern.lastIndex;
+          return JSON.parse(match[0]);
+        }
+        const string = () =>
+          value(/"(?:[^"\\\x00-\x1f]|\\(?:["\\\/bfnrt]|u[\da-fA-F]{4}))*"/y);
+        function record(root) {
+          const x = Object.create(null);
+          expect("{");
+          do {
+            const k = string();
+            need(
+              (root ? ["store", "asof", "until", "steps"] : fields).includes(
+                k,
+              ) && !Object.hasOwn(x, k),
+              "알 수 없거나 중복된 필드가 있습니다. 공개 일정만 넣으세요.",
+            );
+            expect(":");
+            if (k === "steps") {
+              expect("[");
+              x.steps = [];
+              do {
+                need(x.steps.length < 32, "최대 32개 구간까지 지원합니다.");
+                x.steps.push(record(false));
+              } while (take(","));
+              expect("]");
+            } else
+              x[k] = k === "store" ? string() : value(/(?:0|[1-9]\d{0,9})/y);
+          } while (take(","));
+          expect("}");
+          return x;
+        }
+        const plan = record(true);
+        space();
+        need(i === text.length, err);
+        return checked(plan);
+      }
+      function issue(d, now) {
+        checked(d);
+        need(
+          integer(now) && d.asof < now && now < d.until,
+          "현재 시각이 일정 기준보다 늦고 종료보다 빨라야 합니다.",
+        );
+        const i = d.steps.findLastIndex((s) => s.from <= now);
+        const steps = d.steps.slice(i);
+        steps[0] = { ...steps[0], from: now };
+        return checked({ ...d, asof: now, steps });
+      }
+      function build(d) {
+        checked(d);
+        const lines = [
+          '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
+          "<title>무료배송과 쿠폰 일정</title>",
+          "<style>body{margin:0 auto;padding:1.3rem;max-width:48rem;background:#f6f7f2;color:#123734;font:1rem/1.68 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}h1{font-size:1.6rem}article{border-bottom:1px solid #cfdad1}section{padding:1rem;margin:1rem 0;border-radius:14px;background:#fff}h2{font-size:1rem;margin:0;color:#036953}p{margin:.4rem 0}small{display:block;margin-top:1rem}</style></head><body><main>",
+          "<article><h1>무료배송과 쿠폰 일정</h1>",
+          "<p>매장 " +
+            d.store +
+            " · 기준 " +
+            iso(d.asof) +
+            " · 종료 " +
+            iso(d.until) +
+            " 직전까지</p>",
+          "</article><small>세계 표준시(UTC) 기준입니다. 새 구간이 시작되면 이전 조건이 끝납니다. 쿠폰은 표시된 초까지 유효합니다.</small>",
+        ];
+        for (const [i, r] of d.steps.entries()) {
+          lines.push(
+            "<section><h2>적용 구간 " + (i + 1) + "</h2>",
+            "<p>" +
+              iso(r.from) +
+              "부터 · 무료배송 " +
+              won(r.freeFrom) +
+              " 이상 · 배송비 " +
+              won(r.delivery) +
+              " · 쿠폰 " +
+              won(r.coupon) +
+              " · " +
+              (r.coupon ? iso(r.through) + "까지" : "없음") +
+              "</p>",
+            "</section>",
+          );
+        }
+        lines.push(
+          "<small>상품 한 개 기준입니다. 쿠폰 적용 후 금액이 무료배송 기준 이상이면 배송비가 없습니다. 매장 장바구니에서 실제 합계와 재고를 확인하세요.</small></main></body></html>",
+        );
+        return {
+          "plan.html": lines.join("\n"),
+          "agent.html": [
+            '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
+            "<title>배송비와 쿠폰 일정</title><main><h1>배송비와 쿠폰 일정</h1>",
+            ...lines.filter((line) => line.startsWith("<p>")),
+            "<small>세계 표준시 · 단품 한 개 · 쿠폰을 적용한 뒤 무료배송 여부를 정합니다. 장바구니에서 실제 합계를 확인하세요.</small></main></html>",
+          ].join("\n"),
+          "plan.json": JSON.stringify(d, null, 2),
+        };
+      }
+      function forecast(plan, now, price, cap, owned) {
+        checked(plan);
+        need(
+          integer(now) && now > 0 && now < plan.until,
+          "일정이 끝났습니다. 새 일정을 확인하세요.",
+        );
+        need(
+          integer(price) && integer(cap) && typeof owned === "boolean",
+          "상품가와 한도, 쿠폰 사용 여부를 확인하세요.",
+        );
+        const events = [];
+        function push(step, at, event) {
+          const discount =
+            owned && at <= step.through ? Math.min(price, step.coupon) : 0;
+          const subtotal = price - discount;
+          const fee = subtotal < step.freeFrom ? step.delivery : 0;
+          const total = subtotal + fee;
+          events.push({
+            at,
+            event,
+            discount,
+            subtotal,
+            fee,
+            total,
+            ok: total <= cap,
+          });
+        }
+        for (const [i, r] of plan.steps.entries()) {
+          const start = Math.max(r.from, now),
+            stop = plan.steps[i + 1]?.from ?? plan.until;
+          if (start >= stop) continue;
+          push(
+            r,
+            start,
+            start === now ? "현재" : i ? "조건 변경" : "일정 시작",
+          );
+          if (owned && r.through >= start && r.through + 1 < stop)
+            push(r, r.through + 1, "쿠폰 만료");
+        }
+        return events;
+      }
+    </script>
+    <script>
+      "use strict";
+      const el = (id) => document.getElementById(id);
+      const txt = (id, text) => {
+        if (el(id).textContent !== text) el(id).textContent = text;
+      };
+      const clock = () => Math.floor(Date.now() / 1000);
+      const box = ["store", "until", ...fields];
+      let zone = 9,
+        plan = example(clock()),
+        idx = 0,
+        backup = null,
+        oldFocus = null,
+        bad = false,
+        full = false;
+      let nextTick = 0,
+        lastClock = null;
+      function stampView(t) {
+        return local(t, zone).replace(/-/g, ".");
+      }
+      function publicDraft() {
+        const row = { from: epoch(el("from").value, zone, "from") };
+        for (const k of ["freeFrom", "delivery", "coupon"])
+          row[k] = amount(el(k).value, k);
+        const end = el("through").value.trim();
+        row.through = end ? epoch(end, zone, "through") : 0;
+        const steps = plan.steps.map((step, i) => (i === idx ? row : step));
+        return checked({
+          store: el("store").value,
+          asof: steps[0].from,
+          until: epoch(el("until").value, zone, "until"),
+          steps,
+        });
+      }
+      function remember() {
+        backup = { plan, idx };
+      }
+      function fill() {
+        const row = plan.steps[idx];
+        el("store").value = plan.store;
+        el("until").value = local(plan.until, zone);
+        el("from").value = local(row.from, zone);
+        for (const k of ["freeFrom", "delivery", "coupon"])
+          el(k).value = money(row[k]);
+        el("through").value = row.through ? local(row.through, zone) : "";
+        txt(
+          "fromText",
+          idx ? "이 조건을 적용할 시각" : "첫 구간 시작 · 일정 기준 시각",
+        );
+        txt("clockZone", zone ? "한국 시간" : "UTC");
+        el("zone").value = String(zone);
+        for (const k of box) el(k).removeAttribute("aria-invalid");
+        txt("editError", "");
+        txt("downloadStatus", "");
+        bad = false;
+        options();
+        refresh();
+      }
+      function options() {
+        txt("stepCount", idx + 1 + " / " + plan.steps.length + " 구간");
+        el("picker").replaceChildren(
+          ...plan.steps.map(
+            (r, i) =>
+              new Option(i + 1 + " · " + local(r.from, zone), String(i)),
+          ),
+        );
+        el("picker").value = String(idx);
+      }
+      function change() {
+        for (const k of box) el(k).removeAttribute("aria-invalid");
+        txt("editError", "");
+        txt("downloadStatus", "");
+        txt("editStatus", "");
+        try {
+          plan = publicDraft();
+          bad = false;
+          options();
+        } catch (e) {
+          bad = true;
+          txt("editError", e.message);
+          if (e.field) el(e.field).setAttribute("aria-invalid", "true");
+        }
+        refresh();
+      }
+      function changedPlan(newPlan, at, message) {
+        remember();
+        plan = checked(newPlan);
+        idx = at;
+        oldFocus = null;
+        full = false;
+        fill();
+        txt("editStatus", message);
+      }
+      function lockEditor() {
+        const pasted = !!el("paste").value;
+        for (const k of box) el(k).disabled = pasted;
+        el("zone").disabled = bad || pasted;
+        el("picker").disabled = bad || pasted;
+        el("undo").disabled = pasted || (!backup && !bad);
+        el("restore").disabled = pasted;
+        el("reissue").disabled = pasted || bad;
+        el("remove").disabled = pasted || bad || plan.steps.length === 1;
+        el("add").disabled = pasted || bad || plan.steps.length === 32;
+        el("replace").disabled = !pasted;
+        el("paste").disabled = bad;
+        return pasted || bad;
+      }
+      function node(tag, text) {
+        const n = document.createElement(tag);
+        if (text !== undefined) n.textContent = text;
+        return n;
+      }
+      function hideResult(message) {
+        txt("privateError", message);
+        el("result").hidden = true;
+        for (const id of [
+          "timeline",
+          "flag",
+          "state",
+          "focus",
+          "explanation",
+          "item",
+          "discount",
+          "subtotal",
+          "charge",
+          "sum",
+        ])
+          el(id).replaceChildren();
+      }
+      function refresh() {
+        const dirty = lockEditor();
+        const now = clock();
+        lastClock = now;
+        const expired = now >= plan.until;
+        const upcoming = now < plan.asof;
+        nextTick = upcoming ? plan.asof : plan.until;
+        const hold = dirty || expired;
+        el("agent").disabled = el("html").disabled = el("json").disabled = hold;
+        txt(
+          "exportState",
+          dirty
+            ? "수정 중"
+            : expired
+              ? "종료됨"
+              : upcoming
+                ? "시작 전"
+                : "적용 중",
+        );
+        txt(
+          "exportAlert",
+          dirty
+            ? bad
+              ? "작성한 조건을 확인하세요."
+              : "붙여넣은 일정을 적용하거나 취소하세요."
+            : expired
+              ? "종료된 일정입니다. 시각과 적용 조건을 갱신하세요."
+              : upcoming
+                ? "첫 구간이 시작되기 전입니다. 공개 파일은 미리 받을 수 있습니다."
+                : "",
+        );
+        if (hold) {
+          txt("sizes", "");
+          txt("downloadStatus", "");
+          hideResult(
+            dirty
+              ? "일정을 먼저 완성해 주세요."
+              : "일정이 종료되어 예상액을 지웠습니다.",
+          );
+          return;
+        }
+        const files = build(plan);
+        const bytes = (kind) =>
+          money(new TextEncoder().encode(files[fileName(kind)]).length);
+        txt(
+          "sizes",
+          "HTML " +
+            bytes("html") +
+            " B · JSON " +
+            bytes("json") +
+            " B · 비서용 " +
+            bytes("agent") +
+            " B",
+        );
+        for (const id of ["price", "limit"])
+          el(id).removeAttribute("aria-invalid");
+        let price, limit, list;
+        try {
+          price = amount(el("price").value, "price");
+          limit = amount(el("limit").value, "limit");
+          list = forecast(plan, now, price, limit, el("hasCoupon").checked);
+        } catch (e) {
+          hideResult(e.message);
+          if (e.field) el(e.field).setAttribute("aria-invalid", "true");
+          return;
+        }
+        txt("privateError", "");
+        el("result").hidden = false;
+        const pick = list.find((r) => r.ok);
+        const first = list[0];
+        const best = pick || list.reduce((a, b) => (b.total < a.total ? b : a));
+        const rightNow = !!pick && pick.at === now;
+        txt(
+          "flag",
+          rightNow ? "지금 예산 안" : pick ? "다음 확인 시점" : "한도 초과",
+        );
+        txt(
+          "state",
+          upcoming
+            ? "시작 전 예측"
+            : pick && pick !== first
+              ? "현재 " + won(first.total)
+              : "예상 합계",
+        );
+        txt("focus", won(best.total));
+        const change = first.total - best.total;
+        let reason;
+        if (rightNow)
+          reason =
+            "지금 장바구니에서 확인하세요. " +
+            (limit === first.total
+              ? "한도와 같아요."
+              : won(limit - first.total) + "의 여유가 있어요.");
+        else if (pick)
+          reason =
+            stampView(pick.at) +
+            "부터 " +
+            (pick.event === "쿠폰 만료" && pick.fee === 0 && first.fee > 0
+              ? "쿠폰이 끝나면서 무료배송이 돼요."
+              : change > 0
+                ? won(change) + " 저렴해질 수 있어요."
+                : "한도 안에 들어올 수 있어요.");
+        else
+          reason =
+            "이 기간의 최저 예상액도 한도보다 " +
+            won(best.total - limit) +
+            " 높아요.";
+        txt("explanation", reason);
+        const important = new Set([first, best, ...list.slice(0, 2)]);
+        const shorten = list.length > 4 && !full;
+        el("timeline").replaceChildren();
+        for (const e of list) {
+          if (shorten && !important.has(e)) continue;
+          const li = node("li"),
+            when = node("div"),
+            tag = node("strong", won(e.total));
+          if (e === best && pick) li.classList.add("pick");
+          when.append(
+            node("b", e.event),
+            node(
+              "span",
+              e.at === now
+                ? e.discount
+                  ? "쿠폰 " + won(e.discount) + " 적용"
+                  : "쿠폰 미적용"
+                : stampView(e.at),
+            ),
+          );
+          tag.append(
+            node("small", e.fee ? "배송비 " + won(e.fee) : "무료배송"),
+          );
+          li.append(when, tag);
+          el("timeline").append(li);
+        }
+        nextTick = Math.min(
+          plan.until,
+          list.find((r) => r.at > now)?.at ?? plan.until,
+        );
+        el("showAll").hidden = list.length <= 4;
+        el("showAll").setAttribute("aria-expanded", String(full));
+        txt(
+          "showAll",
+          full ? "핵심 시점만 보기" : list.length + "개 시점 모두 보기",
+        );
+        el("totals").hidden = upcoming;
+        txt("item", won(price));
+        txt("discount", first.discount ? "−" + won(first.discount) : "0원");
+        txt("subtotal", won(first.subtotal));
+        txt("charge", first.fee ? won(first.fee) : "무료배송");
+        txt("sum", won(first.total));
+      }
+      for (const k of box) {
+        el(k).addEventListener("focus", () => {
+          oldFocus = { plan, idx };
+        });
+        el(k).addEventListener("input", () => {
+          if (oldFocus) backup = oldFocus;
+          else if (!bad) remember();
+          change();
+        });
+      }
+      el("zone").addEventListener("change", () => {
+        zone = Number(el("zone").value);
+        fill();
+      });
+      el("picker").addEventListener("change", () => {
+        idx = Number(el("picker").value);
+        txt("editStatus", "");
+        fill();
+      });
+      el("add").addEventListener("click", () => {
+        const start = plan.steps[idx].from,
+          stop = plan.steps[idx + 1]?.from ?? plan.until;
+        if (stop - start <= 1) {
+          txt(
+            "editStatus",
+            "이 구간이 너무 짧습니다. 다음 구간 시작이나 전체 종료를 늦추세요.",
+          );
+          return;
+        }
+        const step = {
+          ...plan.steps[idx],
+          from: start + Math.ceil((stop - start) / 2),
+        };
+        const rows = plan.steps.slice();
+        rows.splice(idx + 1, 0, step);
+        changedPlan(
+          { ...plan, steps: rows },
+          idx + 1,
+          "앞 구간을 복사했습니다. 적용 시각과 금액을 수정하세요.",
+        );
+        el("from").focus();
+      });
+      el("remove").addEventListener("click", () => {
+        const steps = plan.steps.filter((r, i) => i !== idx);
+        changedPlan(
+          { ...plan, asof: steps[0].from, steps },
+          Math.min(idx, steps.length - 1),
+          "선택한 구간을 삭제했습니다.",
+        );
+      });
+      el("undo").addEventListener("click", () => {
+        if (backup) {
+          plan = backup.plan;
+          idx = backup.idx;
+        }
+        backup = null;
+        oldFocus = null;
+        fill();
+        txt("editStatus", "마지막 수정을 취소했습니다.");
+      });
+      el("restore").addEventListener("click", () => {
+        changedPlan(
+          example(clock()),
+          0,
+          "현재 시각으로 예시 일정을 다시 채웠습니다. 비공개 입력은 그대로입니다.",
+        );
+      });
+      el("reissue").addEventListener("click", () => {
+        let updated;
+        try {
+          updated = issue(plan, clock());
+        } catch (e) {
+          txt("editStatus", e.message);
+          return;
+        }
+        changedPlan(
+          updated,
+          0,
+          "기준 시각을 지금으로 바꿨습니다. 금액과 남은 구간을 확인하세요.",
+        );
+        el("from").focus();
+      });
+      el("paste").addEventListener("input", () => {
+        txt("importError", "");
+        txt("editStatus", "");
+        refresh();
+      });
+      function clearImport() {
+        el("paste").value = "";
+        txt("importError", "");
+        el("import").open = false;
+        refresh();
+      }
+      el("clear").addEventListener("click", () => {
+        clearImport();
+        el("import").querySelector("summary").focus();
+      });
+      el("replace").addEventListener("click", () => {
+        let data;
+        try {
+          data = readPlan(el("paste").value);
+        } catch (e) {
+          txt("importError", e.message);
+          return;
+        }
+        clearImport();
+        changedPlan(
+          data,
+          0,
+          "공개 일정을 적용했습니다. 매장과 유효 기간을 확인하세요.",
+        );
+        el("store").focus();
+      });
+      for (const id of ["price", "limit", "hasCoupon"])
+        el(id).addEventListener("input", refresh);
+      el("showAll").addEventListener("click", () => {
+        full = !full;
+        refresh();
+      });
+      function fileName(kind) {
+        return kind === "agent" ? "agent.html" : "plan." + kind;
+      }
+      function download(kind) {
+        refresh();
+        if (el(kind).disabled) return;
+        const name = fileName(kind);
+        const content = build(plan)[name];
+        const link = node("a");
+        const addr = URL.createObjectURL(
+          new Blob([content], {
+            type:
+              kind !== "json"
+                ? "text/html;charset=utf-8"
+                : "application/json;charset=utf-8",
+          }),
+        );
+        link.href = addr;
+        link.download = name;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(addr), 5000);
+        txt(
+          "downloadStatus",
+          name + " 다운로드를 요청했습니다. 파일명과 내용을 확인하세요.",
+        );
+      }
+      for (const kind of ["html", "json", "agent"])
+        el(kind).addEventListener("click", () => download(kind));
+      function tick() {
+        const t = clock();
+        if (
+          lastClock === null ||
+          t < lastClock ||
+          (lastClock < nextTick && t >= nextTick)
+        )
+          refresh();
+        else lastClock = t;
+      }
+      setInterval(tick, 250);
+      document.addEventListener("visibilitychange", tick);
+      window.addEventListener("pageshow", tick);
+      fill();
+    </script>
+  </body>
+</html>

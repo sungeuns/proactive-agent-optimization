@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>할인 변경 목록 실험실 · OfferWatch</title>
+    <script defer src="lantern-sparse-data.js"></script>
+    <script defer src="lantern-sparse.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #182a43;
+        --accent: #264ec9;
+        --muted: #475977;
+        --faint: #e4e9f1;
+        --aqua: #007761;
+        --red: #9d390e;
+      }
+      body {
+        margin: 0;
+        background: #f2f5f8;
+        color: var(--ink);
+        font:
+          16px/1.65 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      main {
+        max-width: 1080px;
+        margin: auto;
+        padding: 24px;
+      }
+      header,
+      .row,
+      .title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      header {
+        border-bottom: 1px solid #cbd6e5;
+        padding: 0 0 18px;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 1.16rem;
+        letter-spacing: -0.04em;
+      }
+      .dot {
+        height: 24px;
+        width: 24px;
+        border: 6px solid var(--accent);
+        box-shadow: inset 0 0 0 3px white;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(1.9rem, 4.1vw, 3.05rem);
+        line-height: 1.2;
+        letter-spacing: -0.055em;
+        margin: 30px 0 14px;
+      }
+      h2 {
+        font-size: 1.41rem;
+        line-height: 1.32;
+        letter-spacing: -0.04em;
+      }
+      h3 {
+        font-size: 1.04rem;
+      }
+      .note,
+      small,
+      footer {
+        color: var(--muted);
+        font-size: 0.91rem;
+      }
+      .lead {
+        max-width: 830px;
+        color: #405371;
+        font-size: 1.08rem;
+      }
+      section {
+        border: 1px solid #dae3ed;
+        background: white;
+        padding: 28px;
+        border-radius: 20px;
+        margin: 24px 0 0;
+      }
+      .tag {
+        color: #1646b8;
+        background: #e8efff;
+        padding: 4px 10px;
+        border-radius: 7px;
+        font-weight: 670;
+        font-size: 0.87rem;
+      }
+      section > p,
+      details p {
+        margin-top: 10px;
+      }
+      .options,
+      .inputs {
+        display: grid;
+        grid-template-columns: 1.25fr 1fr 1fr;
+        gap: 16px;
+        margin-top: 18px;
+      }
+      label {
+        font-weight: 670;
+        display: block;
+        min-width: 0;
+      }
+      select,
+      textarea,
+      input,
+      button {
+        font: inherit;
+        font-size: 0.96rem;
+        color: var(--ink);
+        background: white;
+        border: 1px solid #96a8c4;
+        border-radius: 9px;
+        padding: 9px;
+        min-height: 44px;
+        max-width: 100%;
+      }
+      input,
+      select,
+      textarea {
+        display: block;
+        width: 100%;
+        margin: 6px 0;
+      }
+      button,
+      select,
+      summary {
+        cursor: pointer;
+      }
+      button {
+        background: #edf2fe;
+        border-color: #c3d3e9;
+        color: #2449ab;
+        font-weight: 670;
+      }
+      button:hover {
+        background: #dce7fb;
+      }
+      button.main {
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent);
+      }
+      textarea,
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font:
+          14px/1.55 ui-monospace,
+          monospace;
+        resize: vertical;
+      }
+      pre {
+        background: #f2f5f8;
+        padding: 16px;
+        border-radius: 12px;
+        margin: 8px 0;
+      }
+      :focus-visible {
+        outline: 3px solid #ce7700;
+        outline-offset: 3px;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin: 16px 0;
+      }
+      .stat {
+        background: #f1f5fa;
+        padding: 17px;
+        border-radius: 14px;
+        min-width: 0;
+      }
+      .stat:nth-child(3) {
+        background: #142b50;
+        color: white;
+      }
+      .stat:nth-child(3) small {
+        color: #d9e6ff;
+      }
+      .num {
+        font-size: clamp(1.55rem, 3.5vw, 2.35rem);
+        line-height: 1.35;
+        font-weight: 770;
+        letter-spacing: -0.05em;
+      }
+      .stat p {
+        font-size: 0.92em;
+      }
+      .summary {
+        background: #e3f6f0;
+        color: #09574b;
+        font-weight: 650;
+        padding: 14px 16px;
+        border-radius: 12px;
+        margin: 13px 0;
+      }
+      .warn,
+      [role="alert"] {
+        background: #fff0e4;
+        color: var(--red);
+      }
+      [role="alert"] {
+        padding: 12px;
+        border-radius: 9px;
+      }
+      details {
+        margin-top: 16px;
+        border-top: 1px solid var(--faint);
+        padding-top: 15px;
+      }
+      summary {
+        font-weight: 650;
+        color: #224aa8;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin-top: 8px;
+      }
+      td,
+      th {
+        text-align: right;
+        border-bottom: 1px solid var(--faint);
+        padding: 9px 0 9px 9px;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+        padding-left: 0;
+      }
+      th {
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      tr.pick {
+        color: #123eab;
+        font-weight: 730;
+      }
+      .good {
+        color: var(--aqua);
+      }
+      .miss {
+        color: var(--red);
+      }
+      .inputs {
+        grid-template-columns: 1fr 1fr;
+      }
+      .inputs textarea {
+        font-size: 13px;
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 16px;
+      }
+      footer {
+        margin: 18px 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 860px) {
+        .options {
+          grid-template-columns: 1fr 1fr;
+        }
+        .options label:first-child {
+          grid-column: span 2;
+        }
+        .stat {
+          padding: 14px;
+        }
+        .stat p {
+          font-size: 0.85rem;
+        }
+        section {
+          padding: 20px;
+        }
+        .inputs {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 610px) {
+        body {
+          font-size: 15px;
+        }
+        main {
+          padding: 14px;
+        }
+        section {
+          padding: 15px;
+          margin-top: 14px;
+        }
+        h1 {
+          margin-top: 23px;
+        }
+        h2 {
+          font-size: 1.26rem;
+        }
+        .metrics,
+        .options {
+          grid-template-columns: 1fr;
+          gap: 8px;
+        }
+        .options label:first-child {
+          grid-column: span 1;
+        }
+        .stat {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          align-items: center;
+          padding: 12px 15px;
+        }
+        .stat p {
+          grid-column: span 2;
+        }
+        table {
+          font-size: 0.85rem;
+        }
+        th {
+          font-size: 0.82rem;
+        }
+        td,
+        th {
+          padding: 8px 0 8px 5px;
+        }
+      }
+      @media (max-width: 390px) {
+        td,
+        th {
+          font-size: 0.77rem;
+        }
+        .stat {
+          display: block;
+        }
+        small {
+          font-size: 0.83rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b class="logo"><span class="dot"></span>OfferWatch</b
+        ><small>매장과 개인 에이전트　/　오프라인 실험실</small>
+      </header>
+      <h1>할인 확인을 함께하면 누가 절약할까요?</h1>
+      <p class="lead">
+        같은 매장을 여러 에이전트가 살펴봅니다. 각자 관심 상품을 묶어 조회할
+        때와 공용 변경 목록을 받아 확인할 때, 매장과 기기가 주고받은 바이트를
+        따로 비교해 보세요.
+      </p>
+      <noscript>실습에는 자바스크립트가 필요합니다.</noscript>
+      <section>
+        <div class="title">
+          <h2>01　같은 인하를 찾는 데 든 통신량</h2>
+          <span class="tag">로컬 HTTP 실측 · 136개 조합</span>
+        </div>
+        <div class="options">
+          <label>매장 상황<select id="case"></select></label>
+          <label>현재 방식<select id="base"></select></label>
+          <label>비교 방식<select id="next"></select></label>
+        </div>
+        <div id="metrics" class="metrics" aria-live="polite"></div>
+        <p id="outcome" class="summary" aria-live="polite"></p>
+        <p id="decision"></p>
+        <p class="note">
+          배수는 현재 방식의 바이트를 비교 방식으로 나눈 값입니다. 1 미만이면
+          비교 방식의 통신량이 늘어납니다. 상품 1,024개를 24차례 확인했습니다.
+          기기 수는 같은 매장을 조회하는 독립 클라이언트 수입니다. 실제 사용자나
+          기기 화면은 이 통신 실험에서 측정하지 않았습니다.
+        </p>
+        <details>
+          <summary>여덟 방식의 적시 확인과 두 구간 합계 비교</summary>
+          <table aria-label="요청과 바이트">
+            <thead>
+              <tr>
+                <th>방식</th>
+                <th>인하 즉시</th>
+                <th>원본 요청</th>
+                <th>합계 B</th>
+              </tr>
+            </thead>
+            <tbody id="methods"></tbody>
+          </table>
+          <p class="note">
+            원본은 판매자 서버와 공유 캐시 사이, 기기는 캐시와 기기 사이입니다.
+            첫 조회와 인하 확인을 포함하고 TCP·TLS 비용은 뺐습니다. 같은 시점의
+            공용 응답이 한 캐시에서 완전히 공유되는 환경입니다. 공용 가격표로
+            시작해도 개별 최종 확인 때는 상품을 알 수 있습니다.
+          </p>
+        </details>
+      </section>
+      <section>
+        <div class="title">
+          <h2>02　매장 변경이 빠지면 어떤 알림을 놓칠까요?</h2>
+          <span class="tag">WooCommerce 화면 실측</span>
+        </div>
+        <p>
+          배송 포함 302,700원인 장바구니가 쿠폰 수량 제한이 풀려 297,700원이
+          됩니다. 그때 297,700원까지 알려 달라는 요청을 지켰는지 봅니다.
+        </p>
+        <label style="margin-top: 14px"
+          >실험 조건<select id="event"></select
+        ></label>
+        <table aria-label="화면과 매장 비용">
+          <thead>
+            <tr>
+              <th>확인 방식</th>
+              <th>화면</th>
+              <th>매장 HTTP</th>
+              <th>공용 접촉</th>
+            </tr>
+          </thead>
+          <tbody id="screens"></tbody>
+        </table>
+        <p class="summary" id="explain" aria-live="polite"></p>
+        <p class="note">
+          각 조건을 한국어 HTML과 JSON으로 한 번씩 시험했고 표시 결과는 두
+          형식에서 같았습니다. 이 표에서 공용 접촉은 안내를 별도 요청으로
+          가져온다고 가정한 횟수입니다. 매장 HTTP는 개인별 등록, 공지와 카트를
+          실제로 읽은 횟수입니다. 위의 HTTP 전송 실험과는 다른 조건입니다.
+        </p>
+      </section>
+      <section>
+        <div class="title">
+          <h2>03　우리 공지에서 빠진 변경 찾기</h2>
+          <span class="tag">공개 행사만 · 로컬 계산</span>
+        </div>
+        <p>
+          아래 예시에서 차 세트(tea)의 할인 수량이 2개에서 무제한으로
+          바뀌었습니다. 매장 이벤트에는 종료된 조명 행사(lamp)만 남았습니다. 두
+          공개 목록을 대조하고 에이전트가 다시 확인할지 판단해 보세요.
+        </p>
+        <div class="inputs">
+          <label
+            >이전 CSV<textarea
+              id="before"
+              rows="6"
+              spellcheck="false"
+              autocomplete="off"
+            ></textarea>
+          </label>
+          <label
+            >현재 CSV<textarea
+              id="after"
+              rows="6"
+              spellcheck="false"
+              autocomplete="off"
+            ></textarea>
+          </label>
+        </div>
+        <div class="options">
+          <label
+            >발행한 행사 별칭 순서<input id="observed" autocomplete="off"
+          /></label>
+          <label>로컬 관심 행사<input id="watch" autocomplete="off" /></label>
+          <label
+            >보관하는 변경 수<input
+              id="capacity"
+              inputmode="numeric"
+              maxlength="2"
+          /></label>
+        </div>
+        <p class="note">
+          필드는 행사 별칭, 적용 수량(1~999 또는 all), 개당 원화 할인액, 원화
+          배송비, 활성 여부(1 또는 0)입니다. 발행한 별칭은 순서대로 쉼표로
+          나누며 없으면 비웁니다. 철회한 행사도 행을 남겨 활성 여부를 0으로
+          입력하세요. 개인정보와 비공개 쿠폰 코드는 넣지 마세요.
+        </p>
+        <div class="actions">
+          <button id="run" class="main">두 목록 대조하기</button
+          ><button id="restore">예시 복원</button
+          ><button id="clear">지우기</button>
+        </div>
+        <p role="alert" id="error" hidden></p>
+        <div id="checked" hidden aria-live="polite">
+          <p class="summary" id="repair"></p>
+          <h3>보완 후 공개 안내 예시</h3>
+          <pre id="html"></pre>
+          <pre id="json"></pre>
+        </div>
+        <p class="note">
+          표시한 순번과 시각은 실습용입니다. 두 시점 사이에 열렸다 닫힌 할인이나
+          양쪽 목록에서 다 빠진 행사는 알 수 없습니다. 안내는 카트 확인의
+          단서입니다. 기한, 자격과 배송비를 다시 확인하기 전에는 알리지
+          않습니다.
+        </p>
+      </section>
+      <footer>
+        OfferWatch · 2026.12.28　입력값을 서버로 보내거나 저장하지 않습니다.
+        주문 및 알림 발송 기능은 없습니다.
+      </footer>
+    </main>
+  </body>
+</html>

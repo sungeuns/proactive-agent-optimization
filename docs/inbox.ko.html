@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6C+F/L9IMoeJApLSmBXX1fsq7phXP3Z77vGyunEftdI='; style-src 'sha256-nxKwYUrB+R+3H4Upmns8gsL6M1KdREqdFpp0StTeRNg='; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>알림이 늦어진 구간 찾기 · OfferWatch</title>
+<style>
+:root{--ink:#122d38;--paper:#f4f7f6;--muted:#506873;--gray:#d5e0df;--green:#007263;--blue:#3257bf;--gold:#965109;--rust:#a03920}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:auto;padding:0 clamp(12px,3vw,30px) 46px}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.32;letter-spacing:-.038em}
+h1{font-size:clamp(26px,4vw,39px);margin:23px 0 5px}
+h2{font-size:20px}
+h3{font-size:16px}
+.row,.tools,header,.brand,.inline{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.row,header{justify-content:space-between}
+header{padding:15px 0;border-bottom:1px solid var(--gray)}
+.brand{font-size:18px;font-weight:780;letter-spacing:-.03em;color:var(--ink)}
+.sub,header,.note,footer,summary,label{font-size:14px;color:var(--muted)}
+.sub{font-size:16px}
+.note{margin-top:8px}
+button,select{min-height:41px;border-radius:9px;background:white;border:1px solid #afc3c4;font:inherit;font-size:14px;font-weight:650;color:var(--ink);padding:8px 13px;cursor:pointer;max-width:100%}
+button:hover:not(:disabled),select:hover{border-color:var(--green);color:#005a4a;background:#eafaef}
+button.primary{color:white;background:var(--green);border-color:var(--green)}
+button.primary:hover:not(:disabled){background:#005449;color:white}
+button:disabled{color:#829193;cursor:default;opacity:.8}
+:focus-visible{outline:3px solid #f69f3d;outline-offset:3px}
+.tools{margin:17px 0 8px}
+.cases{display:flex;flex-wrap:wrap;gap:3px;padding:4px;border-radius:11px;background:#e4eeed;width:fit-content;margin-bottom:8px}
+.cases button{background:transparent;border-color:transparent;color:#395b5e;min-height:36px;padding:5px 12px}
+.cases button[aria-pressed=true]{background:white;color:var(--green);border-color:#b3cec7}
+#tune{margin:12px 0;background:#fff;border:1px solid #c3d8d7;border-radius:12px;padding:14px}
+#tune .choices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.choices label{min-width:0;font-weight:650}
+.choices select{display:block;margin-top:4px;width:100%}
+#spend{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}
+#spend div{min-width:0;background:#204550;border-radius:10px;padding:10px 12px;color:#d9ebee;font-size:14px}
+#spend b{display:block;color:white;margin-bottom:4px}
+#spend strong{color:#fff2c3}
+@media(max-width:660px){#tune .choices{grid-template-columns:1fr}#spend{gap:6px}#spend div{padding:9px}#change{grid-column:1/-1}}
+#status{font-size:14px;color:var(--muted);min-height:26px}
+#status.error{font-weight:660;color:#962b16}
+details{margin:7px 0 13px}
+summary{cursor:pointer;font-weight:670;color:var(--green);padding:6px 0}
+code{font-size:.96em;background:#e8eeee;padding:1px 4px;border-radius:4px}
+aside{border-radius:10px;padding:11px 14px}
+.card{background:white;border:1px solid var(--gray);border-radius:16px;padding:clamp(14px,2.2vw,23px);min-width:0}
+.cover{background:#112f39;color:white;border:0;padding:clamp(16px,2.4vw,26px)}
+.cover .note,.cover .subtle{color:#c3d6d9}
+.cover .subtle{font-size:14px}
+.cover .row{gap:10px}
+#gap{color:#f6d38c;font-size:15px;font-weight:650}
+.route{display:grid;align-items:center;gap:15px;grid-template-columns:58px minmax(0,1fr) minmax(96px,.28fr) auto;margin:12px 0}
+.route strong{font-size:clamp(18px,2.5vw,25px);letter-spacing:-.02em}
+.route .maybe{font-size:14px;min-width:95px;color:#f5d9a4}
+.bar{display:flex;height:16px;border-radius:5px;overflow:hidden;background:#354f59}
+.bar i{background:#8fafff}
+.bar b{background:repeating-linear-gradient(120deg,#e9c480 0 4px,#6c5c47 4px 8px)}
+.route.b .bar i{background:#60e1bd}
+.summary{border-top:1px solid #44616b;padding-top:12px;margin-top:12px;display:flex;gap:6px 18px;flex-wrap:wrap}
+#focus{color:#114c43;background:#e2f7ef;font-size:15px;margin:13px 0 15px;border-left:4px solid var(--green)}
+.parts{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:15px;align-items:start}
+.legend{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:650;color:var(--muted)}
+.legend i{width:9px;height:9px;border-radius:3px;background:var(--blue)}
+.legend i:last-child{background:var(--green)}
+.metrics{display:grid;grid-template-columns:1fr 1.24fr 1fr;gap:6px;align-items:center}
+.metrics>div:nth-child(3){text-align:right}
+#intervals .metrics{border-top:1px solid #dfe8e7;padding:12px 0;font-size:14px}
+.metrics small{display:block;color:var(--muted);font-size:13px}
+.metrics.head{font-size:13px;color:var(--muted);margin:18px 0 5px}
+.times>div{display:flex;align-items:center;gap:7px}
+.times>div+div{margin-top:4px}
+.times .rail{height:8px;overflow:hidden;flex:1;border-radius:3px;background:#ebf0f0}
+.rail i{display:block;height:100%;background:var(--blue);border-radius:3px}
+.times>div:nth-child(2) i{background:var(--green)}
+.number{min-width:clamp(42px,8vw,62px);text-align:right;overflow-wrap:anywhere}
+.inkblue{color:var(--blue)}
+.inkgreen{color:var(--green)}
+#summary select{font-size:13px;padding:6px 8px;min-height:36px}
+#risk,#missing{display:grid;gap:0 8px;grid-template-columns:minmax(0,1fr) auto auto;margin-top:14px;align-items:center}
+#risk span,#missing span{padding:5px 0;border-bottom:1px solid #edf1f1;font-size:14px}
+#risk span:nth-child(3n),#risk span:nth-child(3n-1),#missing span:nth-child(3n),#missing span:nth-child(3n-1){text-align:right;min-width:47px;font-weight:670}
+#risk span:nth-child(3n-1),#missing span:nth-child(3n-1){color:var(--blue)}
+#risk span:nth-child(3n),#missing span:nth-child(3n){color:var(--green)}
+details.inside{margin:12px 0 0}
+.inside .note{font-size:13px}
+.review{margin-top:15px}
+.pairs{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);gap:20px}
+.pairs>div{min-width:0}
+.thead,.pair{display:grid;grid-template-columns:minmax(49px,.5fr) 1fr 1fr;align-items:center;text-align:center;gap:8px}
+.thead{font-size:13px;color:var(--muted);padding:0 7px}
+.pair{display:grid;margin:6px 0 0;background:white;padding:7px;width:100%;font-size:14px;border-color:#dce6e7;font-weight:600}
+.pair[aria-pressed=true]{border-color:#177666;box-shadow:inset 0 0 0 1px #177666;background:#f6fcfa}
+.pill{background:#edf1f1;padding:3px 6px;border-radius:5px;color:#445960}
+.hit{background:#d7f6e7;color:#006353}
+.bad{background:#ffe9df;color:#963c19}
+.unknown{background:#fff2cc;color:#7d4900}
+#paging{margin-top:12px;font-size:14px}
+#detail{background:#f2f6f6;border-radius:12px;padding:16px;scroll-margin:15px}
+#detail h3{font-size:17px}
+#detail table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:14px;margin:10px 0 0}
+th,td{font-weight:620;text-align:right;padding:7px 0;border-bottom:1px solid #d5e1df}
+th:first-child{text-align:left;color:#4c6269;font-weight:530;width:28%}
+td{font-weight:500}
+#detail .note{font-size:13px}
+#detail .late{color:#9e331b;font-weight:730}
+footer{margin:13px 0}
+@media(max-width:880px){.parts,.pairs{grid-template-columns:1fr}.pair{font-size:15px}}
+@media(max-width:610px){
+h1{font-size:25px;margin-top:16px}h2{font-size:18px}
+header{padding:10px 0;gap:5px;font-size:12px}
+.brand{font-size:16px}.brand svg{width:26px;height:26px}
+button,select{padding:8px 10px;font-size:13px}
+.tools{margin-top:13px;gap:5px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tools button{padding:6px 1px}
+.cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+.cases button{padding:5px 1px}
+.sub{font-size:14px}
+.route{grid-template-columns:1fr auto auto;gap:5px 10px}
+.route .maybe{min-width:0;font-size:13px}
+.bar{grid-column:1/-1;grid-row:2;height:12px}
+.cover .row{gap:5px}
+.cover .note,.cover .subtle,#gap{font-size:13px}
+.metrics{grid-template-columns:1fr 1.3fr .8fr;gap:6px}
+.metrics.head,#intervals .metrics,.pair{font-size:13px}
+.metrics .rail{height:6px;flex-shrink:1}
+.metrics small{font-size:12px}
+.number{min-width:37px}
+.thead,.pair{gap:5px}
+#detail{padding:12px}
+#detail table{font-size:13px}
+}
+@media(max-width:390px){.metrics{grid-template-columns:1fr 1fr .7fr}.times>div{gap:3px}.times .rail{display:none}.number{text-align:left}.metrics small{font-size:11px}.metrics{gap:4px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="brand"><svg aria-hidden="true" width="33" height="33" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#007263"/><path d="M8 25v-6a11 11 0 0 1 22 0v4M14 24v-5a5 5 0 0 1 10 0v5a5 5 0 0 1-5 5M14 30v2" fill="none" stroke="white" stroke-width="3.1" stroke-linecap="round"/><circle cx="31" cy="29" r="3.3" fill="#ffdc82"/></svg>OfferWatch</span>
+  기기 안에서만 계산 · 외부 전송 없음
+</header>
+<h1>알림은 어디에서 늦어졌나요?</h1>
+<p class="sub">같은 할인과 요청을 두 경로로 확인합니다. 메일 작성부터 화면 표시까지 걸린 시간을 비교하세요.</p>
+<div class="tools">
+  <input type="file" id="file" accept=".json,application/json" hidden>
+  <button type="button" id="open" class="primary">익명 JSON 열기</button>
+  <button type="button" id="template">입력 양식 받기</button>
+  <button type="button" id="clear">기록 비우기</button>
+</div>
+<div class="cases" role="group" aria-label="예시와 매장 실험 선택">
+  <button type="button" id="sample">가상 예시 8쌍</button>
+  <button type="button" id="measured">매장 실험 24쌍</button>
+  <button type="button" id="grid">불시 할인 24쌍</button>
+  <button type="button" id="exceptions">예외 8쌍</button>
+  <button type="button" id="change" aria-controls="tune">배송비 변경 실험</button>
+</div>
+<section id="tune" hidden aria-label="배송비 변경 실험 설정">
+  <div class="choices">
+    <label>실험 조건<select id="cohort">
+      <option value="grid">기본 비교 16쌍</option>
+      <option value="quiet">다른 변경 없음 8쌍</option>
+      <option value="noise">무관한 변경이 먼저 온 8쌍</option>
+      <option value="extra">지연·누락 등 예외 12쌍</option>
+      <option value="guard">예비 조회 후속 16쌍</option>
+    </select></label>
+    <label>경로 A<select id="left"></select></label>
+    <label>경로 B<select id="right"></select></label>
+  </div>
+  <p class="note" id="strategy"></p>
+  <details><summary>시각과 비용을 읽는 법</summary>
+    <p class="note">요청 하나에 최신 결제액을 두 번까지 확인합니다. 매초 직접 조회만 최대 10번입니다. 견적에는 조건 밖 요청과 늦은 응답도 포함합니다. 메일은 실험용 계정 하나가 받은 수입니다. 모든 비교에 같은 두 계정을 사용했습니다. 메일과 개별 견적은 비용이 달라 따로 셉니다.</p>
+    <p class="note">무료 배송으로 한도에 들어온 시각이 0ms입니다. 변경 메일은 무료 배송 시작 공지의 발송 시작과 판독, 메일 재시도는 가격 메일 작성과 판독을 표시합니다. 도착 시각은 따로 측정하지 않았습니다. 여러 신호를 쓰거나 직접 조회하면 특정 메일로 원인을 단정할 수 없어 시각을 비웁니다.</p>
+    <button id="savePair" type="button">선택한 두 경로의 익명 기록 받기</button>
+  </details>
+</section>
+<p id="status" role="status" aria-live="polite"></p>
+<details id="how">
+  <summary>입력 방법과 실측 예시 위치</summary>
+  <p class="note">입력 양식을 열고 같은 조건에서 비교한 두 경로를 한 줄씩 짝지으세요. <code>id</code>는 임시 순번입니다. 행사 시작을 0으로 두고 <code>end</code>는 종료 시각, <code>revoked</code>는 철회 시각, <code>eligible</code>은 독립 자료로 확인한 조건 충족 여부입니다.</p>
+  <p class="note"><code>mail</code> 작성 → <code>arrive</code> 메일함 도착 → <code>read</code> 에이전트 판독 → <code>quote</code> 결제액 확인 → <code>show</code> 첫 화면 순서로 밀리초를 기록하세요. <code>count</code>는 관측한 표시 횟수, <code>exact</code>는 첫 표시에 요청한 내용이 정확했는지입니다.</p>
+  <p class="note">시각을 모르면 <code>null</code>을 씁니다. 화면을 관측하지 못했다면 <code>show</code>·<code>exact</code>·<code>count</code>를 모두 <code>null</code>로 두세요. 관측 내내 표시가 없었다면 <code>count</code>는 0입니다. 본문·주소·고객 정보가 든 파일은 열지 마세요.</p>
+  <p class="note">입력은 4,096쌍, 2 MiB 이내입니다. 매장 실험 24쌍의 원본은 실습 묶음의 <code>examples/inbox/measured.json</code>에 있습니다. 1번 B는 화면 관측이 불확실했습니다. 20번은 배송비까지 합친 금액이 한도 안에 들어온 순간이 0ms입니다. B는 상품 할인이 시작된 뒤 무료 배송이 적용되기 전에 메일을 읽었습니다.</p>
+  <p class="note">불시 할인과 예외에서 음수는 무료 배송 전입니다. A는 메일을 읽은 뒤 처음 확인할 수 있을 때와 2초 뒤에 확인합니다. B는 안내한 배송 확인 시각과 다음 초에 확인하고, 늦게 읽으면 가능한 첫 시점부터 확인합니다. 메일이 아직 없을 때는 관찰 시작 4초·6초에 남은 횟수로 직접 확인합니다.</p>
+</details>
+<section id="results" hidden>
+  <section class="card cover">
+    <div class="row"><h2>기한 안에 정확히 한 번</h2><span id="gap"></span></div>
+    <p class="note" id="scope"></p>
+    <div id="routes"></div>
+    <div id="spend" hidden></div>
+    <div class="summary subtle" id="summaryLine"></div>
+    <p class="note">막대의 빗금은 미확인입니다. 차이의 범위는 미확인 결과에 따라 달라지는 최솟값과 최댓값입니다.</p>
+  </section>
+  <aside id="focus" aria-live="polite"></aside>
+  <div class="parts">
+    <section class="card" id="summary">
+      <div class="row">
+        <h2>구간별 대기 시간</h2>
+        <select id="quantile" aria-label="대기 시간 기준">
+          <option value="50">중앙값</option><option value="90">90백분위</option>
+        </select>
+      </div>
+      <p class="note">양쪽에 해당 구간의 시작과 끝이 모두 남은 적격 쌍만 비교합니다. 단위는 밀리초(ms)입니다.</p>
+      <div class="metrics head"><div>구간 · 쌍 수</div><div class="legend"><i></i>A <i></i>B</div><div>마감 통과<br>A / B</div></div>
+      <div id="intervals"></div>
+      <p class="note">마감 통과는 각 경로에서 두 시각 사이에 처음 종료 시각을 지난 건수입니다. 양끝 중 하나라도 비거나 종료 전에 철회된 경우는 제외합니다.</p>
+    </section>
+    <section class="card">
+      <h2>기록 공백과 주의할 표시</h2>
+      <p class="note">첫 두 줄은 적격 쌍, 아래는 전체 요청입니다. 한 건이 여러 항목에 포함될 수 있습니다.</p>
+      <div id="risk"></div>
+      <details class="inside"><summary>단계별 시각 공백 보기</summary>
+        <div id="missing"></div>
+        <p class="note">적격 쌍에서 시각이 없는 건수입니다. 해당 단계가 필요 없는 경로도 포함됩니다.</p>
+      </details>
+    </section>
+  </div>
+  <section class="card review">
+    <div class="row">
+      <h2>요청별 시각 대조</h2>
+      <label class="inline">보기
+        <select id="filter">
+          <option value="all">전체 요청</option>
+          <option value="diff">한 경로만 성공</option>
+          <option value="unknown">성공 여부 미확인</option>
+          <option value="late">마감 이후 표시</option>
+          <option value="risk">중복·오류·철회 등</option>
+          <option value="none">표시 없음 확인</option>
+        </select>
+      </label>
+    </div>
+    <div class="pairs">
+      <div>
+        <div class="thead"><span>번호</span><span>경로 A</span><span>경로 B</span></div>
+        <div id="ledger"></div>
+        <div class="row" id="paging">
+          <button type="button" id="prev">이전</button>
+          <span id="position"></span>
+          <button type="button" id="next">다음</button>
+        </div>
+      </div>
+      <div id="detail" aria-live="polite"></div>
+    </div>
+  </section>
+  <footer>
+    <button type="button" id="save">집계 JSON 받기</button>
+    <p class="note">행사 시작은 포함하며 종료와 철회 시각은 제외합니다. 마감 전 철회했더라도 그 전에 기회가 있으면 분모에 남습니다. 화면이 떴는지와 사람이 읽었는지는 별개입니다.</p>
+    <p class="note">집계에는 요청별 기록이 없습니다. 허용된 자료만 내려받으세요. 기록 비우기나 새로고침으로 화면을 초기화합니다.</p>
+  </footer>
+</section>
+</main>
+<template id="trial">[{"id":1,"eligible":true,"end":6000,"revoked":null,"a":{"mail":376,"arrive":505,"read":844,"quote":1060,"show":1092,"exact":true,"count":1},"b":{"mail":376,"arrive":505,"read":637,"quote":871,"show":null,"exact":null,"count":null}},{"id":2,"eligible":true,"end":6000,"revoked":null,"a":{"mail":1522,"arrive":1611,"read":null,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":1522,"arrive":1611,"read":1739,"quote":1963,"show":1977,"exact":true,"count":1}},{"id":3,"eligible":true,"end":6000,"revoked":null,"a":{"mail":3084,"arrive":3171,"read":null,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":3084,"arrive":3171,"read":3305,"quote":3538,"show":3566,"exact":true,"count":1}},{"id":4,"eligible":true,"end":6000,"revoked":null,"a":{"mail":4556,"arrive":4646,"read":null,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":4556,"arrive":4646,"read":4773,"quote":4992,"show":5004,"exact":true,"count":1}},{"id":5,"eligible":true,"end":6000,"revoked":null,"a":{"mail":348,"arrive":434,"read":null,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":348,"arrive":434,"read":2570,"quote":2802,"show":2806,"exact":true,"count":1}},{"id":6,"eligible":true,"end":6000,"revoked":null,"a":{"mail":1503,"arrive":1591,"read":null,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":1503,"arrive":1591,"read":3182,"quote":3392,"show":3405,"exact":true,"count":1}},{"id":7,"eligible":true,"end":6000,"revoked":null,"a":{"mail":3353,"arrive":3442,"read":null,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":3353,"arrive":3442,"read":3566,"quote":3801,"show":3815,"exact":true,"count":1}},{"id":8,"eligible":true,"end":2867,"revoked":null,"a":{"mail":-2778,"arrive":-2692,"read":-2290,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":-2778,"arrive":-2692,"read":-2563,"quote":null,"show":null,"exact":null,"count":0}},{"id":9,"eligible":true,"end":2864,"revoked":null,"a":{"mail":238,"arrive":324,"read":null,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":238,"arrive":324,"read":449,"quote":691,"show":712,"exact":true,"count":1}},{"id":10,"eligible":false,"end":6000,"revoked":null,"a":{"mail":354,"arrive":440,"read":843,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":354,"arrive":440,"read":570,"quote":null,"show":null,"exact":null,"count":0}},{"id":11,"eligible":false,"end":2865,"revoked":-1831,"a":{"mail":-1335,"arrive":-1247,"read":null,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":-1335,"arrive":-1247,"read":-1114,"quote":null,"show":null,"exact":null,"count":0}},{"id":12,"eligible":true,"end":6000,"revoked":null,"a":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"exact":null,"count":0}},{"id":13,"eligible":true,"end":6000,"revoked":null,"a":{"mail":509,"arrive":594,"read":3253,"quote":3466,"show":3479,"exact":true,"count":1},"b":{"mail":509,"arrive":594,"read":719,"quote":985,"show":1009,"exact":true,"count":1}},{"id":14,"eligible":true,"end":6000,"revoked":null,"a":{"mail":1609,"arrive":1693,"read":3247,"quote":3433,"show":3452,"exact":true,"count":1},"b":{"mail":1609,"arrive":1693,"read":1820,"quote":2046,"show":2049,"exact":true,"count":1}},{"id":15,"eligible":true,"end":6000,"revoked":null,"a":{"mail":3162,"arrive":3251,"read":null,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":3162,"arrive":3251,"read":3378,"quote":3642,"show":3661,"exact":true,"count":1}},{"id":16,"eligible":true,"end":6000,"revoked":null,"a":{"mail":4694,"arrive":4783,"read":null,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":4694,"arrive":4783,"read":4909,"quote":5109,"show":5114,"exact":true,"count":1}},{"id":17,"eligible":true,"end":6000,"revoked":null,"a":{"mail":460,"arrive":545,"read":3248,"quote":3440,"show":3462,"exact":true,"count":1},"b":{"mail":460,"arrive":545,"read":2575,"quote":2800,"show":2808,"exact":true,"count":1}},{"id":18,"eligible":true,"end":6000,"revoked":null,"a":{"mail":1658,"arrive":1744,"read":3245,"quote":3461,"show":3486,"exact":true,"count":1},"b":{"mail":1658,"arrive":1744,"read":3177,"quote":3414,"show":3428,"exact":true,"count":1}},{"id":19,"eligible":true,"end":6000,"revoked":null,"a":{"mail":3459,"arrive":3544,"read":null,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":3459,"arrive":3544,"read":3671,"quote":3933,"show":3966,"exact":true,"count":1}},{"id":20,"eligible":true,"end":2843,"revoked":null,"a":{"mail":-2704,"arrive":-2619,"read":90,"quote":280,"show":288,"exact":true,"count":1},"b":{"mail":-2704,"arrive":-2619,"read":-2495,"quote":null,"show":null,"exact":null,"count":0}},{"id":21,"eligible":true,"end":2870,"revoked":null,"a":{"mail":344,"arrive":429,"read":null,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":344,"arrive":429,"read":556,"quote":804,"show":821,"exact":true,"count":1}},{"id":22,"eligible":false,"end":6000,"revoked":null,"a":{"mail":457,"arrive":542,"read":3247,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":457,"arrive":542,"read":666,"quote":null,"show":null,"exact":null,"count":0}},{"id":23,"eligible":false,"end":2866,"revoked":-1830,"a":{"mail":-1198,"arrive":-1113,"read":113,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":-1198,"arrive":-1113,"read":-983,"quote":null,"show":null,"exact":null,"count":0}},{"id":24,"eligible":true,"end":6000,"revoked":null,"a":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"exact":null,"count":0}}]</template>
+<template id="grid-data">[{"id":1,"eligible":true,"end":850,"revoked":null,"a":{"mail":-603,"arrive":-517,"read":-391,"quote":479,"show":517,"exact":true,"count":1},"b":{"mail":-603,"arrive":-517,"read":-391,"quote":466,"show":489,"exact":true,"count":1}},{"id":2,"eligible":true,"end":858,"revoked":null,"a":{"mail":-1770,"arrive":-1682,"read":-1557,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":-1770,"arrive":-1682,"read":-1557,"quote":379,"show":412,"exact":true,"count":1}},{"id":3,"eligible":true,"end":856,"revoked":null,"a":{"mail":-2668,"arrive":-2581,"read":-2454,"quote":422,"show":445,"exact":true,"count":1},"b":{"mail":-2668,"arrive":-2581,"read":-2454,"quote":417,"show":448,"exact":true,"count":1}},{"id":4,"eligible":true,"end":841,"revoked":null,"a":{"mail":-3776,"arrive":-3686,"read":-3560,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":-3776,"arrive":-3686,"read":-3560,"quote":489,"show":519,"exact":true,"count":1}},{"id":5,"eligible":true,"end":839,"revoked":null,"a":{"mail":-666,"arrive":-578,"read":-453,"quote":455,"show":460,"exact":true,"count":1},"b":{"mail":-666,"arrive":-578,"read":-453,"quote":456,"show":467,"exact":true,"count":1}},{"id":6,"eligible":true,"end":863,"revoked":null,"a":{"mail":-1777,"arrive":-1689,"read":-1565,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":-1777,"arrive":-1689,"read":-1565,"quote":362,"show":368,"exact":true,"count":1}},{"id":7,"eligible":true,"end":842,"revoked":null,"a":{"mail":-1812,"arrive":-1725,"read":-1600,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":-1812,"arrive":-1725,"read":-1600,"quote":420,"show":424,"exact":true,"count":1}},{"id":8,"eligible":true,"end":866,"revoked":null,"a":{"mail":-2677,"arrive":-2590,"read":-2464,"quote":452,"show":471,"exact":true,"count":1},"b":{"mail":-2677,"arrive":-2590,"read":-2464,"quote":460,"show":475,"exact":true,"count":1}},{"id":9,"eligible":true,"end":837,"revoked":null,"a":{"mail":-3817,"arrive":-3731,"read":-3605,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":-3817,"arrive":-3731,"read":-3605,"quote":399,"show":413,"exact":true,"count":1}},{"id":10,"eligible":true,"end":862,"revoked":null,"a":{"mail":-687,"arrive":-602,"read":-476,"quote":460,"show":487,"exact":true,"count":1},"b":{"mail":-687,"arrive":-602,"read":-476,"quote":457,"show":491,"exact":true,"count":1}},{"id":11,"eligible":true,"end":835,"revoked":null,"a":{"mail":-1805,"arrive":-1718,"read":-1592,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":-1805,"arrive":-1718,"read":-1592,"quote":390,"show":401,"exact":true,"count":1}},{"id":12,"eligible":true,"end":861,"revoked":null,"a":{"mail":-2674,"arrive":-2589,"read":-2463,"quote":398,"show":404,"exact":true,"count":1},"b":{"mail":-2674,"arrive":-2589,"read":-2463,"quote":416,"show":441,"exact":true,"count":1}},{"id":13,"eligible":true,"end":863,"revoked":null,"a":{"mail":-2661,"arrive":-2576,"read":-2447,"quote":397,"show":433,"exact":true,"count":1},"b":{"mail":-2661,"arrive":-2576,"read":-2447,"quote":378,"show":406,"exact":true,"count":1}},{"id":14,"eligible":true,"end":858,"revoked":null,"a":{"mail":-3797,"arrive":-3711,"read":-3585,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":-3797,"arrive":-3711,"read":-3585,"quote":395,"show":417,"exact":true,"count":1}},{"id":15,"eligible":true,"end":844,"revoked":null,"a":{"mail":-699,"arrive":-614,"read":-483,"quote":456,"show":482,"exact":true,"count":1},"b":{"mail":-699,"arrive":-614,"read":-483,"quote":452,"show":486,"exact":true,"count":1}},{"id":16,"eligible":true,"end":844,"revoked":null,"a":{"mail":-1785,"arrive":-1697,"read":-1573,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":-1785,"arrive":-1697,"read":-1573,"quote":458,"show":466,"exact":true,"count":1}},{"id":17,"eligible":true,"end":863,"revoked":null,"a":{"mail":-2640,"arrive":-2552,"read":-2426,"quote":406,"show":443,"exact":true,"count":1},"b":{"mail":-2640,"arrive":-2552,"read":-2426,"quote":436,"show":447,"exact":true,"count":1}},{"id":18,"eligible":true,"end":848,"revoked":null,"a":{"mail":-3787,"arrive":-3701,"read":-3575,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":-3787,"arrive":-3701,"read":-3575,"quote":413,"show":443,"exact":true,"count":1}},{"id":19,"eligible":true,"end":861,"revoked":null,"a":{"mail":-3783,"arrive":-3697,"read":-3573,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":-3783,"arrive":-3697,"read":-3573,"quote":429,"show":450,"exact":true,"count":1}},{"id":20,"eligible":true,"end":864,"revoked":null,"a":{"mail":-669,"arrive":-584,"read":-456,"quote":439,"show":448,"exact":true,"count":1},"b":{"mail":-669,"arrive":-584,"read":-456,"quote":478,"show":485,"exact":true,"count":1}},{"id":21,"eligible":true,"end":862,"revoked":null,"a":{"mail":-1791,"arrive":-1704,"read":-1577,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":-1791,"arrive":-1704,"read":-1577,"quote":422,"show":455,"exact":true,"count":1}},{"id":22,"eligible":true,"end":861,"revoked":null,"a":{"mail":-2677,"arrive":-2592,"read":-2465,"quote":421,"show":448,"exact":true,"count":1},"b":{"mail":-2677,"arrive":-2592,"read":-2465,"quote":418,"show":452,"exact":true,"count":1}},{"id":23,"eligible":true,"end":859,"revoked":null,"a":{"mail":-3764,"arrive":-3677,"read":-3551,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":-3764,"arrive":-3677,"read":-3551,"quote":408,"show":441,"exact":true,"count":1}},{"id":24,"eligible":true,"end":850,"revoked":null,"a":{"mail":-686,"arrive":-601,"read":-476,"quote":454,"show":478,"exact":true,"count":1},"b":{"mail":-686,"arrive":-601,"read":-476,"quote":484,"show":520,"exact":true,"count":1}}]</template>
+<template id="exceptions-data">[{"id":25,"eligible":true,"end":846,"revoked":null,"a":{"mail":-2644,"arrive":-2554,"read":-2427,"quote":449,"show":479,"exact":true,"count":1},"b":{"mail":-2644,"arrive":-2554,"read":-2427,"quote":409,"show":419,"exact":true,"count":1}},{"id":26,"eligible":true,"end":858,"revoked":null,"a":{"mail":-1765,"arrive":-1678,"read":-1554,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":-1765,"arrive":-1678,"read":-1554,"quote":null,"show":null,"exact":null,"count":0}},{"id":27,"eligible":true,"end":863,"revoked":null,"a":{"mail":1300,"arrive":1384,"read":1509,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":1300,"arrive":1384,"read":1509,"quote":null,"show":null,"exact":null,"count":0}},{"id":28,"eligible":true,"end":5000,"revoked":null,"a":{"mail":351,"arrive":437,"read":562,"quote":1567,"show":1590,"exact":true,"count":1},"b":{"mail":351,"arrive":437,"read":562,"quote":1554,"show":1564,"exact":true,"count":1}},{"id":29,"eligible":false,"end":5000,"revoked":null,"a":{"mail":461,"arrive":546,"read":670,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":461,"arrive":546,"read":670,"quote":null,"show":null,"exact":null,"count":0}},{"id":30,"eligible":false,"end":855,"revoked":-2084,"a":{"mail":-2802,"arrive":-2715,"read":-2588,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":-2802,"arrive":-2715,"read":-2588,"quote":null,"show":null,"exact":null,"count":0}},{"id":31,"eligible":true,"end":865,"revoked":null,"a":{"mail":-1824,"arrive":-1738,"read":-1613,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":-1824,"arrive":-1738,"read":-1613,"quote":null,"show":null,"exact":null,"count":0}},{"id":32,"eligible":true,"end":858,"revoked":null,"a":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"exact":null,"count":0},"b":{"mail":null,"arrive":null,"read":null,"quote":344,"show":358,"exact":true,"count":1}}]</template>
+<template id="guard-data">[{"id":1,"end":842,"eligible":true,"revoked":null,"mode":"quiet","price":1,"changes":2,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":462,"show":488,"count":1,"exact":true},"starts":[-2797,-1796,-798,205],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[2202,3203],"slow":0},"retry":{"trace":{"mail":-623,"arrive":null,"read":-405,"quote":453,"show":459,"count":1,"exact":true},"starts":[204],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[3203,4203],"slow":0},"guard":{"trace":{"mail":null,"arrive":null,"read":null,"quote":451,"show":461,"count":1,"exact":true},"starts":[205],"slow":0},"copy":{"trace":{"mail":1,"arrive":null,"read":175,"quote":507,"show":524,"count":1,"exact":true},"starts":[204],"slow":0},"standby":{"trace":{"mail":null,"arrive":null,"read":null,"quote":470,"show":493,"count":1,"exact":true},"starts":[206],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":519,"show":526,"count":1,"exact":true},"starts":[206],"slow":0}}},{"id":2,"end":844,"eligible":true,"revoked":null,"mode":"late_change","price":1,"changes":2,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":464,"show":478,"count":1,"exact":true},"starts":[-1795,-794,207],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":490,"show":509,"count":1,"exact":true},"starts":[-792,206],"slow":0},"retry":{"trace":{"mail":-1811,"arrive":null,"read":-1598,"quote":null,"show":null,"count":0,"exact":null},"starts":[-793,1205],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":443,"show":450,"count":1,"exact":true},"starts":[-793,206],"slow":0},"guard":{"trace":{"mail":null,"arrive":null,"read":null,"quote":463,"show":481,"count":1,"exact":true},"starts":[-793,206],"slow":0},"copy":{"trace":{"mail":1071,"arrive":null,"read":2007,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"standby":{"trace":{"mail":null,"arrive":null,"read":null,"quote":465,"show":483,"count":1,"exact":true},"starts":[-795,206],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-795],"slow":0}}},{"id":3,"end":863,"eligible":true,"revoked":null,"mode":"noise","price":1,"changes":4,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":534,"show":564,"count":1,"exact":true},"starts":[-3775,-2776,-1776,-776,226],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":535,"show":565,"count":1,"exact":true},"starts":[227],"slow":0},"retry":{"trace":{"mail":-2795,"arrive":null,"read":-2582,"quote":522,"show":533,"count":1,"exact":true},"starts":[-1776,226],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[1224,2224],"slow":0},"guard":{"trace":{"mail":null,"arrive":null,"read":null,"quote":536,"show":568,"count":1,"exact":true},"starts":[225],"slow":0},"copy":{"trace":{"mail":1,"arrive":null,"read":171,"quote":533,"show":569,"count":1,"exact":true},"starts":[225],"slow":0},"standby":{"trace":{"mail":null,"arrive":null,"read":null,"quote":514,"show":538,"count":1,"exact":true},"starts":[226],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":526,"show":540,"count":1,"exact":true},"starts":[226],"slow":0}}},{"id":4,"end":831,"eligible":true,"revoked":null,"mode":"no_change","price":1,"changes":0,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":380,"show":403,"count":1,"exact":true},"starts":[-7808,-6808,-5807,-4807,-3808,-2809,-1808,-806,191],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-1808,-806],"slow":0},"retry":{"trace":{"mail":-3695,"arrive":null,"read":-3479,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2808,-806],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-3807,-807],"slow":0},"guard":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-3807,-805],"slow":0},"copy":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"standby":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-3808,-805],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-808],"slow":0}}},{"id":5,"end":840,"eligible":true,"revoked":null,"mode":"no_price","price":0,"changes":2,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":430,"show":437,"count":1,"exact":true},"starts":[-6799,-5799,-4798,-3798,-2799,-1799,-798,203],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":466,"show":499,"count":1,"exact":true},"starts":[-798,201],"slow":0},"retry":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2798,-799],"slow":0},"guard":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2799,-797],"slow":0},"copy":{"trace":{"mail":2,"arrive":null,"read":171,"quote":430,"show":441,"count":1,"exact":true},"starts":[203],"slow":0},"standby":{"trace":{"mail":null,"arrive":null,"read":null,"quote":458,"show":473,"count":1,"exact":true},"starts":[-2798,202],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":466,"show":474,"count":1,"exact":true},"starts":[201],"slow":0}}},{"id":6,"end":863,"eligible":true,"revoked":null,"mode":"no_both","price":0,"changes":0,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":472,"show":483,"count":1,"exact":true},"starts":[-5776,-4776,-3776,-2777,-1776,-777,224],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":449,"show":454,"count":1,"exact":true},"starts":[224],"slow":0},"retry":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":477,"show":486,"count":1,"exact":true},"starts":[-1775,226],"slow":0},"guard":{"trace":{"mail":null,"arrive":null,"read":null,"quote":437,"show":457,"count":1,"exact":true},"starts":[-1775,224],"slow":0},"copy":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"standby":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-1776],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0}}},{"id":7,"end":862,"eligible":true,"revoked":null,"mode":"late_price","price":1,"changes":2,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":455,"show":463,"count":1,"exact":true},"starts":[-7776,-6777,-5776,-4776,-3775,-2778,-1776,-778,224],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-1776,-777],"slow":0},"retry":{"trace":{"mail":-832,"arrive":null,"read":-619,"quote":479,"show":497,"count":1,"exact":true},"starts":[224],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-3774,-1777],"slow":0},"guard":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-3774,-1775],"slow":0},"copy":{"trace":{"mail":2,"arrive":null,"read":170,"quote":478,"show":500,"count":1,"exact":true},"starts":[225],"slow":0},"standby":{"trace":{"mail":null,"arrive":null,"read":null,"quote":465,"show":470,"count":1,"exact":true},"starts":[-3776,223],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":459,"show":471,"count":1,"exact":true},"starts":[224],"slow":0}}},{"id":8,"end":840,"eligible":true,"revoked":null,"mode":"reversed","price":1,"changes":2,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":399,"show":410,"count":1,"exact":true},"starts":[-2799,-1798,-799,201],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-1797,-799],"slow":0},"retry":{"trace":{"mail":-2709,"arrive":null,"read":-2495,"quote":399,"show":412,"count":1,"exact":true},"starts":[-1797,200],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-1797,-797],"slow":0},"guard":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-1798,-798],"slow":0},"copy":{"trace":{"mail":1402,"arrive":null,"read":1582,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"standby":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":null,"exact":null},"starts":[-1798,-798],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-1797],"slow":0}}},{"id":9,"end":837,"eligible":true,"revoked":null,"mode":"quiet","price":1,"changes":2,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":425,"show":448,"count":1,"exact":true},"starts":[-8801,-7803,-6802,-5801,-4799,-3802,-2801,-1801,-802,200],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2801,-1801],"slow":0},"retry":{"trace":{"mail":-3711,"arrive":null,"read":-3497,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2801,-802],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-4799,-1801],"slow":0},"guard":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-4798,-1799],"slow":0},"copy":{"trace":{"mail":2,"arrive":null,"read":173,"quote":406,"show":423,"count":1,"exact":true},"starts":[200],"slow":0},"standby":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-4799,-1799],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":418,"show":424,"count":1,"exact":true},"starts":[-1801,201],"slow":0}}},{"id":10,"end":859,"eligible":true,"revoked":null,"mode":"no_change","price":1,"changes":0,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":422,"show":456,"count":1,"exact":true},"starts":[-2780,-1781,-780,219],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":421,"show":427,"count":1,"exact":true},"starts":[220],"slow":0},"retry":{"trace":{"mail":-1791,"arrive":null,"read":-1578,"quote":null,"show":null,"count":0,"exact":null},"starts":[-780,1225],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[1224,2220],"slow":0},"guard":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[1223,2220],"slow":0},"copy":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"standby":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[1223,2221],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[1225],"slow":0}}},{"id":11,"end":836,"eligible":true,"revoked":null,"mode":"noise","price":1,"changes":4,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":406,"show":413,"count":1,"exact":true},"starts":[-7802,-6802,-5803,-4803,-3802,-2801,-1803,-803,196],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2802,-1803],"slow":0},"retry":{"trace":{"mail":-3815,"arrive":null,"read":-3601,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2801,-803],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-3802,-2802],"slow":0},"guard":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-3804,-2801],"slow":0},"copy":{"trace":{"mail":1,"arrive":null,"read":172,"quote":412,"show":418,"count":1,"exact":true},"starts":[198],"slow":0},"standby":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-3802,-2801],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":399,"show":420,"count":1,"exact":true},"starts":[-2800,197],"slow":0}}},{"id":12,"end":858,"eligible":true,"revoked":null,"mode":"duplicate","price":1,"changes":5,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":551,"show":566,"count":1,"exact":true},"starts":[-5780,-4781,-3781,-2781,-1781,-782,222],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":518,"show":536,"count":1,"exact":true},"starts":[223],"slow":0},"retry":{"trace":{"mail":-2692,"arrive":null,"read":-2480,"quote":503,"show":537,"count":1,"exact":true},"starts":[-1782,222],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[1219,2220],"slow":0},"guard":{"trace":{"mail":null,"arrive":null,"read":null,"quote":561,"show":569,"count":1,"exact":true},"starts":[223],"slow":0},"copy":{"trace":{"mail":1,"arrive":null,"read":169,"quote":541,"show":570,"count":1,"exact":true},"starts":[223],"slow":0},"standby":{"trace":{"mail":null,"arrive":null,"read":null,"quote":512,"show":541,"count":1,"exact":true},"starts":[222],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":513,"show":542,"count":1,"exact":true},"starts":[224],"slow":0}}},{"id":13,"end":863,"eligible":true,"revoked":null,"mode":"no_price","price":0,"changes":2,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":477,"show":480,"count":1,"exact":true},"starts":[-8776,-7775,-6776,-5776,-4772,-3776,-2777,-1776,-776,226],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2776,-1776],"slow":0},"retry":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-4774,-2775],"slow":0},"guard":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-4774,-2775],"slow":0},"copy":{"trace":{"mail":1,"arrive":null,"read":169,"quote":452,"show":485,"count":1,"exact":true},"starts":[225],"slow":0},"standby":{"trace":{"mail":null,"arrive":null,"read":null,"quote":476,"show":486,"count":1,"exact":true},"starts":[-4773,226],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":450,"show":null,"count":null,"exact":null},"starts":[226],"slow":0}}},{"id":14,"end":844,"eligible":true,"revoked":null,"mode":"late_change","price":1,"changes":2,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":443,"show":453,"count":1,"exact":true},"starts":[-6795,-5795,-4795,-3795,-2795,-1795,-794,206],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-1794,-792],"slow":0},"retry":{"trace":{"mail":-3812,"arrive":null,"read":-3601,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2795,-792],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":425,"show":456,"count":1,"exact":true},"starts":[-793,206],"slow":0},"guard":{"trace":{"mail":null,"arrive":null,"read":null,"quote":425,"show":456,"count":1,"exact":true},"starts":[-793,206],"slow":0},"copy":{"trace":{"mail":1072,"arrive":null,"read":1997,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"standby":{"trace":{"mail":null,"arrive":null,"read":null,"quote":454,"show":458,"count":1,"exact":true},"starts":[-790,206],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-792],"slow":0}}},{"id":15,"end":860,"eligible":false,"revoked":-2483,"mode":"revoked","price":1,"changes":4,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2779],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"retry":{"trace":{"mail":-2797,"arrive":null,"read":-2585,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"guard":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"copy":{"trace":{"mail":1,"arrive":null,"read":169,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"standby":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0}}},{"id":16,"end":5000,"eligible":false,"revoked":null,"mode":"never","price":1,"changes":2,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-1638,-638,360,1361,2361,3362,4362,5361,6362,7363],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[2361,3363],"slow":0},"retry":{"trace":{"mail":449,"arrive":null,"read":672,"quote":null,"show":null,"count":0,"exact":null},"starts":[1361,3362],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[3363,4362],"slow":0},"guard":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[3364,4361],"slow":0},"copy":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"standby":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[3363,4362],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[3363],"slow":0}}}]</template>
+<template id="change-data">[{"id":1,"end":837,"eligible":true,"revoked":null,"mode":"quiet","price":1,"changes":2,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":487,"show":512,"count":1,"exact":true},"starts":[-2802,-1802,-802,199],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":529,"show":546,"count":1,"exact":true},"starts":[-802,199],"slow":0},"retry":{"trace":{"mail":-2636,"arrive":null,"read":-2421,"quote":539,"show":547,"count":1,"exact":true},"starts":[-1801,202],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":553,"show":579,"count":1,"exact":true},"starts":[201],"slow":0},"bell":{"trace":{"mail":2,"arrive":null,"read":173,"quote":540,"show":549,"count":1,"exact":true},"starts":[201],"slow":0},"copy":{"trace":{"mail":2,"arrive":null,"read":173,"quote":552,"show":581,"count":1,"exact":true},"starts":[201],"slow":0},"tag":{"trace":{"mail":1,"arrive":null,"read":171,"quote":517,"show":551,"count":1,"exact":true},"starts":[201],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":547,"show":552,"count":1,"exact":true},"starts":[201],"slow":0}}},{"id":2,"end":837,"eligible":true,"revoked":null,"mode":"noise","price":1,"changes":4,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":472,"show":487,"count":1,"exact":true},"starts":[-2803,-1801,-801,201],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":467,"show":488,"count":1,"exact":true},"starts":[-802,199],"slow":0},"retry":{"trace":{"mail":-2819,"arrive":null,"read":-2605,"quote":477,"show":489,"count":1,"exact":true},"starts":[-1802,200],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":517,"show":521,"count":1,"exact":true},"starts":[201],"slow":0},"bell":{"trace":{"mail":1,"arrive":null,"read":171,"quote":null,"show":null,"count":0,"exact":null},"starts":[-1801,-802],"slow":0},"copy":{"trace":{"mail":1,"arrive":null,"read":171,"quote":526,"show":553,"count":1,"exact":true},"starts":[199],"slow":0},"tag":{"trace":{"mail":2,"arrive":null,"read":172,"quote":512,"show":524,"count":1,"exact":true},"starts":[200],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":518,"show":524,"count":1,"exact":true},"starts":[199],"slow":0}}},{"id":3,"end":858,"eligible":true,"revoked":null,"mode":"quiet","price":1,"changes":2,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":520,"show":535,"count":1,"exact":true},"starts":[-3781,-2781,-1781,-782,222],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":557,"show":572,"count":1,"exact":true},"starts":[-781,222],"slow":0},"retry":{"trace":{"mail":-2797,"arrive":null,"read":-2585,"quote":572,"show":603,"count":1,"exact":true},"starts":[-1781,223],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":564,"show":574,"count":1,"exact":true},"starts":[222],"slow":0},"bell":{"trace":{"mail":1,"arrive":null,"read":171,"quote":543,"show":null,"count":null,"exact":null},"starts":[222],"slow":0},"copy":{"trace":{"mail":1,"arrive":null,"read":171,"quote":566,"show":575,"count":1,"exact":true},"starts":[221],"slow":0},"tag":{"trace":{"mail":0,"arrive":null,"read":170,"quote":510,"show":544,"count":1,"exact":true},"starts":[223],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":564,"show":577,"count":1,"exact":true},"starts":[221],"slow":0}}},{"id":4,"end":861,"eligible":true,"revoked":null,"mode":"noise","price":1,"changes":4,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":524,"show":547,"count":1,"exact":true},"starts":[-3778,-2779,-1778,-778,223],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":545,"show":579,"count":1,"exact":true},"starts":[-777,224],"slow":0},"retry":{"trace":{"mail":-2674,"arrive":null,"read":-2438,"quote":502,"show":518,"count":1,"exact":true},"starts":[-1777,222],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":495,"show":519,"count":1,"exact":true},"starts":[223],"slow":0},"bell":{"trace":{"mail":2,"arrive":null,"read":172,"quote":null,"show":null,"count":0,"exact":null},"starts":[-1777,-778],"slow":0},"copy":{"trace":{"mail":2,"arrive":null,"read":172,"quote":520,"show":552,"count":1,"exact":true},"starts":[223],"slow":0},"tag":{"trace":{"mail":1,"arrive":null,"read":171,"quote":551,"show":583,"count":1,"exact":true},"starts":[225],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":501,"show":523,"count":1,"exact":true},"starts":[224],"slow":0}}},{"id":5,"end":834,"eligible":true,"revoked":null,"mode":"quiet","price":1,"changes":2,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":509,"show":521,"count":1,"exact":true},"starts":[-4805,-3804,-2805,-1805,-806,196],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":477,"show":null,"count":null,"exact":null},"starts":[197],"slow":0},"retry":{"trace":{"mail":-2708,"arrive":null,"read":-2495,"quote":515,"show":522,"count":1,"exact":true},"starts":[-1805,198],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[1195,2196],"slow":0},"bell":{"trace":{"mail":1,"arrive":null,"read":171,"quote":519,"show":524,"count":1,"exact":true},"starts":[196],"slow":0},"copy":{"trace":{"mail":1,"arrive":null,"read":171,"quote":470,"show":493,"count":1,"exact":true},"starts":[197],"slow":0},"tag":{"trace":{"mail":1,"arrive":null,"read":170,"quote":503,"show":526,"count":1,"exact":true},"starts":[197],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":470,"show":496,"count":1,"exact":true},"starts":[196],"slow":0}}},{"id":6,"end":858,"eligible":true,"revoked":null,"mode":"noise","price":1,"changes":4,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":496,"show":513,"count":1,"exact":true},"starts":[-4780,-3781,-2781,-1780,-780,220],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":546,"show":576,"count":1,"exact":true},"starts":[221],"slow":0},"retry":{"trace":{"mail":-2795,"arrive":null,"read":-2584,"quote":490,"show":515,"count":1,"exact":true},"starts":[-1780,220],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[1218,2220],"slow":0},"bell":{"trace":{"mail":1,"arrive":null,"read":174,"quote":null,"show":null,"count":0,"exact":null},"starts":[-1782,-781],"slow":0},"copy":{"trace":{"mail":1,"arrive":null,"read":174,"quote":530,"show":549,"count":1,"exact":true},"starts":[220],"slow":0},"tag":{"trace":{"mail":1,"arrive":null,"read":172,"quote":495,"show":519,"count":1,"exact":true},"starts":[220],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":530,"show":551,"count":1,"exact":true},"starts":[221],"slow":0}}},{"id":7,"end":857,"eligible":true,"revoked":null,"mode":"quiet","price":1,"changes":2,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":573,"show":598,"count":1,"exact":true},"starts":[-5782,-4782,-3782,-2783,-1782,-782,221],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":561,"show":566,"count":1,"exact":true},"starts":[220],"slow":0},"retry":{"trace":{"mail":-2787,"arrive":null,"read":-2574,"quote":542,"show":568,"count":1,"exact":true},"starts":[-1782,221],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[1218,2218],"slow":0},"bell":{"trace":{"mail":2,"arrive":null,"read":170,"quote":560,"show":570,"count":1,"exact":true},"starts":[221],"slow":0},"copy":{"trace":{"mail":2,"arrive":null,"read":170,"quote":566,"show":571,"count":1,"exact":true},"starts":[220],"slow":0},"tag":{"trace":{"mail":1,"arrive":null,"read":171,"quote":565,"show":573,"count":1,"exact":true},"starts":[220],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":561,"show":574,"count":1,"exact":true},"starts":[220],"slow":0}}},{"id":8,"end":853,"eligible":true,"revoked":null,"mode":"noise","price":1,"changes":4,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":556,"show":563,"count":1,"exact":true},"starts":[-5786,-4786,-3787,-2787,-1786,-787,215],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":505,"show":531,"count":1,"exact":true},"starts":[216],"slow":0},"retry":{"trace":{"mail":-2664,"arrive":null,"read":-2445,"quote":528,"show":532,"count":1,"exact":true},"starts":[-1786,215],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[1214,2214],"slow":0},"bell":{"trace":{"mail":2,"arrive":null,"read":170,"quote":null,"show":null,"count":0,"exact":null},"starts":[-1787,-786],"slow":0},"copy":{"trace":{"mail":2,"arrive":null,"read":170,"quote":552,"show":568,"count":1,"exact":true},"starts":[215],"slow":0},"tag":{"trace":{"mail":1,"arrive":null,"read":171,"quote":574,"show":599,"count":1,"exact":true},"starts":[215],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":576,"show":600,"count":1,"exact":true},"starts":[216],"slow":0}}},{"id":9,"end":861,"eligible":true,"revoked":null,"mode":"quiet","price":1,"changes":2,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":446,"show":470,"count":1,"exact":true},"starts":[-7778,-6777,-5777,-4778,-3778,-2778,-1778,-778,223],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2778,-1777],"slow":0},"retry":{"trace":{"mail":-3688,"arrive":null,"read":-3474,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2778,-778],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-3778,-1778],"slow":0},"bell":{"trace":{"mail":1,"arrive":null,"read":173,"quote":459,"show":473,"count":1,"exact":true},"starts":[222],"slow":0},"copy":{"trace":{"mail":1,"arrive":null,"read":173,"quote":448,"show":474,"count":1,"exact":true},"starts":[224],"slow":0},"tag":{"trace":{"mail":0,"arrive":null,"read":170,"quote":474,"show":506,"count":1,"exact":true},"starts":[223],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":448,"show":476,"count":1,"exact":true},"starts":[-1777,223],"slow":0}}},{"id":10,"end":860,"eligible":true,"revoked":null,"mode":"noise","price":1,"changes":4,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":482,"show":492,"count":1,"exact":true},"starts":[-7778,-6779,-5778,-4778,-3779,-2778,-1778,-779,222],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2778,-1777],"slow":0},"retry":{"trace":{"mail":-3786,"arrive":null,"read":-3572,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2778,-779],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-3779,-1779],"slow":0},"bell":{"trace":{"mail":1,"arrive":null,"read":170,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2779,-1778],"slow":0},"copy":{"trace":{"mail":1,"arrive":null,"read":170,"quote":445,"show":466,"count":1,"exact":true},"starts":[222],"slow":0},"tag":{"trace":{"mail":2,"arrive":null,"read":172,"quote":482,"show":497,"count":1,"exact":true},"starts":[222],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":452,"show":468,"count":1,"exact":true},"starts":[-1778,220],"slow":0}}},{"id":11,"end":859,"eligible":true,"revoked":null,"mode":"quiet","price":1,"changes":2,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":472,"show":495,"count":1,"exact":true},"starts":[-8780,-7779,-6780,-5779,-4779,-3781,-2780,-1779,-780,222],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2779,-1779],"slow":0},"retry":{"trace":{"mail":-3795,"arrive":null,"read":-3569,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2779,-780],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-4780,-1780],"slow":0},"bell":{"trace":{"mail":2,"arrive":null,"read":171,"quote":444,"show":468,"count":1,"exact":true},"starts":[223],"slow":0},"copy":{"trace":{"mail":2,"arrive":null,"read":171,"quote":490,"show":500,"count":1,"exact":true},"starts":[222],"slow":0},"tag":{"trace":{"mail":1,"arrive":null,"read":170,"quote":469,"show":501,"count":1,"exact":true},"starts":[223],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":481,"show":502,"count":1,"exact":true},"starts":[-1779,223],"slow":0}}},{"id":12,"end":852,"eligible":true,"revoked":null,"mode":"noise","price":1,"changes":4,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":468,"show":499,"count":1,"exact":true},"starts":[-8786,-7787,-6788,-5787,-4787,-3788,-2787,-1786,-787,216],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2786,-1786],"slow":0},"retry":{"trace":{"mail":-3684,"arrive":null,"read":-3474,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2786,-787],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-4787,-1785],"slow":0},"bell":{"trace":{"mail":1,"arrive":null,"read":169,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2787,-1785],"slow":0},"copy":{"trace":{"mail":1,"arrive":null,"read":169,"quote":493,"show":504,"count":1,"exact":true},"starts":[215],"slow":0},"tag":{"trace":{"mail":1,"arrive":null,"read":170,"quote":467,"show":474,"count":1,"exact":true},"starts":[214],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":483,"show":506,"count":1,"exact":true},"starts":[-1785,216],"slow":0}}},{"id":13,"end":839,"eligible":true,"revoked":null,"mode":"quiet","price":1,"changes":2,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":556,"show":586,"count":1,"exact":true},"starts":[-3800,-2800,-1800,-799,205],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-1800,-800],"slow":0},"retry":{"trace":{"mail":-3702,"arrive":null,"read":-3491,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2800,-797],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":580,"show":589,"count":1,"exact":true},"starts":[-800,201],"slow":0},"bell":{"trace":{"mail":1,"arrive":null,"read":174,"quote":581,"show":591,"count":1,"exact":true},"starts":[201],"slow":0},"copy":{"trace":{"mail":1,"arrive":null,"read":174,"quote":560,"show":592,"count":1,"exact":true},"starts":[201],"slow":0},"tag":{"trace":{"mail":2,"arrive":null,"read":171,"quote":545,"show":560,"count":1,"exact":true},"starts":[201],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":566,"show":594,"count":1,"exact":true},"starts":[-799,202],"slow":0}}},{"id":14,"end":839,"eligible":true,"revoked":null,"mode":"noise","price":1,"changes":4,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":541,"show":null,"count":null,"exact":null},"starts":[-3801,-2801,-1800,-800,201],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-1800,-798],"slow":0},"retry":{"trace":{"mail":-3813,"arrive":null,"read":-3603,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2800,-799],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":564,"show":597,"count":1,"exact":true},"starts":[-799,201],"slow":0},"bell":{"trace":{"mail":2,"arrive":null,"read":169,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2799,-1800],"slow":0},"copy":{"trace":{"mail":2,"arrive":null,"read":169,"quote":498,"show":535,"count":1,"exact":true},"starts":[200],"slow":0},"tag":{"trace":{"mail":1,"arrive":null,"read":170,"quote":505,"show":536,"count":1,"exact":true},"starts":[202],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":520,"show":537,"count":1,"exact":true},"starts":[-799,202],"slow":0}}},{"id":15,"end":854,"eligible":true,"revoked":null,"mode":"quiet","price":1,"changes":2,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":518,"show":552,"count":1,"exact":true},"starts":[-4786,-3785,-2785,-1785,-784,217],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":null,"exact":null},"starts":[-1785,-783],"slow":0},"retry":{"trace":{"mail":-3779,"arrive":null,"read":-3568,"quote":null,"show":null,"count":null,"exact":null},"starts":[-2785,-783],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":547,"show":555,"count":1,"exact":true},"starts":[-784,217],"slow":0},"bell":{"trace":{"mail":1,"arrive":null,"read":170,"quote":511,"show":526,"count":1,"exact":true},"starts":[215],"slow":0},"copy":{"trace":{"mail":1,"arrive":null,"read":170,"quote":536,"show":null,"count":null,"exact":null},"starts":[216],"slow":0},"tag":{"trace":{"mail":1,"arrive":null,"read":171,"quote":544,"show":558,"count":1,"exact":true},"starts":[216],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":543,"show":null,"count":null,"exact":null},"starts":[-785,216],"slow":0}}},{"id":16,"end":842,"eligible":true,"revoked":null,"mode":"noise","price":1,"changes":4,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":514,"show":551,"count":1,"exact":true},"starts":[-4798,-3797,-2796,-1797,-795,205],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-1797,-796],"slow":0},"retry":{"trace":{"mail":-3698,"arrive":null,"read":-3469,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2797,-795],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":495,"show":521,"count":1,"exact":true},"starts":[-795,204],"slow":0},"bell":{"trace":{"mail":2,"arrive":null,"read":172,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2796,-1796],"slow":0},"copy":{"trace":{"mail":2,"arrive":null,"read":172,"quote":541,"show":557,"count":1,"exact":true},"starts":[203],"slow":0},"tag":{"trace":{"mail":1,"arrive":null,"read":170,"quote":548,"show":557,"count":1,"exact":true},"starts":[203],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":540,"show":558,"count":1,"exact":true},"starts":[-796,204],"slow":0}}},{"id":17,"end":858,"eligible":true,"revoked":null,"mode":"no_price","price":0,"changes":2,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":517,"show":550,"count":1,"exact":true},"starts":[-3781,-2782,-1782,-782,219],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[2218],"slow":0},"retry":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":538,"show":552,"count":1,"exact":true},"starts":[221],"slow":0},"bell":{"trace":{"mail":1,"arrive":null,"read":172,"quote":557,"show":584,"count":1,"exact":true},"starts":[221],"slow":0},"copy":{"trace":{"mail":1,"arrive":null,"read":172,"quote":504,"show":523,"count":1,"exact":true},"starts":[221],"slow":0},"tag":{"trace":{"mail":2,"arrive":null,"read":171,"quote":536,"show":555,"count":1,"exact":true},"starts":[221],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":503,"show":526,"count":1,"exact":true},"starts":[221],"slow":0}}},{"id":18,"end":856,"eligible":true,"revoked":null,"mode":"late_price","price":1,"changes":2,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":512,"show":536,"count":1,"exact":true},"starts":[-8782,-7783,-6782,-5781,-4783,-3783,-2784,-1783,-782,220],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2783,-1784],"slow":0},"retry":{"trace":{"mail":-1820,"arrive":null,"read":-1558,"quote":null,"show":null,"count":0,"exact":null},"starts":[-784],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-4783,-2782],"slow":0},"bell":{"trace":{"mail":1,"arrive":null,"read":174,"quote":491,"show":509,"count":1,"exact":true},"starts":[221],"slow":0},"copy":{"trace":{"mail":1,"arrive":null,"read":174,"quote":492,"show":510,"count":1,"exact":true},"starts":[219],"slow":0},"tag":{"trace":{"mail":2,"arrive":null,"read":172,"quote":467,"show":480,"count":1,"exact":true},"starts":[219],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":454,"show":481,"count":1,"exact":true},"starts":[220],"slow":0}}},{"id":19,"end":836,"eligible":true,"revoked":null,"mode":"no_change","price":1,"changes":0,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":427,"show":459,"count":1,"exact":true},"starts":[-2803,-1803,-803,198],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":442,"show":460,"count":1,"exact":true},"starts":[-803,198],"slow":0},"retry":{"trace":{"mail":-2785,"arrive":null,"read":-2517,"quote":444,"show":461,"count":1,"exact":true},"starts":[-1803,198],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":435,"show":462,"count":1,"exact":true},"starts":[199],"slow":0},"bell":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"copy":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"tag":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":447,"show":465,"count":1,"exact":true},"starts":[198],"slow":0}}},{"id":20,"end":861,"eligible":true,"revoked":null,"mode":"no_change","price":1,"changes":0,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":452,"show":474,"count":1,"exact":true},"starts":[-4778,-3777,-2779,-1777,-777,222],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-1778,-778],"slow":0},"retry":{"trace":{"mail":-2684,"arrive":null,"read":-2471,"quote":428,"show":442,"count":1,"exact":true},"starts":[-1777,222],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":429,"show":444,"count":1,"exact":true},"starts":[-777,222],"slow":0},"bell":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"copy":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"tag":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-778],"slow":0}}},{"id":21,"end":851,"eligible":true,"revoked":null,"mode":"late_change","price":1,"changes":2,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":435,"show":440,"count":1,"exact":true},"starts":[-3789,-2788,-1787,-787,212],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-1788,-787],"slow":0},"retry":{"trace":{"mail":-2696,"arrive":null,"read":-2445,"quote":419,"show":442,"count":1,"exact":true},"starts":[-1787,213],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":434,"show":443,"count":1,"exact":true},"starts":[-787,212],"slow":0},"bell":{"trace":{"mail":1070,"arrive":null,"read":2009,"quote":null,"show":null,"count":0,"exact":null},"starts":[1211],"slow":0},"copy":{"trace":{"mail":1070,"arrive":null,"read":2009,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"tag":{"trace":{"mail":1071,"arrive":null,"read":2011,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-788],"slow":0}}},{"id":22,"end":1838,"eligible":true,"revoked":null,"mode":"late_change","price":1,"changes":2,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":420,"show":430,"count":1,"exact":true},"starts":[-3801,-2801,-1800,-800,199],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-1801,-801],"slow":0},"retry":{"trace":{"mail":-2801,"arrive":null,"read":-2589,"quote":407,"show":432,"count":1,"exact":true},"starts":[-1801,199],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":407,"show":432,"count":1,"exact":true},"starts":[-800,199],"slow":0},"bell":{"trace":{"mail":1074,"arrive":null,"read":1243,"quote":null,"show":null,"count":0,"exact":null},"starts":[2199],"slow":0},"copy":{"trace":{"mail":1074,"arrive":null,"read":1243,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"tag":{"trace":{"mail":1072,"arrive":null,"read":1244,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-800],"slow":0}}},{"id":23,"end":835,"eligible":true,"revoked":null,"mode":"reversed","price":1,"changes":2,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":405,"show":432,"count":1,"exact":true},"starts":[-4803,-3803,-2804,-1803,-803,196],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-1803,-803],"slow":0},"retry":{"trace":{"mail":-2818,"arrive":null,"read":-2606,"quote":405,"show":434,"count":1,"exact":true},"starts":[-1804,197],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":405,"show":435,"count":1,"exact":true},"starts":[-803,196],"slow":0},"bell":{"trace":{"mail":1401,"arrive":null,"read":1576,"quote":null,"show":null,"count":0,"exact":null},"starts":[1196],"slow":0},"copy":{"trace":{"mail":1401,"arrive":null,"read":1576,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"tag":{"trace":{"mail":1400,"arrive":null,"read":1572,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-803],"slow":0}}},{"id":24,"end":860,"eligible":true,"revoked":null,"mode":"no_both","price":0,"changes":0,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":423,"show":453,"count":1,"exact":true},"starts":[-3779,-2779,-1779,-779,221],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[2221],"slow":0},"retry":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":436,"show":456,"count":1,"exact":true},"starts":[221],"slow":0},"bell":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"copy":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"tag":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0}}},{"id":25,"end":835,"eligible":true,"revoked":null,"mode":"duplicate","price":1,"changes":5,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":430,"show":446,"count":1,"exact":true},"starts":[-5803,-4804,-3804,-2804,-1803,-803,196],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-1804,-802],"slow":0},"retry":{"trace":{"mail":-3700,"arrive":null,"read":-3487,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2804,-804],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":424,"show":449,"count":1,"exact":true},"starts":[-803,197],"slow":0},"bell":{"trace":{"mail":1,"arrive":null,"read":172,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2805,-1804],"slow":0},"copy":{"trace":{"mail":1,"arrive":null,"read":172,"quote":442,"show":451,"count":1,"exact":true},"starts":[197],"slow":0},"tag":{"trace":{"mail":1,"arrive":null,"read":171,"quote":444,"show":452,"count":1,"exact":true},"starts":[197],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":424,"show":452,"count":1,"exact":true},"starts":[-803,196],"slow":0}}},{"id":26,"end":860,"eligible":true,"revoked":null,"mode":"early","price":1,"changes":2,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":532,"show":561,"count":1,"exact":true},"starts":[-780,221],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[1221,2221],"slow":0},"retry":{"trace":{"mail":-795,"arrive":null,"read":-581,"quote":531,"show":562,"count":1,"exact":true},"starts":[222],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[2221,3221],"slow":0},"bell":{"trace":{"mail":2,"arrive":null,"read":173,"quote":516,"show":533,"count":1,"exact":true},"starts":[223],"slow":0},"copy":{"trace":{"mail":2,"arrive":null,"read":173,"quote":529,"show":534,"count":1,"exact":true},"starts":[223],"slow":0},"tag":{"trace":{"mail":1,"arrive":null,"read":170,"quote":522,"show":536,"count":1,"exact":true},"starts":[223],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":556,"show":567,"count":1,"exact":true},"starts":[222],"slow":0}}},{"id":27,"end":857,"eligible":false,"revoked":-3485,"mode":"revoked","price":1,"changes":4,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-4782,-3782],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"retry":{"trace":{"mail":-3796,"arrive":null,"read":-3584,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"bell":{"trace":{"mail":2,"arrive":null,"read":174,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"copy":{"trace":{"mail":2,"arrive":null,"read":174,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"tag":{"trace":{"mail":1,"arrive":null,"read":172,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0}}},{"id":28,"end":5000,"eligible":false,"revoked":null,"mode":"never","price":1,"changes":2,"lanes":{"dense":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[-2640,-1639,-638,360,1362,2363,3361,4360,5361,6367],"slow":0},"adaptive":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[1362,2362],"slow":0},"retry":{"trace":{"mail":454,"arrive":null,"read":674,"quote":null,"show":null,"count":0,"exact":null},"starts":[1362,3361],"slow":0},"blend":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[2361,3361],"slow":0},"bell":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[1362,2363],"slow":0},"copy":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"tag":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[],"slow":0},"pair":{"trace":{"mail":null,"arrive":null,"read":null,"quote":null,"show":null,"count":0,"exact":null},"starts":[2361],"slow":0}}}]</template>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const KEYS=["mail","arrive","read","quote","show"];
+const NAMES=["작성","도착","판독","결제 확인","첫 표시"];
+const INTERVALS=["시작 → 작성","작성 → 도착","도착 → 판독","판독 → 결제 확인","결제 확인 → 표시"];
+const SIDES=["a","b"];
+const ISSUE_NAMES=["화면 관측 없음","첫 표시 내용 미상","표시 없음 확인","마감 이후 첫 표시","철회 뒤 첫 표시","두 번 이상 표시","내용 불일치","시작 전 첫 표시","조건 밖 표시"];
+const LIMIT=2*1024*1024;
+const num=n=>n.toLocaleString("ko-KR");
+const signed=n=>(n>0?"+":"")+num(n);
+const topic=(tag,words,classes="")=>{
+  const item=document.createElement(tag);
+  if(classes)item.className=classes;
+  if(words!==undefined)item.textContent=words;
+  return item;
+};
+function track(mail=null,arrive=null,read=null,quote=null,show=null,exact=null,count=null){
+  return {mail,arrive,read,quote,show,exact,count};
+}
+function pair(id,a,b,revoked=null,eligible=true){
+  return {id,end:3000,eligible,revoked,a,b};
+}
+function samples(){
+  return [
+    pair(1,track(110,300,900,1320,1580,true,1),track(110,300,350,785,845,true,1)),
+    pair(2,track(180,520,3050,3400,3500,true,1),track(180,520,620,1000,1100,true,1)),
+    pair(3,track(500,3100,3320,null,null,null,0),track(500,3100,3160)),
+    pair(4,track(250,670,1240,1740),track(250,670,840,1390,1510,true,1)),
+    pair(5,track(410,630,900,1220,1550,true,2),track(410,630,710,1150,1220,false,1)),
+    pair(6,track(150,420,490,950,1250,true,1),track(150,420,870,1430,1620,true,1),1500),
+    pair(7,track(200,380,530,null,1130,false,1),track(200,380,430,null,null,null,0),null,false),
+    pair(8,track(130,330,3100,null,null,null,0),track(130,330,470,850,940,true,1))
+  ];
+}
+function validSet(obj,fields){
+  return obj!==null&&typeof obj==="object"&&!Array.isArray(obj)&&
+    Object.keys(obj).length===fields.length&&fields.every(k=>Object.hasOwn(obj,k));
+}
+const stamp=x=>Number.isInteger(x)&&x>=-86400000&&x<=604800000;
+function validate(raw){
+  const fail=()=>{throw Error("format")};
+  // Only literal field names, integers, booleans and null. No strings in the values.
+  if(raw.length>LIMIT||/[\\.]|[0-9][eE]/.test(raw))fail();
+  const source=JSON.parse(raw);
+  if(!Array.isArray(source)||!source.length||source.length>4096)fail();
+  // JSON.parse alone overwrites repeated names. Every valid row has exactly 20 keys.
+  if((raw.match(/"/g)||[]).length!==40*source.length)fail();
+  const seen=new Set();
+  let i=0;
+  for(const row of source){
+    i++;
+    const broken=()=>{throw Error("row "+i)};
+    if(!validSet(row,["id","end","eligible","revoked","a","b"])||
+       !Number.isInteger(row.id)||row.id<1||row.id>100000||seen.has(row.id)||
+       !stamp(row.end)||row.end<1||typeof row.eligible!=="boolean"||
+       !(row.revoked===null||stamp(row.revoked)))broken();
+    seen.add(row.id);
+    for(const side of SIDES){
+      const s=row[side];
+      if(!validSet(s,[...KEYS,"exact","count"]))broken();
+      let prev=-Infinity;
+      for(const k of KEYS){
+        if(s[k]===null)continue;
+        if(!stamp(s[k])||s[k]<prev)broken();
+        prev=s[k];
+      }
+      if(s.count!==null&&(!Number.isInteger(s.count)||s.count<0||s.count>100000))broken();
+      if(s.count>0){
+        if(s.show===null||!(typeof s.exact==="boolean"||s.exact===null))broken();
+      }else if(s.show!==null||s.exact!==null)broken();
+    }
+  }
+  return source;
+}
+function observation(r,s,live){
+  const shown=s.count>0;
+  const flags=[
+    live&&s.count===null,live&&shown&&s.exact===null,s.count===0,
+    shown&&s.show>=r.end,shown&&r.revoked!==null&&s.show>=r.revoked,
+    s.count>1,s.exact===false,shown&&s.show<0,shown&&!r.eligible
+  ];
+  const outcome=(state,label)=>({state,label,flags});
+  if(flags[4])return outcome("bad","철회 후");
+  if(flags[5])return outcome("bad","중복");
+  if(flags[8])return outcome("bad","조건 밖");
+  if(flags[7])return outcome("bad","시작 전");
+  if(flags[3])return outcome("bad","마감 후");
+  if(flags[6])return outcome("bad","불일치");
+  if(!live)return outcome("idle","분모 밖");
+  if(flags[0])return outcome("unknown","표시 미상");
+  if(flags[1])return outcome("unknown","내용 미상");
+  return flags[2]?outcome("miss","표시 없음"):outcome("hit","성공");
+}
+function analyze(rows){
+  const sides=()=>({hits:0,unknown:0,issues:ISSUE_NAMES.map(()=>0),missing:KEYS.map(()=>0)});
+  const summary={total:rows.length,eligible:0,a:sides(),b:sides(),
+    paired:{both:0,onlyA:0,onlyB:0,neither:0,unknown:0},
+    intervals:INTERVALS.map(name=>({name,a:[],b:[],crossA:0,crossB:0}))};
+  const list=[];
+  for(const r of rows){
+    const live=r.eligible&&(r.revoked===null||r.revoked>0);
+    const entry={r,live};
+    for(const k of SIDES){
+      const x=observation(r,r[k],live);
+      entry[k]=x;
+      x.flags.forEach((v,i)=>{if(v)summary[k].issues[i]++});
+      if(!live)continue;
+      summary[k].hits+=Number(x.state==="hit");
+      summary[k].unknown+=Number(x.state==="unknown");
+    }
+    list.push(entry);
+    if(!live)continue;
+    summary.eligible++;
+    const bothKnown=entry.a.state!=="unknown"&&entry.b.state!=="unknown";
+    const a=entry.a.state==="hit",b=entry.b.state==="hit";
+    summary.paired[!bothKnown?"unknown":a&&b?"both":a?"onlyA":b?"onlyB":"neither"]++;
+    for(let i=0;i<KEYS.length;i++){
+      const step=summary.intervals[i],span={};
+      for(const k of SIDES){
+        const t=r[k][KEYS[i]],start=i===0?0:r[k][KEYS[i-1]];
+        if(t===null)summary[k].missing[i]++;
+        if(t===null||start===null)continue;
+        span[k]=Math.max(0,t-start);
+        if(start<r.end&&t>=r.end&&(r.revoked===null||r.revoked>=r.end)){
+          step[k==="a"?"crossA":"crossB"]++;
+        }
+      }
+      if(span.a!==undefined&&span.b!==undefined){
+        step.a.push(span.a);step.b.push(span.b);
+      }
+    }
+  }
+  const {a,b}=summary;
+  summary.range=[b.hits-a.hits-a.unknown,b.hits+b.unknown-a.hits];
+  summary.intervals=summary.intervals.map(({name,a,b,crossA,crossB})=>{
+    function times(values){
+      values.sort((x,y)=>x-y);
+      if(!values.length)return {p50:null,p90:null};
+      const n=values.length;
+      return {p50:(values[(n-1)>>1]+values[n>>1])/2,p90:values[Math.ceil(.9*n)-1]};
+    }
+    return {name,n:a.length,a:times(a),b:times(b),crossA,crossB};
+  });
+  return {summary,list};
+}
+function advice(s){
+  if(!s.eligible)return "적격 쌍이 없습니다. 행사 조건과 철회 시각을 확인하세요.";
+  const caution=s.a.issues[4]+s.b.issues[4]+s.a.issues[5]+s.b.issues[5];
+  let message=caution?"철회 뒤 표시나 중복이 있습니다. 먼저 권한과 재시도 기록을 확인하세요. ":"";
+  const items=s.intervals.flatMap(x=>["A","B"].map(k=>({name:x.name,k,n:x["cross"+k]})));
+  items.sort((x,y)=>y.n-x.n);
+  const top=items[0];
+  if(!top.n)return message+(s.paired.unknown?"화면 기록이 불확실한 "+num(s.paired.unknown)+"쌍부터 확인하세요.":"두 시각으로 확인된 마감 통과가 없습니다. 시각이 비어 있는 단계도 확인하세요.");
+  const peers=items.filter(x=>x.n===top.n).length-1;
+  return message+top.k+"의 ‘"+top.name+"’ 구간에서 "+num(top.n)+"건이 마감을 지났습니다."+
+    (peers?" 같은 건수인 구간이 "+peers+"개 더 있습니다.":" 관련 요청의 기록을 대조하세요.");
+}
+let active=null,offset=0,current=null,rev=0;
+const perPage=7;
+function counts(target,labels,x,y){
+  target.replaceChildren();
+  ["기록","A","B"].forEach(v=>target.append(topic("span",v)));
+  labels.forEach((v,i)=>target.append(topic("span",v),topic("span",num(x[i])),topic("span",num(y[i]))));
+}
+function renderSummary(s){
+  $("scope").textContent="전체 "+num(s.total)+"쌍 중 적격 "+num(s.eligible)+"쌍을 공통 분모로 사용합니다.";
+  const delta=s.range[0]===s.range[1]?signed(s.range[0]):s.range.map(signed).join(" ~ ");
+  $("gap").textContent=s.eligible?"B − A  "+delta+"건":"";
+  $("routes").replaceChildren();
+  for(const k of SIDES){
+    const x=s[k],route=topic("div",undefined,"route "+k),bar=topic("div",undefined,"bar");
+    const hits=topic("i"),maybe=topic("b");
+    hits.style.width=x.hits*100/(s.eligible||1)+"%";
+    maybe.style.width=x.unknown*100/(s.eligible||1)+"%";
+    bar.append(hits,maybe);
+    route.append(topic("b","경로 "+k.toUpperCase()),bar,
+      topic("strong",s.eligible?num(x.hits)+" / "+num(s.eligible):"—"),
+      topic("span","미확인 "+num(x.unknown)+"건","maybe"));
+    $("routes").append(route);
+  }
+  const p=s.paired;
+  $("summaryLine").replaceChildren(...["양쪽 성공 "+p.both,"A만 성공 "+p.onlyA,"B만 성공 "+p.onlyB,
+    "둘 다 실패 "+p.neither,"한쪽 이상 미확인 "+p.unknown].map(x=>topic("span",x+"쌍")));
+  $("focus").textContent=advice(s);
+  counts($("risk"),ISSUE_NAMES,s.a.issues,s.b.issues);
+  counts($("missing"),NAMES,s.a.missing,s.b.missing);
+  renderTimes();
+}
+function renderTimes(){
+  if(!active)return;
+  const spans=active.summary.intervals,which="p"+$("quantile").value;
+  const max=Math.max(1,...spans.flatMap(x=>[x.a[which],x.b[which]]));
+  $("intervals").replaceChildren();
+  for(const z of spans){
+    const row=topic("div",undefined,"metrics"),name=topic("div",z.name),times=topic("div",undefined,"times");
+    name.append(topic("small",num(z.n)+"쌍"));
+    for(const k of SIDES){
+      const v=z[k][which],line=topic("div",undefined,k==="a"?"inkblue":"inkgreen");
+      const rail=topic("div",undefined,"rail"),ink=topic("i");
+      ink.style.width=(v||0)*100/max+"%";
+      rail.append(ink);
+      line.append(rail,topic("span",k.toUpperCase()+" "+(v===null?"—":num(v)),"number"));
+      times.append(line);
+    }
+    const cross=topic("div",num(z.crossA)+" / "+num(z.crossB));
+    row.append(name,times,cross);
+    $("intervals").append(row);
+  }
+}
+function subset(){
+  const mode=$("filter").value;
+  return active.list.filter(({a,b,live})=>{
+    const pair=[a,b];
+    if(mode==="all")return true;
+    if(mode==="diff")return live&&pair.every(x=>x.state!=="unknown")&&pair.filter(x=>x.state==="hit").length===1;
+    if(mode==="unknown")return pair.some(x=>x.state==="unknown");
+    if(mode==="late")return pair.some(x=>x.flags[3]);
+    if(mode==="risk")return pair.some(x=>x.flags.slice(4).some(Boolean));
+    return pair.some(x=>x.flags[2]);
+  });
+}
+function detail(entry){
+  const node=$("detail");
+  node.replaceChildren();
+  if(!entry){
+    node.append(topic("p","선택한 조건에 맞는 요청이 없습니다."));return;
+  }
+  const {r,live}=entry;
+  node.append(topic("h3","요청 "+r.id+"번 · "+(live?"적격":"분모 제외")));
+  if(selection){
+    const observed=selection.rows.find(x=>x.id===r.id);
+    node.append(topic("p",conditions[observed.mode],"note"));
+    for(const [index,k] of selection.keys.entries()){
+      const times=observed.lanes[k].starts;
+      node.append(topic("p",(index?"B":"A")+" 견적 시작 · "+(times.length?times.map(signed).join(", ")+" ms":"없음"),"note"));
+    }
+  }
+  const when=x=>x===null?"—":num(x);
+  const table=topic("table");
+  const insert=(label,a,b,stamp=false)=>{
+    const tr=topic("tr");
+    tr.append(topic("th",label));
+    for(const v of [a,b]){
+      const late=stamp&&v!==null&&(v>=r.end||r.revoked!==null&&v>=r.revoked);
+      tr.append(topic(stamp?"td":"th",stamp?when(v):v,late?"late":""));
+    }
+    table.append(tr);
+  };
+  insert("경과 ms","A","B");
+  KEYS.forEach((key,i)=>insert(NAMES[i],r.a[key],r.b[key],true));
+  const result=x=>x.count===null?"관측 없음":x.count===0?"표시 없음":num(x.count)+"회 · "+(x.exact===null?"내용 미상":x.exact?"일치":"불일치");
+  insert("판독 결과",result(r.a),result(r.b));
+  node.append(topic("p","마감 "+num(r.end)+" ms · "+(r.revoked===null?"철회 없음":"철회 "+num(r.revoked)+" ms"),"note"),table);
+  for(const k of SIDES){
+    const labels=ISSUE_NAMES.filter((_,i)=>entry[k].flags[i]);
+    node.append(topic("p",k.toUpperCase()+"  "+(labels.join(" · ")||entry[k].label),"note"));
+  }
+  node.append(topic("p","‘—’는 기록이 비었거나 해당 단계가 없는 경우입니다. 표시 횟수와 첫 표시 시각만으로 두 번째 표시의 시각은 알 수 없습니다.","note"));
+}
+function renderList(){
+  const rows=subset();
+  $("ledger").replaceChildren();
+  const n=Math.min(offset+perPage,rows.length);
+  $("prev").disabled=!offset;
+  $("next").disabled=n===rows.length;
+  $("position").textContent=rows.length?(offset+1)+"–"+n+" / "+num(rows.length)+"쌍":"0쌍";
+  if(!current)current=rows[offset]||null;
+  detail(current);
+  for(const entry of rows.slice(offset,n)){
+    const button=topic("button",undefined,"pair");
+    button.type="button";
+    button.setAttribute("aria-pressed",String(entry===current));
+    button.append(topic("span",String(entry.r.id)));
+    for(const k of SIDES)button.append(topic("span",entry[k].label,"pill "+entry[k].state));
+    button.onclick=()=>{
+      current=entry;
+      for(const b of $("ledger").children)b.setAttribute("aria-pressed",String(b===button));
+      detail(entry);
+      if(matchMedia("(max-width:880px)").matches)$("detail").scrollIntoView({block:"nearest"});
+    };
+    $("ledger").append(button);
+  }
+}
+function resetPage(index){
+  offset=index;current=null;renderList();
+}
+function clearAll(label,error=false){
+  selection=null;$("tune").hidden=true;$("spend").hidden=true;$("spend").replaceChildren();
+  $("strategy").textContent="";
+  rev++;active=null;current=null;offset=0;
+  for(const button of document.querySelectorAll(".cases button"))button.setAttribute("aria-pressed","false");
+  $("file").value="";
+  $("results").hidden=true;
+  $("status").textContent=label;
+  $("status").className=error?"error":"";
+  $("filter").value="all";
+  $("quantile").value="50";
+  for(const id of ["routes","intervals","scope","gap","summaryLine","focus","risk","missing","ledger","detail","position"])$(id).replaceChildren();
+}
+function loadRows(data,label,choice=null){
+  clearAll(label);
+  selection=choice;
+  active=analyze(data);
+  $("results").hidden=false;
+  renderSummary(active.summary);
+  resetPage(0);
+}
+function download(filename,value){
+  const data=new Blob([JSON.stringify(value,null,2)+"\n"],{type:"application/json"});
+  const link=document.createElement("a"),resource=URL.createObjectURL(data);
+  link.href=resource;link.download=filename;link.click();
+  setTimeout(()=>URL.revokeObjectURL(resource),2000);
+}
+$("clear").onclick=()=>clearAll("기록을 비웠습니다. 파일을 열거나 예시를 복원하세요.");
+$("template").onclick=()=>download("offerwatch-input.json",[pair(1,track(),track())]);
+$("save").onclick=()=>{
+  if(active)download("offerwatch-summary.json",{issues:ISSUE_NAMES,missing:NAMES,...active.summary});
+};
+function example(id,source,label){
+  $(id).onclick=()=>{
+    loadRows(source?validate($(source).content.textContent):samples(),label);
+    $(id).setAttribute("aria-pressed","true");
+  };
+}
+example("sample",null,"가상 예시 8쌍 · 실습용 기록입니다.");
+example("measured","trial",
+  "매장 실험 24쌍 · 임시 WooCommerce 매장과 SMTP·IMAP 서버, 가상 화면에서 측정했습니다. 실제 고객 메일은 사용하지 않았습니다. A는 수신함을 한 번 조회합니다. B는 연결 직후 누락분을 대조하고 IMAP IDLE 신호를 받으면 다시 확인합니다.");
+const comparison="임시 매장과 가상 화면에서 측정했습니다. A는 메일 판독 후 첫 조회와 2초 뒤, B는 배송 확인 권장 시각과 예비 조회를 씁니다. 각각 최대 두 번입니다. 적격 요청의 0ms는 무료 배송으로 한도를 충족한 때입니다.";
+example("grid","grid-data","불시 할인 24쌍 · 배송 안내 시각이 맞은 경우입니다. "+comparison);
+example("exceptions","exceptions-data","예외 8쌍 · 시각 차이, 메일 지연과 누락, 조건 미충족, 철회를 포함합니다. "+comparison);
+const changes=JSON.parse($("change-data").content.textContent);
+const guardRows=JSON.parse($("guard-data").content.textContent);
+const methods={
+  guard:["예비 조회 유지","기존 예고와 예비 조회를 유지하고 변경 메일에서 한도 충족 가능성이 보이면 즉시 확인합니다."],
+  standby:["마지막 한 번 보류","예비 조회 유지와 같지만 가격 메일이 없을 때는 4초에만 확인합니다."],
+  bell:["변경마다 조회","배송비 변경을 읽을 때마다 확인합니다."],
+  copy:["금액 계산 후 조회","공개 문장과 개인 쿠폰으로 계산한 값이 한도 안일 때 확인합니다."],
+  tag:["HTML 속성 대조","같은 문장을 HTML 속성과 대조하고 개인 쿠폰까지 계산합니다."],
+  blend:["예고와 예비 조회","가격 메일의 권장 시각과 그 다음 초에 확인합니다. 늦으면 미리 정한 조회를 씁니다."],
+  pair:["예고와 변경 결합","가격 메일의 권장 시각과 배송 변경으로 계산한 후보를 모두 씁니다."],
+  adaptive:["실패 금액으로 조정","메일과 앞선 견적 금액에 따라 학습 때 정해 둔 시각에 확인합니다."],
+  retry:["가격 메일 재시도","가격 메일을 읽고 첫 기회와 2초 뒤에 확인합니다."],
+  dense:["매초 직접 조회","메일을 기다리지 않고 매초 확인합니다. 이 경로만 상한이 열 번입니다."]
+};
+const conditions={
+  quiet:"무료 배송이 한 번 열렸다가 닫혔습니다.",
+  noise:"한도 밖인 두 번의 설정 변경 후에 무료 배송이 시작됐습니다.",
+  no_price:"가격 메일이 없었습니다.",late_price:"가격 메일을 늦게 보냈습니다.",
+  no_change:"배송 조건 변경 메일이 없었습니다.",late_change:"무료 배송 공지를 늦게 보냈습니다.",
+  reversed:"종료 공지 뒤에 이전 시작 공지가 도착했습니다.",no_both:"두 종류 모두 보내지 않았습니다.",
+  duplicate:"이전 변경 공지를 한 번 더 보냈습니다.",early:"예고보다 일찍 무료 배송을 시작했습니다.",
+  revoked:"요청이 취소된 뒤에 무료 배송을 시작했습니다.",never:"기한 내내 한도를 초과했습니다."
+};
+let selection=null;
+for(const id of ["left","right"]){
+  for(const [k,[title]] of Object.entries(methods))$(id).add(new Option(title,k));
+}
+$("left").value="bell";$("right").value="copy";
+function compareChanges(){
+  const group=$("cohort").value;
+  const follow=group==="guard";
+  const options=follow?guardRows[0].lanes:changes[0].lanes;
+  for(const id of ["left","right"]){
+    for(const option of $(id).options){
+      option.disabled=option.hidden=!Object.hasOwn(options,option.value);
+    }
+  }
+  if(!Object.hasOwn(options,$("left").value)||!Object.hasOwn(options,$("right").value)){
+    $("left").value=follow?"blend":"bell";
+    $("right").value=follow?"guard":"copy";
+  }
+  const keys=[$("left").value,$("right").value];
+  const rows=follow?guardRows:changes.filter(x=>group==="grid"?x.id<=16:group==="extra"?x.id>16:x.mode===group);
+  const pairRows=rows.map(({id,end,eligible,revoked,lanes})=>({
+    id,end,eligible,revoked,a:lanes[keys[0]].trace,b:lanes[keys[1]].trace
+  }));
+  const count=key=>rows.reduce((sum,x)=>sum+x[key],0);
+  const hint=keys[0]===keys[1]?"같은 경로를 선택했습니다. ":"";
+  const titles=keys.map((k,i)=>(i?"B":"A")+" · "+methods[k][0]);
+  const label=hint+"임시 매장·가상 화면 "+rows.length+"쌍에서 계정당 가격 메일 "+count("price")+"건과 배송 변경 메일 "+count("changes")+"건을 받았습니다.";
+  loadRows(validate(JSON.stringify(pairRows)),label,{keys,rows,pairRows});
+  $("change").setAttribute("aria-pressed","true");
+  $("tune").hidden=false;$("spend").hidden=false;
+  $("strategy").textContent=keys.map((k,i)=>(i?"B는 ":"A는 ")+methods[k][1]).join(" ");
+  keys.forEach((key,i)=>{
+    const sum=f=>rows.reduce((s,x)=>s+f(x.lanes[key]),0);
+    const card=topic("div");
+    card.append(topic("b",titles[i]),topic("strong","견적 "+num(sum(x=>x.starts.length))+"회"),topic("br"),"응답 시한 초과 "+num(sum(x=>x.slow))+"회");
+    $("spend").append(card);
+  });
+}
+$("change").onclick=compareChanges;
+for(const id of ["cohort","left","right"])$(id).onchange=compareChanges;
+$("savePair").onclick=()=>{
+  if(selection)download("offerwatch-pair.json",selection.pairRows);
+};
+$("open").onclick=()=>$("file").click();
+$("file").onchange=async()=>{
+  const file=$("file").files[0];
+  if(!file)return;
+  clearAll("익명 기록을 읽고 있습니다.");
+  const generation=rev;
+  try{
+    if(file.size>LIMIT)throw Error("size");
+    const bytes=await file.arrayBuffer();
+    if(rev!==generation)return;
+    const rows=validate(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+    loadRows(rows,"입력 기록 "+num(rows.length)+"쌍 · 경로 A와 B의 순서는 파일을 따릅니다.");
+  }catch(e){
+    if(rev!==generation)return;
+    const match=/^row (\d+)$/.exec(e.message);
+    clearAll(match?match[1]+"번째 쌍의 필드·시각 순서·화면 횟수·번호 중복을 점검하세요.":
+      "읽을 수 없습니다. 익명 JSON 양식과 4,096쌍·2 MiB 제한을 확인하세요.",true);
+  }
+};
+$("quantile").onchange=renderTimes;
+$("filter").onchange=()=>resetPage(0);
+$("prev").onclick=()=>resetPage(offset-perPage);
+$("next").onclick=()=>resetPage(offset+perPage);
+if(location.hash==="#guard"){$("cohort").value="guard";compareChanges()}
+else if(location.hash==="#shipping")compareChanges();else $("sample").click();
+</script>
+</body>
+</html>

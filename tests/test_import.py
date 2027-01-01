@@ -154,6 +154,24 @@ class ImportTests(unittest.TestCase):
             with self.subTest(changes=changes), self.assertRaises(InvalidLedger):
                 convert(csv_input(dict(RECEIVED, **changes)))
 
+    def test_in_window_read_requires_nonzero_or_unknown_read_count(self):
+        start, end = RECEIVED["truth_start_utc"], RECEIVED["truth_end_utc"]
+        for at in (start, "2030-02-07T03:44:59.999999Z"):
+            with self.subTest(at=at), self.assertRaises(InvalidLedger):
+                convert(csv_input(dict(RECEIVED, read_at_utc=at, read_count="00")))
+        for at, count in (
+            (start, ""),
+            (start, "1"),
+            ("", "0"),
+            ("2030-02-07T02:59:59Z", "0"),
+            (end, "0"),
+        ):
+            with self.subTest(at=at, count=count):
+                rows, _ = convert(
+                    csv_input(dict(RECEIVED, read_at_utc=at, read_count=count))
+                )
+                self.assertEqual(len(rows), 1)
+
     def test_permission_boundaries(self):
         for changes in [
             {"intent": "browse"},

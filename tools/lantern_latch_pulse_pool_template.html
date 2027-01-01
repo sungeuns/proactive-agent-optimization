@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; style-src '@@STYLE@@'; script-src '@@SCRIPT@@'; base-uri 'none'; form-action 'none'">
+<title>우리 매장의 가격 이력 진단 · OfferWatch</title>
+<style>
+*{box-sizing:border-box}
+:root{background:#f7f6ef;color:#183631;font:16px/1.64 system-ui,sans-serif;--pine:#075f50;--dim:#49635f;--line:#cedbd1;--rust:#934113;--card:#fff}
+body{max-width:1120px;margin:auto;padding:0 clamp(16px,4vw,52px) 40px;word-break:keep-all;overflow-wrap:anywhere}
+header,footer,nav,.line,.actions,.head{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header,footer{padding:20px 0}header{border-bottom:1px solid var(--line)}header b{font-size:22px;letter-spacing:-.05em}
+a{color:var(--pine);text-underline-offset:.22em}
+h1,h2,h3,p,pre{margin:0}h1,h2,h3{letter-spacing:-.045em;line-height:1.25;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,51px);margin:10px 0 18px}h2{font-size:clamp(23px,3vw,30px);margin:6px 0 10px}h3{font-size:20px}
+small,.small,footer{font-size:14px;color:var(--dim)}.eyebrow{font-size:14px;color:var(--pine);font-weight:720}
+button,select,.choose{box-sizing:border-box;font:inherit;line-height:1.35;font-weight:650;color:var(--pine);border:1px solid #9bb9b3;border-radius:10px;padding:12px 14px;min-height:46px;max-width:100%;background:#fff;cursor:pointer}
+button:hover,.choose:hover,select:hover{background:#e2f0ea}
+.primary,.choose{background:var(--pine);border-color:var(--pine);color:white}.primary:hover,.choose:hover{background:#083d36}
+:focus-visible,.choose:focus-within{outline:3px solid #b95718;outline-offset:4px}
+.choose input{position:absolute;width:1px;height:1px;opacity:0}
+.hero,.pair,.controls{display:grid;grid-template-columns:minmax(0,1.17fr) minmax(0,1fr);gap:22px}
+.hero{align-items:center;margin:34px 0 26px}.pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 12px}
+.actions{justify-content:flex-start;margin:20px 0 8px;gap:9px}
+.card,.board{border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.8vw,26px);background:var(--card)}
+.board{background:#103f37;color:#fff;border:0}
+.board small{color:#c9e5d8}.board .line{margin:14px 0 6px}.board strong{color:#d6f19a;font-size:24px;font-variant-numeric:tabular-nums}
+.slots{display:grid;gap:5px;grid-template-columns:repeat(8,1fr);margin-bottom:10px}
+.slots i{background:#d4ef99;height:30px;border-radius:5px}
+.slots i.free{background:#204f46;border:1px dashed #82a89b}
+.slots i.next{background:#86d5be}.slots i.lost{background:#eea46a}
+section{border-top:1px solid var(--line);padding-top:30px;margin:34px 0;scroll-margin-top:10px}
+#local{background:#e9f1eb;border:1px solid #c7d8ce;margin-top:0}
+#status{color:var(--pine);font-weight:650}
+#status.error,.bad{color:var(--rust)}
+#local .card strong{font-size:28px;color:#193932}
+.accent{background:#e6f1e9;border-color:#a4c6b1}
+#local .accent{background:#fff}
+strong,b,output{font-variant-numeric:tabular-nums}
+.controls{grid-template-columns:1.3fr 1fr 1fr;gap:12px;margin:18px 0}
+.controls label{display:grid;min-width:0;font-weight:650;gap:5px}
+.line{margin:10px 0 4px}.line b{font-size:20px}
+.note{background:#f4ebd9;color:#604019;border-radius:14px;padding:16px;margin:16px 0}
+progress{display:block;width:100%;height:12px;background:#e4ece6;appearance:none;border:0;border-radius:8px;overflow:hidden}
+progress::-webkit-progress-bar{background:#e4ece6}progress::-webkit-progress-value{background:var(--pine)}progress::-moz-progress-bar{background:var(--pine)}
+#change,#screenText,#visitText{font-size:19px;line-height:1.5;font-weight:680;color:var(--pine);margin:14px 0 5px}
+#visitGrid .line{margin-top:15px}#visitGrid .line:first-child{margin-top:0}
+#visitGrid .line b{font-size:18px}
+#counts,#demand{margin:10px 0}#screenGrid .line{margin-top:20px}#screenGrid b{font-size:18px}
+#forecast{border-top:1px solid #b4cec1;padding-top:16px;margin:16px 0 10px}
+#forecast .actions{margin:10px 0}#breakpoint{margin:8px 0;font-weight:650}
+pre,code{font:14px/1.6 ui-monospace,monospace}
+pre{background:#edf2ed;border-radius:10px;white-space:pre-wrap;word-break:break-all;padding:12px;margin:10px 0}
+summary{cursor:pointer;color:var(--pine);font-weight:650;margin:14px 0}
+footer{border-top:1px solid var(--line)}
+@media(max-width:760px){.hero,.pair,.controls{grid-template-columns:minmax(0,1fr)}.hero{margin:20px 0;gap:14px}.controls label{grid-template-columns:.8fr 1.5fr;align-items:center}nav{gap:9px;font-size:14px}header{padding:15px 0}.pair{gap:10px}.board strong{font-size:21px}.line b{font-size:18px}.slots i{height:24px}}
+</style>
+</head>
+<body>
+<header><b>OfferWatch</b><nav><a href="#local">내 가격표 진단</a><a href="#visits">확인 간격</a><a href="#market">이력 비교</a><a href="#screen">화면 실험</a><a href="#kit">실행 파일</a></nav></header>
+<main>
+<div class="hero">
+<div>
+<span class="eyebrow">판매자용 실험실　/　가격 이력</span>
+<h1>가격을 몇 번까지<br>기억해야 할까요?</h1>
+<p>비서가 쉬는 사이 99,000원에서 102,000원까지 올랐다가 다시 98,000원이 된 책입니다. 처음과 끝만 보면 예산 10만 원에 <strong>새로 들어온 순간</strong>을 놓칩니다.</p>
+<div class="actions"><button class="primary" id="try">책과 차 예시 보기</button><button id="together">둘 다 내리면?</button></div>
+<p class="small">상품 두 개에 총 여덟 칸을 배정한 예시입니다. 한 칸에 가격과 관측 번호를 한 쌍으로 남깁니다.</p>
+</div>
+<div class="board" aria-live="polite">
+<small id="scene"></small>
+<div class="line"><span>각각 네 칸씩 고정</span><strong id="fixedExample"></strong></div>
+<div class="slots" id="fixedBar" aria-hidden="true"></div>
+<div class="line"><span>여덟 칸을 함께 사용</span><strong id="sharedExample"></strong></div>
+<div class="slots" id="sharedBar" aria-hidden="true"></div>
+<p id="lesson"></p>
+<small>연두색은 책, 청록색은 차, 점선은 남은 칸입니다.</small>
+</div>
+</div>
+<section class="card" id="local">
+<span class="eyebrow">01　매장 진단</span>
+<h2>고객 예산 없이 보관량 계산하기</h2>
+<p>같은 상품이 있는 원화 CSV 또는 TSV 파일을 골라 보세요. 관측 시각순으로 정렬하고, 이 기간에 필요한 기록이 한 번도 잘리지 않는 크기를 계산합니다.</p>
+<div class="actions">
+<label class="choose">내 가격표 선택<input id="files" type="file" multiple accept=".csv,.tsv,text/csv,text/tab-separated-values"></label>
+<button id="clear">결과 지우기</button>
+</div>
+<p class="small">2~33장 · 파일당 4MiB 이하 · 합계 16MiB 이하 · 최대 2,000개 상품. 이 페이지는 파일을 전송하거나 저장하지 않습니다.</p>
+<details><summary>가격표 형식 확인</summary>
+<p>UTF-8, 상품마다 한 행, 한국 정액 배송과 재고 있음이 필요합니다. 각 파일에서 모든 행의 관측 시각이 같고, 파일마다 달라야 합니다. 상품 구성과 식별 정보는 유지하세요.</p>
+<pre>id,price,shipping,availability,observed_at
+BOOK,95000 KRW,KR:::4000 KRW,in_stock,2026-01-01T09:00:00+09:00
+TEA,98000 KRW,KR:::4000 KRW,in_stock,2026-01-01T09:00:00+09:00</pre>
+</details>
+<p role="status" id="status"></p>
+<div id="output" hidden>
+<div class="pair">
+<article class="card"><h3>상품별 고정</h3><div class="line"><strong id="fixedSpace"></strong><span id="fixedChoice"></span></div><p class="small">가장 많이 필요한 상품을 기준으로 모든 상품에 똑같이 배정합니다.</p></article>
+<article class="card accent"><h3>빈 칸 공유</h3><div class="line"><strong id="sharedSpace"></strong><span id="sharedChoice"></span></div><p class="small">매장 전체에서 동시에 필요한 기록 수가 가장 큰 때를 봅니다.</p></article>
+</div>
+<p id="demand"></p>
+<div id="forecast" hidden>
+<h3>처음 몇 장만 보고 정했다면?</h3>
+<div class="actions"><label for="early">보관량을 정할 때 쓸 가격표</label><select id="early"></select></div>
+<p id="breakpoint" aria-live="polite"></p>
+<p class="small">초반 가격표에서 필요한 가장 작은 공유 단계와 그다음 단계를 비교합니다. 처음 기록이 잘리는 시점을 보여 줍니다. 이때도 특정 예산에 맞는 구간은 남아 있을 수 있습니다.</p>
+</div>
+</div>
+<p class="small">실습 단계는 상품당 2·4·8·32칸입니다. 과거 가격으로 계산한 용량이며 미래의 변동이나 실제 판매 성과를 보장하지 않습니다.</p>
+</section>
+<section id="visits">
+<span class="eyebrow">02　확인 간격</span>
+<h2>비서가 돌아오기 전에 끝난 기회는?</h2>
+<p>말레이시아 두 달의 가격 기록에서 첫 가격의 95% 이내로 내려온 모든 구간을 셌습니다. 5번째 관측부터 25번째까지 비서의 확인 간격을 바꿔 보세요.</p>
+<div class="actions"><label for="interval">가격표를 몇 번에 한 번씩 읽을까요?</label>
+<select id="interval"><option value="20">20번에 한 번</option><option value="10">10번에 한 번</option><option value="5">5번에 한 번</option><option value="2">2번에 한 번</option><option value="1">매번</option></select></div>
+<div aria-live="polite">
+<p id="visitText"></p>
+<div id="visitGrid" class="card"></div>
+<p id="costNote" class="note"></p>
+</div>
+<p class="small">현재가는 새 진입 여부를, 두 보관 방식은 정확한 시작 번호를 확인합니다. 조회 수는 상품 10개 묶음을 한 번 읽을 때마다 1회로 셉니다. 관측 간격은 실제 시간과 다릅니다. 가격으로 계산한 모의 결과이며 실제 행사 종료나 고객 알림 기록은 없습니다.</p>
+</section>
+<section id="market">
+<span class="eyebrow">03　관측 가격으로 재생</span>
+<h2>같은 보관 상한에서 놓친 시작 시점</h2>
+<p>같은 날짜에 조사된 상품끼리 묶었습니다. 처음 가격의 일정 비율을 예산으로 정한 뒤 비서가 돌아올 때도 남은 마지막 할인 구간을 셉니다.</p>
+<div class="controls">
+<label>가격 자료<select id="dataset">
+<option value="primary">신규 두 달 합계</option><option value="feb">말레이시아 2025.02</option><option value="sep">말레이시아 2026.09</option><option value="summer">말레이시아 2026.06~08</option><option value="autumn">말레이시아 2026.10~11</option><option value="fuel">프랑스 유류 2025</option></select></label>
+<label>상품당 상한<select id="limit"><option value="2">2칸</option><option value="4" selected>4칸</option><option value="8">8칸</option><option value="32">32칸</option></select></label>
+<label>첫 가격 대비 예산<select id="cap"><option value="90">90%</option><option value="95" selected>95%</option><option value="99">99%</option></select></label>
+</div>
+<div aria-live="polite">
+<p id="sourceNote" class="small"></p>
+<div class="pair" id="evidence">
+<article class="card" id="fixed"><h3>상품별 고정</h3></article>
+<article class="card accent" id="shared"><h3>기본 칸을 보호하며 공유</h3></article>
+</div>
+<p id="change"></p><p id="counts"></p><p id="safety" class="small"></p>
+</div>
+<div class="note">시작 번호를 몰라도 처음과 끝으로 할인 여부를 알 수 있는 경우가 있습니다. 여기서 누락이 줄어든 배수는 알림률이나 매출이 늘어난 배수가 아닙니다. JSON 크기는 가격·번호 쌍과 잘림 번호만 셉니다.</div>
+<details><summary>자료 출처와 비교 조건</summary>
+<p>신규 두 달은 말레이시아 2025년 2월과 2026년 9월입니다. 말레이시아 KPDN·DOSM의 <a href="https://data.gov.my/data-catalogue/pricecatcher" rel="noreferrer">PriceCatcher</a>는 <a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer">CC BY 4.0</a>, 프랑스 경제부의 <a href="https://www.prix-carburants.gouv.fr/rubrique/opendata/" rel="noreferrer">Prix Carburants</a>는 <a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/" rel="noreferrer">Open Licence</a> 자료입니다. 링크를 누르면 외부 사이트가 열립니다.</p>
+<p>같은 시점에 가격이 있는 상품만 선별하고 관측으로 진입 구간을 계산했습니다. 결측은 채우지 않았습니다. 가격이 한도 이하였다가 초과한 뒤 다시 내려온 경우도 셉니다. 실제 행사 마감, 재고, 구매나 메시지 전달은 이 자료에 없습니다.</p>
+</details>
+</section>
+<section id="screen">
+<span class="eyebrow">04　WooCommerce 실측</span>
+<h2>행사가 끝나기 전에 보였나요?</h2>
+<p>임시 매장의 합성 상품 두 개를 비회원 장바구니로 검산했습니다. 가상 화면에서 배송비 포함 정확한 총액이 한 번, 420ms 이상 보이고 마감 전에 사라진 경우를 셌습니다.</p>
+<div class="actions"><label for="trial">실험 선택</label><select id="trial">
+<option value="4">기본 12개 상황 · 4칸</option>
+<option value="8">같은 12개 상황 재시험 · 8칸</option>
+<option value="stress">긴 하락 2개 상황 · 8칸</option>
+</select></div>
+<div class="card" id="screenGrid" aria-live="polite"></div>
+<p id="screenText"></p>
+<p class="small">첫 시험을 보고 두 번째 상한을 정했습니다. 긴 하락은 추가한 별도 사례입니다. 바이트는 등록과 복귀 때 gzip으로 압축한 본문 크기입니다. 실제 고객 기기나 인터넷에서 측정하지 않았습니다.</p>
+</section>
+<section id="kit">
+<span class="eyebrow">05　매장과 기기 연결 실습</span>
+<h2>예산은 기기에 두고 가격 이력만 발행하기</h2>
+<p>Linux와 Python 3.11 이상에서 실행합니다. 예시 매장의 이력을 만든 뒤 두 정책으로 비교합니다. 실제 사용자에게 알림은 보내지 않습니다.</p>
+<div class="actions"><button class="primary" id="download">실습 파일 받기</button><small id="downloadNote" role="status">OfferWatch-History.pyz · @@SIZE@@바이트</small></div>
+<pre>python3 -I -B OfferWatch-History.pyz demo</pre>
+<details><summary>내 파일로 실행하기 · SHA-256</summary>
+<p>실행 파일을 ZIP으로 열면 예시 가격표와 사용 안내가 있습니다. 각 파일을 새 실습 폴더에 복사하거나 직접 준비하세요. 명령에는 관측 순으로 파일을 지정합니다. 출력 파일은 새 이름을 사용하세요.</p>
+<pre>@@DIGEST@@</pre>
+<pre>python3 -I -B OfferWatch-History.pyz plan day1.csv day2.csv day3.csv day4.csv day5.csv day6.csv
+python3 -I -B OfferWatch-History.pyz publish --series Cafe --slots 4 day1.csv &gt; first.json
+python3 -I -B OfferWatch-History.pyz publish --series Cafe --slots 4 --previous first.json day2.csv day3.csv day4.csv day5.csv day6.csv &gt; latest.json
+python3 -I -B OfferWatch-History.pyz review first.json latest.json budgets.json</pre>
+<p>예시의 첫 번째와 마지막 파일에는 상품별 금액 이력이 포함됩니다. budgets.json과 조회 결과는 개인 기기에만 두세요. 검산 후보는 현재 유효한 할인이나 발송 권한을 의미하지 않습니다.</p>
+</details>
+</section>
+</main>
+<footer><a href="lantern-latch-pulse.ko.html#local">가격 이력 실습</a><a href="lantern-latch-pulse-assistant.ko.html">개인 비서 연결</a></footer>
+<script>
+@@JS@@
+const measured=@@DATA@@;
+const archive="@@FILE@@";
+const byId=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString("ko-KR");
+let version=0,checks=[];
+function forecast(){
+  const row=checks[byId("early").selectedIndex];
+  if(!row)return;
+  const describe=rec=>"상품당 "+rec.slots+"칸이면 "+(rec.first_cut?rec.first_cut+"번째 가격표에서 처음 잘립니다.":"끝까지 잘리지 않습니다.");
+  byId("breakpoint").textContent=describe(row.chosen)+" "+(row.extra?describe(row.extra):"32칸이 최대 단계입니다.");
+}
+byId("early").addEventListener("change",forecast);
+function status(label,error=false){
+  byId("status").textContent=label;
+  byId("status").classList.toggle("error",error);
+}
+function reset(){
+  version++;
+  byId("files").value="";
+  byId("output").hidden=true;
+  checks=[];
+  byId("early").replaceChildren();
+  byId("forecast").hidden=true;
+  byId("breakpoint").textContent="";
+  for(const key of ["fixedSpace","fixedChoice","sharedSpace","sharedChoice","demand"])byId(key).textContent="";
+  status("");
+}
+function show(trial,source){
+  const data=trial.summary;
+  checks=trial.checks;
+  if(checks.length){
+    const early=byId("early");
+    for(const row of checks)early.add(new Option("처음 "+row.initial+"장",String(row.initial)));
+    early.value=String(Math.max(2,Math.min(5,Math.floor(data.observations/2))));
+    byId("forecast").hidden=false;
+    forecast();
+  }
+  status(source+" · 상품 "+fmt(data.items)+"개 · 가격표 "+fmt(data.observations)+"장");
+  for(const code of ["fixed","shared"]){
+    const min=data[code+"_required"],k=data[code+"_slots"];
+    byId(code+"Space").textContent=fmt(min)+"칸 필요";
+    byId(code+"Choice").textContent=k?"상품당 "+k+"칸 단계":"32칸 초과";
+  }
+  const diff=data.fixed_required-data.shared_required;
+  byId("demand").textContent=(diff?"같은 관측 기록을 보관할 때 공유 방식의 필요 상한이 "+fmt(diff)+"칸 작습니다.":"이 가격표에서는 두 방식의 필요 상한이 같습니다.")+
+    (data.shared_slots?"":" 전체 이력을 유지하거나 더 자주 확인하세요.");
+  byId("output").hidden=false;
+}
+function example(together){
+  reset();
+  const a=[99000,102000,100000,99900,99000,98000],b=[98000,102000,100000,99500,99300,99000];
+  const files=a.map((price,i)=>{
+    const date="2026-01-0"+(i+1)+"T09:00:00+09:00";
+    return "id,price,shipping,availability,observed_at\nBOOK,"+(price-4000)+" KRW,KR:::4000 KRW,in_stock,"+date+"\nTEA,"+((together?b[i]:102000)-4000)+" KRW,KR:::4000 KRW,in_stock,"+date+"\n";
+  });
+  const draw=(id,cells)=>{
+    const target=byId(id);
+    target.replaceChildren();
+    for(const tag of cells){
+      const cell=document.createElement("i");
+      if(tag!=="book")cell.className=tag;
+      target.append(cell);
+    }
+  };
+  const fixed=together?"BBBBTTTT":"BBBBT---";
+  for(const [id,pattern] of [["fixedBar",fixed],["sharedBar",together?fixed:"BBBBBT--"]]){
+    draw(id,Array.from(pattern,x=>x==="B"?"book":x==="T"?"next":"free"));
+  }
+  byId("scene").textContent=together?"책과 차가 함께 내려간 경우":"책만 여러 번 내려간 경우";
+  byId("fixedExample").textContent=together?"0 / 2건 복원":"0 / 1건 복원";
+  byId("sharedExample").textContent=together?"0 / 2건 복원":"1 / 1건 복원";
+  byId("lesson").textContent=together?"두 상품 모두 다섯 칸이 필요합니다. 총 여덟 칸으로는 두 시작점을 다 놓칩니다.":"차는 한 칸만 씁니다. 남은 한 칸을 빌리면 책이 10만 원을 넘은 마지막 기록도 남습니다.";
+  show(PoolPlan.trial(files),together?"동시 하락 예시":"책과 차 예시");
+}
+byId("try").addEventListener("click",()=>example(false));
+byId("together").addEventListener("click",()=>example(true));
+byId("clear").addEventListener("click",reset);
+byId("files").addEventListener("change",async e=>{
+  const picked=Array.from(e.target.files);
+  reset();
+  const task=version;
+  if(picked.length<2||picked.length>33||picked.some(f=>!f.size||f.size>4194304)||picked.reduce((s,f)=>s+f.size,0)>16777216){
+    status("비어 있지 않은 가격표 2~33장을 선택하고 파일 크기를 확인하세요.",true);return;
+  }
+  status("기기에서 가격표를 읽고 있습니다.");
+  try{
+    const sheets=[];
+    for(const file of picked){
+      const raw=await file.arrayBuffer();
+      if(task!==version)return;
+      sheets.push(new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(raw));
+    }
+    show(PoolPlan.trial(sheets),"내 가격표");
+  }catch{
+    if(task===version)status("진단을 보류했습니다. UTF-8, 상품 구성, 재고, 관측 시각과 원화 배송비를 확인하세요.",true);
+  }
+});
+function metric(root,label,value,bad=false){
+  const row=document.createElement("div"),b=document.createElement("b");
+  row.className="line";b.textContent=value;
+  if(bad)b.className="bad";
+  row.append(label,b);root.append(row);
+}
+function meter(root,label,n,total){
+  const bar=document.createElement("progress");
+  bar.max=Math.max(1,total);bar.value=n;bar.setAttribute("aria-label",label);root.append(bar);
+}
+function visits(){
+  const group=measured.visits[byId("interval").value],start=measured.visits["20"];
+  const grid=byId("visitGrid");
+  grid.replaceChildren();
+  byId("visitText").textContent=fmt(group.episodes)+"건 중 "+fmt(group.ended)+"건("+Number((100*group.ended/group.episodes).toFixed(2))+"%)은 다음 확인 전에 끝났습니다.";
+  for(const [key,label] of [["current_only","현재가 두 번으로 확인"],["fixed","상품별 4칸으로 복원"],["shared","빈 칸 공유로 복원"],["ceiling","전체 이력으로 가능한 최대"]]){
+    const n=group[key];
+    metric(grid,label,fmt(n)+" / "+fmt(group.episodes)+"건");
+    meter(grid,label,n,group.episodes);
+  }
+  const extra=group.shared-start.shared;
+  byId("costNote").textContent="묶음 조회 "+fmt(group.reads)+"회. "+(extra?"20번에 한 번 읽을 때보다 조회가 "+group.reads/start.reads+"배로 늘고, 공유 방식으로 "+fmt(extra)+"건 더 복원합니다.":"공유 방식에서 이력을 더 남겨도 추가로 복원할 수 있는 건 최대 "+fmt(group.ceiling-group.shared)+"건입니다. 더 자주 읽으면 어떻게 달라질까요?");
+}
+byId("interval").addEventListener("change",visits);
+function compare(){
+  const id=byId("dataset").value,k=byId("limit").value,pct=byId("cap").value;
+  const group=measured.market[id],data=group[k],a=data.fixed[pct],b=data.shared[pct],other=data.oldest[pct];
+  byId("sourceNote").textContent=fmt(group.groups)+"묶음 · 한 묶음 "+group.width+"개 상품 · "+group.anchor+"번째 확인 후 "+group.ticks+"번째에 복귀 · 묶음당 최대 "+group.width*Number(k)+"칸";
+  for(const key of ["fixed","shared"]){
+    const card=byId(key),title=card.querySelector("h3"),stats=data[key][pct],space=data[key].space;
+    card.replaceChildren(title);
+    const total=stats[1],found=total-stats[2];
+    metric(card,"시작 번호 복원",fmt(found)+" / "+fmt(total));
+    meter(card,title.textContent+" 복원",found,total);
+    metric(card,"시작 미확인",fmt(stats[2])+"건",true);
+    metric(card,"재진입 중 미확인",fmt(stats[4])+" / "+fmt(stats[3]));
+    metric(card,"복귀 시 사용 칸",fmt(space[1]));
+    metric(card,"기록 JSON",fmt(space[2])+" B");
+  }
+  const ratio=a[2]&&b[2]&&a[2]>b[2]?"기존 누락 수는 공유 방식의 "+Number((a[2]/b[2]).toFixed(2))+"배입니다.":"";
+  byId("change").textContent=!a[1]?"이 조건에서 유효한 진입이 없어 복원율을 계산하지 않습니다.":a[2]===b[2]?"두 방식의 시작 미확인 건수가 같습니다.":"시작 미확인 "+fmt(a[2])+"건 → "+fmt(b[2])+"건. "+ratio;
+  byId("counts").textContent=fmt(a[0])+"개 상품 중 새 구간 "+fmt(a[1])+"건이 남았습니다. 공유로 "+fmt(b[8])+"묶음이 개선됐고 "+fmt(b[9])+"묶음이 악화됐습니다.";
+  byId("safety").textContent="상품별 기본 기록을 보호하지 않고 가장 오래된 기록부터 지우면 "+fmt(other[2])+"건이 미확인입니다. 고정 방식이 찾은 진입 중 "+fmt(other[7])+"건을 새로 놓칩니다.";
+}
+function display(){
+  const batch=measured.screen[byId("trial").value];
+  const grid=byId("screenGrid");
+  grid.replaceChildren();
+  for(const [key,label] of [["current_html","현재가 HTML"],["fixed","상품별 고정"],["shared","빈 칸 공유"],["history_html","전체 이력 HTML"]]){
+    const [hits,total,bytes]=batch[key];
+    metric(grid,label,hits+" / "+total+"건 · "+fmt(bytes)+" B");
+    meter(grid,label+" 제때 표시",hits,total);
+  }
+  const cases=batch.shared[4];
+  byId("screenText").textContent="각 방식에서 표시하면 안 되는 "+cases+"건은 모두 표시되지 않았습니다. 중복과 기한 초과 표시도 없었습니다.";
+}
+for(const key of ["dataset","limit","cap"])byId(key).addEventListener("change",compare);
+byId("trial").addEventListener("change",display);
+byId("download").addEventListener("click",()=>{
+  const data=Uint8Array.from(atob(archive),c=>c.charCodeAt(0));
+  const url=URL.createObjectURL(new Blob([data],{type:"application/zip"}));
+  const link=document.createElement("a");
+  link.download="OfferWatch-History.pyz";link.href=url;
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),12000);
+  byId("downloadNote").textContent="OfferWatch-History.pyz 저장을 요청했습니다.";
+});
+example(false);visits();compare();display();
+</script>
+</body></html>

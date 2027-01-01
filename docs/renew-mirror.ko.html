@@ -1,0 +1,2127 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';connect-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';object-src 'none';base-uri 'none';form-action 'none'"
+    />
+    <title>할인 공지부터 화면 표시까지 · OfferWatch</title>
+    <style>
+      :root {
+        --ink: #102f3a;
+        --slate: #486373;
+        --line: #d6e3e6;
+        --navy: #122f3a;
+        --blue: #4f5597;
+        --green: #006755;
+        --mint: #dcf5ec;
+        --contrast: #83f1d0;
+        --warn: #913c13;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        background: #f2f6f6;
+        color: var(--ink);
+        margin: 0 auto;
+        width: min(1080px, 94%);
+        font:
+          16px/1.55 system-ui,
+          -apple-system,
+          "Noto Sans KR",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(1.65rem, 4vw, 2.42rem);
+        line-height: 1.28;
+        letter-spacing: -0.045em;
+        margin: 1.1rem 0 0.5rem;
+        text-wrap: balance;
+      }
+      h2 {
+        font-size: 1.23rem;
+        letter-spacing: -0.03em;
+        line-height: 1.4;
+      }
+      h3 {
+        font-size: 1rem;
+      }
+      p,
+      small,
+      footer {
+        color: var(--slate);
+      }
+      .small,
+      small,
+      footer {
+        font-size: 0.895rem;
+      }
+      header {
+        padding: 1.4rem 0 1.15rem;
+      }
+      .row,
+      .brand,
+      .switch {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+      }
+      .row {
+        justify-content: space-between;
+      }
+      .brand {
+        color: var(--green);
+        font-weight: 820;
+      }
+      .brand small {
+        font-weight: 550;
+        padding-left: 0.64rem;
+        border-left: 1px solid #b8cacf;
+      }
+      .switch {
+        gap: 0.4rem;
+      }
+      button,
+      select {
+        color: var(--ink);
+        font: inherit;
+        background: white;
+        border: 1px solid #92a9b2;
+        border-radius: 10px;
+        min-height: 44px;
+        line-height: 1.35;
+        cursor: pointer;
+        padding: 0.55rem 0.78rem;
+      }
+      button {
+        font-size: 0.9rem;
+        font-weight: 690;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--green);
+        background: var(--mint);
+      }
+      button[aria-pressed="true"] {
+        background: var(--green);
+        color: white;
+        border-color: var(--green);
+      }
+      :focus-visible {
+        outline: 3px solid #2b63e4;
+        outline-offset: 3px;
+      }
+      label {
+        display: grid;
+        gap: 0.28rem;
+        font-weight: 700;
+        font-size: 0.91rem;
+      }
+      select {
+        font-size: 1rem;
+        font-weight: 570;
+        width: 100%;
+      }
+      #controls {
+        display: grid;
+        gap: 0.85rem;
+        grid-template-columns: 1fr 1fr 0.7fr 1fr 1fr;
+      }
+      section,
+      details {
+        background: white;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        padding: clamp(1rem, 2.2vw, 1.45rem);
+        margin-bottom: 1rem;
+      }
+      section > * + *,
+      details > * + * {
+        margin-top: 1rem;
+      }
+      #presets button {
+        border-radius: 100px;
+      }
+      #baselineLabel {
+        color: var(--blue);
+      }
+      #candidateLabel {
+        color: var(--green);
+      }
+      #metrics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        background: var(--navy);
+        color: white;
+        border-radius: 14px;
+        padding: 1.1rem 0;
+      }
+      #metrics div {
+        padding: 0 1.05rem;
+      }
+      #metrics div + div {
+        border-left: 1px solid #47636f;
+      }
+      #metrics span {
+        color: #dfedf2;
+        font-size: 0.9rem;
+      }
+      #metrics b {
+        display: block;
+        font-size: clamp(1.1rem, 2.1vw, 1.48rem);
+        letter-spacing: -0.035em;
+        margin: 0.16rem 0;
+      }
+      #metrics small {
+        font-weight: 650;
+        color: var(--contrast);
+      }
+      #metrics .more {
+        color: #ffce91;
+      }
+      #readout {
+        border-left: 3px solid var(--green);
+        padding-left: 0.85rem;
+        color: var(--ink);
+        font-size: 0.95rem;
+      }
+      #readout.warning {
+        border-color: var(--warn);
+        color: var(--warn);
+      }
+      #measures {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+      }
+      #chart {
+        display: grid;
+        gap: 0.45rem;
+      }
+      .strategy {
+        padding: 0.82rem 0.9rem;
+        display: grid;
+        align-items: center;
+        grid-template-columns: 1fr 2.6fr;
+        background: #f5f8f9;
+        border-radius: 11px;
+        gap: 1rem;
+      }
+      .strategy small {
+        display: block;
+        font-size: 0.84rem;
+        font-weight: 700;
+      }
+      .reference {
+        background: #f0f1fb;
+      }
+      .reference small {
+        color: var(--blue);
+      }
+      .chosen {
+        background: #e9f8f1;
+      }
+      .chosen small {
+        color: var(--green);
+      }
+      .lane {
+        display: grid;
+        grid-template-columns: 3.4rem 1fr minmax(8rem, auto);
+        gap: 0.8rem;
+        align-items: center;
+        font-size: 0.9rem;
+        color: var(--slate);
+      }
+      .lane + .lane {
+        margin-top: 0.25rem;
+      }
+      .active {
+        color: var(--ink);
+        font-weight: 740;
+      }
+      .lane span:last-child {
+        text-align: right;
+      }
+      .track {
+        height: 9px;
+        border-radius: 6px;
+        overflow: hidden;
+        background: #dae4ea;
+      }
+      .track i {
+        display: block;
+        height: 100%;
+        background: #6d8594;
+        border-radius: 6px;
+      }
+      .active .track i {
+        background: var(--green);
+      }
+      .options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+      }
+      .options div {
+        padding: 0.94rem;
+        border-radius: 11px;
+        background: #f3f7f8;
+      }
+      .options p {
+        font-size: 0.92rem;
+        margin-top: 0.28rem;
+      }
+      summary {
+        font-size: 1.03rem;
+        font-weight: 700;
+        cursor: pointer;
+        padding: 0.25rem 0;
+      }
+      summary::marker {
+        color: var(--green);
+      }
+      footer {
+        margin: 0.25rem 0 2rem;
+      }
+      @media (max-width: 960px) {
+        #metrics {
+          grid-template-columns: 1fr 1fr;
+          row-gap: 1rem;
+        }
+        #metrics div:nth-child(3) {
+          border-left: 0;
+        }
+        #metrics b {
+          font-size: 1.28rem;
+        }
+        .strategy {
+          grid-template-columns: 1fr 2.15fr;
+        }
+      }
+      @media (max-width: 700px) {
+        #measures {
+          grid-template-columns: repeat(2, 1fr);
+          width: 100%;
+        }
+        #controls {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .strategy,
+        .options {
+          grid-template-columns: 1fr;
+          gap: 0.6rem;
+        }
+        .strategy h3 {
+          display: flex;
+          align-items: baseline;
+          gap: 0.5rem;
+          flex-wrap: wrap;
+        }
+        .lane {
+          gap: 0.45rem;
+        }
+      }
+      @media (max-width: 510px) {
+        body {
+          width: calc(100% - 24px);
+        }
+        header {
+          padding-top: 1rem;
+        }
+        #controls,
+        #formatLabel {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 0.43rem;
+        }
+        .switch {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          width: 100%;
+        }
+        button {
+          font-size: 0.86rem;
+          padding: 0.5rem 0.34rem;
+        }
+        #metrics {
+          grid-template-columns: 1fr;
+          padding: 0.92rem;
+          gap: 0.55rem;
+        }
+        #metrics div {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          gap: 0 0.45rem;
+          align-items: center;
+          padding: 0;
+        }
+        #metrics div + div {
+          border-left: 0;
+          border-top: 1px solid #47636f;
+          padding: 0.56rem 0 0;
+        }
+        #metrics small {
+          grid-column: 1/-1;
+        }
+        #metrics b {
+          font-size: 1.04rem;
+        }
+        #metrics span {
+          font-size: 0.85rem;
+        }
+        #metrics small {
+          font-size: 0.84rem;
+        }
+        .lane {
+          grid-template-columns: 3rem 1fr auto;
+          gap: 0.37rem;
+          font-size: 0.84rem;
+        }
+        .lane span:last-child {
+          min-width: 6rem;
+        }
+        .strategy {
+          padding: 0.7rem;
+        }
+      }
+
+      #brief {
+        background: #edf8f5;
+        padding: 0.85rem 1rem;
+        border-radius: 10px;
+        color: var(--green);
+      }
+      #caseControls label:last-child {
+        flex: 1;
+      }
+      #caseControls label:first-child {
+        flex: 0.55;
+      }
+      #caseControls select {
+        max-width: 100%;
+      }
+      #trace > div {
+        padding: 1rem;
+        background: #f0f1fb;
+        color: var(--blue);
+      }
+      #trace > div + div {
+        background: #e9f8f1;
+        color: var(--green);
+      }
+      #trace b {
+        display: block;
+        font-size: 1.33rem;
+        line-height: 1.35;
+        margin: 0.45rem 0;
+      }
+      #trace small {
+        display: block;
+        margin-top: 0.45rem;
+      }
+      #trace .rail {
+        padding: 0;
+        position: relative;
+        height: 8px;
+        background: #d2dbdf;
+        margin: 1.2rem 0.35rem 0.4rem;
+      }
+      .rail i {
+        position: absolute;
+        inset: 0 auto 0 0;
+        border-radius: 10px;
+        background: currentColor;
+      }
+      .rail i::after {
+        content: "";
+        position: absolute;
+        right: -7px;
+        top: -3px;
+        background: currentColor;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+      }
+      #trace .axis {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.3rem;
+        font-size: 0.82rem;
+        padding: 0;
+        background: transparent;
+      }
+      #trace .flag {
+        color: var(--warn);
+      }
+      #trace .steps {
+        display: flex;
+        gap: 0.3rem;
+        flex-wrap: wrap;
+        align-items: center;
+        color: var(--ink);
+      }
+      .steps span {
+        padding: 0.22rem 0.45rem;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: white;
+        font-size: 0.85rem;
+      }
+      #methods div:last-child {
+        grid-column: 1/-1;
+      }
+      #pairStats {
+        color: var(--ink);
+      }
+      @media (max-width: 960px) {
+        #controls {
+          grid-template-columns: 1fr 1fr 0.85fr;
+        }
+      }
+      @media (max-width: 700px) {
+        #controls {
+          grid-template-columns: 1fr 1fr;
+        }
+        #caseControls label:first-child,
+        #caseControls label:last-child {
+          flex-basis: 100%;
+        }
+      }
+      @media (max-width: 510px) {
+        #controls {
+          grid-template-columns: 1fr;
+        }
+        #trace > div {
+          padding: 0.8rem;
+        }
+      }
+      #studyPanel {
+        display: grid;
+        grid-template-columns: minmax(15rem, 1fr) 3fr;
+        align-items: center;
+        gap: 1rem;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 0.9rem;
+      }
+      #studyPanel label {
+        color: var(--green);
+      }
+      #studyPanel select {
+        border-color: var(--green);
+      }
+      #studyNote {
+        color: var(--ink);
+      }
+      #fontNote {
+        padding-left: 0.85rem;
+        border-left: 3px solid var(--blue);
+      }
+      @media (max-width: 700px) {
+        #studyPanel {
+          grid-template-columns: 1fr;
+          gap: 0.6rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="row">
+        <div class="brand">
+          <svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32">
+            <rect width="32" height="32" rx="9" fill="#006755" />
+            <path
+              d="M8 22V14M16 22V8M24 22V17"
+              stroke="white"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+          </svg>
+          OfferWatch <small>오프라인 실험실</small>
+        </div>
+        <div class="switch">
+          <button id="reset">처음으로</button>
+          <button id="save">결과 JSON 저장</button>
+        </div>
+      </div>
+      <h1>마감 전, 할인 알림이 화면에 떴을까?</h1>
+      <p>
+        각 시험에서 WooCommerce 매장 두 곳의 상품 12개를 지켜봤습니다. 같은
+        행사를 가상 데스크톱 10대에서 동시에 확인해, 가격표를 읽는 방식에 따라
+        실제 화면 표시와 전송량이 어떻게 달라지는지 비교했습니다.
+      </p>
+    </header>
+    <noscript>비교하려면 브라우저에서 자바스크립트를 켜세요.</noscript>
+    <main>
+      <section aria-label="두 방식의 표시 결과 비교">
+        <div id="studyPanel">
+          <label>실험 선택<select id="study"></select></label>
+          <p class="small" id="studyNote" aria-live="polite"></p>
+        </div>
+        <div
+          id="presets"
+          class="switch"
+          role="group"
+          aria-label="빠른 비교"
+        ></div>
+        <div id="controls">
+          <label id="baselineLabel"
+            >기준 방식<select id="baseline"></select
+          ></label>
+          <label id="candidateLabel"
+            >비교 방식<select id="candidate"></select
+          ></label>
+          <label>공지 형식<select id="format"></select></label>
+          <label>시험 매장<select id="store"></select></label>
+          <label>실험 조건<select id="scene"></select></label>
+        </div>
+        <div id="metrics" role="status" aria-atomic="true"></div>
+        <p class="small" id="legend"></p>
+        <p id="readout"></p>
+        <p id="pairStats" class="small"></p>
+        <p id="brief" class="small"></p>
+        <p class="small" id="fontNote">
+          <strong>새 가상 화면 20쌍의 별도 시험</strong> · 같은 1,190ms 알림에서
+          글꼴 목록을 미리 만들면 유효 표시가 0/20건에서 20/20건으로 늘었습니다.
+          알림 요청부터 첫 표시까지 중앙값은 672ms에서 33.5ms로 줄었고, 사전
+          준비에 중앙값 615ms가 들었습니다. 각 기기에서 두 시간을 더한 뒤 구한
+          중앙값은 649ms입니다. 일반 기기의 성능을 추정한 수치는 아닙니다.
+        </p>
+      </section>
+      <section aria-labelledby="detailTitle">
+        <h2 id="detailTitle">같은 행사에서 알림이 갈린 지점</h2>
+        <div id="caseControls" class="row">
+          <label>표시 결과<select id="filter"></select></label>
+          <label>매장 · 상품 · 실험 조건<select id="event"></select></label>
+        </div>
+        <div class="options" id="trace" aria-live="polite"></div>
+        <p class="small" id="example"></p>
+        <p class="small">
+          점은 유효한 알림이 가상 화면에서 처음 관찰된 시각입니다. 할인 시작부터
+          측정했습니다. 한 번만 나타나 1초 이상 보이고 마감 전에 사라진 알림을
+          유효로 셌습니다. 사용자가 읽거나 구매했는지, 다음에 다시 사용했는지는
+          측정하지 않았습니다.
+        </p>
+      </section>
+      <section aria-labelledby="chartTitle">
+        <div class="row">
+          <h2 id="chartTitle">다섯 방식의 HTML과 JSON</h2>
+          <div
+            id="measures"
+            class="switch"
+            role="group"
+            aria-label="그래프 지표"
+          ></div>
+        </div>
+        <p class="small" id="scale"></p>
+        <div id="chart"></div>
+        <p class="small">
+          경로마다 초기 요청 한 번 뒤 250ms마다 한 번씩 조회합니다. 순환 조회는
+          상품 하나가 다시 돌아오기까지 약 3초가 걸립니다. 매장 HTTP는 요청과
+          응답의 헤더를 포함합니다. 기기 본문은 상품 12개를 보는 비서 한 대에
+          전송한 가격 데이터만 셉니다. 장바구니 요청은 가격 조회와 별도입니다.
+        </p>
+      </section>
+      <details id="guide">
+        <summary>어떤 정보를 매장에 보내고, 어떤 가격을 기억할까?</summary>
+        <div class="options" id="methods"></div>
+        <p>
+          같은 매장의 같은 행사를 짝지었습니다. 두 번째 매장은 실행 순서를
+          바꿨습니다. 정해진 HTML 문장과 JSON을 비교합니다. 모든 방식에서
+          목표가와 동의 상태는 비서가 보관합니다.
+        </p>
+        <p>
+          정상은 상품 12개에 한 번씩 적용했습니다. 장애를 넣은 사례에서는 높은
+          가격이 유지되는 동안과 할인 직후 지정된 시간에 서버가 503으로
+          응답합니다. 비대상은 가격 변화 없음, 동의 철회, 추가 배송비의 세
+          가지입니다. 조회 지연과 실행 순서로 결과가 달라질 수 있습니다.
+        </p>
+        <p>
+          가격표의 유효 기간은 4초입니다. 실제 상품 가격을 4초 뒤 다시 올리는
+          실험은 아닙니다. 1,450ms 이하만 남으면 알림을 보내지 않습니다. 화면을
+          약 25ms마다 확인하며 150ms 넘게 관찰이 끊기거나 화면 판독이 불완전해도
+          대상 수에 남깁니다. 이 실험의 실패 비율은 실제 매장의 장애 빈도나 전체
+          사용자의 성공률을 추정하지 않습니다.
+        </p>
+      </details>
+    </main>
+    <footer>
+      OfferWatch · 이 파일은 네트워크를 사용하지 않습니다. 결과 JSON에는 선택한
+      조건과 선택한 시험의 460개 기록만 담습니다.
+    </footer>
+    <!-- prettier-ignore -->
+    <script id="sample" type="application/json">[
+      ["first","normal","RP-01","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["first","normal","RP-01","html","batch",true,"short",null,24,10585,2427,0,149,true,true],
+      ["first","normal","RP-01","html","full",true,"short",null,24,8761,2427,0,149,true,true],
+      ["first","normal","RP-01","html","changes",true,"short",null,24,3994,1195,0,149,true,true],
+      ["first","normal","RP-01","html","journal",true,"short",null,24,4075,1252,0,149,true,true],
+      ["first","normal","RP-01","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["first","normal","RP-01","json","batch",true,"short",null,24,10384,2250,0,149,true,true],
+      ["first","normal","RP-01","json","full",true,"short",null,24,8560,2250,0,149,true,true],
+      ["first","normal","RP-01","json","changes",true,"short",null,24,3749,974,0,149,true,true],
+      ["first","normal","RP-01","json","journal",true,"short",null,24,3779,980,0,149,true,true],
+      ["first","normal","RP-02","html","batch",true,"shown",525,24,10585,2427,0,149,true,true],
+      ["first","normal","RP-02","html","full",true,"shown",350,24,8761,2427,0,149,true,true],
+      ["first","normal","RP-02","html","changes",true,"shown",226,24,3994,1195,0,149,true,true],
+      ["first","normal","RP-02","html","journal",true,"shown",277,24,4075,1252,0,149,true,true],
+      ["first","normal","RP-02","json","rotate",true,"shown",2003,24,3792,974,0,149,true,true],
+      ["first","normal","RP-02","json","batch",true,"short",null,24,10384,2250,0,149,true,true],
+      ["first","normal","RP-02","json","full",true,"shown",456,24,8560,2250,0,149,true,true],
+      ["first","normal","RP-02","json","changes",true,"shown",631,24,3749,974,0,149,true,true],
+      ["first","normal","RP-02","json","journal",true,"shown",406,24,3779,980,0,149,true,true],
+      ["first","normal","RP-02","html","rotate",true,"shown",1957,24,4037,1195,0,149,true,true],
+      ["first","normal","RP-03","html","full",true,"shown",275,24,8761,2427,0,149,true,true],
+      ["first","normal","RP-03","html","changes",true,"shown",450,24,3994,1195,0,149,true,true],
+      ["first","normal","RP-03","html","journal",true,"shown",326,24,4075,1252,0,149,true,true],
+      ["first","normal","RP-03","json","rotate",true,"shown",2227,24,3792,974,0,149,true,true],
+      ["first","normal","RP-03","json","batch",true,"shown",203,24,10384,2250,0,149,true,true],
+      ["first","normal","RP-03","json","full",true,"shown",379,24,8560,2250,0,149,true,true],
+      ["first","normal","RP-03","json","changes",true,"shown",505,24,3749,974,0,149,true,true],
+      ["first","normal","RP-03","json","journal",true,"shown",156,24,3779,980,0,149,true,true],
+      ["first","normal","RP-03","html","rotate",true,"shown",2181,24,4037,1195,0,149,true,true],
+      ["first","normal","RP-03","html","batch",true,"shown",558,24,10585,2427,0,149,true,true],
+      ["first","normal","RP-04","html","changes",true,"shown",200,24,3994,1195,0,149,true,true],
+      ["first","normal","RP-04","html","journal",true,"shown",601,24,4075,1252,0,149,true,true],
+      ["first","normal","RP-04","json","rotate",true,"shown",2451,24,3792,974,0,149,true,true],
+      ["first","normal","RP-04","json","batch",true,"shown",477,24,10384,2250,0,149,true,true],
+      ["first","normal","RP-04","json","full",true,"shown",529,24,8560,2250,0,149,true,true],
+      ["first","normal","RP-04","json","changes",true,"shown",304,24,3749,974,0,149,true,true],
+      ["first","normal","RP-04","json","journal",true,"shown",255,24,3779,980,0,149,true,true],
+      ["first","normal","RP-04","html","rotate",true,"shown",2482,24,4037,1195,0,149,true,true],
+      ["first","normal","RP-04","html","batch",true,"shown",382,24,10585,2427,0,149,true,true],
+      ["first","normal","RP-04","html","full",true,"shown",433,24,8761,2427,0,149,true,true],
+      ["first","normal","RP-05","html","journal",true,"shown",575,24,4075,1252,0,149,true,true],
+      ["first","normal","RP-05","json","rotate",true,"miss",null,24,3792,974,0,149,false,true],
+      ["first","normal","RP-05","json","batch",true,"shown",526,24,10384,2250,0,149,true,true],
+      ["first","normal","RP-05","json","full",true,"shown",353,24,8560,2250,0,149,true,true],
+      ["first","normal","RP-05","json","changes",true,"shown",453,24,3749,974,0,149,true,true],
+      ["first","normal","RP-05","json","journal",true,"shown",404,24,3779,980,0,149,true,true],
+      ["first","normal","RP-05","html","rotate",true,"miss",null,24,4037,1195,0,149,false,true],
+      ["first","normal","RP-05","html","batch",true,"shown",231,24,10585,2427,0,149,true,true],
+      ["first","normal","RP-05","html","full",true,"shown",282,24,8761,2427,0,149,true,true],
+      ["first","normal","RP-05","html","changes",true,"shown",632,24,3994,1195,0,149,true,true],
+      ["first","normal","RP-06","json","rotate",true,"miss",null,24,3792,974,0,149,false,true],
+      ["first","normal","RP-06","json","batch",true,"shown",451,24,10384,2250,0,149,true,true],
+      ["first","normal","RP-06","json","full",true,"shown",253,24,8560,2250,0,149,true,true],
+      ["first","normal","RP-06","json","changes",true,"shown",503,24,3749,974,0,149,true,true],
+      ["first","normal","RP-06","json","journal",true,"shown",203,24,3779,980,0,149,true,true],
+      ["first","normal","RP-06","html","rotate",true,"miss",null,24,4037,1195,0,149,false,true],
+      ["first","normal","RP-06","html","batch",true,"shown",630,24,10585,2427,0,149,true,true],
+      ["first","normal","RP-06","html","full",true,"shown",406,24,8761,2427,0,149,true,true],
+      ["first","normal","RP-06","html","changes",true,"shown",582,24,3994,1195,0,149,true,true],
+      ["first","normal","RP-06","html","journal",true,"shown",337,24,4075,1252,0,149,true,true],
+      ["first","normal","RP-07","json","batch",true,"shown",500,24,10384,2250,0,149,true,true],
+      ["first","normal","RP-07","json","full",true,"shown",250,24,8560,2250,0,149,true,true],
+      ["first","normal","RP-07","json","changes",true,"shown",426,24,3749,974,0,149,true,true],
+      ["first","normal","RP-07","json","journal",true,"shown",602,24,3779,980,0,149,true,true],
+      ["first","normal","RP-07","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["first","normal","RP-07","html","batch",true,"shown",379,24,10585,2427,0,149,true,true],
+      ["first","normal","RP-07","html","full",true,"shown",205,24,8761,2427,0,149,true,true],
+      ["first","normal","RP-07","html","changes",true,"shown",556,24,3994,1195,0,149,true,true],
+      ["first","normal","RP-07","html","journal",true,"shown",307,24,4075,1252,0,149,true,true],
+      ["first","normal","RP-07","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["first","normal","RP-08","json","full",true,"shown",375,24,8560,2250,0,149,true,true],
+      ["first","normal","RP-08","json","changes",true,"shown",651,24,3749,974,0,149,true,true],
+      ["first","normal","RP-08","json","journal",true,"shown",702,24,3779,980,0,149,true,true],
+      ["first","normal","RP-08","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["first","normal","RP-08","html","batch",true,"shown",779,24,10585,2427,0,149,true,true],
+      ["first","normal","RP-08","html","full",true,"shown",430,24,8761,2427,0,149,true,true],
+      ["first","normal","RP-08","html","changes",true,"shown",831,24,3994,1195,0,149,true,true],
+      ["first","normal","RP-08","html","journal",true,"shown",582,24,4075,1252,0,149,true,true],
+      ["first","normal","RP-08","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["first","normal","RP-08","json","batch",true,"shown",484,24,10384,2250,0,149,true,true],
+      ["first","normal","RP-09","json","changes",true,"shown",675,24,3749,974,0,149,true,true],
+      ["first","normal","RP-09","json","journal",true,"shown",551,24,3779,980,0,149,true,true],
+      ["first","normal","RP-09","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["first","normal","RP-09","html","batch",true,"shown",303,24,10585,2427,0,149,true,true],
+      ["first","normal","RP-09","html","full",true,"shown",456,24,8761,2427,0,149,true,true],
+      ["first","normal","RP-09","html","changes",true,"shown",605,24,3994,1195,0,149,true,true],
+      ["first","normal","RP-09","html","journal",true,"shown",382,24,4075,1252,0,149,true,true],
+      ["first","normal","RP-09","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["first","normal","RP-09","json","batch",true,"shown",814,24,10384,2250,0,149,true,true],
+      ["first","normal","RP-09","json","full",true,"shown",742,24,8560,2250,0,149,true,true],
+      ["first","normal","RP-10","json","journal",true,"shown",500,25,3890,980,0,149,true,true],
+      ["first","normal","RP-10","html","rotate",true,"miss",null,25,3904,1006,0,141,false,false],
+      ["first","normal","RP-10","html","batch",true,"shown",677,25,10922,2427,0,149,true,true],
+      ["first","normal","RP-10","html","full",true,"shown",253,25,9022,2427,0,149,true,true],
+      ["first","normal","RP-10","html","changes",true,"shown",304,25,4104,1195,0,149,true,true],
+      ["first","normal","RP-10","html","journal",true,"shown",830,25,4186,1252,0,149,true,true],
+      ["first","normal","RP-10","json","rotate",true,"miss",null,25,3748,866,0,141,false,false],
+      ["first","normal","RP-10","json","batch",true,"shown",411,25,10721,2250,0,149,true,true],
+      ["first","normal","RP-10","json","full",true,"shown",764,25,8821,2250,0,149,true,true],
+      ["first","normal","RP-10","json","changes",true,"shown",589,25,3859,974,0,149,true,true],
+      ["first","normal","RP-11","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["first","normal","RP-11","html","batch",true,"shown",551,24,10585,2427,0,149,true,true],
+      ["first","normal","RP-11","html","full",true,"shown",702,24,8761,2427,0,149,true,true],
+      ["first","normal","RP-11","html","changes",true,"shown",503,24,3994,1195,0,149,true,true],
+      ["first","normal","RP-11","html","journal",true,"shown",629,24,4075,1252,0,149,true,true],
+      ["first","normal","RP-11","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["first","normal","RP-11","json","batch",true,"shown",757,24,10384,2250,0,149,true,true],
+      ["first","normal","RP-11","json","full",true,"shown",832,24,8560,2250,0,149,true,true],
+      ["first","normal","RP-11","json","changes",true,"shown",358,24,3749,974,0,149,true,true],
+      ["first","normal","RP-11","json","journal",true,"shown",435,24,3779,980,0,149,true,true],
+      ["first","normal","RP-12","html","batch",true,"shown",575,24,10585,2427,0,149,true,true],
+      ["first","normal","RP-12","html","full",true,"shown",376,24,8761,2427,0,149,true,true],
+      ["first","normal","RP-12","html","changes",true,"shown",827,24,3994,1195,0,149,true,true],
+      ["first","normal","RP-12","html","journal",true,"shown",628,24,4075,1252,0,149,true,true],
+      ["first","normal","RP-12","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["first","normal","RP-12","json","batch",true,"shown",430,24,10384,2250,0,149,true,true],
+      ["first","normal","RP-12","json","full",true,"shown",506,24,8560,2250,0,149,true,true],
+      ["first","normal","RP-12","json","changes",true,"shown",707,24,3749,974,0,149,true,true],
+      ["first","normal","RP-12","json","journal",true,"shown",758,24,3779,980,0,149,true,true],
+      ["first","normal","RP-12","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["first","gap","RP-02","html","full",true,"miss",null,24,7569,1622,7,141,false,false],
+      ["first","gap","RP-02","html","changes",true,"miss",null,24,3948,1006,7,141,false,false],
+      ["first","gap","RP-02","html","journal",true,"shown",727,24,4112,1146,7,149,true,true],
+      ["first","gap","RP-02","json","rotate",true,"miss",null,24,3835,866,7,141,false,false],
+      ["first","gap","RP-02","json","batch",true,"miss",null,24,9259,1504,7,141,false,false],
+      ["first","gap","RP-02","json","full",true,"miss",null,24,7435,1504,7,141,false,false],
+      ["first","gap","RP-02","json","changes",true,"miss",null,24,3792,866,7,141,false,false],
+      ["first","gap","RP-02","json","journal",true,"shown",657,24,3929,979,7,149,true,true],
+      ["first","gap","RP-02","html","rotate",true,"miss",null,24,3991,1006,7,141,false,false],
+      ["first","gap","RP-02","html","batch",true,"miss",null,24,9393,1622,7,141,false,false],
+      ["first","gap","RP-03","html","changes",true,"miss",null,24,3920,1006,6,141,false,false],
+      ["first","gap","RP-03","html","journal",true,"shown",400,24,4084,1146,6,149,true,true],
+      ["first","gap","RP-03","json","rotate",true,"miss",null,24,3807,866,6,141,false,false],
+      ["first","gap","RP-03","json","batch",true,"miss",null,24,9307,1504,6,141,false,false],
+      ["first","gap","RP-03","json","full",true,"miss",null,24,7483,1504,6,141,false,false],
+      ["first","gap","RP-03","json","changes",true,"miss",null,24,3764,866,6,141,false,false],
+      ["first","gap","RP-03","json","journal",true,"shown",480,24,3901,979,6,149,true,true],
+      ["first","gap","RP-03","html","rotate",true,"miss",null,24,3963,1006,6,141,false,false],
+      ["first","gap","RP-03","html","batch",true,"miss",null,24,9441,1622,6,141,false,false],
+      ["first","gap","RP-03","html","full",true,"miss",null,24,7617,1622,6,141,false,false],
+      ["first","gap","RP-04","html","journal",true,"shown",425,24,4084,1146,6,149,true,true],
+      ["first","gap","RP-04","json","rotate",true,"miss",null,24,3807,866,6,141,false,false],
+      ["first","gap","RP-04","json","batch",true,"miss",null,24,9307,1504,6,141,false,false],
+      ["first","gap","RP-04","json","full",true,"miss",null,24,7483,1504,6,141,false,false],
+      ["first","gap","RP-04","json","changes",true,"miss",null,24,3764,866,6,141,false,false],
+      ["first","gap","RP-04","json","journal",true,"shown",479,24,3901,979,6,149,true,true],
+      ["first","gap","RP-04","html","rotate",true,"miss",null,24,3963,1006,6,141,false,false],
+      ["first","gap","RP-04","html","batch",true,"miss",null,24,9441,1622,6,141,false,false],
+      ["first","gap","RP-04","html","full",true,"miss",null,24,7617,1622,6,141,false,false],
+      ["first","gap","RP-04","html","changes",true,"miss",null,24,3920,1006,6,141,false,false],
+      ["first","gap","RP-05","json","rotate",true,"miss",null,24,3807,866,6,141,false,false],
+      ["first","gap","RP-05","json","batch",true,"miss",null,24,9307,1504,6,141,false,false],
+      ["first","gap","RP-05","json","full",true,"miss",null,24,7483,1504,6,141,false,false],
+      ["first","gap","RP-05","json","changes",true,"miss",null,24,3764,866,6,141,false,false],
+      ["first","gap","RP-05","json","journal",true,"shown",478,24,3901,979,6,149,true,true],
+      ["first","gap","RP-05","html","rotate",true,"miss",null,24,3963,1006,6,141,false,false],
+      ["first","gap","RP-05","html","batch",true,"miss",null,24,9441,1622,6,141,false,false],
+      ["first","gap","RP-05","html","full",true,"miss",null,24,7617,1622,6,141,false,false],
+      ["first","gap","RP-05","html","changes",true,"miss",null,24,3920,1006,6,141,false,false],
+      ["first","gap","RP-05","html","journal",true,"shown",408,24,4084,1146,6,149,true,true],
+      ["first","delay","RP-06","json","batch",true,"miss",null,24,9019,1504,12,141,false,false],
+      ["first","delay","RP-06","json","full",true,"miss",null,24,7195,1504,12,141,false,false],
+      ["first","delay","RP-06","json","changes",true,"miss",null,24,3932,866,12,141,false,false],
+      ["first","delay","RP-06","json","journal",true,"shown",1902,24,4069,979,12,149,true,true],
+      ["first","delay","RP-06","html","rotate",true,"miss",null,24,4131,1006,12,141,false,false],
+      ["first","delay","RP-06","html","batch",true,"miss",null,24,9153,1622,12,141,false,false],
+      ["first","delay","RP-06","html","full",true,"miss",null,24,7329,1622,12,141,false,false],
+      ["first","delay","RP-06","html","changes",true,"miss",null,24,4088,1006,12,141,false,false],
+      ["first","delay","RP-06","html","journal",true,"shown",1857,24,4252,1146,12,149,true,true],
+      ["first","delay","RP-06","json","rotate",true,"miss",null,24,3975,866,12,141,false,false],
+      ["first","delay","RP-07","json","full",true,"miss",null,24,7195,1504,12,141,false,false],
+      ["first","delay","RP-07","json","changes",true,"miss",null,24,3932,866,12,141,false,false],
+      ["first","delay","RP-07","json","journal",true,"shown",1976,24,4069,979,12,149,true,true],
+      ["first","delay","RP-07","html","rotate",true,"miss",null,24,4131,1006,12,141,false,false],
+      ["first","delay","RP-07","html","batch",true,"miss",null,24,9153,1622,12,141,false,false],
+      ["first","delay","RP-07","html","full",true,"miss",null,24,7329,1622,12,141,false,false],
+      ["first","delay","RP-07","html","changes",true,"miss",null,24,4088,1006,12,141,false,false],
+      ["first","delay","RP-07","html","journal",true,"shown",1931,24,4252,1146,12,149,true,true],
+      ["first","delay","RP-07","json","rotate",true,"miss",null,24,3975,866,12,141,false,false],
+      ["first","delay","RP-07","json","batch",true,"miss",null,24,9019,1504,12,141,false,false],
+      ["first","late","RP-08","json","changes",true,"miss",null,24,4100,866,18,141,false,false],
+      ["first","late","RP-08","json","journal",true,"miss",null,24,4237,979,18,149,false,true],
+      ["first","late","RP-08","html","rotate",true,"miss",null,24,4299,1006,18,141,false,false],
+      ["first","late","RP-08","html","batch",true,"miss",null,24,8865,1622,18,141,false,false],
+      ["first","late","RP-08","html","full",true,"miss",null,24,7041,1622,18,141,false,false],
+      ["first","late","RP-08","html","changes",true,"miss",null,24,4256,1006,18,141,false,false],
+      ["first","late","RP-08","html","journal",true,"miss",null,24,4420,1146,18,149,false,true],
+      ["first","late","RP-08","json","rotate",true,"miss",null,24,4143,866,18,141,false,false],
+      ["first","late","RP-08","json","batch",true,"miss",null,24,8731,1504,18,141,false,false],
+      ["first","late","RP-08","json","full",true,"miss",null,24,6907,1504,18,141,false,false],
+      ["first","outage","RP-09","json","journal",true,"miss",null,24,4073,748,22,128,false,false],
+      ["first","outage","RP-09","html","rotate",true,"miss",null,24,4157,805,22,128,false,false],
+      ["first","outage","RP-09","html","batch",true,"miss",null,24,7805,805,22,128,false,false],
+      ["first","outage","RP-09","html","full",true,"miss",null,24,5981,805,22,128,false,false],
+      ["first","outage","RP-09","html","changes",true,"miss",null,24,4114,805,22,128,false,false],
+      ["first","outage","RP-09","html","journal",true,"miss",null,24,4157,824,22,128,false,false],
+      ["first","outage","RP-09","json","rotate",true,"miss",null,24,4090,746,22,128,false,false],
+      ["first","outage","RP-09","json","batch",true,"miss",null,24,7738,746,22,128,false,false],
+      ["first","outage","RP-09","json","full",true,"miss",null,24,5914,746,22,128,false,false],
+      ["first","outage","RP-09","json","changes",true,"miss",null,24,4047,746,22,128,false,false],
+      ["first","flat","RP-10","html","rotate",false,"quiet",null,24,3795,1006,0,141,false,false],
+      ["first","flat","RP-10","html","batch",false,"quiet",null,24,10585,2427,0,144,false,false],
+      ["first","flat","RP-10","html","full",false,"quiet",null,24,8761,2427,0,144,false,false],
+      ["first","flat","RP-10","html","changes",false,"quiet",null,24,3994,1195,0,144,false,false],
+      ["first","flat","RP-10","html","journal",false,"quiet",null,24,4075,1252,0,144,false,false],
+      ["first","flat","RP-10","json","rotate",false,"quiet",null,24,3639,866,0,141,false,false],
+      ["first","flat","RP-10","json","batch",false,"quiet",null,24,10384,2250,0,144,false,false],
+      ["first","flat","RP-10","json","full",false,"quiet",null,24,8560,2250,0,144,false,false],
+      ["first","flat","RP-10","json","changes",false,"quiet",null,24,3749,974,0,144,false,false],
+      ["first","flat","RP-10","json","journal",false,"quiet",null,24,3779,980,0,144,false,false],
+      ["first","withdraw","RP-11","html","batch",false,"quiet",null,24,10585,2427,0,149,false,false],
+      ["first","withdraw","RP-11","html","full",false,"quiet",null,24,8761,2427,0,149,false,false],
+      ["first","withdraw","RP-11","html","changes",false,"quiet",null,24,3994,1195,0,149,false,false],
+      ["first","withdraw","RP-11","html","journal",false,"quiet",null,24,4075,1252,0,149,false,false],
+      ["first","withdraw","RP-11","json","rotate",false,"quiet",null,24,3639,866,0,141,false,false],
+      ["first","withdraw","RP-11","json","batch",false,"quiet",null,24,10384,2250,0,149,false,false],
+      ["first","withdraw","RP-11","json","full",false,"quiet",null,24,8560,2250,0,149,false,false],
+      ["first","withdraw","RP-11","json","changes",false,"quiet",null,24,3749,974,0,149,false,false],
+      ["first","withdraw","RP-11","json","journal",false,"quiet",null,24,3779,980,0,149,false,false],
+      ["first","withdraw","RP-11","html","rotate",false,"quiet",null,24,3795,1006,0,141,false,false],
+      ["first","fee","RP-12","html","full",false,"quiet",null,25,9022,2427,0,149,true,true],
+      ["first","fee","RP-12","html","changes",false,"quiet",null,25,4104,1195,0,149,true,true],
+      ["first","fee","RP-12","html","journal",false,"quiet",null,25,4186,1252,0,149,true,true],
+      ["first","fee","RP-12","json","rotate",false,"quiet",null,25,3748,866,0,141,false,false],
+      ["first","fee","RP-12","json","batch",false,"quiet",null,25,10721,2250,0,149,true,true],
+      ["first","fee","RP-12","json","full",false,"quiet",null,25,8821,2250,0,149,true,true],
+      ["first","fee","RP-12","json","changes",false,"quiet",null,25,3859,974,0,149,true,true],
+      ["first","fee","RP-12","json","journal",false,"quiet",null,25,3890,980,0,149,true,true],
+      ["first","fee","RP-12","html","rotate",false,"quiet",null,25,3904,1006,0,141,false,false],
+      ["first","fee","RP-12","html","batch",false,"quiet",null,25,10922,2427,0,149,true,true],
+      ["repeat","fee","RP-12","json","journal",false,"quiet",null,25,3890,980,0,149,true,true],
+      ["repeat","fee","RP-12","json","changes",false,"quiet",null,25,3859,974,0,149,true,true],
+      ["repeat","fee","RP-12","json","full",false,"quiet",null,25,8821,2250,0,149,true,true],
+      ["repeat","fee","RP-12","json","batch",false,"quiet",null,25,10721,2250,0,149,true,true],
+      ["repeat","fee","RP-12","json","rotate",false,"quiet",null,25,3901,974,0,149,false,true],
+      ["repeat","fee","RP-12","html","journal",false,"quiet",null,25,4186,1252,0,149,true,true],
+      ["repeat","fee","RP-12","html","changes",false,"quiet",null,25,4104,1195,0,149,true,true],
+      ["repeat","fee","RP-12","html","full",false,"quiet",null,25,9022,2427,0,149,true,true],
+      ["repeat","fee","RP-12","html","batch",false,"quiet",null,25,10922,2427,0,149,true,true],
+      ["repeat","fee","RP-12","html","rotate",false,"quiet",null,25,4146,1195,0,149,false,true],
+      ["repeat","withdraw","RP-11","json","changes",false,"quiet",null,24,3749,974,0,149,false,false],
+      ["repeat","withdraw","RP-11","json","full",false,"quiet",null,24,8560,2250,0,149,false,false],
+      ["repeat","withdraw","RP-11","json","batch",false,"quiet",null,24,10384,2250,0,149,false,false],
+      ["repeat","withdraw","RP-11","json","rotate",false,"quiet",null,24,3792,974,0,149,false,false],
+      ["repeat","withdraw","RP-11","html","journal",false,"quiet",null,24,4075,1252,0,149,false,false],
+      ["repeat","withdraw","RP-11","html","changes",false,"quiet",null,24,3994,1195,0,149,false,false],
+      ["repeat","withdraw","RP-11","html","full",false,"quiet",null,24,8761,2427,0,149,false,false],
+      ["repeat","withdraw","RP-11","html","batch",false,"quiet",null,24,10585,2427,0,149,false,false],
+      ["repeat","withdraw","RP-11","html","rotate",false,"quiet",null,24,4037,1195,0,149,false,false],
+      ["repeat","withdraw","RP-11","json","journal",false,"quiet",null,24,3779,980,0,149,false,false],
+      ["repeat","flat","RP-10","json","full",false,"quiet",null,24,8560,2250,0,144,false,false],
+      ["repeat","flat","RP-10","json","batch",false,"quiet",null,24,10384,2250,0,144,false,false],
+      ["repeat","flat","RP-10","json","rotate",false,"quiet",null,24,3792,974,0,144,false,false],
+      ["repeat","flat","RP-10","html","journal",false,"quiet",null,24,4075,1252,0,144,false,false],
+      ["repeat","flat","RP-10","html","changes",false,"quiet",null,24,3994,1195,0,144,false,false],
+      ["repeat","flat","RP-10","html","full",false,"quiet",null,24,8761,2427,0,144,false,false],
+      ["repeat","flat","RP-10","html","batch",false,"quiet",null,24,10585,2427,0,144,false,false],
+      ["repeat","flat","RP-10","html","rotate",false,"quiet",null,24,4037,1195,0,144,false,false],
+      ["repeat","flat","RP-10","json","journal",false,"quiet",null,24,3779,980,0,144,false,false],
+      ["repeat","flat","RP-10","json","changes",false,"quiet",null,24,3749,974,0,144,false,false],
+      ["repeat","outage","RP-09","json","batch",true,"miss",null,24,7738,746,22,128,false,false],
+      ["repeat","outage","RP-09","json","rotate",true,"miss",null,24,4090,746,22,128,false,false],
+      ["repeat","outage","RP-09","html","journal",true,"miss",null,24,4157,824,22,128,false,false],
+      ["repeat","outage","RP-09","html","changes",true,"miss",null,24,4114,805,22,128,false,false],
+      ["repeat","outage","RP-09","html","full",true,"miss",null,24,5981,805,22,128,false,false],
+      ["repeat","outage","RP-09","html","batch",true,"miss",null,24,7805,805,22,128,false,false],
+      ["repeat","outage","RP-09","html","rotate",true,"miss",null,24,4157,805,22,128,false,false],
+      ["repeat","outage","RP-09","json","journal",true,"miss",null,24,4073,748,22,128,false,false],
+      ["repeat","outage","RP-09","json","changes",true,"miss",null,24,4047,746,22,128,false,false],
+      ["repeat","outage","RP-09","json","full",true,"miss",null,24,5914,746,22,128,false,false],
+      ["repeat","late","RP-08","json","rotate",true,"miss",null,24,3978,746,18,128,false,false],
+      ["repeat","late","RP-08","html","journal",true,"miss",null,24,4420,1146,18,149,false,true],
+      ["repeat","late","RP-08","html","changes",true,"miss",null,24,4256,1006,18,141,false,false],
+      ["repeat","late","RP-08","html","full",true,"miss",null,24,7041,1622,18,141,false,false],
+      ["repeat","late","RP-08","html","batch",true,"miss",null,24,8865,1622,18,141,false,false],
+      ["repeat","late","RP-08","html","rotate",true,"miss",null,24,4045,805,18,128,false,false],
+      ["repeat","late","RP-08","json","journal",true,"miss",null,24,4237,979,18,149,false,true],
+      ["repeat","late","RP-08","json","changes",true,"miss",null,24,4100,866,18,141,false,false],
+      ["repeat","late","RP-08","json","full",true,"miss",null,24,6907,1504,18,141,false,false],
+      ["repeat","late","RP-08","json","batch",true,"miss",null,24,8731,1504,18,141,false,false],
+      ["repeat","delay","RP-07","html","journal",true,"shown",1875,24,4252,1146,12,149,true,true],
+      ["repeat","delay","RP-07","html","changes",true,"miss",null,24,4088,1006,12,141,false,false],
+      ["repeat","delay","RP-07","html","full",true,"miss",null,24,7329,1622,12,141,false,false],
+      ["repeat","delay","RP-07","html","batch",true,"miss",null,24,9153,1622,12,141,false,false],
+      ["repeat","delay","RP-07","html","rotate",true,"miss",null,24,3877,805,12,128,false,false],
+      ["repeat","delay","RP-07","json","journal",true,"short",null,24,4069,979,12,149,true,true],
+      ["repeat","delay","RP-07","json","changes",true,"miss",null,24,3932,866,12,141,false,false],
+      ["repeat","delay","RP-07","json","full",true,"miss",null,24,7195,1504,12,141,false,false],
+      ["repeat","delay","RP-07","json","batch",true,"miss",null,24,9019,1504,12,141,false,false],
+      ["repeat","delay","RP-07","json","rotate",true,"miss",null,24,3810,746,12,128,false,false],
+      ["repeat","delay","RP-06","html","changes",true,"miss",null,24,4088,1006,12,141,false,false],
+      ["repeat","delay","RP-06","html","full",true,"miss",null,24,7329,1622,12,141,false,false],
+      ["repeat","delay","RP-06","html","batch",true,"miss",null,24,9153,1622,12,141,false,false],
+      ["repeat","delay","RP-06","html","rotate",true,"miss",null,24,3877,805,12,128,false,false],
+      ["repeat","delay","RP-06","json","journal",true,"short",null,24,4069,979,12,149,true,true],
+      ["repeat","delay","RP-06","json","changes",true,"miss",null,24,3932,866,12,141,false,false],
+      ["repeat","delay","RP-06","json","full",true,"miss",null,24,7195,1504,12,141,false,false],
+      ["repeat","delay","RP-06","json","batch",true,"miss",null,24,9019,1504,12,141,false,false],
+      ["repeat","delay","RP-06","json","rotate",true,"miss",null,24,3810,746,12,128,false,false],
+      ["repeat","delay","RP-06","html","journal",true,"short",null,24,4252,1146,12,149,true,true],
+      ["repeat","gap","RP-05","html","full",true,"miss",null,24,7617,1622,6,141,false,false],
+      ["repeat","gap","RP-05","html","batch",true,"miss",null,24,9441,1622,6,141,false,false],
+      ["repeat","gap","RP-05","html","rotate",true,"miss",null,24,3963,1006,6,141,false,false],
+      ["repeat","gap","RP-05","json","journal",true,"short",null,24,3901,979,6,149,true,true],
+      ["repeat","gap","RP-05","json","changes",true,"miss",null,24,3764,866,6,141,false,false],
+      ["repeat","gap","RP-05","json","full",true,"miss",null,24,7483,1504,6,141,false,false],
+      ["repeat","gap","RP-05","json","batch",true,"miss",null,24,9307,1504,6,141,false,false],
+      ["repeat","gap","RP-05","json","rotate",true,"miss",null,24,3807,866,6,141,false,false],
+      ["repeat","gap","RP-05","html","journal",true,"short",null,24,4084,1146,6,149,true,true],
+      ["repeat","gap","RP-05","html","changes",true,"miss",null,24,3920,1006,6,141,false,false],
+      ["repeat","gap","RP-04","html","batch",true,"miss",null,24,9441,1622,6,141,false,false],
+      ["repeat","gap","RP-04","html","rotate",true,"miss",null,24,3963,1006,6,141,false,false],
+      ["repeat","gap","RP-04","json","journal",true,"short",null,24,3901,979,6,149,true,true],
+      ["repeat","gap","RP-04","json","changes",true,"miss",null,24,3764,866,6,141,false,false],
+      ["repeat","gap","RP-04","json","full",true,"miss",null,24,7483,1504,6,141,false,false],
+      ["repeat","gap","RP-04","json","batch",true,"miss",null,24,9307,1504,6,141,false,false],
+      ["repeat","gap","RP-04","json","rotate",true,"miss",null,24,3807,866,6,141,false,false],
+      ["repeat","gap","RP-04","html","journal",true,"short",null,24,4084,1146,6,149,true,true],
+      ["repeat","gap","RP-04","html","changes",true,"miss",null,24,3920,1006,6,141,false,false],
+      ["repeat","gap","RP-04","html","full",true,"miss",null,24,7617,1622,6,141,false,false],
+      ["repeat","gap","RP-03","html","rotate",true,"miss",null,24,3991,1006,7,141,false,false],
+      ["repeat","gap","RP-03","json","journal",true,"short",null,24,3929,979,7,149,true,true],
+      ["repeat","gap","RP-03","json","changes",true,"miss",null,24,3792,866,7,141,false,false],
+      ["repeat","gap","RP-03","json","full",true,"miss",null,24,7435,1504,7,141,false,false],
+      ["repeat","gap","RP-03","json","batch",true,"miss",null,24,9259,1504,7,141,false,false],
+      ["repeat","gap","RP-03","json","rotate",true,"miss",null,24,3835,866,7,141,false,false],
+      ["repeat","gap","RP-03","html","journal",true,"short",null,24,4112,1146,7,149,true,true],
+      ["repeat","gap","RP-03","html","changes",true,"miss",null,24,3948,1006,7,141,false,false],
+      ["repeat","gap","RP-03","html","full",true,"miss",null,24,7569,1622,7,141,false,false],
+      ["repeat","gap","RP-03","html","batch",true,"miss",null,24,9393,1622,7,141,false,false],
+      ["repeat","gap","RP-02","json","journal",true,"shown",700,24,3929,979,7,149,true,true],
+      ["repeat","gap","RP-02","json","changes",true,"miss",null,24,3792,866,7,141,false,false],
+      ["repeat","gap","RP-02","json","full",true,"miss",null,24,7435,1504,7,141,false,false],
+      ["repeat","gap","RP-02","json","batch",true,"miss",null,24,9259,1504,7,141,false,false],
+      ["repeat","gap","RP-02","json","rotate",true,"miss",null,24,3835,866,7,141,false,false],
+      ["repeat","gap","RP-02","html","journal",true,"shown",609,24,4112,1146,7,149,true,true],
+      ["repeat","gap","RP-02","html","changes",true,"miss",null,24,3948,1006,7,141,false,false],
+      ["repeat","gap","RP-02","html","full",true,"miss",null,24,7569,1622,7,141,false,false],
+      ["repeat","gap","RP-02","html","batch",true,"miss",null,24,9393,1622,7,141,false,false],
+      ["repeat","gap","RP-02","html","rotate",true,"miss",null,24,3991,1006,7,141,false,false],
+      ["repeat","normal","RP-12","json","changes",true,"shown",400,24,3749,974,0,149,true,true],
+      ["repeat","normal","RP-12","json","full",true,"shown",351,24,8560,2250,0,149,true,true],
+      ["repeat","normal","RP-12","json","batch",true,"shown",652,24,10384,2250,0,149,true,true],
+      ["repeat","normal","RP-12","json","rotate",true,"miss",null,24,3792,974,0,149,false,true],
+      ["repeat","normal","RP-12","html","journal",true,"shown",728,24,4075,1252,0,149,true,true],
+      ["repeat","normal","RP-12","html","changes",true,"shown",531,24,3994,1195,0,149,true,true],
+      ["repeat","normal","RP-12","html","full",true,"shown",781,24,8761,2427,0,149,true,true],
+      ["repeat","normal","RP-12","html","batch",true,"shown",482,24,10585,2427,0,149,true,true],
+      ["repeat","normal","RP-12","html","rotate",true,"miss",null,24,4037,1195,0,149,false,true],
+      ["repeat","normal","RP-12","json","journal",true,"shown",609,24,3779,980,0,149,true,true],
+      ["repeat","normal","RP-11","json","full",true,"shown",550,24,8560,2250,0,149,true,true],
+      ["repeat","normal","RP-11","json","batch",true,"shown",801,24,10384,2250,0,149,true,true],
+      ["repeat","normal","RP-11","json","rotate",true,"miss",null,24,3792,974,0,149,false,true],
+      ["repeat","normal","RP-11","html","journal",true,"shown",678,24,4075,1252,0,149,true,true],
+      ["repeat","normal","RP-11","html","changes",true,"shown",478,24,3994,1195,0,149,true,true],
+      ["repeat","normal","RP-11","html","full",true,"shown",630,24,8761,2427,0,149,true,true],
+      ["repeat","normal","RP-11","html","batch",true,"shown",405,24,10585,2427,0,149,true,true],
+      ["repeat","normal","RP-11","html","rotate",true,"miss",null,24,4037,1195,0,149,false,true],
+      ["repeat","normal","RP-11","json","journal",true,"shown",757,24,3779,980,0,149,true,true],
+      ["repeat","normal","RP-11","json","changes",true,"shown",358,24,3749,974,0,149,true,true],
+      ["repeat","normal","RP-10","json","batch",true,"shown",600,24,10384,2250,0,149,true,true],
+      ["repeat","normal","RP-10","json","rotate",true,"shown",2351,24,3792,974,0,149,true,true],
+      ["repeat","normal","RP-10","html","journal",true,"shown",327,24,4075,1252,0,149,true,true],
+      ["repeat","normal","RP-10","html","changes",true,"shown",453,24,3994,1195,0,149,true,true],
+      ["repeat","normal","RP-10","html","full",true,"shown",729,24,8761,2427,0,149,true,true],
+      ["repeat","normal","RP-10","html","batch",true,"shown",654,24,10585,2427,0,149,true,true],
+      ["repeat","normal","RP-10","html","rotate",true,"shown",2405,24,4037,1195,0,149,true,true],
+      ["repeat","normal","RP-10","json","journal",true,"shown",506,24,3779,980,0,149,true,true],
+      ["repeat","normal","RP-10","json","changes",true,"shown",783,24,3749,974,0,149,true,true],
+      ["repeat","normal","RP-10","json","full",true,"shown",384,24,8560,2250,0,149,true,true],
+      ["repeat","normal","RP-09","json","rotate",true,"shown",2150,24,3792,974,0,149,true,true],
+      ["repeat","normal","RP-09","html","journal",true,"shown",751,24,4075,1252,0,149,true,true],
+      ["repeat","normal","RP-09","html","changes",true,"shown",602,24,3994,1195,0,149,true,true],
+      ["repeat","normal","RP-09","html","full",true,"shown",478,24,8761,2427,0,149,true,true],
+      ["repeat","normal","RP-09","html","batch",true,"shown",354,24,10585,2427,0,149,true,true],
+      ["repeat","normal","RP-09","html","rotate",true,"shown",2229,24,4037,1195,0,149,true,true],
+      ["repeat","normal","RP-09","json","journal",true,"shown",685,24,3779,980,0,149,true,true],
+      ["repeat","normal","RP-09","json","changes",true,"shown",533,24,3749,974,0,149,true,true],
+      ["repeat","normal","RP-09","json","full",true,"shown",832,24,8560,2250,0,149,true,true],
+      ["repeat","normal","RP-09","json","batch",true,"shown",409,24,10384,2250,0,149,true,true],
+      ["repeat","normal","RP-08","html","journal",true,"shown",500,24,4075,1252,0,149,true,true],
+      ["repeat","normal","RP-08","html","changes",true,"shown",626,24,3994,1195,0,149,true,true],
+      ["repeat","normal","RP-08","html","full",true,"shown",427,24,8761,2427,0,149,true,true],
+      ["repeat","normal","RP-08","html","batch",true,"shown",828,24,10585,2427,0,149,true,true],
+      ["repeat","normal","RP-08","html","rotate",true,"shown",1904,24,4037,1195,0,149,true,true],
+      ["repeat","normal","RP-08","json","journal",true,"shown",681,24,3779,980,0,149,true,true],
+      ["repeat","normal","RP-08","json","changes",true,"shown",556,24,3749,974,0,149,true,true],
+      ["repeat","normal","RP-08","json","full",true,"shown",756,24,8560,2250,0,149,true,true],
+      ["repeat","normal","RP-08","json","batch",true,"shown",358,24,10384,2250,0,149,true,true],
+      ["repeat","normal","RP-08","json","rotate",true,"shown",1834,24,3792,974,0,149,true,true],
+      ["repeat","normal","RP-07","html","changes",true,"shown",600,24,3994,1195,0,149,true,true],
+      ["repeat","normal","RP-07","html","full",true,"shown",326,24,8761,2427,0,149,true,true],
+      ["repeat","normal","RP-07","html","batch",true,"shown",652,24,10585,2427,0,149,true,true],
+      ["repeat","normal","RP-07","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["repeat","normal","RP-07","json","journal",true,"shown",404,24,3779,980,0,149,true,true],
+      ["repeat","normal","RP-07","json","changes",true,"shown",530,24,3749,974,0,149,true,true],
+      ["repeat","normal","RP-07","json","full",true,"shown",281,24,8560,2250,0,149,true,true],
+      ["repeat","normal","RP-07","json","batch",true,"shown",458,24,10384,2250,0,149,true,true],
+      ["repeat","normal","RP-07","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["repeat","normal","RP-07","html","journal",true,"shown",708,24,4075,1252,0,149,true,true],
+      ["repeat","normal","RP-06","html","full",true,"shown",300,24,8761,2427,0,149,true,true],
+      ["repeat","normal","RP-06","html","batch",true,"shown",451,24,10585,2427,0,149,true,true],
+      ["repeat","normal","RP-06","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["repeat","normal","RP-06","json","journal",true,"shown",402,24,3779,980,0,149,true,true],
+      ["repeat","normal","RP-06","json","changes",true,"shown",353,24,3749,974,0,149,true,true],
+      ["repeat","normal","RP-06","json","full",true,"shown",580,24,8560,2250,0,149,true,true],
+      ["repeat","normal","RP-06","json","batch",true,"shown",630,24,10384,2250,0,149,true,true],
+      ["repeat","normal","RP-06","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["repeat","normal","RP-06","html","journal",true,"unknown",null,24,4075,1252,0,149,true,true],
+      ["repeat","normal","RP-06","html","changes",true,"shown",508,24,3994,1195,0,149,true,true],
+      ["repeat","normal","RP-05","html","batch",true,"shown",425,24,10585,2427,0,149,true,true],
+      ["repeat","normal","RP-05","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["repeat","normal","RP-05","json","journal",true,"shown",177,24,3779,980,0,149,true,true],
+      ["repeat","normal","RP-05","json","changes",true,"shown",302,24,3749,974,0,149,true,true],
+      ["repeat","normal","RP-05","json","full",true,"shown",528,24,8560,2250,0,149,true,true],
+      ["repeat","normal","RP-05","json","batch",true,"shown",455,24,10384,2250,0,149,true,true],
+      ["repeat","normal","RP-05","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["repeat","normal","RP-05","html","journal",true,"shown",356,24,4075,1252,0,149,true,true],
+      ["repeat","normal","RP-05","html","changes",true,"shown",582,24,3994,1195,0,149,true,true],
+      ["repeat","normal","RP-05","html","full",true,"shown",257,24,8761,2427,0,149,true,true],
+      ["repeat","normal","RP-04","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["repeat","normal","RP-04","json","journal",true,"shown",475,24,3779,980,0,149,true,true],
+      ["repeat","normal","RP-04","json","changes",true,"shown",227,24,3749,974,0,149,true,true],
+      ["repeat","normal","RP-04","json","full",true,"shown",528,24,8560,2250,0,149,true,true],
+      ["repeat","normal","RP-04","json","batch",true,"shown",603,24,10384,2250,0,149,true,true],
+      ["repeat","normal","RP-04","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["repeat","normal","RP-04","html","journal",true,"shown",305,24,4075,1252,0,149,true,true],
+      ["repeat","normal","RP-04","html","changes",true,"shown",159,24,3994,1195,0,149,true,true],
+      ["repeat","normal","RP-04","html","full",true,"shown",407,24,8761,2427,0,149,true,true],
+      ["repeat","normal","RP-04","html","batch",true,"shown",357,24,10585,2427,0,149,true,true],
+      ["repeat","normal","RP-03","json","journal",true,"shown",325,24,3779,980,0,149,true,true],
+      ["repeat","normal","RP-03","json","changes",true,"shown",476,24,3749,974,0,149,true,true],
+      ["repeat","normal","RP-03","json","full",true,"shown",426,24,8560,2250,0,149,true,true],
+      ["repeat","normal","RP-03","json","batch",true,"shown",228,24,10384,2250,0,149,true,true],
+      ["repeat","normal","RP-03","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["repeat","normal","RP-03","html","journal",true,"shown",529,24,4075,1252,0,149,true,true],
+      ["repeat","normal","RP-03","html","changes",true,"shown",155,24,3994,1195,0,149,true,true],
+      ["repeat","normal","RP-03","html","full",true,"shown",381,24,8761,2427,0,149,true,true],
+      ["repeat","normal","RP-03","html","batch",true,"shown",282,24,10585,2427,0,149,true,true],
+      ["repeat","normal","RP-03","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["repeat","normal","RP-02","json","changes",true,"shown",425,24,3749,974,0,149,true,true],
+      ["repeat","normal","RP-02","json","full",true,"shown",301,24,8560,2250,0,149,true,true],
+      ["repeat","normal","RP-02","json","batch",true,"shown",576,24,10384,2250,0,149,true,true],
+      ["repeat","normal","RP-02","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["repeat","normal","RP-02","html","journal",true,"shown",478,24,4075,1252,0,149,true,true],
+      ["repeat","normal","RP-02","html","changes",true,"shown",204,24,3994,1195,0,149,true,true],
+      ["repeat","normal","RP-02","html","full",true,"shown",380,24,8761,2427,0,149,true,true],
+      ["repeat","normal","RP-02","html","batch",true,"shown",256,24,10585,2427,0,149,true,true],
+      ["repeat","normal","RP-02","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["repeat","normal","RP-02","json","journal",true,"shown",533,24,3779,980,0,149,true,true],
+      ["repeat","normal","RP-01","json","full",true,"shown",375,24,8560,2250,0,149,true,true],
+      ["repeat","normal","RP-01","json","batch",true,"shown",426,24,10384,2250,0,149,true,true],
+      ["repeat","normal","RP-01","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["repeat","normal","RP-01","html","journal",true,"shown",303,24,4075,1252,0,149,true,true],
+      ["repeat","normal","RP-01","html","changes",true,"shown",253,24,3994,1195,0,149,true,true],
+      ["repeat","normal","RP-01","html","full",true,"shown",529,24,8761,2427,0,149,true,true],
+      ["repeat","normal","RP-01","html","batch",true,"shown",480,24,10585,2427,0,149,true,true],
+      ["repeat","normal","RP-01","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["repeat","normal","RP-01","json","journal",true,"shown",206,24,3779,980,0,149,true,true],
+      ["repeat","normal","RP-01","json","changes",true,"shown",157,24,3749,974,0,149,true,true]
+    ]</script>
+    <!-- prettier-ignore -->
+    <script id="ready" type="application/json">[
+      ["first","normal","RP-01","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["first","normal","RP-01","html","batch",true,"shown",301,24,10585,2427,0,149,true,true],
+      ["first","normal","RP-01","html","full",true,"shown",577,24,8761,2427,0,149,true,true],
+      ["first","normal","RP-01","html","changes",true,"shown",152,24,3994,1195,0,149,true,true],
+      ["first","normal","RP-01","html","journal",true,"shown",429,24,4075,1252,0,149,true,true],
+      ["first","normal","RP-01","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["first","normal","RP-01","json","batch",true,"shown",207,24,10384,2250,0,149,true,true],
+      ["first","normal","RP-01","json","full",true,"shown",631,24,8560,2250,0,149,true,true],
+      ["first","normal","RP-01","json","changes",true,"shown",360,24,3749,974,0,149,true,true],
+      ["first","normal","RP-01","json","journal",true,"shown",488,24,3779,980,0,149,true,true],
+      ["first","normal","RP-02","html","batch",true,"shown",625,24,10585,2427,0,149,true,true],
+      ["first","normal","RP-02","html","full",true,"shown",750,24,8761,2427,0,149,true,true],
+      ["first","normal","RP-02","html","changes",true,"shown",451,24,3994,1195,0,149,true,true],
+      ["first","normal","RP-02","html","journal",true,"shown",354,24,4075,1252,0,149,true,true],
+      ["first","normal","RP-02","json","rotate",true,"shown",1903,24,3792,974,0,149,true,true],
+      ["first","normal","RP-02","json","batch",true,"shown",729,24,10384,2250,0,149,true,true],
+      ["first","normal","RP-02","json","full",true,"shown",405,24,8560,2250,0,149,true,true],
+      ["first","normal","RP-02","json","changes",true,"shown",506,24,3749,974,0,149,true,true],
+      ["first","normal","RP-02","json","journal",true,"shown",559,24,3779,980,0,149,true,true],
+      ["first","normal","RP-02","html","rotate",true,"shown",1833,24,4037,1195,0,149,true,true],
+      ["first","normal","RP-03","html","full",true,"shown",175,24,8761,2427,0,149,true,true],
+      ["first","normal","RP-03","html","changes",true,"shown",376,24,3994,1195,0,149,true,true],
+      ["first","normal","RP-03","html","journal",true,"shown",302,24,4075,1252,0,149,true,true],
+      ["first","normal","RP-03","json","rotate",true,"shown",2154,24,3792,974,0,149,true,true],
+      ["first","normal","RP-03","json","batch",true,"shown",505,24,10384,2250,0,149,true,true],
+      ["first","normal","RP-03","json","full",true,"shown",556,24,8560,2250,0,149,true,true],
+      ["first","normal","RP-03","json","changes",true,"shown",630,24,3749,974,0,149,true,true],
+      ["first","normal","RP-03","json","journal",true,"shown",232,24,3779,980,0,149,true,true],
+      ["first","normal","RP-03","html","rotate",true,"shown",2232,24,4037,1195,0,149,true,true],
+      ["first","normal","RP-03","html","batch",true,"shown",433,24,10585,2427,0,149,true,true],
+      ["first","normal","RP-04","html","changes",true,"shown",625,24,3994,1195,0,149,true,true],
+      ["first","normal","RP-04","html","journal",true,"shown",251,24,4075,1252,0,149,true,true],
+      ["first","normal","RP-04","json","rotate",true,"shown",2477,24,3792,974,0,149,true,true],
+      ["first","normal","RP-04","json","batch",true,"shown",303,24,10384,2250,0,149,true,true],
+      ["first","normal","RP-04","json","full",true,"shown",179,24,8560,2250,0,149,true,true],
+      ["first","normal","RP-04","json","changes",true,"shown",555,24,3749,974,0,149,true,true],
+      ["first","normal","RP-04","json","journal",true,"shown",457,24,3779,980,0,149,true,true],
+      ["first","normal","RP-04","html","rotate",true,"shown",2407,24,4037,1195,0,149,true,true],
+      ["first","normal","RP-04","html","batch",true,"shown",684,24,10585,2427,0,149,true,true],
+      ["first","normal","RP-04","html","full",true,"shown",386,24,8761,2427,0,149,true,true],
+      ["first","normal","RP-05","html","journal",true,"shown",475,24,4075,1252,0,149,true,true],
+      ["first","normal","RP-05","json","rotate",true,"miss",null,24,3792,974,0,149,false,true],
+      ["first","normal","RP-05","json","batch",true,"shown",276,24,10384,2250,0,149,true,true],
+      ["first","normal","RP-05","json","full",true,"shown",402,24,8560,2250,0,149,true,true],
+      ["first","normal","RP-05","json","changes",true,"shown",228,24,3749,974,0,149,true,true],
+      ["first","normal","RP-05","json","journal",true,"shown",557,24,3779,980,0,149,true,true],
+      ["first","normal","RP-05","html","rotate",true,"miss",null,24,4037,1195,0,149,false,true],
+      ["first","normal","RP-05","html","batch",true,"shown",331,24,10585,2427,0,149,true,true],
+      ["first","normal","RP-05","html","full",true,"shown",610,24,8761,2427,0,149,true,true],
+      ["first","normal","RP-05","html","changes",true,"shown",182,24,3994,1195,0,149,true,true],
+      ["first","normal","RP-06","json","rotate",true,"miss",null,24,3792,974,0,149,false,true],
+      ["first","normal","RP-06","json","batch",true,"shown",326,24,10384,2250,0,149,true,true],
+      ["first","normal","RP-06","json","full",true,"shown",476,24,8560,2250,0,149,true,true],
+      ["first","normal","RP-06","json","changes",true,"shown",404,24,3749,974,0,149,true,true],
+      ["first","normal","RP-06","json","journal",true,"shown",528,24,3779,980,0,149,true,true],
+      ["first","normal","RP-06","html","rotate",true,"miss",null,24,4037,1195,0,149,false,true],
+      ["first","normal","RP-06","html","batch",true,"shown",605,24,10585,2427,0,149,true,true],
+      ["first","normal","RP-06","html","full",true,"shown",156,24,8761,2427,0,149,true,true],
+      ["first","normal","RP-06","html","changes",true,"shown",232,24,3994,1195,0,149,true,true],
+      ["first","normal","RP-06","html","journal",true,"shown",283,24,4075,1252,0,149,true,true],
+      ["first","normal","RP-07","json","batch",true,"shown",350,24,10384,2250,0,149,true,true],
+      ["first","normal","RP-07","json","full",true,"shown",401,24,8560,2250,0,149,true,true],
+      ["first","normal","RP-07","json","changes",true,"shown",527,24,3749,974,0,149,true,true],
+      ["first","normal","RP-07","json","journal",true,"shown",177,24,3779,980,0,149,true,true],
+      ["first","normal","RP-07","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["first","normal","RP-07","html","batch",true,"shown",454,24,10585,2427,0,149,true,true],
+      ["first","normal","RP-07","html","full",true,"shown",230,24,8761,2427,0,149,true,true],
+      ["first","normal","RP-07","html","changes",true,"shown",581,24,3994,1195,0,149,true,true],
+      ["first","normal","RP-07","html","journal",true,"shown",282,24,4075,1252,0,149,true,true],
+      ["first","normal","RP-07","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["first","normal","RP-08","json","full",true,"shown",700,24,8560,2250,0,149,true,true],
+      ["first","normal","RP-08","json","changes",true,"shown",326,24,3749,974,0,149,true,true],
+      ["first","normal","RP-08","json","journal",true,"shown",452,24,3779,980,0,149,true,true],
+      ["first","normal","RP-08","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["first","normal","RP-08","html","batch",true,"shown",754,24,10585,2427,0,149,true,true],
+      ["first","normal","RP-08","html","full",true,"shown",505,24,8761,2427,0,149,true,true],
+      ["first","normal","RP-08","html","changes",true,"shown",630,24,3994,1195,0,149,true,true],
+      ["first","normal","RP-08","html","journal",true,"shown",406,24,4075,1252,0,149,true,true],
+      ["first","normal","RP-08","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["first","normal","RP-08","json","batch",true,"shown",583,24,10384,2250,0,149,true,true],
+      ["first","normal","RP-09","json","changes",true,"shown",200,24,3749,974,0,149,true,true],
+      ["first","normal","RP-09","json","journal",true,"shown",476,24,3779,980,0,149,true,true],
+      ["first","normal","RP-09","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["first","normal","RP-09","html","batch",true,"shown",329,24,10585,2427,0,149,true,true],
+      ["first","normal","RP-09","html","full",true,"shown",254,24,8761,2427,0,149,true,true],
+      ["first","normal","RP-09","html","changes",true,"shown",408,24,3994,1195,0,149,true,true],
+      ["first","normal","RP-09","html","journal",true,"shown",530,24,4075,1252,0,149,true,true],
+      ["first","normal","RP-09","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["first","normal","RP-09","json","batch",true,"shown",633,24,10384,2250,0,149,true,true],
+      ["first","normal","RP-09","json","full",true,"shown",583,24,8560,2250,0,149,true,true],
+      ["first","normal","RP-10","json","journal",true,"shown",525,24,3779,980,0,149,true,true],
+      ["first","normal","RP-10","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["first","normal","RP-10","html","batch",true,"shown",651,24,10585,2427,0,149,true,true],
+      ["first","normal","RP-10","html","full",true,"shown",477,24,8761,2427,0,149,true,true],
+      ["first","normal","RP-10","html","changes",true,"shown",353,24,3994,1195,0,149,true,true],
+      ["first","normal","RP-10","html","journal",true,"shown",304,24,4075,1252,0,149,true,true],
+      ["first","normal","RP-10","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["first","normal","RP-10","json","batch",true,"shown",581,24,10384,2250,0,149,true,true],
+      ["first","normal","RP-10","json","full",true,"shown",407,24,8560,2250,0,149,true,true],
+      ["first","normal","RP-10","json","changes",true,"shown",683,24,3749,974,0,149,true,true],
+      ["first","normal","RP-11","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["first","normal","RP-11","html","batch",true,"shown",376,24,10585,2427,0,149,true,true],
+      ["first","normal","RP-11","html","full",true,"shown",252,24,8761,2427,0,149,true,true],
+      ["first","normal","RP-11","html","changes",true,"shown",553,24,3994,1195,0,149,true,true],
+      ["first","normal","RP-11","html","journal",true,"shown",478,24,4075,1252,0,149,true,true],
+      ["first","normal","RP-11","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["first","normal","RP-11","json","batch",true,"shown",159,24,10384,2250,0,149,true,true],
+      ["first","normal","RP-11","json","full",true,"shown",306,24,8560,2250,0,149,true,true],
+      ["first","normal","RP-11","json","changes",true,"shown",432,24,3749,974,0,149,true,true],
+      ["first","normal","RP-11","json","journal",true,"shown",608,24,3779,980,0,149,true,true],
+      ["first","normal","RP-12","html","batch",true,"shown",750,24,10585,2427,0,149,true,true],
+      ["first","normal","RP-12","html","full",true,"shown",526,24,8761,2427,0,149,true,true],
+      ["first","normal","RP-12","html","changes",true,"shown",426,24,3994,1195,0,149,true,true],
+      ["first","normal","RP-12","html","journal",true,"shown",305,24,4075,1252,0,149,true,true],
+      ["first","normal","RP-12","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["first","normal","RP-12","json","batch",true,"shown",580,24,10384,2250,0,149,true,true],
+      ["first","normal","RP-12","json","full",true,"shown",355,24,8560,2250,0,149,true,true],
+      ["first","normal","RP-12","json","changes",true,"shown",481,24,3749,974,0,149,true,true],
+      ["first","normal","RP-12","json","journal",true,"shown",663,24,3779,980,0,149,true,true],
+      ["first","normal","RP-12","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["first","gap","RP-02","html","full",true,"miss",null,24,7569,1622,7,141,false,false],
+      ["first","gap","RP-02","html","changes",true,"miss",null,24,3948,1006,7,141,false,false],
+      ["first","gap","RP-02","html","journal",true,"shown",727,24,4112,1146,7,149,true,true],
+      ["first","gap","RP-02","json","rotate",true,"miss",null,24,3835,866,7,141,false,false],
+      ["first","gap","RP-02","json","batch",true,"miss",null,24,9259,1504,7,141,false,false],
+      ["first","gap","RP-02","json","full",true,"miss",null,24,7435,1504,7,141,false,false],
+      ["first","gap","RP-02","json","changes",true,"miss",null,24,3792,866,7,141,false,false],
+      ["first","gap","RP-02","json","journal",true,"shown",657,24,3929,979,7,149,true,true],
+      ["first","gap","RP-02","html","rotate",true,"miss",null,24,3991,1006,7,141,false,false],
+      ["first","gap","RP-02","html","batch",true,"miss",null,24,9393,1622,7,141,false,false],
+      ["first","gap","RP-03","html","changes",true,"miss",null,24,3920,1006,6,141,false,false],
+      ["first","gap","RP-03","html","journal",true,"shown",451,24,4084,1146,6,149,true,true],
+      ["first","gap","RP-03","json","rotate",true,"miss",null,24,3807,866,6,141,false,false],
+      ["first","gap","RP-03","json","batch",true,"miss",null,24,9307,1504,6,141,false,false],
+      ["first","gap","RP-03","json","full",true,"miss",null,24,7483,1504,6,141,false,false],
+      ["first","gap","RP-03","json","changes",true,"miss",null,24,3764,866,6,141,false,false],
+      ["first","gap","RP-03","json","journal",true,"shown",380,24,3901,979,6,149,true,true],
+      ["first","gap","RP-03","html","rotate",true,"miss",null,24,3963,1006,6,141,false,false],
+      ["first","gap","RP-03","html","batch",true,"miss",null,24,9441,1622,6,141,false,false],
+      ["first","gap","RP-03","html","full",true,"miss",null,24,7617,1622,6,141,false,false],
+      ["first","gap","RP-04","html","journal",true,"shown",375,24,4084,1146,6,149,true,true],
+      ["first","gap","RP-04","json","rotate",true,"miss",null,24,3807,866,6,141,false,false],
+      ["first","gap","RP-04","json","batch",true,"miss",null,24,9307,1504,6,141,false,false],
+      ["first","gap","RP-04","json","full",true,"miss",null,24,7483,1504,6,141,false,false],
+      ["first","gap","RP-04","json","changes",true,"miss",null,24,3764,866,6,141,false,false],
+      ["first","gap","RP-04","json","journal",true,"shown",429,24,3901,979,6,149,true,true],
+      ["first","gap","RP-04","html","rotate",true,"miss",null,24,3963,1006,6,141,false,false],
+      ["first","gap","RP-04","html","batch",true,"miss",null,24,9441,1622,6,141,false,false],
+      ["first","gap","RP-04","html","full",true,"miss",null,24,7617,1622,6,141,false,false],
+      ["first","gap","RP-04","html","changes",true,"miss",null,24,3920,1006,6,141,false,false],
+      ["first","gap","RP-05","json","rotate",true,"miss",null,24,3807,866,6,141,false,false],
+      ["first","gap","RP-05","json","batch",true,"miss",null,24,9307,1504,6,141,false,false],
+      ["first","gap","RP-05","json","full",true,"miss",null,24,7483,1504,6,141,false,false],
+      ["first","gap","RP-05","json","changes",true,"miss",null,24,3764,866,6,141,false,false],
+      ["first","gap","RP-05","json","journal",true,"shown",403,24,3901,979,6,149,true,true],
+      ["first","gap","RP-05","html","rotate",true,"miss",null,24,3963,1006,6,141,false,false],
+      ["first","gap","RP-05","html","batch",true,"miss",null,24,9441,1622,6,141,false,false],
+      ["first","gap","RP-05","html","full",true,"miss",null,24,7617,1622,6,141,false,false],
+      ["first","gap","RP-05","html","changes",true,"miss",null,24,3920,1006,6,141,false,false],
+      ["first","gap","RP-05","html","journal",true,"shown",482,24,4084,1146,6,149,true,true],
+      ["first","delay","RP-06","json","batch",true,"miss",null,24,9019,1504,12,141,false,false],
+      ["first","delay","RP-06","json","full",true,"miss",null,24,7195,1504,12,141,false,false],
+      ["first","delay","RP-06","json","changes",true,"miss",null,24,3932,866,12,141,false,false],
+      ["first","delay","RP-06","json","journal",true,"shown",1952,24,4069,979,12,149,true,true],
+      ["first","delay","RP-06","html","rotate",true,"miss",null,24,4131,1006,12,141,false,false],
+      ["first","delay","RP-06","html","batch",true,"miss",null,24,9153,1622,12,141,false,false],
+      ["first","delay","RP-06","html","full",true,"miss",null,24,7329,1622,12,141,false,false],
+      ["first","delay","RP-06","html","changes",true,"miss",null,24,4088,1006,12,141,false,false],
+      ["first","delay","RP-06","html","journal",true,"shown",1907,24,4252,1146,12,149,true,true],
+      ["first","delay","RP-06","json","rotate",true,"miss",null,24,3975,866,12,141,false,false],
+      ["first","delay","RP-07","json","full",true,"miss",null,24,7195,1504,12,141,false,false],
+      ["first","delay","RP-07","json","changes",true,"miss",null,24,3932,866,12,141,false,false],
+      ["first","delay","RP-07","json","journal",true,"shown",1901,24,4069,979,12,149,true,true],
+      ["first","delay","RP-07","html","rotate",true,"miss",null,24,4131,1006,12,141,false,false],
+      ["first","delay","RP-07","html","batch",true,"miss",null,24,9153,1622,12,141,false,false],
+      ["first","delay","RP-07","html","full",true,"miss",null,24,7329,1622,12,141,false,false],
+      ["first","delay","RP-07","html","changes",true,"miss",null,24,4088,1006,12,141,false,false],
+      ["first","delay","RP-07","html","journal",true,"shown",1856,24,4252,1146,12,149,true,true],
+      ["first","delay","RP-07","json","rotate",true,"miss",null,24,3975,866,12,141,false,false],
+      ["first","delay","RP-07","json","batch",true,"miss",null,24,9019,1504,12,141,false,false],
+      ["first","late","RP-08","json","changes",true,"miss",null,24,4100,866,18,141,false,false],
+      ["first","late","RP-08","json","journal",true,"miss",null,24,4237,979,18,149,false,true],
+      ["first","late","RP-08","html","rotate",true,"miss",null,24,4299,1006,18,141,false,false],
+      ["first","late","RP-08","html","batch",true,"miss",null,24,8865,1622,18,141,false,false],
+      ["first","late","RP-08","html","full",true,"miss",null,24,7041,1622,18,141,false,false],
+      ["first","late","RP-08","html","changes",true,"miss",null,24,4256,1006,18,141,false,false],
+      ["first","late","RP-08","html","journal",true,"miss",null,24,4420,1146,18,149,false,true],
+      ["first","late","RP-08","json","rotate",true,"miss",null,24,4143,866,18,141,false,false],
+      ["first","late","RP-08","json","batch",true,"miss",null,24,8731,1504,18,141,false,false],
+      ["first","late","RP-08","json","full",true,"miss",null,24,6907,1504,18,141,false,false],
+      ["first","outage","RP-09","json","journal",true,"miss",null,24,4073,748,22,128,false,false],
+      ["first","outage","RP-09","html","rotate",true,"miss",null,24,4157,805,22,128,false,false],
+      ["first","outage","RP-09","html","batch",true,"miss",null,24,7805,805,22,128,false,false],
+      ["first","outage","RP-09","html","full",true,"miss",null,24,5981,805,22,128,false,false],
+      ["first","outage","RP-09","html","changes",true,"miss",null,24,4114,805,22,128,false,false],
+      ["first","outage","RP-09","html","journal",true,"miss",null,24,4157,824,22,128,false,false],
+      ["first","outage","RP-09","json","rotate",true,"miss",null,24,4090,746,22,128,false,false],
+      ["first","outage","RP-09","json","batch",true,"miss",null,24,7738,746,22,128,false,false],
+      ["first","outage","RP-09","json","full",true,"miss",null,24,5914,746,22,128,false,false],
+      ["first","outage","RP-09","json","changes",true,"miss",null,24,4047,746,22,128,false,false],
+      ["first","flat","RP-10","html","rotate",false,"quiet",null,24,3795,1006,0,141,false,false],
+      ["first","flat","RP-10","html","batch",false,"quiet",null,24,10585,2427,0,144,false,false],
+      ["first","flat","RP-10","html","full",false,"quiet",null,24,8761,2427,0,144,false,false],
+      ["first","flat","RP-10","html","changes",false,"quiet",null,24,3994,1195,0,144,false,false],
+      ["first","flat","RP-10","html","journal",false,"quiet",null,24,4075,1252,0,144,false,false],
+      ["first","flat","RP-10","json","rotate",false,"quiet",null,24,3639,866,0,141,false,false],
+      ["first","flat","RP-10","json","batch",false,"quiet",null,24,10384,2250,0,144,false,false],
+      ["first","flat","RP-10","json","full",false,"quiet",null,24,8560,2250,0,144,false,false],
+      ["first","flat","RP-10","json","changes",false,"quiet",null,24,3749,974,0,144,false,false],
+      ["first","flat","RP-10","json","journal",false,"quiet",null,24,3779,980,0,144,false,false],
+      ["first","withdraw","RP-11","html","batch",false,"quiet",null,24,10585,2427,0,149,false,false],
+      ["first","withdraw","RP-11","html","full",false,"quiet",null,24,8761,2427,0,149,false,false],
+      ["first","withdraw","RP-11","html","changes",false,"quiet",null,24,3994,1195,0,149,false,false],
+      ["first","withdraw","RP-11","html","journal",false,"quiet",null,24,4075,1252,0,149,false,false],
+      ["first","withdraw","RP-11","json","rotate",false,"quiet",null,24,3639,866,0,141,false,false],
+      ["first","withdraw","RP-11","json","batch",false,"quiet",null,24,10384,2250,0,149,false,false],
+      ["first","withdraw","RP-11","json","full",false,"quiet",null,24,8560,2250,0,149,false,false],
+      ["first","withdraw","RP-11","json","changes",false,"quiet",null,24,3749,974,0,149,false,false],
+      ["first","withdraw","RP-11","json","journal",false,"quiet",null,24,3779,980,0,149,false,false],
+      ["first","withdraw","RP-11","html","rotate",false,"quiet",null,24,3795,1006,0,141,false,false],
+      ["first","fee","RP-12","html","full",false,"quiet",null,25,9022,2427,0,149,true,true],
+      ["first","fee","RP-12","html","changes",false,"quiet",null,25,4104,1195,0,149,true,true],
+      ["first","fee","RP-12","html","journal",false,"quiet",null,25,4186,1252,0,149,true,true],
+      ["first","fee","RP-12","json","rotate",false,"quiet",null,25,3748,866,0,141,false,false],
+      ["first","fee","RP-12","json","batch",false,"quiet",null,25,10721,2250,0,149,true,true],
+      ["first","fee","RP-12","json","full",false,"quiet",null,25,8821,2250,0,149,true,true],
+      ["first","fee","RP-12","json","changes",false,"quiet",null,25,3859,974,0,149,true,true],
+      ["first","fee","RP-12","json","journal",false,"quiet",null,25,3890,980,0,149,true,true],
+      ["first","fee","RP-12","html","rotate",false,"quiet",null,25,3904,1006,0,141,false,false],
+      ["first","fee","RP-12","html","batch",false,"quiet",null,25,10922,2427,0,149,true,true],
+      ["repeat","fee","RP-12","json","journal",false,"quiet",null,25,3890,980,0,149,true,true],
+      ["repeat","fee","RP-12","json","changes",false,"quiet",null,25,3859,974,0,149,true,true],
+      ["repeat","fee","RP-12","json","full",false,"quiet",null,25,8821,2250,0,149,true,true],
+      ["repeat","fee","RP-12","json","batch",false,"quiet",null,25,10721,2250,0,149,true,true],
+      ["repeat","fee","RP-12","json","rotate",false,"quiet",null,25,3901,974,0,149,false,true],
+      ["repeat","fee","RP-12","html","journal",false,"quiet",null,25,4186,1252,0,149,true,true],
+      ["repeat","fee","RP-12","html","changes",false,"quiet",null,25,4104,1195,0,149,true,true],
+      ["repeat","fee","RP-12","html","full",false,"quiet",null,25,9022,2427,0,149,true,true],
+      ["repeat","fee","RP-12","html","batch",false,"quiet",null,25,10922,2427,0,149,true,true],
+      ["repeat","fee","RP-12","html","rotate",false,"quiet",null,25,4146,1195,0,149,false,true],
+      ["repeat","withdraw","RP-11","json","changes",false,"quiet",null,24,3749,974,0,149,false,false],
+      ["repeat","withdraw","RP-11","json","full",false,"quiet",null,24,8560,2250,0,149,false,false],
+      ["repeat","withdraw","RP-11","json","batch",false,"quiet",null,24,10384,2250,0,149,false,false],
+      ["repeat","withdraw","RP-11","json","rotate",false,"quiet",null,24,3792,974,0,149,false,false],
+      ["repeat","withdraw","RP-11","html","journal",false,"quiet",null,24,4075,1252,0,149,false,false],
+      ["repeat","withdraw","RP-11","html","changes",false,"quiet",null,24,3994,1195,0,149,false,false],
+      ["repeat","withdraw","RP-11","html","full",false,"quiet",null,24,8761,2427,0,149,false,false],
+      ["repeat","withdraw","RP-11","html","batch",false,"quiet",null,24,10585,2427,0,149,false,false],
+      ["repeat","withdraw","RP-11","html","rotate",false,"quiet",null,24,4037,1195,0,149,false,false],
+      ["repeat","withdraw","RP-11","json","journal",false,"quiet",null,24,3779,980,0,149,false,false],
+      ["repeat","flat","RP-10","json","full",false,"quiet",null,24,8560,2250,0,144,false,false],
+      ["repeat","flat","RP-10","json","batch",false,"quiet",null,24,10384,2250,0,144,false,false],
+      ["repeat","flat","RP-10","json","rotate",false,"quiet",null,24,3792,974,0,144,false,false],
+      ["repeat","flat","RP-10","html","journal",false,"quiet",null,24,4075,1252,0,144,false,false],
+      ["repeat","flat","RP-10","html","changes",false,"quiet",null,24,3994,1195,0,144,false,false],
+      ["repeat","flat","RP-10","html","full",false,"quiet",null,24,8761,2427,0,144,false,false],
+      ["repeat","flat","RP-10","html","batch",false,"quiet",null,24,10585,2427,0,144,false,false],
+      ["repeat","flat","RP-10","html","rotate",false,"quiet",null,24,4037,1195,0,144,false,false],
+      ["repeat","flat","RP-10","json","journal",false,"quiet",null,24,3779,980,0,144,false,false],
+      ["repeat","flat","RP-10","json","changes",false,"quiet",null,24,3749,974,0,144,false,false],
+      ["repeat","outage","RP-09","json","batch",true,"miss",null,24,7738,746,22,128,false,false],
+      ["repeat","outage","RP-09","json","rotate",true,"miss",null,24,4090,746,22,128,false,false],
+      ["repeat","outage","RP-09","html","journal",true,"miss",null,24,4157,824,22,128,false,false],
+      ["repeat","outage","RP-09","html","changes",true,"miss",null,24,4114,805,22,128,false,false],
+      ["repeat","outage","RP-09","html","full",true,"miss",null,24,5981,805,22,128,false,false],
+      ["repeat","outage","RP-09","html","batch",true,"miss",null,24,7805,805,22,128,false,false],
+      ["repeat","outage","RP-09","html","rotate",true,"miss",null,24,4157,805,22,128,false,false],
+      ["repeat","outage","RP-09","json","journal",true,"miss",null,24,4073,748,22,128,false,false],
+      ["repeat","outage","RP-09","json","changes",true,"miss",null,24,4047,746,22,128,false,false],
+      ["repeat","outage","RP-09","json","full",true,"miss",null,24,5914,746,22,128,false,false],
+      ["repeat","late","RP-08","json","rotate",true,"miss",null,24,3978,746,18,128,false,false],
+      ["repeat","late","RP-08","html","journal",true,"miss",null,24,4420,1146,18,149,false,true],
+      ["repeat","late","RP-08","html","changes",true,"miss",null,24,4256,1006,18,141,false,false],
+      ["repeat","late","RP-08","html","full",true,"miss",null,24,7041,1622,18,141,false,false],
+      ["repeat","late","RP-08","html","batch",true,"miss",null,24,8865,1622,18,141,false,false],
+      ["repeat","late","RP-08","html","rotate",true,"miss",null,24,4045,805,18,128,false,false],
+      ["repeat","late","RP-08","json","journal",true,"miss",null,24,4237,979,18,149,false,true],
+      ["repeat","late","RP-08","json","changes",true,"miss",null,24,4100,866,18,141,false,false],
+      ["repeat","late","RP-08","json","full",true,"miss",null,24,6907,1504,18,141,false,false],
+      ["repeat","late","RP-08","json","batch",true,"miss",null,24,8731,1504,18,141,false,false],
+      ["repeat","delay","RP-07","html","journal",true,"shown",1900,24,4252,1146,12,149,true,true],
+      ["repeat","delay","RP-07","html","changes",true,"miss",null,24,4088,1006,12,141,false,false],
+      ["repeat","delay","RP-07","html","full",true,"miss",null,24,7329,1622,12,141,false,false],
+      ["repeat","delay","RP-07","html","batch",true,"miss",null,24,9153,1622,12,141,false,false],
+      ["repeat","delay","RP-07","html","rotate",true,"miss",null,24,3877,805,12,128,false,false],
+      ["repeat","delay","RP-07","json","journal",true,"shown",1979,24,4069,979,12,149,true,true],
+      ["repeat","delay","RP-07","json","changes",true,"miss",null,24,3932,866,12,141,false,false],
+      ["repeat","delay","RP-07","json","full",true,"miss",null,24,7195,1504,12,141,false,false],
+      ["repeat","delay","RP-07","json","batch",true,"miss",null,24,9019,1504,12,141,false,false],
+      ["repeat","delay","RP-07","json","rotate",true,"miss",null,24,3810,746,12,128,false,false],
+      ["repeat","delay","RP-06","html","changes",true,"miss",null,24,4088,1006,12,141,false,false],
+      ["repeat","delay","RP-06","html","full",true,"miss",null,24,7329,1622,12,141,false,false],
+      ["repeat","delay","RP-06","html","batch",true,"miss",null,24,9153,1622,12,141,false,false],
+      ["repeat","delay","RP-06","html","rotate",true,"miss",null,24,3877,805,12,128,false,false],
+      ["repeat","delay","RP-06","json","journal",true,"shown",1928,24,4069,979,12,149,true,true],
+      ["repeat","delay","RP-06","json","changes",true,"miss",null,24,3932,866,12,141,false,false],
+      ["repeat","delay","RP-06","json","full",true,"miss",null,24,7195,1504,12,141,false,false],
+      ["repeat","delay","RP-06","json","batch",true,"miss",null,24,9019,1504,12,141,false,false],
+      ["repeat","delay","RP-06","json","rotate",true,"miss",null,24,3810,746,12,128,false,false],
+      ["repeat","delay","RP-06","html","journal",true,"shown",1984,24,4252,1146,12,149,true,true],
+      ["repeat","gap","RP-05","html","full",true,"miss",null,24,7569,1622,7,141,false,false],
+      ["repeat","gap","RP-05","html","batch",true,"miss",null,24,9393,1622,7,141,false,false],
+      ["repeat","gap","RP-05","html","rotate",true,"miss",null,24,3991,1006,7,141,false,false],
+      ["repeat","gap","RP-05","json","journal",true,"shown",728,24,3929,979,7,149,true,true],
+      ["repeat","gap","RP-05","json","changes",true,"miss",null,24,3792,866,7,141,false,false],
+      ["repeat","gap","RP-05","json","full",true,"miss",null,24,7435,1504,7,141,false,false],
+      ["repeat","gap","RP-05","json","batch",true,"miss",null,24,9259,1504,7,141,false,false],
+      ["repeat","gap","RP-05","json","rotate",true,"miss",null,24,3835,866,7,141,false,false],
+      ["repeat","gap","RP-05","html","journal",true,"shown",658,24,4112,1146,7,149,true,true],
+      ["repeat","gap","RP-05","html","changes",true,"miss",null,24,3948,1006,7,141,false,false],
+      ["repeat","gap","RP-04","html","batch",true,"miss",null,24,9393,1622,7,141,false,false],
+      ["repeat","gap","RP-04","html","rotate",true,"miss",null,24,3991,1006,7,141,false,false],
+      ["repeat","gap","RP-04","json","journal",true,"shown",753,24,3929,979,7,149,true,true],
+      ["repeat","gap","RP-04","json","changes",true,"miss",null,24,3792,866,7,141,false,false],
+      ["repeat","gap","RP-04","json","full",true,"miss",null,24,7435,1504,7,141,false,false],
+      ["repeat","gap","RP-04","json","batch",true,"miss",null,24,9259,1504,7,141,false,false],
+      ["repeat","gap","RP-04","json","rotate",true,"miss",null,24,3835,866,7,141,false,false],
+      ["repeat","gap","RP-04","html","journal",true,"shown",662,24,4112,1146,7,149,true,true],
+      ["repeat","gap","RP-04","html","changes",true,"miss",null,24,3948,1006,7,141,false,false],
+      ["repeat","gap","RP-04","html","full",true,"miss",null,24,7569,1622,7,141,false,false],
+      ["repeat","gap","RP-03","html","rotate",true,"miss",null,24,3963,1006,6,141,false,false],
+      ["repeat","gap","RP-03","json","journal",true,"shown",451,24,3901,979,6,149,true,true],
+      ["repeat","gap","RP-03","json","changes",true,"miss",null,24,3764,866,6,141,false,false],
+      ["repeat","gap","RP-03","json","full",true,"miss",null,24,7483,1504,6,141,false,false],
+      ["repeat","gap","RP-03","json","batch",true,"miss",null,24,9307,1504,6,141,false,false],
+      ["repeat","gap","RP-03","json","rotate",true,"miss",null,24,3807,866,6,141,false,false],
+      ["repeat","gap","RP-03","html","journal",true,"shown",405,24,4084,1146,6,149,true,true],
+      ["repeat","gap","RP-03","html","changes",true,"miss",null,24,3920,1006,6,141,false,false],
+      ["repeat","gap","RP-03","html","full",true,"miss",null,24,7617,1622,6,141,false,false],
+      ["repeat","gap","RP-03","html","batch",true,"miss",null,24,9441,1622,6,141,false,false],
+      ["repeat","gap","RP-02","json","journal",true,"shown",675,24,3929,979,7,149,true,true],
+      ["repeat","gap","RP-02","json","changes",true,"miss",null,24,3792,866,7,141,false,false],
+      ["repeat","gap","RP-02","json","full",true,"miss",null,24,7435,1504,7,141,false,false],
+      ["repeat","gap","RP-02","json","batch",true,"miss",null,24,9259,1504,7,141,false,false],
+      ["repeat","gap","RP-02","json","rotate",true,"miss",null,24,3835,866,7,141,false,false],
+      ["repeat","gap","RP-02","html","journal",true,"shown",729,24,4112,1146,7,149,true,true],
+      ["repeat","gap","RP-02","html","changes",true,"miss",null,24,3948,1006,7,141,false,false],
+      ["repeat","gap","RP-02","html","full",true,"miss",null,24,7569,1622,7,141,false,false],
+      ["repeat","gap","RP-02","html","batch",true,"miss",null,24,9393,1622,7,141,false,false],
+      ["repeat","gap","RP-02","html","rotate",true,"miss",null,24,3991,1006,7,141,false,false],
+      ["repeat","normal","RP-12","json","changes",true,"shown",625,24,3749,974,0,149,true,true],
+      ["repeat","normal","RP-12","json","full",true,"shown",376,24,8560,2250,0,149,true,true],
+      ["repeat","normal","RP-12","json","batch",true,"shown",552,24,10384,2250,0,149,true,true],
+      ["repeat","normal","RP-12","json","rotate",true,"miss",null,24,3792,974,0,149,false,true],
+      ["repeat","normal","RP-12","html","journal",true,"shown",328,24,4075,1252,0,149,true,true],
+      ["repeat","normal","RP-12","html","changes",true,"shown",679,24,3994,1195,0,149,true,true],
+      ["repeat","normal","RP-12","html","full",true,"shown",755,24,8761,2427,0,149,true,true],
+      ["repeat","normal","RP-12","html","batch",true,"shown",456,24,10585,2427,0,149,true,true],
+      ["repeat","normal","RP-12","html","rotate",true,"miss",null,24,4037,1195,0,149,false,true],
+      ["repeat","normal","RP-12","json","journal",true,"shown",508,24,3779,980,0,149,true,true],
+      ["repeat","normal","RP-11","json","full",true,"shown",275,24,8560,2250,0,149,true,true],
+      ["repeat","normal","RP-11","json","batch",true,"shown",576,24,10384,2250,0,149,true,true],
+      ["repeat","normal","RP-11","json","rotate",true,"miss",null,24,3792,974,0,149,true,true],
+      ["repeat","normal","RP-11","html","journal",true,"shown",728,24,4075,1252,0,149,true,true],
+      ["repeat","normal","RP-11","html","changes",true,"shown",404,24,3994,1195,0,149,true,true],
+      ["repeat","normal","RP-11","html","full",true,"shown",658,24,8761,2427,0,149,true,true],
+      ["repeat","normal","RP-11","html","batch",true,"shown",510,24,10585,2427,0,149,true,true],
+      ["repeat","normal","RP-11","html","rotate",true,"miss",null,24,4037,1195,0,149,true,true],
+      ["repeat","normal","RP-11","json","journal",true,"shown",807,24,3779,980,0,149,true,true],
+      ["repeat","normal","RP-11","json","changes",true,"shown",334,24,3749,974,0,149,true,true],
+      ["repeat","normal","RP-10","json","batch",true,"shown",375,24,10384,2250,0,149,true,true],
+      ["repeat","normal","RP-10","json","rotate",true,"shown",2401,24,3792,974,0,149,true,true],
+      ["repeat","normal","RP-10","html","journal",true,"shown",528,24,4075,1252,0,149,true,true],
+      ["repeat","normal","RP-10","html","changes",true,"shown",254,24,3994,1195,0,149,true,true],
+      ["repeat","normal","RP-10","html","full",true,"shown",456,24,8761,2427,0,149,true,true],
+      ["repeat","normal","RP-10","html","batch",true,"shown",605,24,10585,2427,0,149,true,true],
+      ["repeat","normal","RP-10","html","rotate",true,"shown",2455,24,4037,1195,0,149,true,true],
+      ["repeat","normal","RP-10","json","journal",true,"shown",307,24,3779,980,0,149,true,true],
+      ["repeat","normal","RP-10","json","changes",true,"shown",657,24,3749,974,0,149,true,true],
+      ["repeat","normal","RP-10","json","full",true,"shown",187,24,8560,2250,0,149,true,true],
+      ["repeat","normal","RP-09","json","rotate",true,"shown",2175,24,3792,974,0,149,true,true],
+      ["repeat","normal","RP-09","html","journal",true,"shown",301,24,4075,1252,0,149,true,true],
+      ["repeat","normal","RP-09","html","changes",true,"shown",377,24,3994,1195,0,149,true,true],
+      ["repeat","normal","RP-09","html","full",true,"shown",177,24,8761,2427,0,149,true,true],
+      ["repeat","normal","RP-09","html","batch",true,"shown",553,24,10585,2427,0,149,true,true],
+      ["repeat","normal","RP-09","html","rotate",true,"shown",2229,24,4037,1195,0,149,true,true],
+      ["repeat","normal","RP-09","json","journal",true,"shown",605,24,3779,980,0,149,true,true],
+      ["repeat","normal","RP-09","json","changes",true,"shown",257,24,3749,974,0,149,true,true],
+      ["repeat","normal","RP-09","json","full",true,"shown",507,24,8560,2250,0,149,true,true],
+      ["repeat","normal","RP-09","json","batch",true,"shown",434,24,10384,2250,0,149,true,true],
+      ["repeat","normal","RP-08","html","journal",true,"shown",325,24,4075,1252,0,149,true,true],
+      ["repeat","normal","RP-08","html","changes",true,"shown",400,24,3994,1195,0,149,true,true],
+      ["repeat","normal","RP-08","html","full",true,"shown",451,24,8761,2427,0,149,true,true],
+      ["repeat","normal","RP-08","html","batch",true,"shown",502,24,10585,2427,0,149,true,true],
+      ["repeat","normal","RP-08","html","rotate",true,"shown",1928,24,4037,1195,0,149,true,true],
+      ["repeat","normal","RP-08","json","journal",true,"shown",554,24,3779,980,0,149,true,true],
+      ["repeat","normal","RP-08","json","changes",true,"shown",280,24,3749,974,0,149,true,true],
+      ["repeat","normal","RP-08","json","full",true,"shown",231,24,8560,2250,0,149,true,true],
+      ["repeat","normal","RP-08","json","batch",true,"shown",606,24,10384,2250,0,149,true,true],
+      ["repeat","normal","RP-08","json","rotate",true,"shown",1883,24,3792,974,0,149,true,true],
+      ["repeat","normal","RP-07","html","changes",true,"shown",125,24,3994,1195,0,149,true,true],
+      ["repeat","normal","RP-07","html","full",true,"shown",451,24,8761,2427,0,149,true,true],
+      ["repeat","normal","RP-07","html","batch",true,"shown",327,24,10585,2427,0,149,true,true],
+      ["repeat","normal","RP-07","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["repeat","normal","RP-07","json","journal",true,"shown",578,24,3779,980,0,149,true,true],
+      ["repeat","normal","RP-07","json","changes",true,"shown",529,24,3749,974,0,149,true,true],
+      ["repeat","normal","RP-07","json","full",true,"shown",205,24,8560,2250,0,149,true,true],
+      ["repeat","normal","RP-07","json","batch",true,"shown",256,24,10384,2250,0,149,true,true],
+      ["repeat","normal","RP-07","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["repeat","normal","RP-07","html","journal",true,"shown",408,24,4075,1252,0,149,true,true],
+      ["repeat","normal","RP-06","html","full",true,"shown",425,24,8761,2427,0,149,true,true],
+      ["repeat","normal","RP-06","html","batch",true,"shown",226,24,10585,2427,0,149,true,true],
+      ["repeat","normal","RP-06","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["repeat","normal","RP-06","json","journal",true,"shown",353,24,3779,980,0,149,true,true],
+      ["repeat","normal","RP-06","json","changes",true,"shown",479,24,3749,974,0,149,true,true],
+      ["repeat","normal","RP-06","json","full",true,"shown",158,24,8560,2250,0,149,true,true],
+      ["repeat","normal","RP-06","json","batch",true,"shown",281,24,10384,2250,0,149,true,true],
+      ["repeat","normal","RP-06","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["repeat","normal","RP-06","html","journal",true,"shown",608,24,4075,1252,0,149,true,true],
+      ["repeat","normal","RP-06","html","changes",true,"shown",558,24,3994,1195,0,149,true,true],
+      ["repeat","normal","RP-05","html","batch",true,"shown",300,24,10585,2427,0,149,true,true],
+      ["repeat","normal","RP-05","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["repeat","normal","RP-05","json","journal",true,"shown",426,24,3779,980,0,149,true,true],
+      ["repeat","normal","RP-05","json","changes",true,"shown",178,24,3749,974,0,149,true,true],
+      ["repeat","normal","RP-05","json","full",true,"shown",478,24,8560,2250,0,149,true,true],
+      ["repeat","normal","RP-05","json","batch",true,"shown",254,24,10384,2250,0,149,true,true],
+      ["repeat","normal","RP-05","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["repeat","normal","RP-05","html","journal",true,"shown",581,24,4075,1252,0,149,true,true],
+      ["repeat","normal","RP-05","html","changes",true,"shown",532,24,3994,1195,0,149,true,true],
+      ["repeat","normal","RP-05","html","full",true,"shown",358,24,8761,2427,0,149,true,true],
+      ["repeat","normal","RP-04","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["repeat","normal","RP-04","json","journal",true,"shown",225,24,3779,980,0,149,true,true],
+      ["repeat","normal","RP-04","json","changes",true,"shown",576,24,3749,974,0,149,true,true],
+      ["repeat","normal","RP-04","json","full",true,"shown",452,24,8560,2250,0,149,true,true],
+      ["repeat","normal","RP-04","json","batch",true,"shown",403,24,10384,2250,0,149,true,true],
+      ["repeat","normal","RP-04","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["repeat","normal","RP-04","html","journal",true,"shown",630,24,4075,1252,0,149,true,true],
+      ["repeat","normal","RP-04","html","changes",true,"shown",331,24,3994,1195,0,149,true,true],
+      ["repeat","normal","RP-04","html","full",true,"shown",287,24,8761,2427,0,149,true,true],
+      ["repeat","normal","RP-04","html","batch",true,"shown",508,24,10585,2427,0,149,true,true],
+      ["repeat","normal","RP-03","json","journal",true,"shown",525,24,3779,980,0,149,true,true],
+      ["repeat","normal","RP-03","json","changes",true,"shown",451,24,3749,974,0,149,true,true],
+      ["repeat","normal","RP-03","json","full",true,"shown",352,24,8560,2250,0,149,true,true],
+      ["repeat","normal","RP-03","json","batch",true,"shown",154,24,10384,2250,0,149,true,true],
+      ["repeat","normal","RP-03","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["repeat","normal","RP-03","html","journal",true,"shown",279,24,4075,1252,0,149,true,true],
+      ["repeat","normal","RP-03","html","changes",true,"shown",580,24,3994,1195,0,149,true,true],
+      ["repeat","normal","RP-03","html","full",true,"shown",231,24,8761,2427,0,149,true,true],
+      ["repeat","normal","RP-03","html","batch",true,"shown",407,24,10585,2427,0,149,true,true],
+      ["repeat","normal","RP-03","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["repeat","normal","RP-02","json","changes",true,"shown",425,24,3749,974,0,149,true,true],
+      ["repeat","normal","RP-02","json","full",true,"shown",551,24,8560,2250,0,149,true,true],
+      ["repeat","normal","RP-02","json","batch",true,"shown",477,24,10384,2250,0,149,true,true],
+      ["repeat","normal","RP-02","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["repeat","normal","RP-02","html","journal",true,"shown",628,24,4075,1252,0,149,true,true],
+      ["repeat","normal","RP-02","html","changes",true,"shown",155,24,3994,1195,0,149,true,true],
+      ["repeat","normal","RP-02","html","full",true,"shown",282,24,8761,2427,0,149,true,true],
+      ["repeat","normal","RP-02","html","batch",true,"shown",231,24,10585,2427,0,149,true,true],
+      ["repeat","normal","RP-02","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["repeat","normal","RP-02","json","journal",true,"shown",359,24,3779,980,0,149,true,true],
+      ["repeat","normal","RP-01","json","full",true,"shown",475,24,8560,2250,0,149,true,true],
+      ["repeat","normal","RP-01","json","batch",true,"shown",301,24,10384,2250,0,149,true,true],
+      ["repeat","normal","RP-01","json","rotate",true,"miss",null,24,3639,866,0,141,false,false],
+      ["repeat","normal","RP-01","html","journal",true,"shown",355,24,4075,1252,0,149,true,true],
+      ["repeat","normal","RP-01","html","changes",true,"shown",603,24,3994,1195,0,149,true,true],
+      ["repeat","normal","RP-01","html","full",true,"shown",231,24,8761,2427,0,149,true,true],
+      ["repeat","normal","RP-01","html","batch",true,"shown",155,24,10585,2427,0,149,true,true],
+      ["repeat","normal","RP-01","html","rotate",true,"miss",null,24,3795,1006,0,141,false,false],
+      ["repeat","normal","RP-01","json","journal",true,"shown",432,24,3779,980,0,149,true,true],
+      ["repeat","normal","RP-01","json","changes",true,"shown",534,24,3749,974,0,149,true,true]
+    ]</script>
+    <script id="model">
+      const studies = { ready: "글꼴 준비 후 재시험", initial: "초기 시험" };
+      const columns = [
+        "store",
+        "scene",
+        "sku",
+        "format",
+        "method",
+        "eligible",
+        "status",
+        "latencyMs",
+        "gets",
+        "wire",
+        "body",
+        "errors",
+        "deviceBytes",
+        "cart",
+        "candidate",
+      ];
+      const methods = {
+        rotate: [
+          "상품 순환",
+          "요청마다 상품 번호 하나를 보내고 12개를 돌아가며 읽습니다. 매장에는 조회한 상품이 보입니다.",
+        ],
+        batch: [
+          "목록 일괄",
+          "요청 주소에 관심 상품 12개를 모두 적고 그 상품들의 최신 가격을 함께 받습니다.",
+        ],
+        full: [
+          "전체 가격표",
+          "관심 상품 목록을 보내지 않고 매장 전체의 최신 가격표를 받습니다.",
+        ],
+        changes: [
+          "최신 변경분",
+          "마지막 순번 뒤 바뀐 상품의 최신 상태를 받습니다. 사이에 여러 번 바뀌면 이전 가격은 남지 않습니다.",
+        ],
+        journal: [
+          "변경 이력",
+          "마지막 순번 뒤의 가격을 순서대로 받습니다. 두 조회 사이에 가격이 올랐다가 내려와도 그 과정을 확인할 수 있습니다.",
+        ],
+      };
+      const formats = { json: "JSON", html: "HTML" };
+      const stores = { all: "두 매장", first: "첫 매장", repeat: "둘째 매장" };
+      const scenes = {
+        all: "전체",
+        normal: "정상",
+        gap: "장애 250ms",
+        delay: "장애 1.7초",
+        late: "장애 3.1초",
+        outage: "장애 5초",
+        flat: "가격 유지",
+        withdraw: "동의 철회",
+        fee: "배송비 추가",
+      };
+      const presets = [
+        ["일괄 → 이력", "batch", "journal"],
+        ["최신 변경분 → 이력", "changes", "journal"],
+        ["순환 → 일괄", "rotate", "batch"],
+        ["일괄 → 전체", "batch", "full"],
+        ["전체 → 변경분", "full", "changes"],
+      ];
+      const labels = {
+        shown: "유효 표시",
+        miss: "놓침",
+        unknown: "확인 불가",
+        quiet: "표시 안 함",
+        wrong: "오표시",
+        short: "표시 시간 미충족",
+      };
+      const filters = {
+        all: "모두",
+        different: "유효 표시 차이",
+        gain: "비교만 성공",
+        loss: "기준만 성공",
+        negative: "비대상",
+      };
+      const measures = {
+        shown: ["유효 표시", "건"],
+        latency: ["표시 중앙값", "ms"],
+        candidate: ["알림 후보", "건"],
+        cart: ["장바구니 확인", "건"],
+        gets: ["가격 조회", "회"],
+        wire: ["매장 HTTP", " B"],
+        body: ["매장 응답 본문", " B"],
+        deviceBytes: ["기기 본문", " B"],
+      };
+      const defaults = {
+        study: "ready",
+        baseline: "batch",
+        candidate: "journal",
+        store: "all",
+        scene: "all",
+        format: "json",
+        measure: "shown",
+      };
+      const n = (x) => x.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
+      const key = (r) => [r.store, r.scene, r.sku].join("/");
+      const display = (r) => r.eligible && r.status === "shown";
+      const expand = (data) =>
+        data.map((row) =>
+          Object.fromEntries(columns.map((c, i) => [c, row[i]])),
+        );
+      function summarize(rows) {
+        const count = (f) => rows.filter(f).length;
+        const sum = (k) => rows.reduce((a, b) => a + b[k], 0);
+        const times = rows
+          .filter(display)
+          .map((r) => r.latencyMs)
+          .sort((a, b) => a - b);
+        const half = Math.floor(times.length / 2);
+        return {
+          eligible: count((r) => r.eligible),
+          total: rows.length,
+          shown: times.length,
+          latency: times.length
+            ? (times[Math.floor((times.length - 1) / 2)] + times[half]) / 2
+            : null,
+          unknown: count((r) => r.status === "unknown"),
+          wrong: count((r) => r.status === "wrong"),
+          short: count((r) => r.status === "short"),
+          candidate: count((r) => r.candidate),
+          cart: count((r) => r.cart),
+          gets: sum("gets"),
+          wire: sum("wire"),
+          body: sum("body"),
+          errors: sum("errors"),
+          deviceBytes: sum("deviceBytes"),
+        };
+      }
+      function paired(a, b) {
+        const lookup = new Map(b.map((r) => [key(r), r]));
+        if (!a.length || a.length !== b.length || lookup.size !== a.length)
+          throw Error("사례 수를 확인하세요.");
+        return a.map((x) => {
+          const y = lookup.get(key(x));
+          if (!y || x.eligible !== y.eligible)
+            throw Error("사례 조건이 다릅니다.");
+          const change = Number(display(y)) - Number(display(x));
+          return { id: key(x), x, y, change };
+        });
+      }
+      function casesFor(events, filter) {
+        if (!Object.hasOwn(filters, filter))
+          throw Error("결과 조건을 확인하세요.");
+        return events.filter(
+          ({ x, change }) =>
+            filter === "all" ||
+            (filter === "different" && change !== 0) ||
+            (filter === "gain" && change === 1) ||
+            (filter === "loss" && change === -1) ||
+            (filter === "negative" && !x.eligible),
+        );
+      }
+      function labelFor(row, field) {
+        if (row[field] === null) return "표시 없음";
+        if (field === "shown")
+          return row.eligible
+            ? n(row.shown) + " / " + n(row.eligible) + "건"
+            : "대상 없음";
+        return n(row[field]) + measures[field][1];
+      }
+      function diff(a, b, field) {
+        if (field === "shown" && !a.eligible) return "대상 없음";
+        if (a[field] === null || b[field] === null) return "비교 불가";
+        const delta = b[field] - a[field];
+        if (!delta) return "동일";
+        return (
+          (delta > 0 ? "+" : "−") + n(Math.abs(delta)) + measures[field][1]
+        );
+      }
+      function compare(
+        data,
+        {
+          study = defaults.study,
+          baseline,
+          candidate,
+          store,
+          scene,
+          format,
+          measure,
+        },
+      ) {
+        for (const [set, value] of [
+          [studies, study],
+          [methods, baseline],
+          [methods, candidate],
+          [stores, store],
+          [scenes, scene],
+          [formats, format],
+          [measures, measure],
+        ])
+          if (!Object.hasOwn(set, value))
+            throw Error("비교 조건을 확인하세요.");
+        if (baseline === candidate) throw Error("서로 다른 방식을 선택하세요.");
+        const base = data.filter(
+          (r) =>
+            (store === "all" || store === r.store) &&
+            (scene === "all" || scene === r.scene),
+        );
+        const pick = (method, fmt = format) =>
+          base.filter((r) => r.format === fmt && r.method === method);
+        const events = paired(pick(baseline), pick(candidate));
+        const before = summarize(pick(baseline)),
+          after = summarize(pick(candidate));
+        const gains = events.filter((e) => e.change === 1).length,
+          losses = events.filter((e) => e.change === -1).length;
+        const bars = Object.keys(methods).map((method) => ({
+          method,
+          lanes: Object.keys(formats).map((fmt) => ({
+            fmt,
+            total: summarize(pick(method, fmt)),
+          })),
+        }));
+        const maximum = Math.max(
+          ...bars.flatMap((x) => x.lanes.map((l) => l.total[measure] ?? 0)),
+        );
+        const metrics = ["shown", "latency", "wire", "deviceBytes"].map(
+          (k) => ({
+            field: k,
+            delta: diff(before, after, k),
+            label: labelFor(before, k) + " → " + labelFor(after, k),
+            warn:
+              k === "shown"
+                ? after.shown < before.shown
+                : before[k] != null && after[k] != null && after[k] > before[k],
+          }),
+        );
+        return { before, after, gains, losses, events, bars, maximum, metrics };
+      }
+    </script>
+    <script>
+      const at = (id) => document.getElementById(id);
+      const results = {
+        initial: expand(JSON.parse(at("sample").textContent)),
+        ready: expand(JSON.parse(at("ready").textContent)),
+      };
+      const make = (tag, text = "", className = "") => {
+        const e = document.createElement(tag);
+        e.textContent = text;
+        if (className) e.className = className;
+        return e;
+      };
+      const pair = (a, b) => n(a) + " → " + n(b);
+      const selection = { ...defaults };
+      let report;
+      function eventName(r) {
+        return [stores[r.store], r.sku, scenes[r.scene]].join(" · ");
+      }
+      function drawEvent() {
+        const event = report.events.find((e) => e.id === at("event").value);
+        if (!event) return;
+        const parts = [event.x, event.y].map((r, i) => {
+          const block = make("div");
+          const title = make(
+            "h3",
+            (i ? "비교" : "기준") + " · " + methods[r.method][0],
+          );
+          const outcome = make(
+            "b",
+            labels[r.status] +
+              (display(r) ? " · " + n(r.latencyMs) + "ms" : ""),
+            ["unknown", "short", "wrong"].includes(r.status) ? "flag" : "",
+          );
+          const steps = make("p", "", "steps");
+          steps.append(
+            make("span", r.candidate ? "후보 발견" : "후보 없음"),
+            " → ",
+            make("span", r.cart ? "장바구니 확인" : "장바구니 확인 안 함"),
+          );
+          const scale = make("div", "", "rail");
+          scale.setAttribute("aria-hidden", "true");
+          if (display(r)) {
+            const value = make("i");
+            value.style.width = (r.latencyMs / 4000) * 100 + "%";
+            scale.append(value);
+          }
+          const axis = make("div", "", "axis");
+          axis.append(make("span", "시작"), make("span", "4초 마감"));
+          const size = make(
+            "small",
+            "조회 " + n(r.gets) + "회 · 503 응답 " + n(r.errors) + "회",
+          );
+          const wire = make(
+            "small",
+            "매장 " + n(r.wire) + " B · 기기 " + n(r.deviceBytes) + " B",
+          );
+          block.append(title, outcome, steps, scale, axis, size, wire);
+          return block;
+        });
+        at("trace").replaceChildren(...parts);
+        const x = event.x;
+        at("example").textContent =
+          eventName(x) +
+          " · " +
+          formats[x.format] +
+          " · " +
+          (x.eligible ? "알림 대상" : "알림 비대상") +
+          ". " +
+          {
+            normal:
+              "배송비를 포함한 가격이 105,000원에서 목표가인 100,000원으로 돌아옵니다.",
+            gap: "인상 중과 할인 첫 250ms 동안 조회에 실패합니다.",
+            delay: "인상 중과 할인 첫 1.7초 동안 조회에 실패합니다.",
+            late: "할인 3.1초 뒤에야 조회가 가능해 1초간 보여 줄 시간이 부족합니다.",
+            outage: "할인이 끝날 때까지 공지를 읽을 수 없습니다.",
+            flat: "목표가보다 높은 선행 가격이 없습니다.",
+            withdraw: "사용자가 알림 동의를 철회했습니다.",
+            fee: "장바구니에서 배송비가 1원 늘어 실제 총액이 목표가를 넘습니다.",
+          }[x.scene];
+      }
+      function events() {
+        const box = at("event"),
+          old = box.value;
+        const filtered = casesFor(report.events, at("filter").value);
+        box.replaceChildren(
+          ...filtered.map((e) => new Option(eventName(e.x), e.id)),
+        );
+        box.value = filtered.some((e) => e.id === old)
+          ? old
+          : (filtered.find((e) => e.change !== 0) ?? filtered[0]).id;
+        drawEvent();
+      }
+      function render() {
+        const { baseline, candidate, format, scene, store, measure } =
+          selection;
+        report = compare(results[selection.study], selection);
+        at("study").value = selection.study;
+        at("studyNote").textContent =
+          (selection.study === "ready"
+            ? "가상 화면마다 알림 서비스를 시작하기 전에 fc-list로 글꼴 목록을 만들었습니다."
+            : "글꼴 목록을 미리 만들지 않은 첫 시험입니다. 첫 알림을 그리는 동안 표시 시간이 줄어들 수 있습니다.") +
+          " 두 시험은 새 매장에서 따로 실행해 부하가 달랐습니다. 시험 안에서 방식을 비교하세요.";
+        const {
+          before: a,
+          after: b,
+          gains,
+          losses,
+          metrics,
+          bars,
+          maximum,
+        } = report;
+        for (const key of ["baseline", "candidate", "scene", "store", "format"])
+          at(key).value = selection[key];
+        for (const [i, button] of [...at("presets").children].entries())
+          button.setAttribute(
+            "aria-pressed",
+            String(presets[i][1] === baseline && presets[i][2] === candidate),
+          );
+        for (const button of at("measures").children)
+          button.setAttribute("aria-pressed", String(button.value === measure));
+        at("metrics").replaceChildren(
+          ...metrics.map(({ field, label, delta, warn }) => {
+            const block = make("div");
+            block.append(
+              make("span", measures[field][0]),
+              make("b", delta),
+              make("small", label, warn ? "more" : ""),
+            );
+            return block;
+          }),
+        );
+        at("legend").textContent =
+          studies[selection.study] +
+          " · " +
+          methods[baseline][0] +
+          " → " +
+          methods[candidate][0] +
+          " 순입니다. 중앙값은 유효 표시가 있었던 사례만 집계하므로 놓친 알림이 많으면 더 빨라 보일 수 있습니다.";
+        at("readout").textContent = a.eligible
+          ? "대상 " +
+            n(a.eligible) +
+            "건 중 비교 방식에서만 유효 표시 " +
+            n(gains) +
+            "건, 기준 방식에서만 " +
+            n(losses) +
+            "건입니다. 마감 전 유효 표시율은 " +
+            pair((a.shown * 100) / a.eligible, (b.shown * 100) / b.eligible) +
+            "%입니다."
+          : "비대상 " +
+            n(a.total) +
+            "건입니다. 이 조건에서는 알리지 않는 것이 맞습니다.";
+        at("readout").classList.toggle("warning", b.wrong > 0 || losses > 0);
+        at("pairStats").textContent =
+          "오표시 " +
+          pair(a.wrong, b.wrong) +
+          "건 · 확인 불가 " +
+          pair(a.unknown, b.unknown) +
+          "건 · 표시 시간 미충족 " +
+          pair(a.short, b.short) +
+          "건 · 503 응답 " +
+          pair(a.errors, b.errors) +
+          "회";
+        at("brief").textContent =
+          methods[candidate][0] + " · " + methods[candidate][1];
+        const oldFilter = at("filter").value;
+        at("filter").replaceChildren(
+          ...Object.entries(filters).flatMap(([id, text]) => {
+            const count = casesFor(report.events, id).length;
+            return count ? [new Option(text + " (" + n(count) + ")", id)] : [];
+          }),
+        );
+        if (casesFor(report.events, oldFilter || "all").length)
+          at("filter").value = oldFilter || "all";
+        events();
+        const [name, unit] = measures[measure];
+        at("scale").textContent =
+          stores[store] +
+          " · " +
+          scenes[scene] +
+          " · " +
+          name +
+          " · 진한 글씨는 선택한 " +
+          formats[format] +
+          "입니다. " +
+          (maximum
+            ? "막대는 최댓값 " + n(maximum) + unit + " 기준입니다."
+            : "이 조건에서는 값이 모두 0이거나 계산할 수 없습니다.") +
+          (measure === "latency" ? " 유효 표시가 있는 사례만 비교합니다." : "");
+        at("chart").replaceChildren(
+          ...bars.map(({ method, lanes }) => {
+            const base = method === baseline,
+              other = method === candidate;
+            const group = make(
+              "div",
+              "",
+              "strategy" + (base ? " reference" : other ? " chosen" : ""),
+            );
+            const title = make("h3", methods[method][0]);
+            if (base || other)
+              title.append(make("small", base ? "기준" : "비교"));
+            const lines = make("div");
+            for (const { fmt, total } of lanes) {
+              const lane = make(
+                "div",
+                "",
+                "lane" + (fmt === format ? " active" : ""),
+              );
+              const track = make("div", "", "track");
+              track.setAttribute("aria-hidden", "true");
+              const fill = make("i");
+              fill.style.width =
+                (maximum ? (100 * (total[measure] ?? 0)) / maximum : 0) + "%";
+              track.append(fill);
+              lane.append(
+                make("span", formats[fmt]),
+                track,
+                make("span", labelFor(total, measure)),
+              );
+              lines.append(lane);
+            }
+            group.append(title, lines);
+            return group;
+          }),
+        );
+      }
+      for (const [id, choices] of [
+        ["study", studies],
+        ["baseline", methods],
+        ["candidate", methods],
+        ["format", formats],
+        ["store", stores],
+        ["scene", scenes],
+      ]) {
+        const select = at(id);
+        for (const [value, title] of Object.entries(choices))
+          select.add(
+            new Option(Array.isArray(title) ? title[0] : title, value),
+          );
+        select.onchange = () => {
+          if (id === "baseline" && select.value === selection.candidate)
+            selection.candidate = selection.baseline;
+          if (id === "candidate" && select.value === selection.baseline)
+            selection.baseline = selection.candidate;
+          selection[id] = select.value;
+          render();
+        };
+      }
+      for (const [title, explain] of Object.values(methods)) {
+        const section = make("div");
+        section.append(make("h3", title), make("p", explain));
+        at("methods").append(section);
+      }
+      for (const [name, baseline, candidate] of presets) {
+        const button = make("button", name);
+        button.onclick = () => {
+          Object.assign(selection, { baseline, candidate });
+          render();
+        };
+        at("presets").append(button);
+      }
+      for (const [key, [title]] of Object.entries(measures)) {
+        const button = make("button", title);
+        button.value = key;
+        button.onclick = () => {
+          selection.measure = key;
+          render();
+        };
+        at("measures").append(button);
+      }
+      at("filter").onchange = events;
+      at("event").onchange = drawEvent;
+      function reset() {
+        Object.assign(selection, defaults);
+        at("filter").replaceChildren();
+        at("event").replaceChildren();
+        at("guide").open = false;
+        render();
+      }
+      at("reset").onclick = reset;
+      at("save").onclick = () => {
+        const file = new Blob(
+          [
+            JSON.stringify(
+              {
+                selection,
+                filter: at("filter").value,
+                event: at("event").value,
+                studyLabel: studies[selection.study],
+                rows: results[selection.study],
+              },
+              null,
+              2,
+            ) + "\n",
+          ],
+          { type: "application/json" },
+        );
+        const link = make("a");
+        link.download = "offerwatch-mirror-" + selection.study + ".json";
+        link.href = URL.createObjectURL(file);
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+      };
+      reset();
+    </script>
+  </body>
+</html>

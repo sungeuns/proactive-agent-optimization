@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>OfferWatch · 알림을 보냈는데 화면에 떴을까?</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        font:
+          16px/1.65 system-ui,
+          sans-serif;
+        color: #142f39;
+        background: #f5f6f1;
+        --ink: #142f39;
+        --gray: #49636a;
+        --green: #076956;
+        --orange: #ab461d;
+        --rule: #d5deda;
+      }
+      body {
+        margin: 0;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      main,
+      header {
+        max-width: 1020px;
+        margin: auto;
+        padding: 0 28px;
+      }
+      header,
+      .row,
+      nav,
+      .legend,
+      .buttons,
+      .stats {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding-block: 19px;
+        font-weight: 750;
+        border-bottom: 1px solid var(--rule);
+      }
+      header strong {
+        font-size: 19px;
+        letter-spacing: -0.04em;
+      }
+      nav {
+        font-size: 14px;
+        gap: 20px;
+      }
+      a {
+        color: var(--green);
+        text-underline-offset: 4px;
+      }
+      main {
+        padding-bottom: 64px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(30px, 4.6vw, 48px);
+        line-height: 1.22;
+        letter-spacing: -0.055em;
+        margin: 5px 0 13px;
+      }
+      h2 {
+        font-size: clamp(22px, 3.5vw, 29px);
+        letter-spacing: -0.045em;
+        line-height: 1.3;
+        margin-top: 4px;
+      }
+      h3 {
+        font-size: 18px;
+      }
+      .intro {
+        margin: 36px 0 23px;
+      }
+      p {
+        max-width: 74ch;
+        color: var(--gray);
+      }
+      small,
+      .eyebrow {
+        font-size: 14px;
+        color: var(--gray);
+      }
+      .eyebrow {
+        font-weight: 750;
+        color: var(--green);
+      }
+      section {
+        margin: 20px auto;
+        border: 1px solid var(--rule);
+        padding: 26px;
+        background: white;
+        border-radius: 19px;
+      }
+      .stats {
+        gap: 0;
+        border-radius: 16px;
+        background: var(--ink);
+        color: white;
+        padding: 18px 8px;
+      }
+      .stats div {
+        flex: 1;
+        min-width: 0;
+        padding: 0 20px;
+      }
+      .stats div + div {
+        border-left: 1px solid #40626a;
+      }
+      .stats b {
+        display: block;
+        font-size: 31px;
+        line-height: 1.4;
+        font-variant-numeric: tabular-nums;
+      }
+      .stats span {
+        font-size: 14px;
+        color: #c6dfdf;
+      }
+      .stats div:last-child b {
+        color: #7fefc4;
+      }
+      select,
+      button,
+      textarea {
+        font: inherit;
+        border: 1px solid #90a8a7;
+        border-radius: 9px;
+        background: white;
+        color: var(--ink);
+        padding: 8px 12px;
+        max-width: 100%;
+      }
+      button,
+      select {
+        cursor: pointer;
+        min-height: 44px;
+        font-weight: 650;
+      }
+      button:hover {
+        background: #eaf6ef;
+      }
+      button.main {
+        color: white;
+        background: var(--green);
+        border-color: var(--green);
+      }
+      button.main:hover {
+        background: #044a3b;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 3px solid #b76412;
+        outline-offset: 3px;
+      }
+      label {
+        display: grid;
+        gap: 3px;
+        font-size: 14px;
+        color: var(--gray);
+      }
+      #frame {
+        margin: 20px 0 10px;
+      }
+      .lane,
+      .axis {
+        display: grid;
+        grid-template-columns: 122px minmax(0, 1fr) 86px;
+        align-items: center;
+        gap: 12px;
+        font-size: 15px;
+      }
+      .lane {
+        border-top: 1px solid var(--rule);
+        min-height: 54px;
+      }
+      .lane strong:last-child {
+        text-align: right;
+      }
+      .axis {
+        margin-bottom: 6px;
+      }
+      .axis div {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        color: var(--gray);
+        font-variant-numeric: tabular-nums;
+      }
+      .strip {
+        position: relative;
+        height: 27px;
+        border-radius: 5px;
+        background: repeating-linear-gradient(
+          to right,
+          #eef2f0,
+          #eef2f0 calc(28.17% - 1px),
+          #cfdad5 calc(28.17% - 1px),
+          #cfdad5 28.17%
+        );
+      }
+      .mark {
+        position: absolute;
+        height: 100%;
+        background: #097c65;
+        border-radius: 4px;
+        color: white;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        line-height: 27px;
+        font-variant-numeric: tabular-nums;
+        font-size: 13px;
+      }
+      .mark.short {
+        background: repeating-linear-gradient(
+          135deg,
+          #b55822,
+          #b55822 5px,
+          #ce7449 5px,
+          #ce7449 8px
+        );
+      }
+      .mark.extra {
+        background: #85529b;
+      }
+      .mark.old {
+        background: #72868b;
+      }
+      .ok {
+        color: var(--green);
+      }
+      .bad {
+        color: var(--orange);
+      }
+      .legend,
+      .buttons {
+        justify-content: flex-start;
+        font-size: 14px;
+        gap: 10px 18px;
+        margin-top: 14px;
+      }
+      .legend span:before {
+        display: inline-block;
+        content: "";
+        background: var(--c);
+        width: 11px;
+        height: 11px;
+        border-radius: 3px;
+        margin-right: 6px;
+      }
+      .note {
+        padding: 14px 16px;
+        background: #eef6f2;
+        border-radius: 10px;
+        margin: 17px 0 10px;
+        line-height: 1.65;
+      }
+      details {
+        margin-top: 15px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 650;
+      }
+      li {
+        margin: 6px 0;
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        resize: vertical;
+        min-height: 155px;
+        white-space: pre;
+        overflow: auto;
+        font:
+          14px/1.7 ui-monospace,
+          monospace;
+        margin: 8px 0 0;
+      }
+      section > p {
+        margin: 13px 0;
+      }
+      #card {
+        font-weight: 700;
+        color: white;
+        background: #173447;
+        border: 3px solid #6ddfb2;
+        border-radius: 13px;
+        padding: 16px;
+        text-align: center;
+        max-width: 440px;
+        min-height: 64px;
+        margin: 12px 0;
+      }
+      code,
+      pre {
+        font-family: ui-monospace, monospace;
+        color: var(--green);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      pre {
+        padding: 12px 16px;
+        border: 1px solid var(--rule);
+        border-radius: 9px;
+        background: #f8faf7;
+      }
+      footer {
+        font-size: 14px;
+        color: var(--gray);
+      }
+      @media (max-width: 720px) {
+        main,
+        header {
+          padding-inline: 15px;
+        }
+        header {
+          padding-block: 13px;
+        }
+        nav {
+          gap: 14px;
+        }
+        section {
+          padding: 16px;
+        }
+        .intro {
+          margin: 22px 0 16px;
+        }
+        .stats div {
+          padding: 0 8px;
+        }
+        .stats b {
+          font-size: 23px;
+        }
+        .stats span {
+          font-size: 13px;
+        }
+        .stats {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          row-gap: 14px;
+          padding: 14px;
+        }
+        .stats div:nth-child(3) {
+          border: 0;
+        }
+        .lane,
+        .axis {
+          grid-template-columns: 72px minmax(0, 1fr) 61px;
+          gap: 6px;
+          font-size: 13px;
+        }
+        .axis div {
+          font-size: 11px;
+        }
+        .buttons {
+          gap: 8px;
+        }
+        #scene {
+          max-width: 100%;
+        }
+        .row {
+          justify-content: flex-start;
+        }
+        .legend {
+          gap: 6px 12px;
+        }
+        button,
+        select {
+          padding-inline: 10px;
+        }
+      }
+      table {
+        width: 100%;
+        margin-top: 18px;
+        border-collapse: collapse;
+        font-size: clamp(13px, 2.3vw, 16px);
+      }
+      th,
+      td {
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+        padding: 10px 3px;
+        border-bottom: 1px solid var(--rule);
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+        width: 43%;
+      }
+      td:nth-child(2) {
+        font-weight: 750;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>OfferWatch</strong>
+      <nav aria-label="실습">
+        <a href="#screen">표시 실험</a><a href="#shop">매장 검사</a
+        ><a href="#compare">문서 비교</a><a href="#app">비서 연결</a>
+      </nav>
+    </header>
+    <main>
+      <div class="intro">
+        <div class="eyebrow">기한이 있는 할인 알림 · 오프라인 실험실</div>
+        <h1>알림을 보냈는데 화면에 떴을까?</h1>
+        <p>
+          배송 포함 99,000원. 같은 상품과 기한으로 시험했습니다. 정확한 알림이
+          마감 전에 1초 이상 한 번만 보인 횟수를 비교해 보세요.
+        </p>
+      </div>
+      <div class="stats" id="stats" aria-label="각 방식의 성공 횟수"></div>
+      <section id="screen">
+        <div class="row">
+          <div>
+            <div class="eyebrow">01 &nbsp; 기기에서 관측한 기록</div>
+            <h2>어느 순간에 놓쳤을까?</h2>
+          </div>
+          <div class="row">
+            <label>조건<select id="scene"></select></label>
+            <label
+              >반복<select id="turn">
+                <option value="0">1회차</option>
+                <option value="1">2회차</option>
+                <option value="2">3회차</option>
+                <option value="3">4회차</option>
+              </select></label
+            >
+          </div>
+        </div>
+        <div id="frame" aria-live="polite"></div>
+        <div class="legend">
+          <span style="--c: #097c65">1초 이상</span
+          ><span style="--c: #b55822">1초 미만</span
+          ><span style="--c: #85529b">중복</span
+          ><span style="--c: #72868b">이전 판</span>
+        </div>
+        <div class="note" id="why"></div>
+        <small
+          >격리된 가상 화면 4개에서 장애를 반복했습니다. 방식별 36건 중 철회
+          4건을 분모에서 뺐습니다. 화면 확인 방식은 판정과 같은 관측기를 씁니다.
+          사람의 열람률이나 실제 장애 빈도는 알 수 없습니다.</small
+        >
+        <details>
+          <summary>선택한 회차의 표시 시간과 전체 누락 보기</summary>
+          <ul id="details"></ul>
+        </details>
+      </section>
+      <section id="shop">
+        <div class="eyebrow">02 &nbsp; 매장이 제공한 이력</div>
+        <h2>배송비 1원이 바꾼 알림</h2>
+        <p>
+          시험 매장의 실제 가격표입니다. 첫 판에 이미 한도 안이었고 중간에
+          넘었다가 마지막 판에 다시 들어온 예산 구간을 찾습니다. 고객의 실제
+          예산은 필요 없습니다.
+        </p>
+        <div class="buttons">
+          <button id="island">63122 구역</button
+          ><button id="city">04524 구역</button
+          ><button id="gap">3판이 빠지면</button>
+        </div>
+        <div id="range" class="note" role="status"></div>
+        <details id="editor">
+          <summary>내 매장 CSV로 검사하기</summary>
+          <label for="input"
+            >동일 매장·상품·배송 구역의 2~20,000판, 원화 단품만 붙여 넣으세요.
+            이름과 주소 등 개인정보는 빼세요.</label
+          ><textarea
+            id="input"
+            spellcheck="false"
+            wrap="off"
+            autocapitalize="off"
+            autocomplete="off"
+          ></textarea>
+          <div class="buttons">
+            <button class="main" id="inspect">기기에서 계산</button
+            ><button id="erase">입력 지우기</button>
+          </div>
+        </details>
+        <small
+          >현재가만 보면 중간 가격을 알 수 없습니다. 기록하지 않은 변경도 있을
+          수 있습니다. 과거 후보를 찾는 실습이며 판매 가능 여부와 마감은 알림
+          전에 다시 확인해야 합니다.</small
+        >
+      </section>
+      <section id="compare">
+        <div class="row">
+          <div>
+            <div class="eyebrow">03 &nbsp; 판매자 문서 40개 비교</div>
+            <h2>가격 이력을 넣으면 달라질까?</h2>
+          </div>
+          <label
+            >알림 종류<select id="kind">
+              <option value="return">한도 안으로 다시 진입</option>
+              <option value="first">처음 한도 안으로 진입</option>
+            </select></label
+          >
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>매장 문서</th>
+              <th>정확한 표시</th>
+              <th>전송 본문</th>
+            </tr>
+          </thead>
+          <tbody id="pairs"></tbody>
+        </table>
+        <div id="reason" class="note" role="status"></div>
+        <small
+          >두 구역의 한 상품을 시험 매장 기록으로 재생했습니다. 모든 방식이 같은
+          문법을 읽는 전용 비서를 사용했습니다. 1초 연속 표시와 로컬 확인 기록을
+          함께 검증했습니다. 실제 열람이나 매출은 측정하지 않았습니다.</small
+        >
+      </section>
+      <section id="app">
+        <div class="eyebrow">04 &nbsp; 개인 비서 연동</div>
+        <h2>내 브라우저에서도 1초를 채울까?</h2>
+        <p>
+          아래 예시 카드를 화면 안에 두세요. 숨기기 버튼을 누르거나 다른 탭으로
+          가면 다시 셉니다. 최대 6초 동안 측정합니다.
+        </p>
+        <div id="card">예시 카드를 준비했습니다.</div>
+        <div class="buttons">
+          <button id="probe" class="main">표시 측정 시작</button
+          ><button id="hide" disabled>잠깐 숨기기</button>
+        </div>
+        <p id="reading" role="status">
+          화면 캡처, 알림 권한, 네트워크 연결을 사용하지 않습니다. 이 페이지
+          안의 표시 상태만 확인합니다.
+        </p>
+        <hr />
+        <h3>내 기기에서 알림 인계를 시험하려면</h3>
+        <p>
+          실습 파일은 Python 3.12 이상과 SQLite JSON이 있는 Linux용입니다. 아래
+          명령은 가상의 장바구니와 표시 시각으로 선점, 반납, 인계와 영수증
+          확인을 재현합니다. 실제 알림이나 구매는 없습니다.
+        </p>
+        <button id="download" class="main">OfferWatch-Show.pyz 받기</button>
+        <pre>python3 -I -B OfferWatch-Show.pyz demo</pre>
+        <small id="sha"></small>
+      </section>
+      <footer>
+        2026년 12월 29일 UTC · 기기 실험은 합성 상품 WX-101, 가격 이력은 별도
+        WooCommerce 시험 매장의 CL-101입니다. 브라우저 측정은 기기 실험 집계에
+        포함하지 않습니다.
+      </footer>
+      <noscript>실습을 사용하려면 JavaScript가 필요합니다.</noscript>
+    </main>
+    <script type="application/json" id="records">
+      SHOW_DATA
+    </script>
+    <script type="application/octet-stream" id="binary">
+      SHOW_FILE
+    </script>
+    <script>
+      SHOW_PROFILE;
+    </script>
+    <script>
+      SHOW_OBSERVER;
+    </script>
+    <script>
+      SHOW_UI;
+    </script>
+  </body>
+</html>

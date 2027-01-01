@@ -1,0 +1,1143 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';base-uri 'none';form-action 'none';connect-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';object-src 'none'"
+    />
+    <title>할인 마감 비교 · OfferWatch</title>
+    <style>
+      :root {
+        --ink: #14373e;
+        --muted: #466267;
+        --line: #d4e0e1;
+        --teal: #006554;
+        --mint: #def5ed;
+        --violet: #423f8f;
+        --lilac: #efeeff;
+        --orange: #914009;
+        --suns: #fff2df;
+        color: var(--ink);
+        background: #f4f8f7;
+        font:
+          16px/1.54 system-ui,
+          -apple-system,
+          "Noto Sans KR",
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        width: min(1080px, 93%);
+        margin: 0 auto 2rem;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      ul,
+      ol,
+      figure {
+        margin: 0;
+      }
+      p,
+      small,
+      footer {
+        color: var(--muted);
+      }
+      small,
+      .minor,
+      footer {
+        font-size: 0.89rem;
+      }
+      button,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+        background: #fff;
+        border: 1px solid #8fa9ac;
+        border-radius: 10px;
+        min-height: 44px;
+        padding: 0.49rem 0.65rem;
+      }
+      button {
+        cursor: pointer;
+        font-size: 0.91rem;
+        font-weight: 700;
+      }
+      button:hover:enabled {
+        background: var(--mint);
+        border-color: var(--teal);
+      }
+      button.primary,
+      button[aria-pressed="true"] {
+        background: var(--teal);
+        color: white;
+        border-color: var(--teal);
+      }
+      button.primary:hover:enabled,
+      button[aria-pressed="true"]:hover:enabled {
+        background: #004d41;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 3px solid #335ad5;
+        outline-offset: 3px;
+      }
+      input[aria-invalid="true"] {
+        border-color: var(--orange);
+        background: var(--suns);
+      }
+      label,
+      summary {
+        font-weight: 720;
+      }
+      summary {
+        cursor: pointer;
+        padding: 0.6rem 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      h1 {
+        font-size: clamp(1.65rem, 5vw, 2.55rem);
+        letter-spacing: -0.048em;
+        line-height: 1.28;
+        margin: 1rem 0 0.55rem;
+      }
+      h2 {
+        font-size: 1.26rem;
+        letter-spacing: -0.025em;
+      }
+      h3 {
+        font-size: 1.04rem;
+      }
+      header {
+        padding: 1.15rem 0;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.48rem;
+        color: var(--teal);
+        font-size: 1.08rem;
+      }
+      .belt,
+      .bar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .bar {
+        justify-content: space-between;
+      }
+      .pane {
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: clamp(0.88rem, 2.3vw, 1.45rem);
+        background: white;
+        margin: 0 0 1rem;
+      }
+      .pair,
+      .choices {
+        display: grid;
+        gap: 0.7rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      label .minor {
+        font-weight: 420;
+      }
+      .pill {
+        padding: 0.35rem 0.66rem;
+        border-radius: 1.5rem;
+        background: #edf3f2;
+        font-size: 0.85rem;
+        color: var(--muted);
+        font-weight: 720;
+      }
+      #result {
+        color: white;
+        background: var(--ink);
+        border-radius: 14px;
+        padding: 1rem 1.1rem;
+        margin: 0.82rem 0;
+        display: grid;
+        gap: 0.4rem;
+      }
+      #result strong {
+        font-size: clamp(1.1rem, 2.6vw, 1.4rem);
+        line-height: 1.4;
+        letter-spacing: -0.028em;
+        color: #84f6d4;
+      }
+      #result[data-kind="warn"] strong {
+        color: #ffdba6;
+      }
+      #result p {
+        color: white;
+      }
+      .reading {
+        border-radius: 13px;
+        background: #edf4f4;
+        padding: 0.88rem 1rem;
+        display: grid;
+        gap: 0.3rem;
+      }
+      .reading[data-kind="ok"] {
+        background: var(--mint);
+        color: var(--teal);
+      }
+      .reading[data-kind="warn"] {
+        background: var(--suns);
+        color: var(--orange);
+      }
+      .reading b {
+        font-size: clamp(1.04rem, 2.3vw, 1.35rem);
+        letter-spacing: -0.022em;
+      }
+      .reading small {
+        color: inherit;
+      }
+      #hint {
+        margin: 0.78rem 0 0;
+      }
+      #markup {
+        margin: 0.65rem 0 0;
+        border-radius: 9px;
+        display: block;
+        padding: 0.7rem;
+        background: #f2f5f5;
+        font-size: 0.87rem;
+        user-select: all;
+      }
+      #load {
+        margin: 1.08rem 0 0.45rem;
+      }
+      textarea {
+        width: 100%;
+        font:
+          0.86rem/1.54 ui-monospace,
+          monospace;
+        resize: vertical;
+        overflow-wrap: anywhere;
+        word-break: break-all;
+        min-height: 7rem;
+        display: block;
+        margin: 0.45rem 0 0.34rem;
+      }
+      .upload {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+      }
+      .upload small {
+        display: block;
+      }
+      .upload label {
+        font-size: 0.95rem;
+      }
+      .top {
+        margin: 0.8rem 0;
+      }
+      .example .bar {
+        gap: 0.7rem;
+      }
+      .example .bar p {
+        flex: 1 1 320px;
+      }
+      .casts {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.7rem;
+        margin: 1rem 0;
+      }
+      .item {
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        padding: 0.9rem;
+        display: grid;
+        gap: 0.55rem;
+      }
+      .item label,
+      .budget {
+        display: grid;
+        align-items: center;
+        gap: 0.6rem;
+        grid-template-columns: 1fr minmax(4rem, 5.2rem);
+        font-weight: 530;
+        font-size: 0.95rem;
+      }
+      .item input,
+      .budget input {
+        text-align: right;
+        width: 100%;
+        font-size: 1rem;
+        font-weight: 640;
+      }
+      .item span {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .slab {
+        display: grid;
+        gap: 0.35rem;
+        margin-top: 1rem;
+      }
+      .line {
+        display: grid;
+        align-items: center;
+        gap: 0.62rem;
+        grid-template-columns: 11.6rem 1fr 3.4rem;
+        border-radius: 11px;
+        background: #edf3f2;
+        padding: 0.78rem;
+      }
+      .line:nth-child(2) {
+        background: var(--mint);
+        color: var(--teal);
+      }
+      .line:nth-child(3) {
+        background: var(--lilac);
+        color: var(--violet);
+      }
+      .line b:last-child {
+        font-size: 1.05rem;
+        text-align: right;
+      }
+      .outcomes {
+        display: flex;
+        gap: 0.42rem;
+        flex-wrap: wrap;
+      }
+      .outcomes span {
+        color: var(--ink);
+        background: white;
+        display: block;
+        padding: 0.34rem 0.55rem;
+        border-radius: 7px;
+        font-size: 0.9rem;
+      }
+      .outcomes span.miss {
+        color: var(--orange);
+        border: 1px dashed #c88858;
+      }
+      #lesson {
+        color: var(--ink);
+        font-weight: 700;
+        margin-top: 0.82rem;
+      }
+      details {
+        margin-top: 0.47rem;
+      }
+      details p + p {
+        margin-top: 0.48rem;
+      }
+      footer {
+        padding: 0.3rem 0.4rem;
+      }
+      @media (max-width: 820px) {
+        .item {
+          padding: 0.7rem;
+        }
+        .casts {
+          gap: 0.5rem;
+        }
+        .line {
+          grid-template-columns: 1fr auto;
+        }
+        .line .outcomes {
+          grid-row: 2;
+          grid-column: 1/-1;
+        }
+        .casts .bar {
+          gap: 0.18rem;
+        }
+        .item label {
+          font-size: 0.9rem;
+          grid-template-columns: 1fr 4rem;
+        }
+      }
+      @media (max-width: 670px) {
+        .casts,
+        .pair {
+          grid-template-columns: 1fr;
+        }
+        .item {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          column-gap: 1rem;
+        }
+        .item .bar {
+          grid-column: 1/-1;
+        }
+        .example .bar p {
+          flex-basis: 100%;
+        }
+        .item label {
+          grid-template-columns: 1fr 4rem;
+        }
+        .buttons button {
+          flex: 1;
+        }
+        .upload + .upload {
+          margin-top: 0.4rem;
+        }
+      }
+      @media (max-width: 450px) {
+        .buttons button {
+          padding-inline: 0.35rem;
+          font-size: 0.88rem;
+        }
+        .rowbar {
+          gap: 0.4rem;
+        }
+        h2 {
+          font-size: 1.17rem;
+        }
+        .item label {
+          grid-template-columns: 1fr;
+          gap: 0.22rem;
+        }
+        .outcomes span {
+          padding: 0.27rem 0.34rem;
+        }
+        .item {
+          column-gap: 0.6rem;
+        }
+        .item .bar span {
+          font-size: 0.84rem;
+        }
+        .brand {
+          font-size: 1rem;
+        }
+        .item input {
+          text-align: left;
+        }
+        .reading {
+          padding: 0.78rem;
+        }
+        .line {
+          padding: 0.62rem;
+        }
+        .line b {
+          font-size: 0.94rem;
+        }
+        .bar .budget {
+          flex: 1 1 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="bar rowbar">
+        <b class="brand"
+          ><svg aria-hidden="true" width="31" height="31" viewBox="0 0 32 32">
+            <rect width="32" height="32" rx="9" fill="currentColor" />
+            <g
+              stroke="white"
+              stroke-width="2"
+              fill="none"
+              stroke-linecap="round"
+            >
+              <circle cx="16" cy="16" r="9" />
+              <path d="M16 10v6l4 2" />
+            </g></svg
+          >OfferWatch</b
+        >
+        <button class="primary" id="kit">검산 도구 ZIP</button>
+      </div>
+      <h1>할인 마감, 비서도 알 수 있을까요?</h1>
+      <p>
+        같은 상품의 WooCommerce 가격 HTML과 Offer JSON에서 비서가 읽을 수 있는
+        마감 시각을 비교하세요.
+      </p>
+    </header>
+    <main>
+      <section class="pane" aria-labelledby="compare">
+        <div class="bar">
+          <h2 id="compare">마감 시각 점검</h2>
+          <div
+            class="belt buttons"
+            role="group"
+            aria-label="과거 예시 불러오기"
+          >
+            <button id="basic" aria-pressed="true">기본 예시</button>
+            <button id="add" aria-pressed="false">마감 추가</button>
+            <button id="diff" aria-pressed="false">1시간 차이</button>
+          </div>
+        </div>
+        <div id="result" role="status" aria-live="polite" aria-atomic="true">
+          <strong id="headline"></strong>
+          <p id="advice"></p>
+        </div>
+        <div class="pair">
+          <div class="reading" id="card-h">
+            <h3>가격 HTML</h3>
+            <b id="time-h"></b><small id="note-h"></small>
+          </div>
+          <div class="reading" id="card-j">
+            <h3>Offer JSON</h3>
+            <b id="time-j"></b><small id="note-j"></small>
+          </div>
+        </div>
+        <p class="minor" id="hint">
+          날짜만 있는 priceValidUntil이나 가격 명세 안의 날짜를 마감 시각으로
+          쓰지 않습니다.
+        </p>
+        <code id="markup" hidden></code>
+        <div class="bar" id="load">
+          <h3>직접 비교하기</h3>
+          <span class="pill" id="source"></span>
+        </div>
+        <p class="minor">
+          같은 상품의 같은 시점 자료를 하나씩 붙여 넣거나 UTF-8 파일로 여세요.
+          처음 입력할 때 두 예시를 모두 지웁니다. 최대 64 KiB씩 읽습니다.
+        </p>
+        <div class="pair top">
+          <div class="upload">
+            <div class="bar">
+              <label for="h">가격 조각 HTML</label>
+              <button id="open-h">HTML 열기</button
+              ><input
+                id="file-h"
+                hidden
+                type="file"
+                accept=".html,.htm,.txt,text/html,text/plain"
+                aria-label="HTML 파일"
+              />
+            </div>
+            <textarea
+              id="h"
+              rows="4"
+              placeholder="WooCommerce의 get_price_html() 출력"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              autocorrect="off"
+              aria-describedby="label-h"
+            ></textarea>
+            <small id="label-h"
+              >취소선과 할인가가 있는 조각을 사용하세요. 전체 페이지는
+              제외하세요.</small
+            >
+          </div>
+          <div class="upload">
+            <div class="bar">
+              <label for="j">단일 Offer JSON</label
+              ><button id="open-j">JSON 열기</button
+              ><input
+                id="file-j"
+                hidden
+                type="file"
+                accept=".json,.txt,application/json,text/plain"
+                aria-label="JSON 파일"
+              />
+            </div>
+            <textarea
+              id="j"
+              rows="4"
+              placeholder="최상위 @type 값이 Offer인 객체 하나"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              autocorrect="off"
+              aria-describedby="label-j"
+            ></textarea>
+            <small id="label-j"
+              >Product 안에 offers가 있으면 그 안의 Offer 한 개만
+              사용하세요.</small
+            >
+          </div>
+        </div>
+        <div class="bar">
+          <p class="minor">예시 버튼은 두 입력을 모두 교체합니다.</p>
+          <button id="clear">내 입력 지우기</button>
+        </div>
+        <details>
+          <summary>점검 범위와 안전한 사용법</summary>
+          <p>
+            두 시각을 한국 표준시(KST, UTC+09:00)로 바꿔 비교합니다. 초와
+            시간대가 있는 날짜·시각만 읽습니다. HTML에는 가격 뒤에
+            <code>&lt;time datetime="…"&gt;…&lt;/time&gt;</code>이 한 번 있고
+            속성과 표시 글자가 같아야 합니다. JSON은 Offer 바로 아래의
+            <code>validThrough</code>만 읽습니다.
+          </p>
+          <p>
+            상품·가격·재고·화면에 실제로 보이는지는 판정하지 않습니다. 예시
+            시각은 과거 실험 기록입니다. 정식 공개 전에는 매장에 저장한 할인
+            종료 시각과 별도로 대조하세요.
+          </p>
+          <p>
+            이 파일은 데이터를 전송하거나 따로 저장하지 않습니다. 고객 정보와
+            주문 자료를 넣지 마세요. 파일 내용을 글자로만 검사합니다. ZIP에는
+            예시와 검산 도구만 들어갑니다.
+          </p>
+        </details>
+      </section>
+      <section class="pane example" aria-labelledby="simulate">
+        <div class="bar">
+          <h2 id="simulate">마감이 보이면 확인 순서도 달라집니다</h2>
+          <span class="pill">별도 가상 실습</span>
+        </div>
+        <p class="top">
+          세 상품이 동시에 관심 조건을 충족했습니다. 한 번에 한 상품씩 검산하며
+          마감 전에 검산이 끝난 건만 셉니다. 위 입력과는 독립된 예시입니다.
+        </p>
+        <div class="belt buttons" role="group" aria-label="가상 상황 선택">
+          <button id="urgent">짧은 할인부터</button
+          ><button id="slow">첫 검산이 오래 걸릴 때</button
+          ><button id="flip">등록 순서 뒤집기</button>
+        </div>
+        <div class="casts" id="cards"></div>
+        <div class="bar">
+          <label class="budget" for="budget"
+            >전체 검산 시간(초)<input
+              id="budget"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+          /></label>
+          <p class="minor">
+            모든 시간은 1~120초 사이의 정수로 바꿀 수 있습니다.
+          </p>
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          <div id="lanes" class="slab"></div>
+          <p id="lesson"></p>
+        </div>
+        <details>
+          <summary>어떤 순서가 가장 유리할까요?</summary>
+          <p>
+            등록 순서는 마감 정보를 받지 못한 비서가 쓰는 규칙입니다. 마감
+            임박순은 남은 시간이 같은 상품끼리 등록 순서를 따르고, 시작 전에
+            이미 끝난 할인은 건너뜁니다. 두 규칙 모두 다음 상품의 검산 시간을
+            미리 알지 못합니다.
+          </p>
+          <p>
+            시각 0초부터 시작해 검산 시간을 누적합니다. 마감과 같은 순간에
+            끝나면 실패입니다. 전체 시간의 마지막 순간까지는 쓸 수 있습니다.
+            중간에 시간이 다 되면 그 검산을 멈춥니다.
+          </p>
+          <p>
+            최대 가능 건수는 검산 시간을 모두 안다고 가정하고 건너뛰기와 순서
+            변경을 허용해 구한 상한입니다. 같은 수를 확인하면 더 빨리 끝나는
+            순서를 택합니다. 최선의 순서가 여럿일 수 있습니다. 통신·화면 표시
+            지연은 포함하지 않습니다.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      오프라인 판매자 실습입니다. 실제 알림을 보내거나 상품을 주문하지 않습니다.
+    </footer>
+    <script id="model">
+      "use strict";
+      const sampleHtml =
+        '<del aria-hidden="true"><span class="woocommerce-Price-amount amount"><bdi>120,000<span class="woocommerce-Price-currencySymbol" translate="no" dir="auto">&#8361;</span></bdi></span></del> <span class="screen-reader-text">Original price was: 120,000&#8361;.</span><ins aria-hidden="true"><span class="woocommerce-Price-amount amount"><bdi>95,000<span class="woocommerce-Price-currencySymbol" translate="no" dir="auto">&#8361;</span></bdi></span></ins><span class="screen-reader-text">Current price is: 95,000&#8361;.</span>';
+      const sampleJson =
+        '{\n  "@type": "Offer",\n  "priceSpecification": [\n    {\n      "@type": "UnitPriceSpecification",\n      "price": "95000",\n      "priceCurrency": "KRW",\n      "validThrough": "2026-12-30"\n    },\n    {\n      "@type": "UnitPriceSpecification",\n      "price": "120000",\n      "priceCurrency": "KRW",\n      "validThrough": "2027-12-31",\n      "priceType": "https://schema.org/ListPrice"\n    }\n  ],\n  "priceValidUntil": "2026-12-30",\n  "availability": "https://schema.org/InStock",\n  "url": "http://offerwatch.invalid/?product=wx-101",\n  "seller": {\n    "@type": "Organization",\n    "name": "Offline lab",\n    "url": "http://offerwatch.invalid"\n  },\n  "price": "95000",\n  "priceCurrency": "KRW",\n  "validFrom": "2026-12-30T04:46:37+09:00",\n  "validThrough": "2026-12-30T04:53:37+09:00",\n  "checkoutPageURLTemplate": "http://offerwatch.invalid/?checkout-link=1&products=10%3A1"\n}';
+      const limit = 65536;
+      function requireClock(v, msg = "지원하는 형식을 확인하세요.") {
+        if (!v) throw new Error(msg);
+      }
+      function stamp(s) {
+        const bad = "초와 시간대를 포함한 마감 시각인지 확인하세요.";
+        requireClock(
+          typeof s === "string" &&
+            /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))$/.test(
+              s,
+            ) &&
+            !s.endsWith("-00:00"),
+          bad,
+        );
+        const date = s.slice(0, 19),
+          plain = Date.parse(date + "Z"),
+          ts = Date.parse(s);
+        requireClock(
+          Number.isFinite(plain) &&
+            new Date(plain).toISOString().slice(0, 19) === date &&
+            ts >= 0 &&
+            ts < Date.UTC(10000, 0, 1) - 32400000,
+          bad,
+        );
+        return ts;
+      }
+      function kst(at) {
+        return (
+          new Date(at + 32400000).toISOString().slice(0, 19).replace("T", " ") +
+          " KST"
+        );
+      }
+      function tag(value) {
+        return '<time datetime="' + value + '">' + value + "</time>";
+      }
+      function example(mode) {
+        const end = JSON.parse(sampleJson).validThrough;
+        return [
+          sampleHtml +
+            (mode === "basic"
+              ? ""
+              : " " + tag(mode === "add" ? end : "2026-12-30T05:53:37+09:00")),
+          sampleJson,
+        ];
+      }
+      function htmlTime(raw) {
+        const price = raw.replaceAll("&#8361;", "₩").split(" <time ");
+        requireClock(price[0].length <= 1024);
+        const m = price[0].match(
+          /Original price was: (₩?)([0-9,]{1,11})(₩?)\.<\/span>.*?Current price is: (₩?)([0-9,]{1,11})(₩?)\.<\/span>/,
+        );
+        const error =
+          "영문 WooCommerce 할인 가격 조각과 마감 태그 한 개까지 지원합니다.";
+        requireClock(
+          m && m[1] + m[3] === "₩" && m[1] === m[4] && m[3] === m[6],
+          error,
+        );
+        const token =
+          '<span class="woocommerce-Price-currencySymbol" translate="no" dir="auto">₩</span>';
+        function fragment(name, msg, n) {
+          requireClock(
+            /^(?:[1-9]\d{0,2}(?:,\d{3}){1,2}|[1-9]\d{0,8})$/.test(n),
+            error,
+          );
+          const amount = m[1] ? token + n : n + token;
+          return (
+            "<" +
+            name +
+            ' aria-hidden="true"><span class="woocommerce-Price-amount amount"><bdi>' +
+            amount +
+            "</bdi></span></" +
+            name +
+            ">" +
+            (name === "del" ? " " : "") +
+            '<span class="screen-reader-text">' +
+            msg +
+            ": " +
+            m[1] +
+            n +
+            m[3] +
+            ".</span>"
+          );
+        }
+        const expected =
+          fragment("del", "Original price was", m[2]) +
+          fragment("ins", "Current price is", m[5]);
+        requireClock(price[0] === expected && price.length <= 2, error);
+        if (price.length === 1) return null;
+        const clock = price[1].match(
+          /^datetime="([^"]{1,32})">([^<]{1,32})<\/time>$/,
+        );
+        requireClock(
+          clock && clock[1] === clock[2],
+          "time 태그의 datetime 값과 보이는 글자가 같아야 합니다.",
+        );
+        return clock[1];
+      }
+      function offerTime(raw) {
+        let obj;
+        try {
+          obj = JSON.parse(raw);
+        } catch {
+          throw new Error("올바른 JSON 객체 한 개를 넣으세요.");
+        }
+        const keys = [];
+        for (const t of raw.matchAll(/"(?:[^"\\]|\\.)*"|[{}\[\]]/g)) {
+          const word = t[0];
+          if (word === "{" || word === "[") {
+            requireClock(keys.length < 40, "중첩이 너무 깊은 JSON입니다.");
+            keys.push(new Set());
+          } else if (word === "}" || word === "]") keys.pop();
+          else {
+            let i = t.index + word.length;
+            while (i < raw.length && /\s/.test(raw[i])) i++;
+            if (raw[i] !== ":") continue;
+            const key = JSON.parse(word),
+              seen = keys.at(-1);
+            requireClock(!seen.has(key), "같은 이름의 JSON 필드가 반복됩니다.");
+            seen.add(key);
+          }
+        }
+        requireClock(
+          obj && !Array.isArray(obj) && obj["@type"] === "Offer",
+          "최상위 @type이 Offer인 단일 객체를 넣으세요.",
+        );
+        if (!Object.hasOwn(obj, "validThrough")) return null;
+        const end = obj.validThrough;
+        requireClock(
+          typeof end === "string" && !/^\d{4}-\d\d-\d\d$/.test(end),
+          "validThrough에 시각과 시간대가 필요합니다.",
+        );
+        return end;
+      }
+      function readClock(raw, kind) {
+        if (!raw.trim())
+          return {
+            kind: "empty",
+            msg: "입력 대기",
+            note:
+              kind === "h" ? "가격 HTML을 넣으세요." : "Offer JSON을 넣으세요.",
+          };
+        try {
+          requireClock(
+            raw.length <= limit &&
+              encodeURI(raw).replace(/%../g, "x").length <= limit,
+            "UTF-8 64 KiB 이내로 넣으세요.",
+          );
+          const value = (kind === "h" ? htmlTime : offerTime)(raw.trim());
+          if (value === null)
+            return {
+              kind: "none",
+              msg: "정확한 마감 없음",
+              note:
+                kind === "h"
+                  ? "가격 뒤에 time 태그가 없습니다."
+                  : "Offer 바로 아래 validThrough가 없습니다.",
+            };
+          const at = stamp(value);
+          return { kind: "ok", at, value, msg: kst(at), note: "원문 " + value };
+        } catch (e) {
+          return {
+            kind: "warn",
+            msg: "입력 확인",
+            note:
+              e instanceof URIError ? "UTF-8 문자를 확인하세요." : e.message,
+          };
+        }
+      }
+      function compare(h, j) {
+        if ([h, j].some((x) => x.kind === "warn"))
+          return [
+            "warn",
+            "마감 시각을 비교할 수 없습니다",
+            "입력 확인 표시가 있는 쪽을 먼저 점검하세요.",
+          ];
+        if ([h, j].some((x) => x.kind === "empty"))
+          return [
+            "empty",
+            "같은 상품의 두 조각을 준비하세요",
+            "양쪽에 모두 입력하면 마감 시각이 같은지 확인합니다.",
+          ];
+        if (j.kind === "none" && h.kind === "none")
+          return [
+            "warn",
+            "두 조각 모두 정확한 마감이 없습니다",
+            "판매자가 정한 시각과 시간대를 두 곳에 명시하세요.",
+          ];
+        if (j.kind === "none")
+          return [
+            "warn",
+            "HTML에서만 마감이 보입니다",
+            "매장 기록과 대조한 뒤 Offer 바로 아래에 validThrough를 추가하세요.",
+          ];
+        if (h.kind === "none")
+          return [
+            "add",
+            "JSON에서만 마감이 보입니다",
+            "매장 기록과 대조한 뒤 같은 시각을 HTML 가격 뒤에 추가하면 두 경로 모두 마감을 읽을 수 있습니다.",
+          ];
+        if (h.at === j.at)
+          return [
+            "ok",
+            "두 시각이 일치합니다",
+            "이 두 조각의 마감 정보는 같습니다. 매장에 저장한 실제 종료 시각도 대조하세요.",
+          ];
+        const n = Math.abs(h.at - j.at) / 1000;
+        const d =
+          n % 3600 === 0
+            ? n / 3600 + "시간"
+            : n % 60 === 0
+              ? n / 60 + "분"
+              : n + "초";
+        return [
+          "warn",
+          "두 시각이 " + d + " 다릅니다",
+          (h.at > j.at ? "JSON" : "HTML") +
+            "이 더 일찍 마감됩니다. 매장에서 종료 시각과 시간대 설정을 확인하세요.",
+        ];
+      }
+      function schedule(rows, budget) {
+        requireClock(
+          rows.length === 3 &&
+            [budget, ...rows.flatMap((x) => [x.left, x.cost])].every(
+              (n) => Number.isInteger(n) && n >= 1 && n <= 120,
+            ),
+        );
+        function run(list, known) {
+          let time = 0,
+            good = 0;
+          const steps = [];
+          for (const x of list) {
+            if (time >= budget) break;
+            if (known && time >= x.left) {
+              steps.push({ id: x.id, end: time, state: "지남" });
+              continue;
+            }
+            time += x.cost;
+            const state =
+              time > budget ? "시간 부족" : time >= x.left ? "마감" : "확인";
+            if (state === "확인") good++;
+            steps.push({ id: x.id, end: Math.min(time, budget), state });
+          }
+          return { time, steps, good };
+        }
+        let max = run([], false);
+        function search(prefix, rest) {
+          const score = run(prefix, false);
+          if (
+            score.good > max.good ||
+            (score.good === max.good && score.time < max.time)
+          )
+            max = score;
+          for (const x of rest)
+            search(
+              [...prefix, x],
+              rest.filter((y) => y !== x),
+            );
+        }
+        search([], rows);
+        return [
+          run(rows, false),
+          run(
+            rows.slice().sort((a, b) => a.left - b.left),
+            true,
+          ),
+          max,
+        ];
+      }
+    </script>
+    <script>
+      "use strict";
+      const at = (id) => document.getElementById(id);
+      const sides = ["h", "j"],
+        presets = ["basic", "add", "diff"];
+      let selected = "basic";
+      const errors = {},
+        tickets = { h: 0, j: 0 };
+      function draw() {
+        const states = sides.map((s, i) => {
+          const raw = selected ? example(selected)[i] : at(s).value;
+          const x = errors[s] || readClock(raw, s);
+          at("card-" + s).dataset.kind = x.kind;
+          at("time-" + s).textContent = x.msg;
+          at("note-" + s).textContent = x.note;
+          return x;
+        });
+        const [kind, msg, advice] = compare(...states);
+        at("result").dataset.kind = kind;
+        at("headline").textContent = msg;
+        at("advice").textContent = advice;
+        at("source").textContent = selected ? "과거 실험 예시" : "직접 입력";
+        for (const k of presets)
+          at(k).setAttribute("aria-pressed", String(selected === k));
+        at("markup").hidden = kind !== "add";
+        at("markup").textContent =
+          kind === "add" ? " " + tag(states[1].value) : "";
+      }
+      function reset(preset) {
+        selected = preset;
+        for (const [i, s] of sides.entries()) {
+          tickets[s]++;
+          errors[s] = null;
+          at(s).value = "";
+          at(s).placeholder = selected
+            ? example(selected)[i]
+            : s === "h"
+              ? "WooCommerce 가격 조각을 붙여 넣으세요."
+              : "Offer 한 개를 붙여 넣으세요.";
+          at("file-" + s).value = "";
+        }
+        draw();
+      }
+      for (const k of presets) at(k).onclick = () => reset(k);
+      at("clear").onclick = () => reset(null);
+      function change() {
+        if (!selected) return;
+        selected = null;
+        at("h").placeholder = "WooCommerce 가격 조각을 붙여 넣으세요.";
+        at("j").placeholder = "Offer 한 개를 붙여 넣으세요.";
+      }
+      for (const s of sides) {
+        const field = at(s),
+          input = at("file-" + s);
+        field.oninput = () => {
+          change();
+          tickets[s]++;
+          errors[s] = null;
+          draw();
+        };
+        at("open-" + s).onclick = () => input.click();
+        input.onchange = async () => {
+          const f = input.files[0];
+          if (!f) return;
+          input.value = "";
+          change();
+          const id = ++tickets[s];
+          field.value = "";
+          errors[s] = {
+            kind: "empty",
+            msg: "읽는 중",
+            note: "파일 형식을 확인합니다.",
+          };
+          draw();
+          try {
+            if (f.size > limit || !f.size) throw new Error();
+            const raw = new TextDecoder("utf-8", { fatal: true }).decode(
+              await f.arrayBuffer(),
+            );
+            if (id !== tickets[s]) return;
+            field.value = raw;
+            errors[s] = null;
+          } catch {
+            if (id !== tickets[s]) return;
+            errors[s] = {
+              kind: "warn",
+              msg: "입력 확인",
+              note: "비어 있지 않은 64 KiB 이하의 UTF-8 파일을 선택하세요.",
+            };
+          }
+          draw();
+        };
+      }
+      at("kit").onclick = () => {
+        const kit =
+          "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";
+        const bytes = Uint8Array.from(atob(kit), (c) => c.charCodeAt(0));
+        const blob = new Blob([bytes], { type: "application/zip" });
+        const url = URL.createObjectURL(blob),
+          link = document.createElement("a");
+        link.href = url;
+        link.download = "OfferWatch-ClockTools.zip";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+      const amounts = { A: "99,000원", B: "98,000원", C: "95,000원" };
+      let order = [];
+      function node(tag, text, cls) {
+        const item = document.createElement(tag);
+        if (text) item.textContent = text;
+        if (cls) item.className = cls;
+        return item;
+      }
+      function populate(slow) {
+        order = Object.keys(amounts);
+        const values = slow
+          ? [
+              [8, 1],
+              [9, 1],
+              [5, 4],
+            ]
+          : [
+              [12, 2],
+              [6, 2],
+              [3, 2],
+            ];
+        at("cards").replaceChildren(
+          ...order.map((id, i) => {
+            const group = node("div", null, "item"),
+              bar = node("div", null, "bar");
+            group.id = "group-" + id;
+            bar.append(node("b", "상품 " + id), node("span", amounts[id]));
+            group.append(bar);
+            for (const [j, key] of ["left", "cost"].entries()) {
+              const label = node(
+                "label",
+                j ? "검산 시간(초)" : "남은 시간(초)",
+              );
+              const input = node("input");
+              input.id = key + id;
+              input.setAttribute(
+                "aria-label",
+                "상품 " + id + " " + label.textContent,
+              );
+              input.type = "text";
+              input.inputMode = "numeric";
+              input.autocomplete = "off";
+              input.value = values[i][j];
+              input.oninput = calculate;
+              label.append(input);
+              group.append(label);
+            }
+            return group;
+          }),
+        );
+        at("budget").value = slow ? 4 : 6;
+        calculate();
+      }
+      function calculate() {
+        let valid = true;
+        function read(id) {
+          const element = at(id),
+            value = element.value.trim(),
+            ok = /^(?:[1-9]\d?|1[01]\d|120)$/.test(value);
+          element.setAttribute("aria-invalid", String(!ok));
+          if (!ok) valid = false;
+          return Number(value);
+        }
+        const rows = order.map((id) => ({
+            id,
+            left: read("left" + id),
+            cost: read("cost" + id),
+          })),
+          budget = read("budget");
+        at("lanes").replaceChildren();
+        if (!valid) {
+          at("lesson").textContent =
+            "표시된 시간에 1~120 사이의 정수를 입력하세요.";
+          return;
+        }
+        const scores = schedule(rows, budget);
+        for (const [i, r] of scores.entries()) {
+          const line = node("div", null, "line");
+          const lane = node("div", null, "outcomes");
+          for (const t of r.steps) {
+            lane.append(
+              node(
+                "span",
+                t.id + " · " + t.end + "초 " + t.state,
+                t.state === "확인" ? "" : "miss",
+              ),
+            );
+          }
+          if (!r.steps.length) lane.textContent = "마감 전에 확인할 상품 없음";
+          line.append(
+            node("b", ["등록 순서", "마감 임박순", "최대 가능 건수"][i]),
+            lane,
+            node("b", r.good + " / 3"),
+          );
+          at("lanes").append(line);
+        }
+        const change = scores[1].good - scores[0].good;
+        at("lesson").textContent =
+          change > 0
+            ? "마감이 가까운 순서로 확인해 " + change + "건 더 잡았습니다."
+            : change < 0
+              ? "마감이 가까운 순서로 확인하니 " +
+                -change +
+                "건 줄었습니다. 오래 걸리는 검산이 뒤의 상품을 지연시킬 수 있습니다."
+              : "이 조건에서는 두 순서의 확인 건수가 같습니다.";
+      }
+      at("flip").onclick = () => {
+        order.reverse();
+        at("cards").replaceChildren(...order.map((id) => at("group-" + id)));
+        calculate();
+      };
+      at("urgent").onclick = () => populate(false);
+      at("slow").onclick = () => populate(true);
+      at("budget").oninput = calculate;
+      window.addEventListener("pagehide", () => reset("basic"));
+      reset("basic");
+      populate(false);
+    </script>
+  </body>
+</html>

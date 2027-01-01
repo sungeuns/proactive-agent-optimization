@@ -19,6 +19,7 @@ from .core import (
     LIMIT,
     MERCHANT,
     Agent,
+    Grant,
     Merchant,
     check_event,
     check_offer,
@@ -31,6 +32,8 @@ from .core import (
 )
 
 MAX_BODY = 16384
+MAX_RECOVERY = 100
+MAX_REVISION_RESPONSE = 32768
 LEGACY = "2025-03-26"
 MODERN = "2026-07-28"
 VERSION = "io.modelcontextprotocol/protocolVersion"
@@ -124,8 +127,13 @@ def _request(server, method, path, body=b"", headers=None, *, expect_json=True):
         if not expect_json:
             # Ordinary webhook acknowledgments are defined by status alone.
             return result.status, {}
-        data = result.read(MAX_BODY + 1)
-        require(len(data) <= MAX_BODY)
+        limit = (
+            MAX_REVISION_RESPONSE
+            if (method, path) == ("POST", "/lab/revisions")
+            else MAX_BODY
+        )
+        data = result.read(limit + 1)
+        require(len(data) <= limit)
         return result.status, json.loads(
             data, object_pairs_hook=unique_fields
         ) if data else {}
@@ -282,6 +290,10 @@ class Lab:
     def __enter__(self):
         for server in [self.receiver, self.store]:
             self.launch(lambda s=server: s.serve_forever(poll_interval=0.02))
+        # Setup interrupted before activation never grants delivery on restart.
+        for sid in self.agent.pending_groups():
+            self.agent.revoke(sid)
+            self._cleanup(sid)
         if self.auto:
             self.launch(self.worker)
         return self
@@ -329,6 +341,16 @@ class Lab:
             require(token(sku) and sku not in (".", ".."))
             self.counts["offer_reads"] += 1
             return 200, self.shop.read(sku)
+        if method == "POST" and path == "/lab/revisions":
+            authorize(headers, self.user_key)
+            require(set(msg) == {"skus"})
+            skus = msg["skus"]
+            require(type(skus) is list and 1 <= len(skus) <= MAX_RECOVERY)
+            require(all(token(s) and s not in (".", "..") for s in skus))
+            require(len(skus) == len(set(skus)))
+            self.counts["offer_reads"] += len(skus)
+            self.counts["recovery_requests"] += 1
+            return 200, {"revisions": self.shop.revisions(skus)}
         if method == "POST" and path == "/publish":
             authorize(headers, self.admin)
             with self.publication:
@@ -528,8 +550,16 @@ class Lab:
             return 200, {}
         self.agent.note_change(sid, data["version"])
         with self.publication:
+            # Recovery, another delivery or a stop may have won the lock.
+            current = self.agent.watch(sid)
+            if self.clock() >= current["expires"]:
+                return 410, {}
+            if current["state"] != "active":
+                return (200 if current["state"] == "complete" else 410), {}
+            if current["version"] >= data["version"] or self.agent.seen(sid, eid):
+                return 200, {}
             try:
-                snapshot = self.snapshot(w["sku"])
+                snapshot = self.snapshot(current["sku"])
             except (ValueError, RecursionError):
                 # The signed hint was valid. A malformed upstream quote is
                 # not a client error. Retry without consuming the hint.
@@ -548,6 +578,52 @@ class Lab:
             raise ConnectionError("snapshot unavailable")
         require(check_offer(obj)["sku"] == sku)
         return obj
+
+    def _revisions(self, skus):
+        status, payload = _request(
+            self.store,
+            "POST",
+            "/lab/revisions",
+            encode({"skus": skus}),
+            bearer(self.user_key),
+        )
+        require(
+            status == 200 and type(payload) is dict and set(payload) == {"revisions"}
+        )
+        quotes = payload["revisions"]
+        require(type(quotes) is list and len(quotes) == len(skus))
+        by_sku = {check_offer(quote)["sku"]: quote for quote in quotes}
+        require(set(by_sku) == set(skus))
+        return by_sku
+
+    def recover(self):
+        """Redeem up to 100 previously approved reads. An error still spends the approvals."""
+        with self.publication:
+            grants, more = self.agent.claim_recovery(MAX_RECOVERY)
+            skus = sorted({g["sku"] for g in grants})
+            result = {
+                "claimed": len(grants),
+                "resources": len(skus),
+                "more": more,
+                "failed": 0,
+            }
+            if not grants:
+                return result
+            try:
+                quotes = self._revisions(skus)
+            except (OSError, HTTPException, ValueError, RecursionError):
+                result["failed"] = len(grants)
+                return result
+            # Each grant commits independently. The shared response never
+            # substitutes for the current grant or its signed revision floor.
+            decisions = Counter(
+                self.agent.decide(
+                    g["id"], quotes[g["sku"]], g["version"], "local:recovery"
+                )
+                for g in grants
+            )
+            result.update(decisions)
+            return result
 
     def rpc(self, method, params=None, *, modern=False):
         headers = bearer(self.user_key)
@@ -598,6 +674,35 @@ class Lab:
             kind=kind,
             expires=self.clock() + ttl,
         )
+        self._activate(sid, sku, baseline["version"])
+        return sid
+
+    def watch_group(self, sku, grants, *, ttl=3600):
+        """Share one public quote for simultaneous grants in this single-context lab."""
+        require(integer(ttl) and ttl <= LEASE)
+        require(type(grants) in (list, tuple) and 1 <= len(grants) <= 1000)
+        requests = tuple(grants)
+        require(all(type(r) is Grant and r.approved is True for r in requests))
+        baseline = self.snapshot(sku)
+        require(baseline["currency"] == "KRW", "demo requires a KRW offer")
+        sid, members = self.agent.propose_group(
+            baseline, self.callback, self.clock() + ttl, requests
+        )
+        self._activate(sid, sku, baseline["version"])
+        return members
+
+    def withdraw(self, member):
+        sid = self.agent.withdraw(member)
+        if sid is not None:
+            self.rpc("events/unsubscribe", self.params(sid, False))
+
+    def _cleanup(self, sid):
+        try:
+            self.rpc("events/unsubscribe", self.params(sid, False))
+        except (OSError, HTTPException, sqlite3.OperationalError, ValueError):
+            self.counts["cleanup_failures"] += 1
+
+    def _activate(self, sid, sku, version):
         try:
             result = self.rpc("events/subscribe", self.params(sid))
             require(result["id"] == sid)
@@ -605,17 +710,13 @@ class Lab:
                 self.agent.decide(
                     sid,
                     self.snapshot(sku),
-                    baseline["version"],
+                    version,
                     "reconcile",
                     activate=True,
                 )
-            return sid
         except Exception:
             self.agent.revoke(sid)
-            try:
-                self.rpc("events/unsubscribe", self.params(sid, False))
-            except (OSError, HTTPException, sqlite3.OperationalError, ValueError):
-                self.counts["cleanup_failures"] += 1
+            self._cleanup(sid)
             raise
 
     def revoke(self, sid):

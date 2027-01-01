@@ -20,16 +20,19 @@
   function fail(code, row = null) {
     throw Object.assign(new Error("Invalid audit input"), {code, row});
   }
-  function parse(raw) {
+  function parseRows(raw, maxDepth, decimalFields) {
     if (typeof raw !== "string") fail("json");
     if (raw.length > limit || new TextEncoder().encode(raw).byteLength > limit) fail("size");
     let data;
     try { data = JSON.parse(raw); } catch { fail("json"); }
     // Refuse ambiguous duplicate keys and fractions rounded to integer by JSON.parse.
     const stack = [];
-    let index = 1, depth = 0;
+    const exact = [];
+    let index = 1, depth = 0, field = null, offset = 0;
     for (const m of raw.matchAll(/"(?:[^"\\]|\\.)*"\s*:?|[{}\[\],]|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g)) {
       const s = m[0];
+      const decimal = decimalFields?.has(field);
+      field = null;
       if (s === "[") depth++;
       else if (s === "]") depth--;
       else if (s === "{") stack.push(new Set());
@@ -39,10 +42,18 @@
         const key = JSON.parse(s.slice(0,-1)), top = stack[stack.length-1];
         if (top.has(key)) fail("row", index);
         top.add(key);
-      } else if (/^-?\d/.test(s) && !/^\d+$/.test(s)) fail("row", index);
-      if (depth + stack.length > 3) fail("shape");
+        field = key;
+      } else if (decimal && /^\d{1,16}\.\d{1,2}$/.test(s)) {
+        // Keep the original digits for the Product reader. All other parsers
+        // still require integer minor units, including the replay scorer.
+        exact.push(raw.slice(offset,m.index), '"', s, '"');
+        offset = m.index+s.length;
+      } else if (/^-?\d/.test(s) && (!/^\d+$/.test(s) || !Number.isSafeInteger(Number(s)))) fail("row", index);
+      if (depth + stack.length > maxDepth) fail("shape");
     }
-    return data;
+    if (!exact.length) return data;
+    exact.push(raw.slice(offset));
+    return JSON.parse(exact.join(""));
   }
 
   function observation(r, q, eligible) {
@@ -133,7 +144,10 @@
       entry("at-budget", {total:700000}, {})
     ];
   }
-  const api = {sample:examples(), parse, audit, limit, issues:Object.freeze(issues)};
+  const api = {
+    sample:examples(), parse:raw => parseRows(raw, 3), audit, limit, issues:Object.freeze(issues),
+    input:{parseRows, fail, object, positive, token, currency}
+  };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OfferAudit = api;
 })(globalThis);

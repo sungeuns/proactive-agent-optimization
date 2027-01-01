@@ -1,0 +1,2115 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>장바구니 합계로 알림 받기 · OfferWatch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      :root {
+        color-scheme: light;
+        --ink: #172c29;
+        --muted: #536860;
+        --accent: #105c4d;
+        --pine: #0d453a;
+        --bg: #f5f6f2;
+        --line: #d9e0dc;
+        --soft: #e5f5ed;
+        --warn: #88430c;
+        --red: #91301e;
+        --radius: 20px;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        color: var(--ink);
+        letter-spacing: -0.014em;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      p,
+      ul,
+      h1,
+      h2,
+      h3,
+      dl,
+      dd {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.3;
+        letter-spacing: -0.045em;
+      }
+      h1 {
+        font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+      }
+      h2 {
+        font-size: 1.27rem;
+      }
+      h3 {
+        font-size: 1rem;
+      }
+      code {
+        font: inherit;
+      }
+      main,
+      .top {
+        width: min(1120px, 92%);
+        margin-inline: auto;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        background: white;
+      }
+      .line,
+      .row,
+      .brand,
+      .tag,
+      .action {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .line,
+      .row {
+        flex-wrap: wrap;
+      }
+      .line {
+        justify-content: space-between;
+      }
+      .top {
+        min-height: 68px;
+        padding-block: 10px;
+      }
+      .brand {
+        font-weight: 780;
+        letter-spacing: -0.045em;
+        font-size: 1.2rem;
+      }
+      svg {
+        flex: none;
+        display: block;
+      }
+      .tag {
+        font-size: 0.88rem;
+        color: var(--accent);
+        font-weight: 660;
+        gap: 6px;
+      }
+      .hero {
+        margin: 32px auto 18px;
+        gap: 16px;
+      }
+      .hero p {
+        max-width: 740px;
+        margin-top: 8px;
+        color: var(--muted);
+      }
+      small,
+      .small,
+      dt {
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+        color: inherit;
+        letter-spacing: inherit;
+      }
+      button,
+      summary,
+      label:has(input[type="checkbox"]),
+      select,
+      input[type="checkbox"] {
+        cursor: pointer;
+      }
+      button,
+      select,
+      input:not([type="checkbox"]),
+      textarea {
+        padding: 10px 13px;
+        background: white;
+        border: 1px solid #b7c7c0;
+        border-radius: 11px;
+        min-height: 46px;
+      }
+      input,
+      textarea,
+      select {
+        width: 100%;
+      }
+      select {
+        padding-right: 5px;
+      }
+      textarea {
+        display: block;
+        resize: vertical;
+        word-break: normal;
+      }
+      button {
+        color: var(--accent);
+        font-weight: 690;
+        line-height: 1.35;
+      }
+      button:hover,
+      summary:hover {
+        background: #eff6f0;
+      }
+      button:disabled {
+        opacity: 0.53;
+        cursor: default;
+      }
+      .solid {
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent);
+      }
+      .solid:hover {
+        background: #073d33;
+      }
+      :focus-visible {
+        outline: 3px solid #3262cc;
+        outline-offset: 3px;
+      }
+      [aria-invalid="true"] {
+        border-color: var(--red) !important;
+      }
+      [role="alert"]:not(:empty) {
+        color: var(--red);
+        font-weight: 620;
+      }
+      input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--accent);
+        flex: none;
+        margin: 0;
+      }
+      #meta {
+        font-size: 0.9rem;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+      #meta strong {
+        color: var(--ink);
+      }
+      .panel {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: 0 3px 8px #21383203;
+        padding: 24px;
+      }
+      #upload {
+        margin-bottom: 18px;
+        display: grid;
+        gap: 15px;
+      }
+      #upload label,
+      .field {
+        font-weight: 650;
+        font-size: 0.96rem;
+      }
+      #upload label {
+        display: grid;
+        gap: 6px;
+      }
+      #upload textarea,
+      #upload input {
+        font-weight: 400;
+      }
+      #file {
+        display: block;
+        padding: 5px 8px;
+      }
+      #file::file-selector-button {
+        background: var(--soft);
+        color: var(--pine);
+        border: none;
+        padding: 10px;
+        border-radius: 7px;
+        margin-right: 10px;
+        font: inherit;
+        font-weight: 680;
+        cursor: pointer;
+      }
+      #upload.drag {
+        box-shadow: 0 0 0 3px var(--accent);
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(300px, 35%) 1fr;
+        gap: 16px;
+        grid-template-areas: "controls result" "controls history";
+      }
+      .controls {
+        grid-area: controls;
+        align-self: stretch;
+      }
+      .controls h2 {
+        margin-bottom: 4px;
+      }
+      .field {
+        display: grid;
+        gap: 5px;
+        margin-top: 13px;
+      }
+      .field select,
+      .field input {
+        font-size: 1rem;
+        font-weight: 480;
+      }
+      .twins {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .unit {
+        position: relative;
+      }
+      .unit span {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-weight: 520;
+        color: var(--muted);
+      }
+      .unit input {
+        padding-right: 43px;
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 45px;
+        margin-top: 4px;
+      }
+      .commands {
+        margin-top: 12px;
+        display: grid;
+        gap: 9px;
+        grid-template-columns: 1fr 1fr;
+      }
+      .commands button {
+        padding-inline: 7px;
+      }
+      .controls .foot {
+        border-top: 1px solid var(--line);
+        padding-top: 12px;
+        margin-top: 14px;
+      }
+      #result {
+        grid-area: result;
+        padding: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        border-color: #cfdbd4;
+      }
+      #decision {
+        background: var(--pine);
+        color: white;
+        padding: 22px 26px;
+        flex: 1;
+      }
+      #result[data-kind="quiet"] #decision {
+        background: #2b4645;
+      }
+      #result[data-kind="stop"] #decision {
+        background: #634122;
+      }
+      #decision .tag {
+        color: #c9f4dd;
+      }
+      #result[data-kind="stop"] #decision .tag {
+        color: #ffe6cf;
+      }
+      #decision h2 {
+        font-size: clamp(1.55rem, 2.7vw, 2.15rem);
+        margin-top: 16px;
+      }
+      #decision p {
+        font-size: 0.97rem;
+        margin-top: 5px;
+        color: #f3fbf8;
+      }
+      #time {
+        font-size: 0.87rem;
+        font-weight: 630;
+        color: #fff;
+      }
+      #contrast {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        padding: 16px 24px;
+        gap: 16px;
+      }
+      #contrast div + div {
+        border-left: 1px solid var(--line);
+        padding-left: 20px;
+      }
+      #contrast dd {
+        font-weight: 720;
+        letter-spacing: -0.036em;
+        font-size: 1.09rem;
+        margin-top: 3px;
+      }
+      #kept {
+        color: var(--accent);
+      }
+      .history {
+        grid-area: history;
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+      }
+      .history .small {
+        margin-top: 3px;
+      }
+      #trail {
+        margin: 4px 0;
+        display: grid;
+        gap: 7px;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        list-style: none;
+        padding: 0;
+        max-height: 300px;
+        overflow: auto;
+      }
+      #trail li {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #f7f9f7;
+        padding: 12px;
+        line-height: 1.45;
+        gap: 2px;
+        font-size: 0.86rem;
+      }
+      #trail strong {
+        font-size: 1.05rem;
+        font-weight: 730;
+        letter-spacing: -0.04em;
+        margin-block: 4px;
+      }
+      #trail .past {
+        background: #fff4dc;
+        color: #7b420f;
+        border-color: #f2d6a9;
+      }
+      #trail .now {
+        background: var(--soft);
+        border-color: #b8dccb;
+        color: var(--pine);
+      }
+      #trail .pending {
+        background: #f6f6f6;
+        color: #51605e;
+        border-style: dashed;
+      }
+      #trail .missing {
+        background: #fff0e8;
+        color: var(--red);
+        border-style: dashed;
+      }
+      .history button {
+        flex: 1 0 auto;
+        max-width: 100%;
+        font-size: 0.94rem;
+        padding: 8px 11px;
+      }
+      .history .line {
+        gap: 7px;
+      }
+      .history #recover {
+        background: var(--soft);
+        border-color: #b4d9ca;
+      }
+      .history #recover:hover {
+        background: #cae8db;
+      }
+      #record {
+        margin-top: 16px;
+      }
+      #record summary {
+        min-height: 44px;
+        font-weight: 720;
+        color: var(--accent);
+        font-size: 1.06rem;
+        padding: 9px 2px;
+        border-radius: 5px;
+      }
+      #record.panel {
+        padding: 12px 23px;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin: 13px 0 8px;
+      }
+      .metrics dd {
+        font-size: 1.35rem;
+        font-weight: 720;
+      }
+      #record p {
+        max-width: 810px;
+        margin-bottom: 10px;
+      }
+      #closeUpload {
+        padding-inline: 16px;
+      }
+      footer {
+        padding: 17px 0 42px;
+      }
+      @media (max-width: 920px) {
+        .panel {
+          padding: 18px;
+        }
+        .layout {
+          gap: 12px;
+        }
+        #decision {
+          padding: 19px;
+        }
+        #contrast {
+          padding: 14px 18px;
+          gap: 10px;
+        }
+        #contrast div + div {
+          padding-left: 12px;
+        }
+        .hero {
+          margin-block: 22px 16px;
+        }
+      }
+      @media (max-width: 760px) {
+        main,
+        .top {
+          max-width: 600px;
+        }
+        .layout {
+          grid-template-columns: 1fr;
+          grid-template-areas: "result" "controls" "history";
+        }
+        .top {
+          min-height: 58px;
+        }
+        .hero p {
+          font-size: 0.95rem;
+        }
+        .hero {
+          gap: 12px;
+        }
+        .hero button {
+          flex: 1;
+          justify-content: center;
+        }
+        .controls .foot {
+          margin-top: 12px;
+        }
+        .tag {
+          font-size: 0.83rem;
+        }
+        .brand {
+          font-size: 1.1rem;
+        }
+        #trail {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        #decision h2 {
+          margin-top: 10px;
+        }
+        #record.panel {
+          padding: 12px 18px;
+        }
+      }
+      @media (max-width: 420px) {
+        .tag svg {
+          display: none;
+        }
+        .brand {
+          gap: 6px;
+        }
+        .panel {
+          padding: 15px;
+        }
+        #decision {
+          padding: 16px;
+        }
+        #contrast {
+          padding: 13px 14px;
+        }
+        #contrast dd {
+          font-size: 1rem;
+        }
+        #contrast dt {
+          font-size: 0.84rem;
+        }
+        .metrics {
+          grid-template-columns: 1fr;
+        }
+        .metrics div {
+          display: flex;
+          justify-content: space-between;
+          align-items: baseline;
+        }
+        #trail li {
+          padding: 9px;
+        }
+        .commands {
+          grid-template-columns: 1fr;
+        }
+        .twins {
+          gap: 7px;
+        }
+        .top .tag {
+          font-size: 0.8rem;
+        }
+      }
+      @media (max-width: 350px) {
+        .top .brand svg {
+          display: none;
+        }
+        .twins {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+      }
+
+      .controls {
+        align-self: stretch;
+      }
+      .layout {
+        align-items: start;
+        grid-template-rows: max-content 1fr;
+      }
+      .layout #result,
+      .layout .history {
+        align-self: stretch;
+      }
+      #decision {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      #decision h2 {
+        margin: 0;
+      }
+      #decision p {
+        margin-top: 6px;
+      }
+      #decision .statusline {
+        margin-bottom: 4px;
+      }
+      .receipt {
+        display: flex;
+        align-items: start;
+        gap: 14px;
+        justify-content: space-between;
+      }
+      .receipt svg {
+        width: 88px;
+        height: 75px;
+      }
+      #result[data-kind="show"] .receipt svg {
+        color: #cdef90;
+      }
+      #result[data-kind="stop"] .receipt svg {
+        color: #ffe6cf;
+      }
+      .equation {
+        padding: 14px 0 0;
+        border-top: 1px dashed #ffffff6b;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .equation div {
+        flex: 1;
+      }
+      .equation .term,
+      .equation .sum {
+        display: block;
+      }
+      .equation .term {
+        font-size: 0.88rem;
+        color: #e3eee9;
+      }
+      .equation .sum {
+        font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+        font-weight: 680;
+        letter-spacing: -0.03em;
+      }
+      .equation div:last-child {
+        text-align: end;
+      }
+      .equation div:last-child .sum {
+        color: #e0faac;
+      }
+      #result[data-kind="stop"] .equation div:last-child .sum {
+        color: #fff2da;
+      }
+      .equation .sign {
+        color: #dbe7e3;
+        font-size: 1.25rem;
+        flex: 0 0 auto;
+      }
+      .history #step {
+        padding: 11px 13px;
+        border-radius: 12px;
+        font-size: 0.92rem;
+        background: #fff5e3;
+        color: #734110;
+      }
+      .history #step strong {
+        display: block;
+        font-size: 1.04rem;
+        margin-bottom: 2px;
+      }
+      .history #step button {
+        margin-top: 8px;
+        color: #734110;
+        border-color: #dac6a2;
+      }
+      .history #trail strong {
+        font-size: 1.05rem;
+        line-height: 1.35;
+      }
+      #trail .breakdown {
+        font-size: 0.8rem;
+        color: inherit;
+      }
+      #trail li {
+        overflow-wrap: anywhere;
+        line-height: 1.42;
+      }
+      .history {
+        gap: 12px;
+      }
+      .history .line > button:disabled {
+        color: var(--muted);
+      }
+      .controls .statusline {
+        margin-top: 12px;
+      }
+      .controls .statusline label {
+        font-weight: 680;
+      }
+      #chosen {
+        font-size: 0.87rem;
+        color: var(--accent);
+        font-weight: 680;
+      }
+      #items {
+        display: grid;
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        max-height: 165px;
+        margin-top: 6px;
+        overscroll-behavior: contain;
+      }
+      #items label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 50px;
+        padding: 8px 13px;
+        font-weight: 560;
+        font-size: 0.95rem;
+      }
+      #items input {
+        width: 19px;
+        height: 19px;
+      }
+      #items .name {
+        flex: 1;
+      }
+      #items .value {
+        font-size: 0.9rem;
+        font-weight: 580;
+      }
+      #items label + label {
+        border-top: 1px solid var(--line);
+      }
+      #items label:has(input:checked) {
+        background: #eef9f3;
+        color: var(--pine);
+      }
+      #items label:hover {
+        background: #f4f7f4;
+      }
+      .itemsHint {
+        font-size: 0.84rem;
+        margin-top: 5px;
+      }
+      .controls .secondary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        margin-top: 8px;
+      }
+      .controls .secondary button {
+        padding: 6px;
+        font-size: 0.88rem;
+        flex: 1 1 30%;
+      }
+      #problem {
+        margin-top: 5px;
+        font-size: 0.92rem;
+      }
+      #meta {
+        gap: 6px;
+      }
+      #cartTip {
+        color: inherit;
+        font-size: 0.87rem;
+        line-height: 1.45;
+      }
+      .headline {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .heading-group {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      #focusItems {
+        display: none;
+      }
+      @media (max-width: 960px) {
+        .receipt svg {
+          width: 55px;
+          height: 55px;
+        }
+        .equation {
+          gap: 6px;
+        }
+        .equation .sum {
+          font-size: 1.08rem;
+        }
+      }
+      @media (max-width: 760px) {
+        .layout {
+          grid-template-areas: "result" "history" "controls";
+          grid-template-rows: auto;
+        }
+        #focusItems {
+          display: block;
+        }
+        #controls {
+          scroll-margin-top: 12px;
+        }
+      }
+      @media (max-width: 500px) {
+        .receipt svg {
+          display: none;
+        }
+        .equation {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        .equation .sign {
+          display: none;
+        }
+        .equation div:nth-child(3) {
+          text-align: right;
+        }
+        .equation div:last-child {
+          grid-column: 1 / -1;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          justify-content: space-between;
+          flex-wrap: wrap;
+        }
+        #dates {
+          font-size: 0.83rem;
+        }
+        #decision h2 {
+          font-size: 1.55rem;
+        }
+        #contrast dd {
+          font-size: 1rem;
+        }
+        .controls .secondary {
+          margin-top: 6px;
+        }
+      }
+
+      #comparison {
+        border-top: 1px solid var(--line);
+        padding-top: 10px;
+        margin-top: auto;
+      }
+      #comparison p {
+        font-size: 0.9rem;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      #savings {
+        font-size: 1rem;
+        font-weight: 730;
+        line-height: 1.35;
+        color: var(--accent);
+      }
+      .controls .secondary button[aria-pressed="true"] {
+        border-color: var(--accent);
+        box-shadow: inset 0 0 0 1px var(--accent);
+      }
+      #find {
+        display: block;
+        font-size: 0.91rem;
+        margin-top: 8px;
+      }
+      #find input {
+        font-weight: 420;
+        margin-top: 4px;
+      }
+      #findCount {
+        font-weight: 440;
+      }
+      #items label input:focus-visible {
+        outline-offset: 1px;
+      }
+      .controls .statusline {
+        display: flex;
+        align-items: center;
+      }
+      #items[aria-invalid="true"] {
+        border: 2px solid var(--red);
+      }
+      @media (max-width: 400px) {
+        #items label {
+          gap: 5px;
+          padding-inline: 8px;
+          font-size: 0.91rem;
+        }
+        #items .value {
+          font-size: 0.86rem;
+          flex-shrink: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="top line">
+        <div class="brand">
+          <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+            <rect width="36" height="36" rx="11" fill="#105c4d" />
+            <path
+              d="M8 20h5l4-10 4 16 3-9h4"
+              fill="none"
+              stroke="#e0faac"
+              stroke-width="2.7"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            /></svg
+          >OfferWatch
+        </div>
+        <div class="tag">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            width="17"
+            height="17"
+          >
+            <rect x="5" y="10" width="14" height="11" rx="2" />
+            <path d="M8 10V7a4 4 0 018 0v3m-4 2v5" /></svg
+          >기기 안에서만 실습
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="hero line">
+        <div>
+          <h1>함께 살 때, 언제 알려 줄까요?</h1>
+          <p>
+            예시에서는 1원 할인에 무료배송이 사라져 4,999원을 더 내요. 여러
+            상품을 함께 살 때의 알림을 확인하세요.
+          </p>
+        </div>
+        <button
+          id="open"
+          class="action"
+          aria-controls="upload"
+          aria-expanded="false"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M3 15v5h18v-5M12 15V3m-5 5 5-5 5 5" /></svg
+          >매장 기록 열기
+        </button>
+      </div>
+      <noscript>이 실습에는 자바스크립트가 필요합니다.</noscript>
+      <section id="upload" hidden class="panel" aria-labelledby="uploadTitle">
+        <div class="line">
+          <h2 id="uploadTitle">매장의 공개 기록으로 바꾸기</h2>
+          <button id="closeUpload">닫기</button>
+        </div>
+        <p>
+          FirstBasket에서 내보낸 전체 기록 한 파일을 고르거나 이 영역에 끌어
+          놓으세요. 첫 판부터 이어진 <code>offerwatch-basket/1</code> JSON을
+          사용합니다. 개인 DB나 카트는 넣지 마세요.
+        </p>
+        <label
+          >파일 선택<input
+            id="file"
+            type="file"
+            accept=".json,application/json"
+        /></label>
+        <label
+          >또는 JSON 붙여넣기<textarea
+            rows="3"
+            id="paste"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+          ></textarea>
+        </label>
+        <div class="row">
+          <button id="load" class="solid">붙여넣은 기록 열기</button
+          ><button id="sample">예시로 돌아가기</button>
+        </div>
+        <p class="small">
+          16 MiB 이하 · 최대 128판 · 상품 2~1,000개. 잘못된 파일은 거절하고 기존
+          실습을 유지합니다. 새 기록을 열면 관심 조건이 초기화됩니다.
+        </p>
+        <div role="alert" id="importError"></div>
+      </section>
+      <div id="meta" class="line">
+        <strong id="source"></strong><span id="dates"></span>
+      </div>
+
+      <div class="layout">
+        <section
+          class="panel controls"
+          id="controls"
+          aria-labelledby="settings"
+        >
+          <h2 id="settings" tabindex="-1">함께 살 상품</h2>
+          <p class="small">상품 2~10개를 각 1개씩 담아 보세요.</p>
+          <div class="line statusline">
+            <strong id="pricesLabel">복귀 때 상품가</strong
+            ><span id="chosen"></span>
+          </div>
+          <label id="find" hidden
+            >상품 코드 검색 <span id="findCount"></span
+            ><input
+              id="query"
+              type="search"
+              spellcheck="false"
+              autocomplete="off"
+              maxlength="48"
+          /></label>
+          <div id="items" role="group" aria-labelledby="settings"></div>
+          <div class="secondary" id="examples">
+            <button data-pair="0,1">무료배송</button>
+            <button data-pair="4,5">유료배송</button>
+            <button data-pair="6,9">품절·미상</button>
+          </div>
+          <label class="field"
+            >배송비 포함 전체 한도
+            <div class="unit">
+              <input
+                type="text"
+                id="limit"
+                inputmode="numeric"
+                autocomplete="off"
+                maxlength="15"
+              /><span>원</span>
+            </div></label
+          >
+          <label class="field"
+            >알림 받을 때<select id="intent">
+              <option value="either">재할인 또는 재입고</option>
+              <option value="discount">재할인만</option>
+              <option value="restock">재입고만</option>
+            </select></label
+          >
+          <div class="twins">
+            <label class="field"
+              >관심 등록<select id="register"></select
+            ></label>
+            <label class="field">비서 복귀<select id="return"></select></label>
+          </div>
+          <div class="twins">
+            <label class="field"
+              >복귀 후 지연
+              <div class="unit">
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  id="delay"
+                  maxlength="14"
+                  autocomplete="off"
+                /><span>초</span>
+              </div></label
+            >
+            <label class="field"
+              >현재 카트<select id="cart">
+                <option value="ok">합계 일치</option>
+                <option value="higher">1원 더 비쌈</option>
+                <option value="other">다른 상품</option>
+                <option value="error">품절 오류</option>
+              </select></label
+            >
+          </div>
+          <label class="check"
+            ><input id="cancel" type="checkbox" />복귀 전에 관심 철회</label
+          >
+          <p role="alert" id="problem"></p>
+          <div class="commands">
+            <button id="jump" class="solid">모의 결과 보기</button
+            ><button id="reset">조건 초기화</button>
+          </div>
+          <p class="foot small" id="tip">
+            같은 매장에서 쿠폰 없이 한 번에 배송받는다고 가정합니다.
+          </p>
+        </section>
+        <section
+          id="result"
+          class="panel"
+          aria-label="비서의 판단"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <div id="decision">
+            <div class="line statusline">
+              <span class="tag" id="status"></span><span id="time"></span>
+            </div>
+            <div class="receipt">
+              <div>
+                <h2 id="headline" tabindex="-1"></h2>
+                <p id="why"></p>
+              </div>
+              <svg
+                viewBox="0 0 100 86"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.6"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              >
+                <path d="M14 30h72l-8 39H22z" stroke-width="3" />
+                <path
+                  d="M12 29h76v7H12z"
+                  fill="currentColor"
+                  fill-opacity=".22"
+                />
+                <path
+                  d="M26 29 41 9m18 0 15 20M34 44l2 16m14-16v16m16-16-2 16"
+                />
+                <path d="M8 76h55M70 76h13" opacity=".6" />
+              </svg>
+            </div>
+            <div class="equation">
+              <div>
+                <span class="term">상품 합계</span
+                ><strong class="sum" id="subtotal"></strong>
+              </div>
+              <span class="sign" aria-hidden="true">+</span>
+              <div>
+                <span class="term">배송비</span
+                ><strong class="sum" id="delivery"></strong>
+              </div>
+              <span class="sign" aria-hidden="true">=</span>
+              <div>
+                <span class="term">배송 포함</span
+                ><strong class="sum" id="price"></strong>
+              </div>
+            </div>
+            <div id="cartTip"></div>
+          </div>
+          <dl id="contrast">
+            <div>
+              <dt>등록과 복귀 때만 확인</dt>
+              <dd id="ends"></dd>
+            </div>
+            <div>
+              <dt>중간 기록까지 확인</dt>
+              <dd id="kept"></dd>
+            </div>
+          </dl>
+        </section>
+        <section class="panel history" aria-labelledby="history">
+          <div class="line">
+            <div>
+              <h2 id="history">장바구니 가격 변화</h2>
+              <p class="small" id="subject"></p>
+            </div>
+            <button id="focusItems">상품 바꾸기</button>
+          </div>
+          <ol
+            id="trail"
+            tabindex="0"
+            aria-label="등록부터 복귀까지의 합계와 배송비"
+          ></ol>
+          <div id="step" hidden>
+            <strong id="reversal"></strong><span id="sourceCost"></span>
+          </div>
+          <div class="line">
+            <button id="advance">다음 판 보기</button>
+            <button id="recover">2판 보기</button>
+            <button id="expire">마감 때 보기</button>
+          </div>
+          <p id="detail" class="small"></p>
+          <div id="comparison" hidden>
+            <h3 id="savings"></h3>
+            <p id="estimate"></p>
+          </div>
+        </section>
+      </div>
+      <details class="panel" id="record" open>
+        <summary>매장의 공개 기록과 내 카트</summary>
+        <dl class="metrics">
+          <div>
+            <dt>매장 공개 상품</dt>
+            <dd id="full"></dd>
+          </div>
+          <div>
+            <dt>복귀 때 무료배송 기준</dt>
+            <dd id="free"></dd>
+          </div>
+          <div>
+            <dt>기준 미만이면 붙는 배송비</dt>
+            <dd id="fee"></dd>
+          </div>
+        </dl>
+        <p id="scope" class="small"></p>
+        <p class="small">
+          한 판은 매장이 한 번 확인해 기록한 모든 상품의 상태입니다. 상품 ID,
+          코드, 판매가, 재고 상태와 매장의 배송 기준이 공개됩니다. 선택한 묶음과
+          한도는 이 탭에서만 사용합니다.
+        </p>
+      </details>
+      <footer class="small">
+        기록에 담긴 시각으로 계산하는 오프라인 실습입니다. 현재 카트와 동의는
+        모의 조건입니다. 실제 알림이나 주문은 발생하지 않으며 새로고침하면
+        예시로 돌아갑니다.
+      </footer>
+    </main>
+    <script id="model">
+      "use strict";
+      const SIZE = 16 * 1024 * 1024;
+      const TIME = 4102444800;
+      const INTENTS = ["either", "discount", "restock"];
+      function sample() {
+        return {
+          format: "offerwatch-basket/1",
+          shop: "trial",
+          series: "winter",
+          until: 1900000120,
+          from: 0,
+          to: 4,
+          frames: [
+            [
+              1,
+              1900000000,
+              5000,
+              110000,
+              [
+                [100, "ITEM-0", 60000],
+                [101, "ITEM-1", 50000],
+                [102, "ITEM-2", 55000],
+                [103, "ITEM-3", 55000],
+                [104, "ITEM-4", 50000],
+                [105, "ITEM-5", 55000],
+                [106, "ITEM-6", 30000],
+                [107, "ITEM-7", 30000],
+                [108, "ITEM-8", 50000],
+                [109, "ITEM-9", 10000],
+              ],
+            ],
+            [
+              2,
+              1900000010,
+              5000,
+              110000,
+              [
+                [100, "ITEM-0", 59999],
+                [102, "ITEM-2", 55001],
+                [104, "ITEM-4", 50001],
+                [106, "ITEM-6", null],
+                [109, "ITEM-9", 0],
+              ],
+            ],
+            [
+              3,
+              1900000020,
+              5000,
+              110000,
+              [
+                [100, "ITEM-0", 0],
+                [102, "ITEM-2", 55000],
+                [104, "ITEM-4", 50000],
+                [106, "ITEM-6", 30000],
+                [108, "ITEM-8", 49999],
+                [109, "ITEM-9", 10000],
+              ],
+            ],
+            [
+              4,
+              1900000030,
+              5000,
+              110000,
+              [
+                [100, "ITEM-0", 60000],
+                [108, "ITEM-8", 50000],
+              ],
+            ],
+          ],
+        };
+      }
+      function number(n, lo, hi) {
+        return Number.isSafeInteger(n) && n >= lo && n <= hi;
+      }
+      function code(s) {
+        return typeof s === "string" && /^[A-Za-z0-9_-]{1,48}$/.test(s);
+      }
+      function whole(s, min, max) {
+        return typeof s === "string" &&
+          /^(0|[1-9][0-9]{0,10})$/.test(s) &&
+          number(Number(s), min, max)
+          ? Number(s)
+          : null;
+      }
+      function requireData(
+        condition,
+        msg = "공개 기록의 형식 또는 값이 맞지 않습니다.",
+      ) {
+        if (!condition) throw Error(msg);
+      }
+      // The only object in the wire format is the root. Reject duplicate fields,
+      // extra object levels, fractional and exponent encodings before parsing.
+      function parse(text) {
+        requireData(
+          typeof text === "string" && text.length > 0 && text.length <= SIZE,
+          "파일 크기를 확인하세요.",
+        );
+        requireData(
+          !/[^\u0000-\u007f]/.test(text) ||
+            new TextEncoder().encode(text).length <= SIZE,
+        );
+        text = text.replace(/^\uFEFF/, "").trim();
+        requireData(text.startsWith("{") && text.endsWith("}"));
+        const keys = new Set();
+        let depth = 0;
+        for (let i = 1; i < text.length - 1; i++) {
+          const c = text[i];
+          if (c === '"') {
+            const start = i;
+            for (i++; i < text.length && text[i] !== '"'; i++)
+              if (text[i] === "\\") i++;
+            requireData(i < text.length);
+            let j = i + 1;
+            while (j < text.length && /\s/.test(text[j])) j++;
+            if (text[j] === ":") {
+              requireData(depth === 0 && keys.size < 7);
+              let key;
+              try {
+                key = JSON.parse(text.slice(start, i + 1));
+              } catch {
+                throw Error("JSON 필드 이름을 확인하세요.");
+              }
+              requireData(!keys.has(key), "중복된 필드가 있습니다.");
+              keys.add(key);
+            }
+          } else if (c === "[") {
+            requireData(++depth <= 4);
+          } else if (c === "]") {
+            requireData(--depth >= 0);
+          } else {
+            requireData(!/[{}eE.+-]/.test(c));
+          }
+        }
+        let doc;
+        try {
+          doc = JSON.parse(text);
+        } catch {
+          throw Error("JSON 문법을 확인하세요.");
+        }
+        return validate(doc);
+      }
+      function validate(doc) {
+        requireData(
+          doc &&
+            typeof doc === "object" &&
+            !Array.isArray(doc) &&
+            Object.keys(doc).length === 7 &&
+            doc.format === "offerwatch-basket/1" &&
+            code(doc.shop) &&
+            code(doc.series),
+        );
+        requireData(doc.from === 0, "첫 판부터 포함된 전체 기록을 선택하세요.");
+        requireData(
+          number(doc.until, 1, TIME) &&
+            number(doc.to, 1, 128) &&
+            Array.isArray(doc.frames) &&
+            doc.frames.length === doc.to,
+          "판 수와 마감을 확인하세요.",
+        );
+        const catalog = new Map(),
+          byId = new Map();
+        let lastAt = 0,
+          full = 0,
+          edits = 0,
+          added = 0;
+        for (const [j, frame] of doc.frames.entries()) {
+          requireData(Array.isArray(frame) && frame.length === 5);
+          const [seq, at, fee, freeAt, rows] = frame;
+          requireData(
+            seq === j + 1 && number(at, Math.max(lastAt, 1), doc.until - 1),
+            "판이 빠졌거나 시각 순서가 잘못됐습니다.",
+          );
+          lastAt = at;
+          requireData(
+            number(fee, 0, 999999999) &&
+              number(freeAt, 1, 9999999999) &&
+              Array.isArray(rows) &&
+              rows.length <= 1000 &&
+              (j > 0 || rows.length > 0),
+          );
+          let prevId = 0;
+          for (const row of rows) {
+            requireData(Array.isArray(row) && row.length === 3);
+            const [id, sku, p] = row;
+            requireData(
+              number(id, prevId + 1, 2147483647) &&
+                code(sku) &&
+                (p === null || number(p, 0, 999999999)),
+            );
+            prevId = id;
+            const known = catalog.get(sku);
+            if (!known) {
+              requireData(
+                p !== null && !byId.has(id) && catalog.size < 1000,
+                "처음 본 상품의 코드, 번호 또는 상태를 확인하세요.",
+              );
+              byId.set(id, sku);
+              if (j) added++;
+              catalog.set(sku, {
+                id,
+                sku,
+                start: seq,
+                edits: new Map([[seq, p]]),
+                value: p,
+              });
+            } else {
+              requireData(
+                known.id === id && known.value !== p,
+                "상품 번호가 바뀌었거나 같은 상태가 반복됩니다.",
+              );
+              known.edits.set(seq, p);
+              known.value = p;
+            }
+          }
+          edits += rows.length;
+          full += catalog.size;
+        }
+        requireData(
+          catalog.size >= 2,
+          "함께 살 수 있는 상품이 2개 이상 필요합니다.",
+        );
+        return { doc, catalog, full, edits, added };
+      }
+
+      function sequence(board, selection) {
+        requireData(
+          Array.isArray(selection) &&
+            selection.length >= 2 &&
+            selection.length <= 10 &&
+            new Set(selection).size === selection.length,
+          "서로 다른 상품을 2~10개 골라 주세요.",
+        );
+        const selected = selection.map((k) => board.catalog.get(k));
+        requireData(selected.every(Boolean));
+        const values = new Array(selection.length);
+        return board.doc.frames.map(([seq, at, fee, freeAt]) => {
+          for (let i = 0; i < selected.length; i++) {
+            if (selected[i].edits.has(seq))
+              values[i] = selected[i].edits.get(seq);
+          }
+          const out = selection.filter((_, i) => values[i] === 0),
+            unknown = selection.filter((_, i) => values[i] == null);
+          const state = out.length ? "out" : unknown.length ? "unknown" : "in";
+          const subtotal =
+            state === "in" ? values.reduce((a, p) => a + p, 0) : null;
+          const delivery =
+            subtotal === null ? null : subtotal >= freeAt ? 0 : fee;
+          const separate =
+            subtotal === null
+              ? null
+              : values.reduce((a, p) => a + p + (p >= freeAt ? 0 : fee), 0);
+          return {
+            seq,
+            at,
+            fee,
+            freeAt,
+            state,
+            out,
+            unknown,
+            subtotal,
+            delivery,
+            separate,
+            total: subtotal === null ? null : subtotal + delivery,
+          };
+        });
+      }
+      function reason(high, out, intent) {
+        const discount = high && intent !== "restock",
+          restock = out && intent !== "discount";
+        return discount
+          ? restock
+            ? "both"
+            : "discount"
+          : restock
+            ? "restock"
+            : null;
+      }
+      function inspect(
+        trail,
+        until,
+        {
+          limit,
+          delay,
+          intent,
+          register = 1,
+          back = trail.length,
+          cart = "ok",
+          cancel = false,
+        },
+      ) {
+        requireData(
+          number(limit, 1, 10999999999) &&
+            number(delay, 0, TIME) &&
+            INTENTS.includes(intent) &&
+            number(register, 1, back) &&
+            number(back, 1, trail.length) &&
+            ["ok", "higher", "other", "error"].includes(cart),
+        );
+        const current = trail[back - 1],
+          left = until - current.at - delay;
+        const view = { current, left, state: "wait", reason: null, ends: null };
+        const first = trail[register - 1];
+        if (cancel) return { ...view, state: "cancelled" };
+        if (first.state !== "in") return { ...view, state: "anchor" };
+        if (left <= 0) return { ...view, state: "expired" };
+        if (current.state !== "in") return { ...view, state: current.state };
+        if (current.total > limit) return { ...view, state: "over" };
+        if (register === back) return view;
+        const prior = trail.slice(register - 1, back - 1);
+        view.high = prior.findLast(
+          (v) => v.state === "in" && v.total > limit,
+        )?.seq;
+        view.out = prior.findLast((v) => v.state === "out")?.seq;
+        const why = reason(view.high, view.out, intent);
+        if (!why)
+          return { ...view, state: view.high || view.out ? "other" : "quiet" };
+        if (cart !== "ok") return { ...view, state: "cart" };
+        view.ends = reason(first.total > limit, false, intent);
+        return { ...view, state: "candidate", reason: why };
+      }
+    </script>
+    <script>
+      "use strict";
+
+      const $ = (id) => document.getElementById(id);
+      const put = (id, value) => {
+        $(id).textContent = value;
+      };
+      const count = (n) => n.toLocaleString("ko-KR");
+      const won = (n) => (n === null ? "—" : count(n) + "원");
+      const when = (t) =>
+        new Date((t + 9 * 3600) * 1000)
+          .toISOString()
+          .slice(0, 19)
+          .replace("T", " ");
+      const names = [
+        "드립포트",
+        "커피 그라인더",
+        "우드 라디오",
+        "데스크 램프",
+        "백팩",
+        "텀블러",
+        "물병",
+        "컵 세트",
+        "커피 서버",
+        "원두",
+      ];
+      const labels = {
+        both: "재입고와 재할인",
+        restock: "재입고",
+        discount: "재할인",
+      };
+      const titles = {
+        anchor: "등록할 때 품목을 확인할 수 없어요",
+        unknown: "한 묶음의 합계를 알 수 없어요",
+        out: "품절된 상품이 있어요",
+        wait: "장바구니 금액을 기억했어요",
+        expired: "행사가 끝났어요",
+        over: "배송 포함 한도를 넘었어요",
+        other: "다른 조건의 변화예요",
+        quiet: "새로 알릴 변화가 없어요",
+        cancelled: "관심 등록을 철회했어요",
+        cart: "현재 카트를 다시 확인하세요",
+        invalid: "묶음과 조건을 확인해 주세요",
+      };
+      const descriptions = {
+        anchor:
+          "모든 상품이 판매 중일 때만 관심을 등록할 수 있어요. 상품을 바꾸거나 등록 시점을 조정해 보세요.",
+        unknown:
+          "확인되지 않은 품목은 품절로 세지 않습니다. 값이 확인되면 다시 계산합니다.",
+        out: "모든 상품을 함께 살 수 있을 때 다시 확인합니다.",
+        wait: "다음 기록부터 한도와 재고 변화를 비교합니다.",
+        expired: "마감 시각과 같거나 늦으면 알려 주지 않아요.",
+        other: "‘재할인 또는 재입고’를 골라 다른 사유를 확인해 보세요.",
+        quiet: "한도 초과나 품절의 근거가 없어 알리지 않아요.",
+        cancelled: "공개 기록을 보더라도 관심을 철회한 묶음은 알리지 않아요.",
+        invalid: "상품 2~10개를 골라 배송비 포함 합계를 비교하세요.",
+      };
+      const warnings = {
+        higher:
+          "현재 카트의 합계가 공개 기록보다 1원 비싸요. 한도 안이어도 값이 다르면 보류합니다.",
+        other: "합계가 같아도 상품 구성이 달라서 보류합니다.",
+        error: "현재 카트에 품절 오류가 있어 보류합니다.",
+      };
+      let board,
+        example = false,
+        serial = 0,
+        controls = [];
+      function product(key) {
+        return example ? names[Number(key.slice(5))] : key;
+      }
+      function editions() {
+        const entries = board.doc.frames.map(([seq]) => seq);
+        for (const id of ["register", "return"]) {
+          $(id).replaceChildren(
+            ...entries.map((n) => new Option(n + "판", String(n))),
+          );
+          $(id).value = String(id === "register" ? 1 : board.doc.to);
+        }
+      }
+      function buildItems() {
+        const entries = [];
+        controls = [];
+        for (const [sku, item] of board.catalog) {
+          const row = document.createElement("label");
+          const box = document.createElement("input");
+          box.type = "checkbox";
+          box.value = sku;
+          const name = document.createElement("span");
+          name.className = "name";
+          name.textContent = product(sku);
+          const price = document.createElement("span");
+          price.className = "value";
+          row.append(box, name, price);
+          entries.push(row);
+          controls.push({ box, price, item, row });
+        }
+        $("items").replaceChildren(...entries);
+      }
+      function filter() {
+        const q = $("query").value.toLowerCase();
+        let matches = 0;
+        for (const { box, row } of controls) {
+          const match = box.value.toLowerCase().includes(q);
+          row.hidden = !match && !box.checked;
+          if (match) matches++;
+        }
+        put("findCount", count(matches) + "개 일치 · 선택한 상품은 계속 표시");
+      }
+      function defaults() {
+        $("find").hidden = controls.length <= 10;
+        $("query").value = "";
+        $("query").oninput = () => {
+          filter();
+          $("items").scrollTop = 0;
+        };
+
+        controls.forEach(({ box }, i) => (box.checked = i < 2));
+        $("items").scrollTop = 0;
+        $("limit").value = "110000";
+        $("intent").value = "either";
+        $("delay").value = "0";
+        $("cart").value = "ok";
+        $("cancel").checked = false;
+        $("examples").hidden = !example;
+        editions();
+        render();
+      }
+      function install(data, demo = false) {
+        board = data;
+        example = demo;
+        const { shop, series, to, until } = board.doc;
+        put(
+          "source",
+          (example ? "예시" : "내 파일") +
+            " · " +
+            shop +
+            " / " +
+            series +
+            " · " +
+            count(board.catalog.size) +
+            "개 상품",
+        );
+        put("dates", to + "판 · 마감 " + when(until) + " 한국 시각");
+        put("full", count(board.catalog.size) + "개");
+        put(
+          "scope",
+          "판매자는 전체 " +
+            to +
+            "판에 걸쳐 상품 내역 " +
+            count(board.edits) +
+            "행을 남겼습니다. 처음 등장한 상품과 달라진 가격·판매 상태를 기록합니다. 배송 조건은 매판 별도로 확인합니다.",
+        );
+        buildItems();
+        defaults();
+      }
+      function updateOptions() {
+        const register = Number($("register").value),
+          end = $("return");
+        if (Number(end.value) < register) end.value = String(register);
+        for (const opt of end.options)
+          opt.disabled = Number(opt.value) < register;
+      }
+      function annotateItems(back) {
+        for (const { item, price } of controls) {
+          let value;
+          for (const [seq, p] of item.edits) {
+            if (seq > back) break;
+            value = p;
+          }
+          price.textContent =
+            value === undefined
+              ? "등장 전"
+              : value === null
+                ? "미상"
+                : value === 0
+                  ? "품절"
+                  : won(value);
+        }
+      }
+      function explanation(v, s) {
+        if (v.reason) {
+          const notes = [];
+          if (v.reason !== "restock") notes.push(v.high + "판에 한도 초과");
+          if (v.reason !== "discount") notes.push(v.out + "판에 품절");
+          return notes.join(" · ") + ". 지금은 모두 함께 사도 한도 안이에요.";
+        }
+        if (v.state === "cart") return warnings[s.cart];
+        if (v.state === "over")
+          return (
+            "배송을 포함해 한도보다 " +
+            won(v.current.total - s.limit) +
+            " 더 비싸요."
+          );
+        return descriptions[v.state];
+      }
+      function timeline(interval, s) {
+        const ol = $("trail");
+        ol.replaceChildren();
+        const found = [];
+        for (let j = 0; j < interval.length; j++) {
+          const rec = interval[j],
+            prev = interval[j - 1],
+            li = document.createElement("li"),
+            heading = document.createElement("span"),
+            amount = document.createElement("strong"),
+            terms = document.createElement("span"),
+            caption = document.createElement("span");
+          const high =
+            rec.total !== null && s.limit !== null && rec.total > s.limit;
+          li.className =
+            rec.state === "unknown"
+              ? "pending"
+              : rec.state === "out" || high
+                ? "past"
+                : rec.seq === s.back
+                  ? "now"
+                  : "";
+          heading.textContent =
+            rec.seq +
+            "판" +
+            (j === 0 ? " · 등록" : "") +
+            (rec.seq === s.back ? " · 복귀" : "");
+          amount.textContent =
+            rec.state === "out"
+              ? "품절"
+              : rec.state === "unknown"
+                ? "상태 미상"
+                : won(rec.total);
+          if (rec.state === "in") {
+            terms.textContent =
+              rec.delivery === 0 ? "배송비 0원" : "배송 " + won(rec.delivery);
+            caption.textContent =
+              s.limit === null ? "한도 미정" : high ? "한도 초과" : "한도 이내";
+          } else if (rec.state === "out") {
+            terms.textContent =
+              product(rec.out[0]) +
+              (rec.out.length > 1 ? " 외 " + (rec.out.length - 1) + "개" : "");
+            caption.textContent = rec.unknown.length
+              ? "다른 상품도 미상"
+              : "판매 불가";
+          } else {
+            terms.textContent =
+              product(rec.unknown[0]) +
+              (rec.unknown.length > 1
+                ? " 외 " + (rec.unknown.length - 1) + "개"
+                : "");
+            caption.textContent = "품절 근거 없음";
+          }
+          terms.className = "breakdown";
+          li.append(heading, amount, terms, caption);
+          ol.append(li);
+          if (
+            j &&
+            prev.state === "in" &&
+            rec.state === "in" &&
+            prev.subtotal > rec.subtotal &&
+            prev.total < rec.total
+          )
+            found.push([prev, rec]);
+        }
+        ol.scrollTop = ol.scrollHeight;
+        $("step").hidden = found.length === 0;
+        if (found.length) {
+          const [a, b] = found.at(-1);
+          put(
+            "reversal",
+            a.seq +
+              "판 → " +
+              b.seq +
+              "판 · 상품값은 " +
+              won(a.subtotal - b.subtotal) +
+              " 내렸는데 합계는 " +
+              won(b.total - a.total) +
+              " 올랐어요.",
+          );
+          put(
+            "sourceCost",
+            "상품값 " +
+              won(b.subtotal) +
+              "이 무료배송 기준 " +
+              won(b.freeAt) +
+              "보다 " +
+              won(b.freeAt - b.subtotal) +
+              " 모자라 배송비 " +
+              won(b.delivery) +
+              "이 붙었어요.",
+          );
+        }
+      }
+      function render() {
+        updateOptions();
+        const s = {
+          register: Number($("register").value),
+          back: Number($("return").value),
+          limit: whole($("limit").value, 1, 10999999999),
+          delay: whole($("delay").value, 0, TIME),
+          intent: $("intent").value,
+          cancel: $("cancel").checked,
+          cart: $("cart").value,
+        };
+        const selected = controls
+          .filter(({ box }) => box.checked)
+          .map(({ box }) => box.value);
+        const size = selected.length,
+          invalid = size < 2 || size > 10;
+        const error = invalid
+          ? "2~10개를 골라 주세요."
+          : s.limit === null
+            ? "한도는 1~10,999,999,999원 사이의 정수로 입력하세요."
+            : s.delay === null
+              ? "복귀 후 지연은 0~4,102,444,800 사이의 정수 초로 입력하세요."
+              : "";
+        $("items").setAttribute("aria-invalid", String(invalid));
+        for (const key of ["limit", "delay"])
+          $(key).setAttribute("aria-invalid", String(s[key] === null));
+        put("problem", error);
+        put("chosen", size + "개 선택");
+        annotateItems(s.back);
+        filter();
+        for (const btn of $("examples").querySelectorAll("button")) {
+          btn.setAttribute(
+            "aria-pressed",
+            String(
+              example &&
+                selected.join(",") ===
+                  btn.dataset.pair
+                    .split(",")
+                    .map((x) => "ITEM-" + x)
+                    .join(","),
+            ),
+          );
+        }
+        const trail = invalid ? [] : sequence(board, selected);
+        const [seq, at, fee, freeAt] = board.doc.frames[s.back - 1],
+          current = trail[s.back - 1];
+        const v = error
+          ? { state: "invalid" }
+          : inspect(trail, board.doc.until, s);
+        $("result").dataset.state = v.state;
+        $("result").dataset.kind = v.reason
+          ? "show"
+          : ["invalid", "anchor", "expired", "cancelled", "cart"].includes(
+                v.state,
+              )
+            ? "stop"
+            : "quiet";
+        put("status", v.reason ? "모의 알림 후보" : "모의 알림 보류");
+        put(
+          "time",
+          v.left === undefined
+            ? ""
+            : v.left === 0
+              ? "마감 시각"
+              : v.left > 0
+                ? "마감 " + count(v.left) + "초 전"
+                : "마감 " + count(-v.left) + "초 후",
+        );
+        put(
+          "headline",
+          v.reason
+            ? labels[v.reason] +
+                (v.reason === "restock" ? "를" : "을") +
+                " 확인했어요"
+            : titles[v.state],
+        );
+        put("why", explanation(v, s));
+        put("ends", labels[v.ends] || "후보 없음");
+        put("kept", labels[v.reason] || "후보 없음");
+        put("subtotal", won(current?.subtotal ?? null));
+        put("delivery", won(current?.delivery ?? null));
+        put("price", won(current?.total ?? null));
+        put(
+          "cartTip",
+          invalid
+            ? "금액을 계산할 묶음을 선택하세요."
+            : size +
+                "개 상품의 공개 합계 · 무료배송 기준 " +
+                won(freeAt) +
+                " 이상",
+        );
+        put("free", won(freeAt) + " 이상");
+        put("fee", won(fee));
+        put(
+          "subject",
+          size + "개 선택 · " + seq + "판 기준 " + when(at) + " 한국 시각",
+        );
+        $("advance").disabled = s.register === board.doc.to;
+        put(
+          "advance",
+          s.back === board.doc.to ? "등록 판 보기" : "다음 판 보기",
+        );
+        const pos = s.register + 1;
+        $("recover").disabled = s.register === board.doc.to;
+        put(
+          "recover",
+          s.back === pos || pos > board.doc.to
+            ? "마지막 판 보기"
+            : pos + "판 보기",
+        );
+        put("expire", v.left <= 0 ? "지연 없애기" : "마감 때 보기");
+        timeline(trail.slice(s.register - 1, s.back), s);
+        const compare = current?.state === "in" && !invalid;
+        $("comparison").hidden = !compare;
+        if (compare) {
+          const saved = current.separate - current.total;
+          put(
+            "savings",
+            saved
+              ? "함께 주문하면 " + won(saved) + " 아껴요"
+              : "따로 사도 배송비가 같아요",
+          );
+          put(
+            "estimate",
+            "같은 배송 조건으로 " +
+              size +
+              "번 나눠 주문하면 " +
+              won(current.separate) +
+              ", 한 번에 주문하면 " +
+              won(current.total) +
+              "입니다.",
+          );
+        }
+        put(
+          "detail",
+          "등록 뒤 배송 포함 합계가 한도를 넘었다가 다시 한도 안에 들어오면 재할인으로 봅니다. 목록에서 잠시 빠졌던 상품은 품절로 세지 않아요.",
+        );
+      }
+      function focusResult() {
+        $("headline").focus();
+      }
+      function toggleImport(show) {
+        ++serial;
+        $("upload").hidden = !show;
+        $("open").setAttribute("aria-expanded", String(show));
+        $("file").value = "";
+        $("paste").value = "";
+        put("importError", "");
+        $(show ? "file" : "open").focus();
+      }
+      function done(b, isSample = false) {
+        toggleImport(false);
+        install(b, isSample);
+        focusResult();
+      }
+      function importText(raw) {
+        try {
+          done(parse(raw));
+        } catch (e) {
+          put("importError", e.message);
+        }
+      }
+      async function fileInput(files) {
+        const job = ++serial;
+        put("importError", "");
+        if (files.length !== 1 || !files[0].size || files[0].size > SIZE) {
+          put("importError", "16 MiB 이하의 JSON 파일 한 개를 선택하세요.");
+          return;
+        }
+        let raw;
+        try {
+          raw = new TextDecoder("utf-8", { fatal: true }).decode(
+            await files[0].arrayBuffer(),
+          );
+        } catch {
+          if (job === serial)
+            put("importError", "UTF-8 JSON 파일을 확인하세요.");
+          return;
+        }
+        if (job === serial) importText(raw);
+      }
+      $("open").onclick = () => toggleImport($("upload").hidden);
+      $("closeUpload").onclick = () => toggleImport(false);
+      $("file").onchange = (event) => {
+        fileInput([...event.target.files]);
+        event.target.value = "";
+      };
+      $("load").onclick = () => {
+        ++serial;
+        importText($("paste").value);
+      };
+      $("sample").onclick = () => done(validate(sample()), true);
+      $("upload").onkeydown = (e) => {
+        if (e.key === "Escape") toggleImport(false);
+      };
+      document.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        if ($("upload").contains(e.target)) $("upload").classList.add("drag");
+      });
+      $("upload").ondragleave = () => $("upload").classList.remove("drag");
+      document.addEventListener("drop", (e) => {
+        e.preventDefault();
+        $("upload").classList.remove("drag");
+        if ($("upload").contains(e.target))
+          fileInput([...e.dataTransfer.files]);
+      });
+      for (const id of [
+        "limit",
+        "delay",
+        "intent",
+        "register",
+        "items",
+        "return",
+        "cart",
+        "cancel",
+      ])
+        $(id).oninput = render;
+      $("advance").onclick = () => {
+        const n = Number($("return").value);
+        $("return").value =
+          n === board.doc.to ? $("register").value : String(n + 1);
+        render();
+      };
+      $("expire").onclick = () => {
+        const last =
+          board.doc.until - board.doc.frames[Number($("return").value) - 1][1];
+        $("delay").value =
+          Number($("delay").value) >= last ? "0" : String(last);
+        render();
+        focusResult();
+      };
+
+      $("recover").onclick = () => {
+        const seq = Number($("register").value) + 1;
+        $("return").value =
+          Number($("return").value) === seq
+            ? String(board.doc.to)
+            : String(seq);
+        render();
+        focusResult();
+      };
+      $("reset").onclick = defaults;
+      $("jump").onclick = () => {
+        const bad = document.querySelector('[aria-invalid="true"]');
+        if (bad === $("items")) controls[0].box.focus();
+        else if (bad) bad.focus();
+        else focusResult();
+      };
+      $("focusItems").onclick = () => {
+        $("controls").scrollIntoView();
+        controls[0].box.focus({ preventScroll: true });
+      };
+      $("examples").onclick = (e) => {
+        const pair = e.target.dataset.pair;
+        if (!example || !pair) return;
+        const ids = pair.split(",").map(Number);
+        controls.forEach(({ box }, i) => {
+          box.checked = ids.includes(i);
+        });
+        controls[ids[0]].box.scrollIntoView({ block: "nearest" });
+        render();
+        focusResult();
+      };
+      install(validate(sample()), true);
+    </script>
+  </body>
+</html>

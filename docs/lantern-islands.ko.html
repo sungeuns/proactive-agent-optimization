@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>쿠폰 한 장의 영향 · OfferWatch</title>
+    <script defer src="lantern-islands.js"></script>
+    <style>
+      :root {
+        --ink: #123847;
+        --sub: #415f68;
+        --pine: #00634e;
+        --mint: #daf4e8;
+        --paper: #f6f7f1;
+        --line: #c9d7d0;
+        --rust: #913f22;
+        --soft: #fff0df;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 1160px;
+        margin: auto;
+        padding: 0 clamp(14px, 4vw, 42px) 25px;
+      }
+      header,
+      footer,
+      .heading,
+      .result,
+      .stat {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 16px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      header span,
+      small,
+      footer {
+        font-size: 0.9rem;
+        color: var(--sub);
+      }
+      header b {
+        font-size: 1.14rem;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .logo {
+        border-radius: 55% 55% 3px 55%;
+        position: relative;
+        background: var(--pine);
+        width: 21px;
+        height: 21px;
+      }
+      .logo::after {
+        content: "";
+        border: solid white;
+        border-width: 0 0 2px 2px;
+        position: absolute;
+        top: 4px;
+        left: 9px;
+        width: 5px;
+        height: 7px;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      ol {
+        margin: 0;
+        padding: 0;
+      }
+      h1 {
+        font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+        letter-spacing: -0.045em;
+        line-height: 1.23;
+        margin: 24px 0 9px;
+      }
+      h2 {
+        font-size: 1.05rem;
+        line-height: 1.45;
+      }
+      h3 {
+        font-size: 0.98rem;
+      }
+      p {
+        color: var(--sub);
+      }
+      #controls {
+        display: grid;
+        grid-template-columns: 1.25fr 1.35fr 1fr 0.78fr;
+        gap: 15px;
+        margin: 22px 0 18px;
+      }
+      label {
+        font-weight: 750;
+        font-size: 0.93rem;
+      }
+      select,
+      button {
+        font: inherit;
+        font-size: 1rem;
+        color: var(--ink);
+        font-weight: 650;
+        background: white;
+        border: 1px solid #819c95;
+        border-radius: 10px;
+        min-height: 45px;
+        padding: 7px 10px;
+        cursor: pointer;
+      }
+      select {
+        display: block;
+        width: 100%;
+        margin-top: 7px;
+      }
+      :focus-visible {
+        outline: 3px solid #2d55ac;
+        outline-offset: 3px;
+      }
+      section,
+      article {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 17px;
+        padding: clamp(14px, 2vw, 21px);
+      }
+      .map {
+        --gap: clamp(54px, 6vw, 76px);
+      }
+      mark {
+        color: var(--ink);
+        background: #ffe295;
+        padding: 0 0.2em;
+        border-radius: 4px;
+      }
+      ol {
+        list-style: none;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: var(--gap);
+        margin: 16px 0;
+      }
+      .ticket {
+        position: relative;
+        --solid: var(--rust);
+        --wash: var(--soft);
+      }
+      .ticket[data-state="공개"] {
+        --solid: var(--pine);
+        --wash: var(--mint);
+      }
+      .ticket[data-state="만료"] {
+        --solid: #576069;
+        --wash: #e9edec;
+      }
+      .face {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        align-items: center;
+        border-radius: 12px;
+        background: var(--wash);
+        color: var(--solid);
+        padding: 11px 5px;
+        text-align: center;
+      }
+      .ticket[data-state="조건 변경"] .face,
+      .ticket[data-state="대상 불명"] .face {
+        box-shadow: inset 0 0 0 2px var(--solid);
+      }
+      .code {
+        font-size: 1.06rem;
+      }
+      .status {
+        font-size: 0.81rem;
+        font-weight: 750;
+        background: var(--solid);
+        color: white;
+        border-radius: 5px;
+        padding: 2px 8px;
+      }
+      .products {
+        display: flex;
+        font-size: 0.91rem;
+        color: var(--ink);
+        gap: 6px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .edge {
+        position: absolute;
+        right: 100%;
+        width: var(--gap);
+        height: 100%;
+        display: grid;
+        place-items: center;
+        color: var(--sub);
+        font-weight: 700;
+        font-size: 0.8rem;
+      }
+      .edge[data-link="yes"]::before {
+        content: "";
+        position: absolute;
+        width: 100%;
+        height: 2px;
+        background: #617e7b;
+      }
+      .edge[data-link="yes"] > span {
+        background: white;
+        border: 1px solid #819c95;
+        border-radius: 20px;
+        padding: 2px 6px;
+        z-index: 1;
+      }
+      #explanation,
+      #assumption {
+        font-size: 0.92rem;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .compare {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 13px;
+        margin: 14px 0;
+      }
+      article {
+        padding: 15px 18px;
+      }
+      .stat {
+        margin: 7px 0;
+      }
+      .stat strong {
+        font-size: 1.65rem;
+        line-height: 1.2;
+      }
+      .stat span {
+        font-weight: 700;
+        font-size: 0.95rem;
+      }
+      article p {
+        font-size: 0.88rem;
+      }
+      article:last-child {
+        background: var(--mint);
+        border-color: #8fc6af;
+        color: var(--pine);
+      }
+      article:nth-child(2) h3 {
+        color: var(--rust);
+      }
+      .result {
+        background: var(--ink);
+        color: white;
+        gap: 12px 25px;
+        border: 0;
+      }
+      .result h2 {
+        color: #ffdc87;
+        font-size: 1.34rem;
+        letter-spacing: -0.035em;
+      }
+      .result strong {
+        font-size: 0.9rem;
+      }
+      .result p {
+        flex: 1 1 23rem;
+        color: white;
+        font-size: 0.98rem;
+      }
+      #assumption {
+        margin: 10px 0;
+      }
+      footer {
+        margin-top: 14px;
+      }
+      a {
+        color: var(--pine);
+        font-weight: 750;
+        text-underline-offset: 4px;
+      }
+      @media (max-width: 860px) {
+        #controls {
+          grid-template-columns: 1fr 1fr;
+          gap: 12px;
+        }
+        .map {
+          --gap: 48px;
+        }
+        .edge[data-link="yes"] > span {
+          padding: 1px 4px;
+        }
+        .compare {
+          gap: 8px;
+        }
+        article {
+          padding: 13px;
+        }
+      }
+      @media (max-width: 740px) {
+        header {
+          padding: 12px 0;
+          gap: 5px;
+        }
+        h1 {
+          margin-top: 19px;
+        }
+        .map {
+          --gap: 26px;
+        }
+        ol {
+          grid-template-columns: 1fr;
+          margin: 12px 0;
+          gap: 0;
+        }
+        .ticket + .ticket {
+          margin-top: 8px;
+        }
+        .ticket:has(.edge[data-link="yes"]) {
+          margin-top: var(--gap);
+        }
+        .face {
+          display: grid;
+          grid-template-columns: 1fr 1.4fr 1fr;
+          padding: 9px 6px;
+          gap: 2px;
+        }
+        .code {
+          font-size: 0.96rem;
+        }
+        .status {
+          justify-self: center;
+          padding: 2px 5px;
+        }
+        .products {
+          font-size: 0.88rem;
+          gap: 4px;
+        }
+        .edge {
+          right: 0;
+          bottom: 100%;
+          height: var(--gap);
+          width: 100%;
+        }
+        .edge[data-link="yes"]::before {
+          height: 100%;
+          width: 2px;
+        }
+        .edge[data-link="yes"] > span {
+          font-size: 0.75rem;
+          padding: 0 7px;
+        }
+        .compare {
+          grid-template-columns: 1fr;
+        }
+        article {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          align-items: center;
+          gap: 3px 6px;
+        }
+        article p {
+          grid-column: 1/-1;
+        }
+        .stat {
+          margin: 0;
+          flex-direction: row-reverse;
+        }
+        .stat strong {
+          font-size: 1.2rem;
+        }
+        .stat span {
+          font-size: 0.84rem;
+        }
+        .result {
+          align-items: start;
+          gap: 7px;
+        }
+      }
+      @media (max-width: 480px) {
+        #controls {
+          gap: 10px;
+          margin: 18px 0 14px;
+        }
+        #controls label:nth-child(-n + 2) {
+          grid-column: 1/-1;
+        }
+        select {
+          font-size: 0.94rem;
+        }
+        .stat {
+          flex-direction: column;
+          align-items: end;
+          gap: 0;
+        }
+        .heading {
+          gap: 4px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b><i class="logo" aria-hidden="true"></i>OfferWatch</b
+      ><span>오프라인 모의 실험 · 실제 알림 없음</span>
+    </header>
+    <main>
+      <h1>쿠폰 한 장이 바뀌면 어디까지 보류할까요?</h1>
+      <p>
+        매장이 쿠폰 A의 조건을 다시 확인하는 동안, 에이전트가 다른 상품의 할인을
+        계속 살펴볼 수 있는지 비교해 보세요.
+      </p>
+      <noscript>이 실습은 자바스크립트를 켜야 실행됩니다.</noscript>
+      <div id="controls">
+        <label
+          >상품이 겹치는 방식
+          <select id="layout">
+            <option value="chain">A부터 C까지 연결</option>
+            <option value="solo">모두 따로 적용</option>
+            <option value="four">A부터 D까지 연결</option>
+            <option value="all">A부터 E까지 연결</option>
+            <option value="common">모두 차에 적용</option>
+          </select>
+        </label>
+        <label
+          >쿠폰 A의 상태
+          <select id="fault">
+            <option value="blocked">이메일 제한 추가</option>
+            <option value="expired">조건 그대로 기한 종료</option>
+            <option value="unknown">대상 목록을 읽을 수 없음</option>
+            <option value="ok">정상</option>
+          </select>
+        </label>
+        <label
+          >관심 상품 등록
+          <select id="phase">
+            <option value="return">기존 등록</option>
+            <option value="new">신규 등록</option>
+          </select>
+        </label>
+        <label
+          >관심 상품
+          <select id="item">
+            <option>수건</option>
+            <option>차</option>
+            <option>컵</option>
+            <option>접시</option>
+            <option>비누</option>
+          </select>
+        </label>
+      </div>
+      <section class="map" aria-labelledby="map-title">
+        <div class="heading">
+          <h2 id="map-title">상품으로 연결된 쿠폰을 함께 보류할 때</h2>
+          <small
+            >선 위의 이름은 공유 상품 · <mark>노란색</mark>은 관심 상품</small
+          >
+        </div>
+        <ol
+          id="graph"
+          aria-label="쿠폰별 대상 상품, 연결 관계와 공개 여부"
+        ></ol>
+        <p id="explanation"></p>
+      </section>
+      <div aria-live="polite" aria-atomic="true">
+        <div class="compare">
+          <article>
+            <h3>매장 전체 보류</h3>
+            <div class="stat">
+              <strong id="whole"></strong><span id="wholeList"></span>
+            </div>
+            <p>확인이 필요한 쿠폰이 하나라도 있으면 공지를 모두 멈춥니다.</p>
+          </article>
+          <article>
+            <h3>문제 쿠폰만 숨기기 · 비교용</h3>
+            <div class="stat">
+              <strong id="single"></strong><span id="singleList"></span>
+            </div>
+            <p id="risk"></p>
+          </article>
+          <article>
+            <h3>연결된 쿠폰 함께 보류</h3>
+            <div class="stat">
+              <strong id="islands"></strong><span id="islandsList"></span>
+            </div>
+            <p>
+              남은 공지로 아래 결과를 계산합니다. 공지 수와 알림 수는 다릅니다.
+            </p>
+          </article>
+        </div>
+        <section class="result" aria-labelledby="decision">
+          <div>
+            <strong id="focus"></strong>
+            <h2 id="decision"></h2>
+          </div>
+          <p id="reason"></p>
+        </section>
+        <p id="assumption"></p>
+      </div>
+    </main>
+    <footer>
+      <a href="lantern-return.ko.html">며칠 뒤 복귀한 에이전트 실습</a
+      ><button type="button" id="reset">처음 설정으로</button>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,815 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'none';object-src 'none';base-uri 'none';form-action 'none'"
+    />
+    <title>공개 가격표는 누가 읽을까? · OfferWatch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #132e42;
+        --gray: #486274;
+        --muted: #d3e1e7;
+        --green: #086347;
+        --mint: #c3f698;
+        --ice: #f3f7f8;
+        --warm: #924524;
+        --soft: #e7f5ed;
+      }
+      body {
+        margin: 0;
+        background: var(--ice);
+        color: var(--ink);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        width: min(1120px, 94%);
+        margin: 1.2rem auto 3rem;
+      }
+      header,
+      .row {
+        display: flex;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+      }
+      header {
+        font-size: 0.9rem;
+        color: var(--gray);
+      }
+      header b {
+        font-size: 0.8rem;
+        letter-spacing: 0.14em;
+        color: var(--green);
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(1.75rem, 4vw, 2.8rem);
+        letter-spacing: -0.045em;
+        line-height: 1.2;
+        margin: 1rem 0 0.6rem;
+      }
+      h2 {
+        font-size: 1.2rem;
+        line-height: 1.4;
+        letter-spacing: -0.025em;
+      }
+      h3 {
+        font-size: 1rem;
+      }
+      p,
+      footer {
+        color: var(--gray);
+      }
+      label {
+        font-size: 0.86rem;
+        font-weight: 700;
+      }
+      button,
+      select {
+        display: block;
+        font: inherit;
+        color: var(--ink);
+        cursor: pointer;
+        background: white;
+        padding: 0.48rem 0.6rem;
+        border: 1px solid #95afba;
+        border-radius: 9px;
+        min-height: 44px;
+      }
+      button:hover,
+      select:hover {
+        background: var(--soft);
+      }
+      :focus-visible {
+        outline: 3px solid #d37033;
+        outline-offset: 2px;
+      }
+      select {
+        width: 100%;
+        font-weight: 500;
+        font-size: 0.96rem;
+        margin-top: 0.22rem;
+      }
+      form {
+        margin: 1.1rem 0 0.85rem;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 0.7rem;
+      }
+      section,
+      article {
+        border-radius: 18px;
+        padding: 1.18rem;
+        min-width: 0;
+      }
+      section {
+        background: white;
+        border: 1px solid var(--muted);
+      }
+      article {
+        background: var(--ink);
+        color: white;
+      }
+      article p {
+        color: #dae9ee;
+      }
+      article label {
+        color: #d1e3ec;
+        display: flex;
+        gap: 0.55rem;
+        align-items: center;
+      }
+      article label select {
+        width: auto;
+        margin: 0;
+      }
+      .trio,
+      .grid {
+        display: grid;
+        gap: 0.9rem;
+        margin: 0.9rem 0;
+      }
+      .trio {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+      .trio > div {
+        min-width: 0;
+        background: #20425a;
+        padding: 0.95rem;
+        border-radius: 12px;
+      }
+      .stat {
+        display: block;
+        font-size: clamp(1.55rem, 3vw, 2.05rem);
+        letter-spacing: -0.04em;
+        color: var(--mint);
+      }
+      .trio p,
+      .small,
+      footer {
+        font-size: 0.92rem;
+      }
+      .grid {
+        grid-template-columns: 1.1fr 1fr;
+      }
+      .small {
+        margin-top: 0.45rem;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.89rem;
+      }
+      caption {
+        text-align: left;
+        font-size: 0.86rem;
+        color: var(--gray);
+        padding: 0.55rem 0;
+      }
+      td,
+      th {
+        border-bottom: 1px solid var(--muted);
+        padding: 0.32rem 0.25rem;
+        text-align: right;
+      }
+      td {
+        white-space: nowrap;
+      }
+      thead th {
+        font-weight: 700;
+        color: var(--gray);
+        font-size: 0.79rem;
+      }
+      th:first-child {
+        text-align: left;
+      }
+      th button {
+        border: 0;
+        background: transparent;
+        text-align: left;
+        padding: 0;
+        min-height: 32px;
+        font-size: inherit;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      tr.active {
+        background: var(--soft);
+      }
+      .active button,
+      .good {
+        color: var(--green);
+        font-weight: 700;
+      }
+      .block {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--muted);
+      }
+      .scenario {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin: 0.6rem 0;
+      }
+      .scenario span {
+        display: block;
+        padding: 0.35rem 0.55rem;
+        border-radius: 8px;
+        background: var(--ice);
+        font-size: 0.9rem;
+      }
+      .scenario span:nth-child(2) {
+        text-decoration: line-through;
+        color: var(--warm);
+      }
+      .scenario span.winner {
+        background: var(--mint);
+        color: var(--ink);
+        font-weight: bold;
+      }
+      #example,
+      #loss {
+        font-size: 0.92rem;
+      }
+      #loss {
+        color: var(--warm);
+        margin-top: 0.6rem;
+      }
+      #fig {
+        font-weight: 600;
+        color: var(--green);
+      }
+      .track {
+        background: #e4eff1;
+        height: 0.55rem;
+        border-radius: 100px;
+        overflow: hidden;
+        margin: 0.4rem 0 0.9rem;
+      }
+      .track div {
+        height: 100%;
+        background: #158062;
+        border-radius: 100px;
+      }
+      details {
+        margin: 1rem 0;
+        padding: 0.5rem 0;
+      }
+      summary {
+        font-weight: 700;
+        cursor: pointer;
+        color: var(--green);
+      }
+      details p {
+        font-size: 0.92rem;
+        margin-top: 0.55rem;
+      }
+      footer {
+        border-top: 1px solid var(--muted);
+        padding-top: 0.9rem;
+      }
+      @media (max-width: 930px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        form {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .trio {
+          gap: 0.5rem;
+        }
+      }
+      @media (max-width: 700px) {
+        main {
+          margin-top: 0.7rem;
+        }
+        article,
+        section {
+          padding: 0.9rem;
+        }
+        form {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0.5rem;
+        }
+        form label:last-child {
+          grid-column: 1/-1;
+        }
+        .trio {
+          grid-template-columns: 1fr;
+        }
+        .trio > div {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          align-items: baseline;
+          gap: 0.2rem;
+          padding: 0.55rem 0.75rem;
+        }
+        .trio > div p {
+          grid-column: 1/-1;
+        }
+        .trio > div span {
+          font-size: 0.9rem;
+        }
+        article label {
+          display: block;
+          width: 100%;
+        }
+        article label select {
+          width: 100%;
+          margin-top: 0.16rem;
+        }
+        .row button {
+          font-size: 0.87rem;
+        }
+        td,
+        th {
+          padding: 0.32rem 0.12rem;
+        }
+        table,
+        thead th {
+          font-size: 0.78rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b>OFFERWATCH</b><span>호주 4개 지점 · 오프라인 실습</span>
+      </header>
+      <h1>공개 가격표는 누가 읽을까?</h1>
+      <div class="row">
+        <p>
+          중계가 매장에서 공통 표를 받고, 기기는 필요한 상품만 한 번에 묻습니다.
+        </p>
+        <button type="button" id="reset">처음 조건</button>
+      </div>
+      <form id="controls">
+        <label
+          >판당 비서 수<select id="size">
+            <option>2</option>
+            <option>4</option>
+            <option>8</option>
+            <option>16</option>
+            <option>64</option>
+            <option>256</option>
+            <option value="1024">1,024</option>
+            <option value="4096" selected>4,096</option>
+          </select></label
+        >
+        <label
+          >목록당 관심 16개<select id="focus">
+            <option value="wide">할인 전체에서</option>
+            <option value="cheap">저가 128개에서</option>
+          </select></label
+        >
+        <label
+          >나뉜 중계 캐시<select id="slots">
+            <option value="1">1곳</option>
+            <option value="4">4곳</option>
+            <option value="16">16곳</option>
+          </select></label
+        >
+        <label
+          >중계의 지난 판 기억<select id="cache">
+            <option value="warm">이어 받기</option>
+            <option value="reset">4판마다 초기화</option>
+            <option value="full">매번 전체 받기</option>
+          </select></label
+        >
+        <label
+          >왕복당 추가 비용<select id="fee">
+            <option value="0">0 B</option>
+            <option value="128">128 B</option>
+            <option value="512" selected>512 B</option>
+            <option value="2048">2,048 B</option>
+          </select></label
+        >
+      </form>
+      <article>
+        <div class="row">
+          <label>기준<select id="base"></select></label>
+          <label>비교할 방식<select id="method"></select></label>
+        </div>
+        <div class="trio" aria-live="polite">
+          <div>
+            <span>매장 원서버 왕복 합계</span
+            ><b class="stat" id="origRatio"></b>
+            <p id="origin"></p>
+          </div>
+          <div>
+            <span>기기 한 대의 평균 왕복</span
+            ><b class="stat" id="devRatio"></b>
+            <p id="device"></p>
+          </div>
+          <div>
+            <span>상품을 바로 특정할 비율</span
+            ><b class="stat" id="percent"></b>
+            <p id="unique"></p>
+          </div>
+        </div>
+        <p id="comment"></p>
+        <p id="answer" class="small"></p>
+      </article>
+      <div class="grid">
+        <section>
+          <h2>전송량과 노출을 함께 보세요</h2>
+          <table>
+            <caption>
+              이름을 눌러 비교하세요. 매장은 원서버의 12판 합계, 기기는 한 번에
+              오간 평균 바이트입니다. 두 구간은 합산하지 않습니다.
+            </caption>
+            <thead>
+              <tr>
+                <th>방식</th>
+                <th>매장 KiB</th>
+                <th>기기 B</th>
+                <th>특정률</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <p class="small">
+            관심 합집합은 중계에 목록을 모아 보내고 기기로 다시 전달하는 구간이
+            미측정입니다. 사전 보관은 등록 비용을 뺀 유리한 조건입니다.
+          </p>
+        </section>
+        <section>
+          <h2>한도와 등록일은 기기에 남기기</h2>
+          <p class="small">
+            정확한 상품 번호를 알면 중계는 더 저렴한 상품보다 정상가 근거가 늦게
+            나온 후보만 추가합니다. 아래 세 상품은 설명을 위한 예시입니다.
+          </p>
+          <div class="scenario">
+            <span id="p0">A · 100원 · 2판</span><span>B · 200원 · 1판</span
+            ><span id="p2">C · 300원 · 5판</span>
+          </div>
+          <label
+            >등록한 판을 바꿔 보세요<select id="enroll">
+              <option value="0">0판에 등록</option>
+              <option value="3" selected>3판에 등록</option>
+              <option value="6">6판에 등록</option>
+            </select></label
+          >
+          <p id="example" class="small"></p>
+          <p id="loss"></p>
+          <div class="block">
+            <h3>이번 조건에서 중계가 한 일</h3>
+            <p class="small" id="fig"></p>
+            <div class="track"><div id="progress"></div></div>
+            <p class="small" id="patch"></p>
+            <p class="small" id="payload"></p>
+          </div>
+          <div class="block">
+            <h3>짧은 번호로도 알아낼 수 있습니다</h3>
+            <p class="small">
+              특정률은 등록한 판·지점·재고 조건과 관심을 뽑은 범위를 안다고
+              가정할 때, 전달한 번호와 맞는 상품이 그 범위에 하나뿐인
+              비율입니다. 관심 상품 전체가 분모입니다. 짧은 번호에는 같은 번호의
+              다른 상품도 섞이므로 모두 돌려받아 기기에서 확인합니다.
+            </p>
+            <p class="small">
+              특정률이 낮아도 다른 기록을 결합하면 드러날 수 있습니다.
+              로그인하지 않아도 중계가 보는 정보는 남습니다.
+            </p>
+          </div>
+        </section>
+      </div>
+      <details>
+        <summary>가격표와 비용을 계산한 방법</summary>
+        <p>
+          2024년 3월 23일~5월 4일 공개 가격판 22개 중 마지막 12개를
+          사용했습니다. 3·7·10판 전 할인 중이던 단품 16개가 관심 목록입니다.
+          한도는 당시 여덟 번째로 싼 가격입니다. 등록 이후 가장 최근에 보였던
+          정상가보다 저렴하고 한도 안인 현재 할인 중 최저가 한 건을 고릅니다.
+          가격이 같으면 작은 상품 번호를 택합니다.
+        </p>
+        <p>
+          기기 한 대마다 새 목록을 가정합니다. 중계는 한 판에서 처음 요청이 올
+          때만 매장에서 네 지점과 두 가지 판매 표시 조건을 구분한 표를 받습니다.
+          직전 판이 남아 있으면 전체 표와 변경분 중 작은 쪽을 선택합니다.
+          매장·기기 구간에 가상 왕복 표식 16 B와 선택한 추가 비용을 각각
+          적용합니다. 실제 HTTP 요청이나 시간은 측정하지 않았습니다.
+        </p>
+        <p>
+          공개 표 전체를 받으면 관심 목록은 기기에 남습니다. 중계에 조회하면
+          상품 번호나 일부를 보냅니다. 원서버와 중계를 같은 곳에서 운영한다면
+          매장에 목록을 숨긴다고 볼 수 없습니다. 신원 확인, 저장, 계산, 실시간
+          재고 재검산 비용은 제외했습니다.
+        </p>
+      </details>
+      <footer>
+        libre.net.au · Woolworths 공개 자료 CC0 일부를 사용했습니다. 가상 관심
+        목록과 전송 조건에 따른 계산입니다. 실제 고객의 관심, 수신, 재고, 구매를
+        측정하지 않았습니다. 이 파일은 인터넷 요청 없이 동작합니다.
+      </footer>
+    </main>
+    <!-- prettier-ignore -->
+    <script id="records" type="application/json">{"locality":"ffc2d2907ccad9b22d115e82a9b702f5f0a2c80ad3bef73e368dd2e3c77f7c66","panels":[{"atlas":33289,"full":32101,"patch":32101},{"atlas":32167,"full":31029,"patch":5861},{"atlas":32157,"full":31017,"patch":3953},{"atlas":29228,"full":28350,"patch":36334},{"atlas":29248,"full":28389,"patch":2322},{"atlas":25673,"full":24729,"patch":5958},{"atlas":27856,"full":26124,"patch":35589},{"atlas":27768,"full":25995,"patch":3827},{"atlas":27010,"full":25233,"patch":3076},{"atlas":26776,"full":24864,"patch":3963},{"atlas":33086,"full":30646,"patch":41715},{"atlas":32552,"full":30126,"patch":3489}],"plan":"49ac01f4998c266e525530ae61664727e53986cb62456d8bbcb7c4789199075d","samples":{"cheap":{"1024":{"body":{"12":{"decoy":169372,"query":294655,"reply":1089018,"sent":215454,"unique":192330},"16":{"decoy":10210,"query":393198,"reply":281632,"sent":56292,"unique":196477},"20":{"decoy":0,"query":491520,"reply":184328,"sent":46082,"unique":196608},"8":{"decoy":2568980,"query":191522,"reply":15020341,"sent":2615062,"unique":126854},"front":{"decoy":0,"query":491520,"reply":44596,"sent":11149,"unique":196608}},"counts":{"age":7463,"age_bytes":29852,"miss":336,"n":12288,"target":5947,"win_bytes":23788},"routes":{"1":{"atlas":356810,"calls":12,"full":338603,"patches":8,"reset":197894,"resets":6,"union_b":123642,"union_n":96,"warm":149670},"16":{"atlas":5708960,"calls":192,"full":5417648,"patches":128,"reset":3166304,"resets":96,"union_b":811099,"union_n":1536,"warm":2394720},"4":{"atlas":1427240,"calls":48,"full":1354412,"patches":32,"reset":791576,"resets":24,"union_b":405359,"union_n":384,"warm":598680}},"zones":[65535,65535,65535,65535,65535,65535,65535,65535,65535,65535,65535,65535]},"16":{"body":{"12":{"decoy":2630,"query":4606,"reply":16920,"sent":3346,"unique":3011},"16":{"decoy":151,"query":6144,"reply":4341,"sent":867,"unique":3070},"20":{"decoy":0,"query":7680,"reply":2864,"sent":716,"unique":3072},"8":{"decoy":39963,"query":2995,"reply":233526,"sent":40679,"unique":1998},"front":{"decoy":0,"query":7680,"reply":692,"sent":173,"unique":3072}},"counts":{"age":122,"age_bytes":488,"miss":3,"n":192,"target":103,"win_bytes":412},"routes":{"1":{"atlas":356810,"calls":12,"full":338603,"patches":8,"reset":197894,"resets":6,"union_b":17508,"union_n":86,"warm":149670},"16":{"atlas":3605525,"calls":121,"full":3418558,"patches":53,"reset":2524039,"resets":37,"union_b":18564,"union_n":179,"warm":2142157},"4":{"atlas":1400464,"calls":47,"full":1329548,"patches":31,"reset":787613,"resets":23,"union_b":18292,"union_n":151,"warm":594717}},"zones":[42958,65291,31585,22443,24346,13049,3821,45942,62331,36590,64971,63693]},"2":{"body":{"12":{"decoy":347,"query":575,"reply":2145,"sent":423,"unique":378},"16":{"decoy":21,"query":768,"reply":487,"sent":97,"unique":384},"20":{"decoy":0,"query":960,"reply":304,"sent":76,"unique":384},"8":{"decoy":5149,"query":373,"reply":30070,"sent":5225,"unique":261},"front":{"decoy":0,"query":960,"reply":80,"sent":20,"unique":384}},"counts":{"age":15,"age_bytes":60,"miss":0,"n":24,"target":12,"win_bytes":48},"routes":{"1":{"atlas":356810,"calls":12,"full":338603,"patches":8,"reset":197894,"resets":6,"union_b":2220,"union_n":24,"warm":149670},"16":{"atlas":680331,"calls":23,"full":645105,"patches":4,"reset":582395,"resets":3,"union_b":2220,"union_n":24,"warm":556328},"4":{"atlas":653321,"calls":22,"full":619872,"patches":7,"reset":481293,"resets":6,"union_b":2220,"union_n":24,"warm":455226}},"zones":[32768,32769,18432,4608,4104,4104,2049,80,32776,96,5120,8256]},"256":{"body":{"12":{"decoy":42733,"query":73657,"reply":273771,"sent":54137,"unique":48069},"16":{"decoy":2472,"query":98302,"reply":69432,"sent":13876,"unique":49120},"20":{"decoy":0,"query":122880,"reply":45616,"sent":11404,"unique":49152},"8":{"decoy":644612,"query":47855,"reply":3767099,"sent":656016,"unique":31681},"front":{"decoy":0,"query":122880,"reply":10892,"sent":2723,"unique":49152}},"counts":{"age":1851,"age_bytes":7404,"miss":73,"n":3072,"target":1499,"win_bytes":5996},"routes":{"1":{"atlas":356810,"calls":12,"full":338603,"patches":8,"reset":197894,"resets":6,"union_b":101401,"union_n":96,"warm":149670},"16":{"atlas":5708960,"calls":192,"full":5417648,"patches":128,"reset":3166304,"resets":96,"union_b":272709,"union_n":1325,"warm":2394720},"4":{"atlas":1427240,"calls":48,"full":1354412,"patches":32,"reset":791576,"resets":24,"union_b":202089,"union_n":384,"warm":598680}},"zones":[65535,65535,65535,65535,65535,65535,65535,65535,65535,65535,65535,65535]},"4":{"body":{"12":{"decoy":670,"query":1151,"reply":4060,"sent":802,"unique":753},"16":{"decoy":43,"query":1536,"reply":877,"sent":175,"unique":768},"20":{"decoy":0,"query":1920,"reply":528,"sent":132,"unique":768},"8":{"decoy":10130,"query":746,"reply":58977,"sent":10262,"unique":499},"front":{"decoy":0,"query":1920,"reply":160,"sent":40,"unique":768}},"counts":{"age":27,"age_bytes":108,"miss":0,"n":48,"target":22,"win_bytes":88},"routes":{"1":{"atlas":356810,"calls":12,"full":338603,"patches":8,"reset":197894,"resets":6,"union_b":4236,"union_n":42,"warm":149670},"16":{"atlas":1219777,"calls":41,"full":1157191,"patches":7,"reset":1067844,"resets":4,"union_b":4260,"union_n":48,"warm":993553},"4":{"atlas":1068552,"calls":36,"full":1013453,"patches":17,"reset":735035,"resets":12,"union_b":4260,"union_n":47,"warm":612520}},"zones":[32780,33027,22528,21000,4106,4105,2565,82,33034,2144,37889,41024]},"4096":{"body":{"12":{"decoy":678532,"query":1178581,"reply":4358574,"sent":862234,"unique":769232},"16":{"decoy":40675,"query":1572812,"reply":1122597,"sent":224377,"unique":785983},"20":{"decoy":0,"query":1966080,"reply":734808,"sent":183702,"unique":786432},"8":{"decoy":10292186,"query":766139,"reply":60167279,"sent":10475888,"unique":507302},"front":{"decoy":0,"query":1966080,"reply":178524,"sent":44631,"unique":786432}},"counts":{"age":29907,"age_bytes":119628,"miss":1287,"n":49152,"target":23985,"win_bytes":95940},"routes":{"1":{"atlas":356810,"calls":12,"full":338603,"patches":8,"reset":197894,"resets":6,"union_b":124032,"union_n":96,"warm":149670},"16":{"atlas":5708960,"calls":192,"full":5417648,"patches":128,"reset":3166304,"resets":96,"union_b":1623148,"union_n":1536,"warm":2394720},"4":{"atlas":1427240,"calls":48,"full":1354412,"patches":32,"reset":791576,"resets":24,"union_b":494639,"union_n":384,"warm":598680}},"zones":[65535,65535,65535,65535,65535,65535,65535,65535,65535,65535,65535,65535]},"64":{"body":{"12":{"decoy":10529,"query":18421,"reply":67258,"sent":13298,"unique":12033},"16":{"decoy":586,"query":24576,"reply":16793,"sent":3355,"unique":12278},"20":{"decoy":0,"query":30720,"reply":11076,"sent":2769,"unique":12288},"8":{"decoy":160995,"query":11980,"reply":939979,"sent":163764,"unique":7928},"front":{"decoy":0,"query":30720,"reply":2720,"sent":680,"unique":12288}},"counts":{"age":466,"age_bytes":1864,"miss":18,"n":768,"target":377,"win_bytes":1508},"routes":{"1":{"atlas":356810,"calls":12,"full":338603,"patches":8,"reset":197894,"resets":6,"union_b":50045,"union_n":96,"warm":149670},"16":{"atlas":5618567,"calls":189,"full":5331034,"patches":124,"reset":3145797,"resets":93,"union_b":72412,"union_n":597,"warm":2400280},"4":{"atlas":1427240,"calls":48,"full":1354412,"patches":32,"reset":791576,"resets":24,"union_b":67139,"union_n":328,"warm":598680}},"zones":[63487,65535,65535,65535,65407,65535,65279,65535,65535,65535,65535,65535]},"8":{"body":{"12":{"decoy":1304,"query":2302,"reply":8274,"sent":1636,"unique":1504},"16":{"decoy":71,"query":3072,"reply":2017,"sent":403,"unique":1534},"20":{"decoy":0,"query":3840,"reply":1328,"sent":332,"unique":1536},"8":{"decoy":20090,"query":1500,"reply":117358,"sent":20422,"unique":993},"front":{"decoy":0,"query":3840,"reply":344,"sent":86,"unique":1536}},"counts":{"age":58,"age_bytes":232,"miss":2,"n":96,"target":49,"win_bytes":196},"routes":{"1":{"atlas":356810,"calls":12,"full":338603,"patches":8,"reset":197894,"resets":6,"union_b":8811,"union_n":66,"warm":149670},"16":{"atlas":2207491,"calls":74,"full":2092723,"patches":22,"reset":1725231,"resets":15,"union_b":9076,"union_n":92,"warm":1554492},"4":{"atlas":1314492,"calls":44,"full":1247485,"patches":27,"reset":770390,"resets":20,"union_b":8955,"union_n":81,"warm":599651}},"zones":[33164,60675,30752,21257,21770,4265,3653,32886,45355,3172,62729,57417]}},"wide":{"1024":{"body":{"12":{"decoy":166203,"query":294566,"reply":1085945,"sent":214319,"unique":78856},"16":{"decoy":9908,"query":393172,"reply":293970,"sent":58024,"unique":185932},"20":{"decoy":0,"query":491520,"reply":195798,"sent":48116,"unique":196608},"8":{"decoy":2588412,"query":191082,"reply":15156318,"sent":2636528,"unique":70},"front":{"decoy":0,"query":491520,"reply":49850,"sent":12407,"unique":196608}},"counts":{"age":8047,"age_bytes":32224,"miss":195,"n":12288,"target":7351,"win_bytes":29404},"routes":{"1":{"atlas":356810,"calls":12,"full":338603,"patches":8,"reset":197894,"resets":6,"union_b":711024,"union_n":96,"warm":149670},"16":{"atlas":5708960,"calls":192,"full":5417648,"patches":128,"reset":3166304,"resets":96,"union_b":1107126,"union_n":1536,"warm":2394720},"4":{"atlas":1427240,"calls":48,"full":1354412,"patches":32,"reset":791576,"resets":24,"union_b":908335,"union_n":384,"warm":598680}},"zones":[65535,65535,65535,65535,65535,65535,65535,65535,65535,65535,65535,65535]},"16":{"body":{"12":{"decoy":2524,"query":4602,"reply":17027,"sent":3357,"unique":1226},"16":{"decoy":157,"query":6142,"reply":5026,"sent":990,"unique":2899},"20":{"decoy":0,"query":7680,"reply":3398,"sent":833,"unique":3072},"8":{"decoy":39667,"query":2983,"reply":232779,"sent":40500,"unique":0},"front":{"decoy":0,"query":7680,"reply":784,"sent":195,"unique":3072}},"counts":{"age":128,"age_bytes":512,"miss":0,"n":192,"target":120,"win_bytes":480},"routes":{"1":{"atlas":356810,"calls":12,"full":338603,"patches":8,"reset":197894,"resets":6,"union_b":19591,"union_n":86,"warm":149670},"16":{"atlas":3676116,"calls":124,"full":3488780,"patches":55,"reset":2544515,"resets":41,"union_b":19773,"union_n":176,"warm":2206947},"4":{"atlas":1427240,"calls":48,"full":1354412,"patches":32,"reset":791576,"resets":24,"union_b":19755,"union_n":153,"warm":598680}},"zones":[48124,13417,32123,22347,30684,15838,32387,62579,45054,30197,23806,11862]},"2":{"body":{"12":{"decoy":351,"query":574,"reply":2170,"sent":426,"unique":148},"16":{"decoy":19,"query":768,"reply":480,"sent":94,"unique":368},"20":{"decoy":0,"query":960,"reply":310,"sent":75,"unique":384},"8":{"decoy":5327,"query":373,"reply":30917,"sent":5402,"unique":0},"front":{"decoy":0,"query":960,"reply":88,"sent":22,"unique":384}},"counts":{"age":15,"age_bytes":60,"miss":0,"n":24,"target":13,"win_bytes":52},"routes":{"1":{"atlas":356810,"calls":12,"full":338603,"patches":8,"reset":197894,"resets":6,"union_b":2211,"union_n":22,"warm":149670},"16":{"atlas":658988,"calls":22,"full":626218,"patches":1,"reset":607447,"resets":1,"union_b":2211,"union_n":24,"warm":607447},"4":{"atlas":577077,"calls":19,"full":547906,"patches":3,"reset":477330,"resets":3,"union_b":2211,"union_n":24,"warm":477330}},"zones":[33280,33,18432,514,4104,136,2048,80,32896,32,20480,576]},"256":{"body":{"12":{"decoy":41714,"query":73641,"reply":272991,"sent":53863,"unique":19594},"16":{"decoy":2487,"query":98290,"reply":74168,"sent":14636,"unique":46456},"20":{"decoy":0,"query":122880,"reply":49418,"sent":12149,"unique":49152},"8":{"decoy":651316,"query":47746,"reply":3812259,"sent":663465,"unique":14},"front":{"decoy":0,"query":122880,"reply":12552,"sent":3122,"unique":49152}},"counts":{"age":2065,"age_bytes":8274,"miss":55,"n":3072,"target":1899,"win_bytes":7596},"routes":{"1":{"atlas":356810,"calls":12,"full":338603,"patches":8,"reset":197894,"resets":6,"union_b":228001,"union_n":96,"warm":149670},"16":{"atlas":5708960,"calls":192,"full":5417648,"patches":128,"reset":3166304,"resets":96,"union_b":303632,"union_n":1342,"warm":2394720},"4":{"atlas":1427240,"calls":48,"full":1354412,"patches":32,"reset":791576,"resets":24,"union_b":277904,"union_n":384,"warm":598680}},"zones":[65535,65535,65535,65535,65535,65535,65535,65535,65535,65535,65535,65535]},"4":{"body":{"12":{"decoy":680,"query":1150,"reply":4378,"sent":862,"unique":308},"16":{"decoy":32,"query":1536,"reply":1088,"sent":214,"unique":726},"20":{"decoy":0,"query":1920,"reply":746,"sent":182,"unique":768},"8":{"decoy":10485,"query":750,"reply":60986,"sent":10667,"unique":0},"front":{"decoy":0,"query":1920,"reply":192,"sent":48,"unique":768}},"counts":{"age":31,"age_bytes":124,"miss":0,"n":48,"target":28,"win_bytes":112},"routes":{"1":{"atlas":356810,"calls":12,"full":338603,"patches":8,"reset":197894,"resets":6,"union_b":4703,"union_n":40,"warm":149670},"16":{"atlas":1247876,"calls":42,"full":1185128,"patches":5,"reset":1147586,"resets":2,"union_b":4710,"union_n":47,"warm":1077205},"4":{"atlas":952072,"calls":32,"full":903899,"patches":17,"reset":622481,"resets":12,"union_b":4710,"union_n":46,"warm":503876}},"zones":[41600,41,22528,1602,12360,4248,18432,32850,32902,24608,20514,1600]},"4096":{"body":{"12":{"decoy":666930,"query":1178222,"reply":4357923,"sent":859919,"unique":315387},"16":{"decoy":39548,"query":1572706,"reply":1178333,"sent":232537,"unique":743898},"20":{"decoy":0,"query":1966080,"reply":785528,"sent":192989,"unique":786432},"8":{"decoy":10370312,"query":763915,"reply":60722497,"sent":10563301,"unique":347},"front":{"decoy":0,"query":1966080,"reply":200504,"sent":49872,"unique":786432}},"counts":{"age":32250,"age_bytes":129190,"miss":833,"n":49152,"target":29394,"win_bytes":117576},"routes":{"1":{"atlas":356810,"calls":12,"full":338603,"patches":8,"reset":197894,"resets":6,"union_b":1855458,"union_n":96,"warm":149670},"16":{"atlas":5708960,"calls":192,"full":5417648,"patches":128,"reset":3166304,"resets":96,"union_b":3639881,"union_n":1536,"warm":2394720},"4":{"atlas":1427240,"calls":48,"full":1354412,"patches":32,"reset":791576,"resets":24,"union_b":2852173,"union_n":384,"warm":598680}},"zones":[65535,65535,65535,65535,65535,65535,65535,65535,65535,65535,65535,65535]},"64":{"body":{"12":{"decoy":10273,"query":18409,"reply":67958,"sent":13400,"unique":4901},"16":{"decoy":634,"query":24572,"reply":19075,"sent":3761,"unique":11625},"20":{"decoy":0,"query":30720,"reply":12728,"sent":3127,"unique":12288},"8":{"decoy":162320,"query":11944,"reply":950466,"sent":165447,"unique":2},"front":{"decoy":0,"query":30720,"reply":3168,"sent":787,"unique":12288}},"counts":{"age":512,"age_bytes":2056,"miss":10,"n":768,"target":467,"win_bytes":1868},"routes":{"1":{"atlas":356810,"calls":12,"full":338603,"patches":8,"reset":197894,"resets":6,"union_b":70395,"union_n":96,"warm":149670},"16":{"atlas":5647545,"calls":190,"full":5358230,"patches":124,"reset":3177889,"resets":93,"union_b":77235,"union_n":625,"warm":2432372},"4":{"atlas":1427240,"calls":48,"full":1354412,"patches":32,"reset":791576,"resets":24,"union_b":76611,"union_n":339,"warm":598680}},"zones":[65535,32767,65535,65535,65503,65535,65535,65535,65535,65535,65535,65535]},"8":{"body":{"12":{"decoy":1342,"query":2302,"reply":9013,"sent":1773,"unique":608},"16":{"decoy":74,"query":3072,"reply":2573,"sent":505,"unique":1451},"20":{"decoy":0,"query":3840,"reply":1766,"sent":431,"unique":1536},"8":{"decoy":20553,"query":1498,"reply":120287,"sent":20984,"unique":0},"front":{"decoy":0,"query":3840,"reply":396,"sent":98,"unique":1536}},"counts":{"age":67,"age_bytes":268,"miss":0,"n":96,"target":63,"win_bytes":252},"routes":{"1":{"atlas":356810,"calls":12,"full":338603,"patches":8,"reset":197894,"resets":6,"union_b":10008,"union_n":66,"warm":149670},"16":{"atlas":2314705,"calls":78,"full":2196480,"patches":22,"reset":1853883,"resets":15,"union_b":10019,"union_n":93,"warm":1683144},"4":{"atlas":1300741,"calls":44,"full":1234781,"patches":27,"reset":777451,"resets":20,"union_b":10019,"union_n":87,"warm":610622}},"zones":[41884,4137,23856,5954,13128,12510,31233,53331,33214,28832,22630,9798]}}}}</script>
+    <script id="model">
+      const methods = [
+        [
+          "delegate",
+          "개별 위임",
+          "매장이 상품 16개, 한도와 등록 시점을 받아 최저 한 건만 답합니다.",
+        ],
+        [
+          "compact",
+          "짧은 위임",
+          "같은 위임을 이번 실험의 짧은 번호와 가격 형식으로 보냅니다.",
+        ],
+        [
+          "saved",
+          "사전 보관",
+          "매장이 상품, 한도와 등록 시점을 이미 알고 한 건을 답합니다. 최초 등록과 변경 비용은 빠집니다.",
+        ],
+        [
+          "atlas",
+          "기존 전체표",
+          "네 지점의 공통 표를 매번 기기로 받습니다. 목록과 한도는 기기에 남습니다.",
+        ],
+        [
+          "public",
+          "새 전체표",
+          "중계는 열별로 압축한 공통 표를 갱신하고 기기에는 매번 전체를 줍니다. 상품을 따로 묻지 않습니다.",
+        ],
+        [
+          "union",
+          "관심 합집합",
+          "중계가 같은 판·지점·필터의 관심 목록을 모아 매장에 확인합니다. 개별 목록은 중계가 봅니다.",
+        ],
+        [
+          "relay",
+          "중계 위임",
+          "중계에 정확한 상품 번호와 한도, 등록 시점을 알려 한 건만 요청합니다.",
+        ],
+        [
+          "age",
+          "등록판 공개",
+          "중계에 상품과 등록 시점을 알려 한 건을 받습니다. 한도는 기기에서 마지막으로 확인합니다.",
+        ],
+        [
+          "8",
+          "8비트",
+          "상품 번호의 끝 8비트만 보냅니다. 같은 조각의 모든 근거를 받고 기기가 고릅니다.",
+        ],
+        [
+          "12",
+          "12비트",
+          "끝 12비트가 같은 상품은 중계가 함께 돌려줍니다. 등록 시점과 한도는 기기에 남습니다.",
+        ],
+        [
+          "16",
+          "16비트",
+          "끝 16비트로 묻습니다. 정확한 번호를 보내지 않아도 범위가 좁으면 상품을 알아볼 수 있습니다.",
+        ],
+        [
+          "20",
+          "모든 근거",
+          "표본에서 20비트면 정확한 상품 번호입니다. 요청 상품의 근거를 모두 받아 기기가 고릅니다.",
+        ],
+        [
+          "front",
+          "근거 추리기",
+          "중계가 정확한 상품 번호를 봅니다. 한도와 등록 시점은 기기에 남기고, 최저가가 될 수 있는 후보만 받습니다.",
+        ],
+      ];
+      function model(d, focus, size, slots, fee, cache) {
+        const z = Number(size),
+          s = d.samples[focus][size],
+          r = s.routes[slots],
+          c = s.counts,
+          n = c.n;
+        const h = Number(fee) + 16,
+          edge = h * r.calls + r[cache],
+          all = h * n,
+          chain = {};
+        function route(k, o, v, exposure = 16 * n) {
+          chain[k] = { o, v: v === null ? null : v / n, exposure };
+        }
+        const old = all + 67 * n + 9 * c.target,
+          compact = all + 43 * n + c.win_bytes,
+          saved = all + c.win_bytes;
+        route("delegate", old, old);
+        route("compact", compact, compact);
+        route("saved", saved, saved);
+        route(
+          "atlas",
+          r.calls * h + r.atlas,
+          all + z * d.panels.reduce((a, p) => a + p.atlas, 0),
+          null,
+        );
+        route(
+          "public",
+          edge,
+          all + z * d.panels.reduce((a, p) => a + p.full, 0),
+          null,
+        );
+        route("union", r.union_n * h + r.union_b, null);
+        route("relay", edge, compact);
+        route("age", edge, all + 41 * n + c.age_bytes);
+        for (const [k, g] of Object.entries(s.body))
+          route(k, edge, all + g.query + g.reply, g.unique);
+        return {
+          chain,
+          c,
+          body: s.body,
+          r,
+          updates:
+            cache === "warm" ? r.patches : cache === "reset" ? r.resets : 0,
+        };
+      }
+    </script>
+    <script>
+      const by = (id) => document.getElementById(id),
+        data = JSON.parse(by("records").textContent);
+      const put = (id, v) => {
+        by(id).textContent = v;
+      };
+      const fmt = (n) =>
+        n.toLocaleString("ko-KR", { maximumFractionDigits: 0 });
+      const decimal = (n) =>
+        n.toLocaleString("ko-KR", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+      const percent = (k, n) =>
+        k === null ? "—" : ((100 * k) / n).toFixed(2) + "%";
+      function ratio(base, value) {
+        if (value === null) return "미측정";
+        if (value === base) return "같음";
+        if (Math.min(value, base) / Math.max(value, base) > 0.95)
+          return (((value - base) * 100) / base).toFixed(2) + "%";
+        return value > base
+          ? decimal(value / base) + "배 증가"
+          : "1/" + decimal(base / value);
+      }
+      for (const [k, label] of methods) {
+        by("method").add(new Option(label, k));
+        if (["delegate", "compact", "saved", "atlas", "public"].includes(k))
+          by("base").add(new Option(label, k));
+      }
+      function example() {
+        const z = Number(by("enroll").value);
+        by("p0").classList.toggle("winner", z < 2);
+        by("p2").classList.toggle("winner", z >= 2 && z < 5);
+        put(
+          "example",
+          z < 2
+            ? "A를 고릅니다. A는 B보다 저렴하고 정상가를 더 늦게 확인했습니다."
+            : z < 5
+              ? "C를 고릅니다. A는 등록 전에 정상가가 보였고, C는 등록 뒤에 보였습니다."
+              : "모두 보류합니다. 등록 뒤에 확인한 정상가가 없습니다.",
+        );
+      }
+      function render() {
+        const { chain, c, body, r, updates } = model(
+          data,
+          ...["focus", "size", "slots", "fee", "cache"].map((k) => by(k).value),
+        );
+        const id = by("method").value,
+          ref = chain[by("base").value],
+          selected = chain[id],
+          num = 16 * c.n;
+        put("origRatio", ratio(ref.o, selected.o));
+        put("devRatio", ratio(ref.v, selected.v));
+        put("origin", fmt(ref.o) + " → " + fmt(selected.o) + " B");
+        put(
+          "device",
+          selected.v === null
+            ? "기기 전달 제외"
+            : decimal(ref.v) + " → " + decimal(selected.v) + " B",
+        );
+        put(
+          "percent",
+          selected.exposure === null
+            ? "조회 없음"
+            : percent(selected.exposure, num),
+        );
+        put(
+          "unique",
+          selected.exposure === null
+            ? "개별 상품 번호 미전달"
+            : fmt(selected.exposure) + " / " + fmt(num) + "건",
+        );
+        put("comment", methods.find((m) => m[0] === id)[2]);
+        put(
+          "answer",
+          "같은 " +
+            fmt(c.n) +
+            "개 가상 목록에서 " +
+            fmt(c.target) +
+            "건을 고르고 " +
+            fmt(c.n - c.target) +
+            "건을 보류합니다. 위 수치는 기준 → 비교 순입니다.",
+        );
+        by("rows").innerHTML = methods
+          .map(([k, label]) => {
+            const b = chain[k];
+            return (
+              '<tr class="' +
+              (k === id ? "active" : "") +
+              '"><th><button data-key="' +
+              k +
+              '" aria-pressed="' +
+              (k === id) +
+              '">' +
+              label +
+              "</button></th><td>" +
+              fmt(b.o / 1024) +
+              "</td><td>" +
+              (b.v === null ? "—" : decimal(b.v)) +
+              "</td><td>" +
+              percent(b.exposure, num) +
+              "</td></tr>"
+            );
+          })
+          .join("");
+        put(
+          "loss",
+          "재생한 목록에서 등록 시점을 모른 채 최저가 한 건만 주면 " +
+            fmt(c.target) +
+            "건 중 " +
+            fmt(c.miss) +
+            "건을 놓칩니다. 근거를 추리면 이 후보도 모두 보존합니다.",
+        );
+        put(
+          "fig",
+          "근거 추리기 · " +
+            fmt(body["20"].sent) +
+            "행 중 " +
+            fmt(body.front.sent) +
+            "행만 전달",
+        );
+        by("progress").style.width =
+          (100 * body.front.sent) / body["20"].sent + "%";
+        put(
+          "patch",
+          "새 공통 표 기준으로 중계는 매장에 " +
+            fmt(r.calls) +
+            "회 요청했습니다. 전체 " +
+            fmt(r.calls - updates) +
+            "회, 변경분 " +
+            fmt(updates) +
+            "회입니다.",
+        );
+        const g = body[id];
+        put(
+          "payload",
+          g
+            ? "선택한 방식의 기기당 상품 요청 본문은 " +
+                decimal(g.query / c.n) +
+                " B, 답은 " +
+                decimal(g.reply / c.n) +
+                " B입니다. 관심 밖 상품은 평균 " +
+                decimal(g.decoy / c.n) +
+                "개가 섞입니다."
+            : "8·12·16비트 방식으로 바꾸면 같은 번호의 다른 상품을 얼마나 더 받는지 확인할 수 있습니다.",
+        );
+      }
+      function reset() {
+        by("controls").reset();
+        by("method").value = "front";
+        by("base").value = "compact";
+        by("enroll").value = "3";
+        example();
+        render();
+      }
+      by("controls").onchange =
+        by("base").onchange =
+        by("method").onchange =
+          render;
+      by("reset").onclick = reset;
+      by("enroll").onchange = example;
+      by("rows").onclick = (e) => {
+        if (e.target.dataset.key) {
+          by("method").value = e.target.dataset.key;
+          render();
+          document
+            .querySelector("tr.active button")
+            .focus({ preventScroll: true });
+        }
+      };
+      reset();
+    </script>
+  </body>
+</html>

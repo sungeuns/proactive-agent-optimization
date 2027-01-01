@@ -1,0 +1,1555 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>매일 가격표로 할인 찾기 · OfferWatch</title>
+    <style>
+      :root {
+        --ink: #1b2b38;
+        --muted: #4d6172;
+        --blue: #1e4ba9;
+        --pale: #eef4ff;
+        --edge: #d5dee7;
+        --green: #006551;
+        --mint: #d7f5eb;
+        --warm: #fff2d7;
+        --amber: #874000;
+        --fog: #f4f7f9;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        background: var(--fog);
+        color: var(--ink);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      main,
+      header,
+      footer {
+        width: min(1200px, 94%);
+        margin: auto;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.3;
+        letter-spacing: -0.04em;
+      }
+      h1 {
+        font-size: clamp(28px, 3.4vw, 44px);
+        margin-bottom: 8px;
+      }
+      h2 {
+        font-size: 21px;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+        max-width: 100%;
+      }
+      button,
+      .open,
+      input,
+      summary {
+        min-height: 44px;
+      }
+      button,
+      .open,
+      input {
+        border: 1px solid #b4c3d2;
+        border-radius: 10px;
+        padding: 8px 14px;
+        background: white;
+      }
+      button,
+      .open,
+      summary {
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button:hover,
+      .open:hover {
+        border-color: var(--blue);
+        background: var(--pale);
+      }
+      button:disabled {
+        cursor: default;
+        background: var(--fog);
+        color: #657382;
+        border-color: var(--edge);
+      }
+      :focus-visible,
+      .open:focus-within {
+        outline: 3px solid #005cda;
+        outline-offset: 3px;
+      }
+      header,
+      .row,
+      .meta,
+      .toolbar,
+      .brand,
+      .actions,
+      .key,
+      .stats,
+      .title,
+      .bar,
+      .controls,
+      .metrics,
+      .link,
+      .cost {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header,
+      .row,
+      .meta,
+      .bar,
+      .title,
+      .cost {
+        justify-content: space-between;
+      }
+      header {
+        height: 68px;
+        border-bottom: 1px solid var(--edge);
+      }
+      .brand {
+        font-size: 22px;
+        letter-spacing: -0.04em;
+      }
+      .logo {
+        background: var(--blue);
+        border-radius: 11px;
+        padding: 6px;
+        width: 34px;
+        height: 34px;
+      }
+      .lock {
+        display: flex;
+        align-items: center;
+        font-size: 14px;
+        gap: 6px;
+        color: var(--muted);
+      }
+      .hero {
+        padding: 28px 0 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+      }
+      .hero p,
+      .footnote,
+      .help p,
+      footer,
+      .muted {
+        color: var(--muted);
+      }
+      .actions {
+        flex: none;
+        flex-wrap: wrap;
+      }
+      .open,
+      .strong {
+        color: white;
+        background: var(--blue);
+        border-color: var(--blue);
+      }
+      .open:hover,
+      .strong:hover {
+        color: white;
+        background: #113781;
+      }
+      .open {
+        position: relative;
+      }
+      .open input {
+        cursor: pointer;
+        opacity: 0;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+      }
+      .panel {
+        background: white;
+        border: 1px solid var(--edge);
+        border-radius: 18px;
+      }
+      .toolbar {
+        padding: 15px 20px;
+        gap: 18px;
+        justify-content: space-between;
+      }
+      .meta {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 3px 8px;
+      }
+      .meta .pill {
+        color: var(--blue);
+        background: var(--pale);
+        padding: 3px 9px;
+        border-radius: 7px;
+        font-weight: 700;
+        font-size: 14px;
+      }
+      .mark {
+        color: var(--muted);
+        font-size: 14px;
+        margin-top: 4px;
+      }
+      .controls {
+        flex: none;
+        gap: 18px;
+      }
+      .controls label {
+        font-size: 14px;
+        font-weight: 650;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .controls input {
+        padding: 6px 10px;
+        width: 126px;
+        text-align: right;
+        font-size: 17px;
+        background: #fcfdff;
+        color: #172f45;
+      }
+      input[aria-invalid="true"] {
+        border-color: #ad241c;
+      }
+      .error {
+        padding: 14px;
+        color: #912417;
+        background: #ffede5;
+        border-radius: 10px;
+        margin-top: 12px;
+      }
+      .guide {
+        padding: 10px 3px 0;
+        line-height: 1.7;
+        font-size: 15px;
+        color: var(--muted);
+      }
+      .guide b {
+        color: var(--ink);
+      }
+      .stats {
+        margin: 16px 0;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+      .stats button {
+        color: var(--muted);
+        position: relative;
+        padding: 14px 18px;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        border-color: var(--edge);
+        border-radius: 15px;
+      }
+      .stats button[aria-pressed="true"] {
+        box-shadow: inset 0 0 0 2px var(--blue);
+        border-color: var(--blue);
+        background: var(--pale);
+        color: var(--blue);
+      }
+      .stats button:first-child b {
+        color: var(--ink);
+      }
+      .stats button[data-filter="candidate"] b {
+        color: var(--green);
+      }
+      .stats button[data-filter="risk"] b {
+        color: var(--amber);
+      }
+      .stats button[data-filter="hold"] b {
+        color: var(--blue);
+      }
+      .stats button b {
+        font-size: 29px;
+        line-height: 1.2;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(390px, 1fr);
+        gap: 16px;
+        align-items: start;
+      }
+      .catalog,
+      .detail {
+        padding: 20px;
+      }
+      .bar {
+        margin-bottom: 12px;
+      }
+      .bar input {
+        width: 184px;
+        min-height: 42px;
+        font-size: 15px;
+      }
+      .key {
+        flex-wrap: wrap;
+        gap: 6px 13px;
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 13px;
+      }
+      .key span {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+      }
+      .tile {
+        font-size: 13px;
+        background: #e7edf2;
+        color: #374f61;
+        text-align: center;
+        display: grid;
+        place-items: center;
+        border-radius: 5px;
+        font-weight: 750;
+        height: 26px;
+      }
+      .key .tile {
+        width: 20px;
+        height: 20px;
+      }
+      .good {
+        background: var(--mint);
+        color: var(--green);
+      }
+      .gap {
+        background: var(--warm);
+        color: var(--amber);
+      }
+      .sold {
+        background: #ece7f9;
+        color: #59398d;
+      }
+      .line {
+        display: grid;
+        align-items: center;
+        grid-template-columns:
+          minmax(75px, 1.3fr) minmax(145px, 2.5fr) minmax(88px, 1.4fr)
+          68px 68px;
+        gap: 8px;
+        text-align: center;
+        padding: 8px;
+        width: 100%;
+        border: 1px solid transparent;
+        border-bottom-color: #e2e7ed;
+        line-height: 1.32;
+        font-size: 14px;
+      }
+      .line.labels {
+        color: var(--muted);
+        font-weight: 600;
+        background: var(--fog);
+        border-radius: 8px;
+      }
+      .line.labels .dates {
+        display: flex;
+        justify-content: space-between;
+      }
+      .line.product {
+        min-height: 58px;
+        font-weight: 550;
+        border-radius: 9px;
+      }
+      .line .sku {
+        text-align: left;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+      }
+      .line.product[aria-pressed="true"] {
+        color: var(--blue);
+        border-color: var(--blue);
+        background: var(--pale);
+      }
+      .dates {
+        display: grid;
+        gap: 3px;
+        grid-template-columns: repeat(7, 1fr);
+      }
+      .price {
+        text-align: right;
+        font-size: 15px;
+      }
+      .badge {
+        display: inline-block;
+        background: #edf1f5;
+        color: #334d62;
+        padding: 5px 7px;
+        border-radius: 8px;
+        font-weight: 700;
+        text-align: center;
+        font-size: 14px;
+      }
+      .candidate {
+        background: var(--mint);
+        color: var(--green);
+      }
+      .hold {
+        background: #e1ebff;
+        color: #1a4790;
+      }
+      .risk {
+        background: var(--warm);
+        color: var(--amber);
+      }
+      .pager {
+        margin: 12px 0 6px;
+        font-size: 14px;
+      }
+      .pager button {
+        min-height: 40px;
+        padding: 6px 11px;
+      }
+      #download {
+        display: block;
+        margin-top: 12px;
+        width: 100%;
+        color: var(--blue);
+      }
+      #download:disabled {
+        color: var(--muted);
+      }
+      .footnote {
+        font-size: 14px;
+        line-height: 1.6;
+        margin-top: 12px;
+      }
+      .detail h2 {
+        margin-top: 2px;
+      }
+      .eyebrow {
+        font-size: 13px;
+        color: var(--blue);
+        font-weight: 700;
+      }
+      .callout {
+        margin: 14px 0;
+        background: #f1f6ff;
+        color: #213f73;
+        padding: 12px 14px;
+        border-radius: 11px;
+        font-size: 15px;
+      }
+      .callout.warn {
+        background: #fff4df;
+        color: #733908;
+      }
+      .callout.ok {
+        background: #e3f8f0;
+        color: #064f43;
+      }
+      .callout h3 {
+        font-size: 17px;
+        margin-bottom: 4px;
+      }
+      #choice {
+        scroll-margin: 18px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        table-layout: fixed;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 7px 3px;
+        border-bottom: 1px solid #e5ebf0;
+      }
+      th:first-child {
+        text-align: left;
+        width: 20%;
+      }
+      th:last-child,
+      td:last-child {
+        width: 20%;
+      }
+      th {
+        font-weight: 600;
+      }
+      thead {
+        color: var(--muted);
+      }
+      td.estimate {
+        background: var(--warm);
+        color: var(--amber);
+        font-weight: 700;
+      }
+      td.active {
+        color: var(--green);
+        font-weight: 650;
+      }
+      tbody tr:last-child {
+        color: var(--blue);
+        background: var(--pale);
+      }
+      .note {
+        padding-top: 10px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      #reveal {
+        width: 100%;
+        margin-top: 13px;
+      }
+      #back {
+        display: none;
+      }
+      details {
+        margin: 16px 0;
+        padding: 4px 20px;
+      }
+      summary {
+        display: list-item;
+        padding: 11px 0;
+      }
+      .help p {
+        margin-bottom: 12px;
+        font-size: 15px;
+      }
+      code {
+        overflow-wrap: anywhere;
+        word-break: break-all;
+        white-space: pre-wrap;
+      }
+      footer {
+        padding: 5px 0 36px;
+        font-size: 14px;
+      }
+      .sr {
+        clip-path: inset(50%);
+        width: 1px;
+        height: 1px;
+        position: absolute;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      @media (max-width: 1130px) {
+        .layout {
+          grid-template-columns: minmax(0, 1.6fr) minmax(325px, 1fr);
+        }
+        .catalog,
+        .detail {
+          padding: 15px;
+        }
+        .line {
+          grid-template-columns:
+            minmax(65px, 1fr) minmax(120px, 2fr) minmax(78px, 1fr)
+            56px 56px;
+          gap: 6px;
+          padding: 6px;
+        }
+        .badge {
+          padding: 5px;
+          font-size: 13px;
+        }
+        .stats button {
+          padding: 14px;
+        }
+      }
+      @media (max-width: 940px) {
+        .hero {
+          flex-wrap: wrap;
+        }
+        .toolbar {
+          align-items: start;
+          flex-direction: column;
+          gap: 10px;
+        }
+        .stats {
+          gap: 8px;
+        }
+        .stats button {
+          padding: 10px 12px;
+          font-size: 15px;
+        }
+        .stats button b {
+          font-size: 24px;
+        }
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        #back {
+          display: inline-block;
+          font-size: 14px;
+        }
+      }
+      @media (max-width: 665px) {
+        body {
+          font-size: 15px;
+        }
+        header {
+          height: 56px;
+        }
+        .brand {
+          font-size: 19px;
+          gap: 6px;
+        }
+        .logo {
+          width: 28px;
+          height: 28px;
+        }
+        .lock {
+          font-size: 12px;
+        }
+        .hero {
+          padding: 18px 0 14px;
+          gap: 12px;
+        }
+        .hero h1 {
+          font-size: clamp(23px, 7vw, 27px);
+        }
+        .actions {
+          gap: 6px;
+        }
+        .actions button,
+        .open {
+          font-size: 14px;
+          padding: 10px;
+        }
+        .toolbar {
+          padding: 12px;
+        }
+        .controls {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          width: 100%;
+          gap: 10px;
+        }
+        .controls label {
+          display: grid;
+          gap: 4px;
+        }
+        .controls input {
+          width: 100%;
+        }
+        .guide {
+          font-size: 14px;
+          line-height: 1.5;
+        }
+        .stats {
+          grid-template-columns: 1fr 1fr;
+          margin: 12px 0;
+          gap: 7px;
+        }
+        .stats button {
+          padding: 9px 10px;
+          font-size: 14px;
+          border-radius: 11px;
+        }
+        .stats button b {
+          font-size: 21px;
+        }
+        .panel {
+          border-radius: 13px;
+        }
+        .catalog,
+        .detail {
+          padding: 12px;
+        }
+        h2 {
+          font-size: 19px;
+        }
+        .bar input {
+          width: 46%;
+        }
+        .line {
+          grid-template-columns: 1fr 1fr 65px 70px;
+          gap: 4px 6px;
+          grid-template-areas: "sku price strict filled" "dots dots dots dots";
+          font-size: 13px;
+        }
+        .line .price {
+          grid-area: price;
+          font-size: 14px;
+        }
+        .line .sku {
+          grid-area: sku;
+        }
+        .line .dates {
+          grid-area: dots;
+        }
+        .line .tag0 {
+          grid-area: strict;
+        }
+        .line .tag1 {
+          grid-area: filled;
+        }
+        .line.labels .dates {
+          display: none;
+        }
+        .line.labels {
+          padding: 8px 6px;
+        }
+        .tile {
+          height: 19px;
+        }
+        .line.product {
+          min-height: 65px;
+        }
+        #reveal {
+          font-size: 14px;
+        }
+        th,
+        td {
+          font-size: 13px;
+        }
+      }
+      @media (max-width: 400px) {
+        .line {
+          grid-template-columns: 0.85fr 1.25fr 53px 53px;
+          gap: 4px;
+        }
+        .line.labels {
+          font-size: 12px;
+        }
+        .key {
+          gap: 5px 8px;
+        }
+        .actions button,
+        .open {
+          padding: 9px 8px;
+          font-size: 13px;
+        }
+        th,
+        td {
+          font-size: 12px;
+          padding: 7px 1px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong class="brand"
+        ><svg class="logo" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M2 8L8 14L13 5L21 13M2 19H21"
+            stroke="white"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >OfferWatch</strong
+      >
+      <span class="lock"
+        ><svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <rect x="4" y="9" width="16" height="12" rx="3" />
+          <path d="M7 9V6a5 5 0 0110 0v3" /></svg
+        >기기 안에서만 실행</span
+      >
+    </header>
+    <main>
+      <div class="hero">
+        <div>
+          <h1>가격표에서 오늘의 할인 찾기</h1>
+          <p>
+            예고 없이 가격이 내린 상품을 찾고, 빈 날을 채우면 판정이 달라지는지
+            확인하세요.
+          </p>
+        </div>
+        <div class="actions">
+          <label class="open"
+            >CSV 열기<input
+              type="file"
+              accept=".csv,text/csv"
+              id="file"
+              aria-label="가격표 CSV 열기"
+          /></label>
+          <button id="save">CSV 받기 ↓</button
+          ><button id="reset">예시 복원</button>
+        </div>
+      </div>
+      <section class="toolbar panel" aria-label="관측 범위와 할인 조건">
+        <div>
+          <div class="meta">
+            <span class="pill" id="origin">예시</span
+            ><strong id="store"></strong>
+          </div>
+          <p class="mark" id="days"></p>
+        </div>
+        <div class="controls">
+          <label
+            >예산 한도 (원)<input
+              inputmode="numeric"
+              id="cap"
+              value="100000"
+              autocomplete="off"
+              spellcheck="false"
+          /></label>
+          <label
+            >최소 인하액 (원)<input
+              inputmode="numeric"
+              id="minimum"
+              value="5000"
+              autocomplete="off"
+              spellcheck="false"
+          /></label>
+        </div>
+      </section>
+      <p class="guide">
+        어제는 예산을 넘었고 오늘은 예산 이내여야 합니다. 지난 7일 중
+        <b>5일 이상</b> 오늘보다 최소 인하액만큼 비싸야 합니다.
+      </p>
+      <p class="error" id="problem" role="alert" hidden></p>
+      <p id="feedback" role="status" class="sr"></p>
+      <div id="dashboard">
+        <div class="stats" aria-label="판정별 상품 보기">
+          <button data-filter="all" aria-pressed="true">
+            전체 상품<b id="all">0</b>
+          </button>
+          <button data-filter="candidate" aria-pressed="false">
+            카트 재확인<b id="candidate">0</b>
+          </button>
+          <button data-filter="hold" aria-pressed="false">
+            판단 보류<b id="hold">0</b>
+          </button>
+          <button data-filter="risk" aria-pressed="false">
+            복사 시 추가<b id="risk">0</b>
+          </button>
+        </div>
+        <div class="layout">
+          <section class="panel catalog" aria-labelledby="listTitle">
+            <div class="bar">
+              <h2 id="listTitle">상품별 기록</h2>
+              <input
+                type="search"
+                id="query"
+                placeholder="코드 검색"
+                aria-label="상품 코드 검색"
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </div>
+            <div class="key">
+              <span><i class="tile good">✓</i>기준 이상</span
+              ><span><i class="tile">−</i>미달</span
+              ><span><i class="tile gap">?</i>누락</span
+              ><span><i class="tile sold">×</i>품절</span>
+              <span><i class="tile">·</i>비교 불가</span>
+            </div>
+            <div class="line labels" aria-hidden="true">
+              <span class="sku">상품</span
+              ><span class="dates"><span>7일 전</span>→<span>어제</span></span
+              ><span class="price">오늘 (원)</span
+              ><span class="tag0">관측값</span><span class="tag1">채우면</span>
+            </div>
+            <div id="list"></div>
+            <div class="pager row">
+              <span id="matches"></span>
+              <div class="actions">
+                <button id="prev">이전</button><button id="next">다음</button>
+              </div>
+            </div>
+            <p class="footnote">
+              상품을 선택해 날짜별 금액을 보세요. ‘채우면’은 빠진 날과 품절인
+              날에 직전 관측가를 복사해 본 결과입니다. 후보가 늘어도 실제 할인
+              여부는 알 수 없습니다.
+            </p>
+            <button id="download">카트 재확인 후보 받기 ↓</button>
+            <p class="footnote">
+              검색과 필터에 관계없이 관측값으로 통과한 후보만 받습니다. 관심
+              상품이 드러나는 CSV는 기기 안에 보관하세요.
+            </p>
+          </section>
+          <section
+            class="panel detail"
+            id="choice"
+            tabindex="-1"
+            aria-labelledby="selected"
+          >
+            <div class="row">
+              <div>
+                <p class="eyebrow">선택한 상품</p>
+                <h2 id="selected"></h2>
+              </div>
+              <button id="back">목록으로 ↑</button>
+            </div>
+            <div class="callout" id="callout">
+              <h3 id="verdict"></h3>
+              <p id="reason"></p>
+            </div>
+            <table>
+              <caption class="sr">
+                선택한 상품의 실제 관측가와 직전 가격을 복사한 비교 금액, 원
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">날짜</th>
+                  <th scope="col">관측가 (원)</th>
+                  <th scope="col">채우면 (원)</th>
+                  <th scope="col">기준</th>
+                </tr>
+              </thead>
+              <tbody id="ledger"></tbody>
+            </table>
+            <p class="note" id="threshold"></p>
+            <button id="reveal" class="strong" hidden>
+              예시에서 가린 어제 가격 확인
+            </button>
+          </section>
+        </div>
+      </div>
+      <details class="panel help">
+        <summary>가격표 CSV 형식과 판정 기준</summary>
+        <p>
+          ‘CSV 받기’로 현재 가격표의 모든 행을 받습니다. 예산과 최소 인하액은
+          파일에 담지 않습니다. CSV를 열면 기존 조건은 유지합니다. 매일 같은
+          시각, 배송 조건과 지역에서 관측한 한 매장의 배송 포함 합계만 넣으세요.
+        </p>
+        <p>
+          <code
+            >day,shop,sku,zone,total_krw,available<br />2026-12-08,Demo,OW-01,63122,100000,1</code
+          >
+        </p>
+        <p>
+          열은 날짜, 매장 코드, 상품 코드, 배송 구역 5자리, 양의 정수 금액, 구매
+          가능 여부 순서입니다. 금액은 999,999,999원까지이고 재고가 있으면 1,
+          없으면 0입니다. 매장·상품 코드는 영문이나 숫자로 시작해 점, 밑줄,
+          붙임표를 더한 48자까지입니다.
+        </p>
+        <p>
+          UTF-8로 저장한 4MiB 이하의 파일에 헤더 외 최대 25,000행을 넣습니다.
+          날짜는 2000~2099년 중 연속한 8일 범위입니다. 마지막 날짜가 오늘입니다.
+          같은 상품과 날짜의 행은 한 번만 넣고 값이 없으면 행을 빼세요. 공백,
+          따옴표, 천 단위 구분 기호는 사용하지 않습니다.
+        </p>
+        <p>
+          관측이 8일보다 짧아도 나머지 날짜를 미확인으로 남깁니다. 오늘 관측이
+          없거나 품절이면 ‘불가’, 예산을 넘거나 어제도 예산 이내였다면
+          ‘제외’입니다. 3일 이상 인하 기준에 미달해도 제외합니다. 어제를 모를
+          때나 닷새를 확인하지 못한 경우는 보류합니다. ‘복사 시 추가’는 ‘판단
+          보류’에 포함됩니다.
+        </p>
+      </details>
+    </main>
+    <footer>
+      실제 알림을 발송하거나 주문하지 않습니다. 카트 재확인 후보는 현재 재고와
+      배송 포함 금액, 마감, 사용자 동의 및 이전 알림 여부를 별도로 확인해야
+      합니다.
+    </footer>
+    <script id="model">
+      "use strict";
+      const HEADER = "day,shop,sku,zone,total_krw,available",
+        MAXFILE = 4 * 1024 * 1024,
+        ROWS = 25000,
+        DAY = 86400000;
+      const cash = (x) => typeof x === "string" && /^[1-9][0-9]{0,8}$/.test(x);
+      const namePattern = /^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$/;
+      const dayString = (n) => new Date(n * DAY).toISOString().slice(0, 10);
+      function parseCSV(raw) {
+        if (
+          typeof raw !== "string" ||
+          raw.length > MAXFILE ||
+          new TextEncoder().encode(raw).length > MAXFILE
+        )
+          throw Error("4MiB 이하의 UTF-8 CSV를 선택하세요.");
+        const lines = raw
+          .replace(/^\ufeff/, "")
+          .replaceAll("\r\n", "\n")
+          .replace(/\n$/, "")
+          .split("\n", ROWS + 2);
+        if (lines[0] !== HEADER)
+          throw Error("첫 행의 열 이름과 순서를 확인하세요. " + HEADER);
+        if (lines.length < 2 || lines.length > ROWS + 1)
+          throw Error("헤더 아래에 1~25,000행을 넣으세요.");
+        const goods = new Map(),
+          dates = new Set();
+        let first = Infinity,
+          last = -Infinity,
+          shop,
+          zone;
+        for (let i = 1; i < lines.length; i++) {
+          const row = lines[i].split(",", 7);
+          const [day, store, sku, area, total, stock] = row;
+          const prefix = String(i + 1) + "행의 ";
+          if (row.length !== 6) throw Error(prefix + "열 수를 6개로 맞추세요.");
+          const n = Date.parse(day + "T00:00:00Z") / DAY;
+          if (
+            !/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/.test(day) ||
+            !Number.isInteger(n) ||
+            dayString(n) !== day
+          )
+            throw Error(prefix + "날짜를 YYYY-MM-DD 형식으로 확인하세요.");
+          if (
+            !namePattern.test(store) ||
+            !namePattern.test(sku) ||
+            !/^[0-9]{5}$/.test(area)
+          )
+            throw Error(
+              prefix + "매장과 상품 코드, 배송 구역 5자리를 확인하세요.",
+            );
+          if (!cash(total) || !["0", "1"].includes(stock))
+            throw Error(prefix + "금액과 구매 가능 여부를 확인하세요.");
+          if (i === 1) {
+            shop = store;
+            zone = area;
+          }
+          if (shop !== store || zone !== area)
+            throw Error(prefix + "매장 또는 배송 구역이 첫 상품과 다릅니다.");
+          if (!goods.has(sku)) goods.set(sku, new Map());
+          const rows = goods.get(sku);
+          if (rows.has(n))
+            throw Error(prefix + "상품과 날짜가 앞선 행에 이미 있습니다.");
+          rows.set(n, stock === "1" ? Number(total) : null);
+          dates.add(n);
+          first = Math.min(first, n);
+          last = Math.max(last, n);
+          if (last - first > 7)
+            throw Error("마지막 날짜를 포함해 8일 이내의 기록만 넣으세요.");
+        }
+        const series = [...goods.keys()].sort().map((sku) => ({
+          sku,
+          days: Array.from({ length: 8 }, (_, i) =>
+            goods.get(sku).get(last - 7 + i),
+          ),
+        }));
+        return { first, last, shop, zone, series, days: dates.size, raw };
+      }
+      function judge(past, today, cap, minimum) {
+        if (today == null) return { code: "unavailable" };
+        const target = today + minimum,
+          high = past.filter((v) => v != null && v >= target).length,
+          low = past.filter((v) => v != null && v < target).length;
+        const facts = { target, high, low };
+        if (today > cap) return { ...facts, code: "skip", reason: "budget" };
+        if (past[6] != null && past[6] <= cap)
+          return { ...facts, code: "skip", reason: "earlier" };
+        if (low >= 3) return { ...facts, code: "skip", reason: "few" };
+        if (past[6] == null || high < 5)
+          return {
+            ...facts,
+            code: "hold",
+            reason: past[6] == null ? "prior" : "gap",
+          };
+        return { ...facts, code: "candidate" };
+      }
+      function compare(entry, cap, minimum) {
+        const prior = entry.days.slice(0, 7),
+          now = entry.days[7];
+        let latest;
+        const copied = prior.map((x) => {
+          if (x != null) latest = x;
+          return latest;
+        });
+        const strict = judge(prior, now, cap, minimum),
+          filled = judge(copied, now, cap, minimum);
+        return {
+          ...entry,
+          now,
+          strict,
+          filled,
+          copied,
+          risk: filled.code === "candidate" && strict.code !== "candidate",
+        };
+      }
+      function evaluate(parsed, cap, minimum) {
+        if (
+          ![cap, minimum].every((x) => Number.isInteger(x) && x > 0 && x < 1e9)
+        )
+          throw Error(
+            "예산과 최소 인하액을 1~999,999,999 사이의 정수로 적으세요.",
+          );
+        return parsed.series.map((x) => compare(x, cap, minimum));
+      }
+      function exercise(raw, cap, minimum) {
+        return evaluate(parseCSV(raw), cap, minimum).map((x) => [
+          x.sku,
+          x.strict.code,
+          x.filled.code,
+        ]);
+      }
+      function cartCSV(source, results) {
+        const lines = ["as_of,shop,sku,zone,total_krw"];
+        for (const item of results) {
+          if (item.strict.code === "candidate")
+            lines.push(
+              [
+                dayString(source.last),
+                source.shop,
+                item.sku,
+                source.zone,
+                item.now,
+              ].join(","),
+            );
+        }
+        return lines.join("\n") + "\n";
+      }
+      function sample(revealed = false) {
+        const source = [
+          [109, 105, 108, 109, 106, 107, revealed ? 99 : null, 100],
+          [105, 105, 104, 102, 105, 105, 105, 100],
+          [null, 103, 105, 106, 106, 106, 106, 98],
+          [108, -108, 108, null, 109, 99, 107, 100],
+          [125, 126, 125, 127, 120, 127, 123, 107],
+          [100, 102, 103, 104, 103, 107, 107, 100],
+          [107, 104, 102, 101, 106, 108, 109, -96],
+          [105, 106, 106, 108, null, 107, 99, 97],
+        ];
+        const out = [HEADER];
+        for (let j = 0; j < 8; j++) {
+          source.forEach((prices, index) => {
+            const price = prices[j];
+            if (price != null)
+              out.push(
+                [
+                  "2026-12-0" + (j + 1),
+                  "Demo",
+                  "OW-0" + (index + 1),
+                  "63122",
+                  Math.abs(price) * 1000,
+                  price > 0 ? 1 : 0,
+                ].join(","),
+              );
+          });
+        }
+        return out.join("\n") + "\n";
+      }
+    </script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const number = new Intl.NumberFormat("ko-KR");
+      function money(x) {
+        return number.format(x);
+      }
+      const titles = {
+        candidate: "후보",
+        hold: "보류",
+        skip: "제외",
+        unavailable: "불가",
+      };
+      const fmtDay = (n) => dayString(n).slice(5).replace("-", "/");
+      function element(tag, css, label) {
+        const x = document.createElement(tag);
+        if (css) x.className = css;
+        if (label !== undefined) x.textContent = label;
+        return x;
+      }
+      const size = 8;
+      let tab = "all",
+        current = 0,
+        selected = "",
+        source = parseCSV(sample()),
+        example = true,
+        shownPrice = false,
+        generation = 0,
+        invalidFile = false,
+        ready = true;
+      let results = [],
+        filtered = [];
+      const buttons = [...document.querySelectorAll("[data-filter]")];
+      function selectPage() {
+        current = 0;
+        selected = "";
+        $("query").value = "";
+        tab = "all";
+      }
+      function refresh() {
+        $("origin").textContent = example ? "예시" : "내 CSV";
+        $("store").textContent = source.shop + " · 배송 구역 " + source.zone;
+        $("days").textContent =
+          dayString(source.last - 7) +
+          " ~ " +
+          dayString(source.last) +
+          " · UTC " +
+          source.days +
+          "일 관측";
+        let values = [$("cap"), $("minimum")];
+        for (const box of values)
+          box.setAttribute("aria-invalid", String(!cash(box.value)));
+        if (!ready || invalidFile) return;
+        if (values.some((box) => !cash(box.value))) {
+          $("dashboard").hidden = true;
+          $("problem").hidden = false;
+          $("problem").textContent =
+            "예산과 최소 인하액은 1~999,999,999 사이로 적으세요. 앞자리 0과 쉼표는 빼세요.";
+          return;
+        }
+        $("dashboard").hidden = false;
+        $("problem").hidden = true;
+        results = evaluate(
+          source,
+          Number($("cap").value),
+          Number($("minimum").value),
+        );
+        $("all").textContent = money(results.length);
+        for (const t of ["candidate", "hold", "risk"])
+          $(t).textContent = money(results.filter((x) => matches(x, t)).length);
+        $("download").disabled = $("candidate").textContent === "0";
+        $("download").textContent =
+          "카트 재확인 후보 " + $("candidate").textContent + "개 받기 ↓";
+        renderList();
+      }
+      function matches(item, type) {
+        return (
+          type === "all" ||
+          (type === "risk" ? item.risk : item.strict.code === type)
+        );
+      }
+      function symbol(value, item) {
+        if (value === null) return ["sold", "×", "품절"];
+        if (value === undefined) return ["gap", "?", "누락"];
+        if (item.now == null) return ["", "·", "금액 있음"];
+        if (value >= item.strict.target) return ["good", "✓", "기준 이상"];
+        return ["", "−", "미달"];
+      }
+      function row(item) {
+        const button = element("button", "line product");
+        button.dataset.sku = item.sku;
+        button.setAttribute("aria-pressed", String(selected === item.sku));
+        button.append(element("span", "sku", item.sku));
+        const dates = element("span", "dates");
+        for (let i = 0; i < 7; i++) {
+          const [style, char, word] = symbol(item.days[i], item);
+          const tile = element("span", "tile " + style, char);
+          tile.title = fmtDay(source.last - 7 + i) + " " + word;
+          tile.setAttribute("aria-hidden", "true");
+          dates.append(tile);
+        }
+        const cashLabel =
+          item.now == null
+            ? item.now === null
+              ? "품절"
+              : "누락"
+            : money(item.now);
+        button.append(dates, element("span", "price", cashLabel));
+        [item.strict.code, item.filled.code].forEach((status, index) => {
+          const className = index === 1 && item.risk ? "risk" : status;
+          const badge = element(
+            "span",
+            "badge tag" + index + " " + className,
+            titles[status],
+          );
+          button.append(badge);
+        });
+        button.setAttribute(
+          "aria-label",
+          item.sku +
+            " 오늘 " +
+            cashLabel +
+            (item.now == null ? "" : "원") +
+            " 관측값 " +
+            titles[item.strict.code] +
+            " 직전 가격으로 채우면 " +
+            titles[item.filled.code] +
+            " 날짜별 내역 보기",
+        );
+        button.addEventListener("click", () => {
+          selected = item.sku;
+          for (const node of $("list").children)
+            node.setAttribute("aria-pressed", String(node === button));
+          detail(item);
+          if (matchMedia("(max-width:940px)").matches) {
+            $("choice").focus({ preventScroll: true });
+            $("choice").scrollIntoView({ block: "start" });
+          }
+        });
+        return button;
+      }
+      function renderList() {
+        const key = $("query").value.toLowerCase();
+        for (const button of buttons)
+          button.setAttribute(
+            "aria-pressed",
+            String(button.dataset.filter === tab),
+          );
+        filtered = results.filter(
+          (x) => matches(x, tab) && x.sku.toLowerCase().includes(key),
+        );
+        current = Math.min(
+          Math.max(0, Math.ceil(filtered.length / size) - 1),
+          current,
+        );
+        const begin = current * size;
+        const visible = filtered.slice(begin, begin + size);
+        const active = visible.find((x) => x.sku === selected) || visible[0];
+        selected = active?.sku || "";
+        $("list").replaceChildren(...visible.map(row));
+        $("prev").disabled = current === 0;
+        $("next").disabled = begin + size >= filtered.length;
+        $("matches").textContent = filtered.length
+          ? money(begin + 1) +
+            "–" +
+            money(begin + visible.length) +
+            " / " +
+            money(filtered.length) +
+            "개"
+          : "해당 상품이 없습니다.";
+        $("choice").hidden = !active;
+        if (active) detail(active);
+        else $("feedback").textContent = $("matches").textContent;
+      }
+      function detail(item) {
+        const { sku, days, now, strict, filled, copied, risk } = item;
+        $("selected").textContent = sku;
+        $("callout").className =
+          "callout" +
+          (risk ? " warn" : strict.code === "candidate" ? " ok" : "");
+        $("verdict").textContent = risk
+          ? "직전 가격을 복사해야만 후보"
+          : strict.code === "candidate"
+            ? "카트에서 다시 확인할 상품"
+            : strict.code === "skip"
+              ? "할인 조건에서 제외"
+              : strict.code === "hold"
+                ? "판단을 보류한 상품"
+                : "오늘 구매가를 확인할 수 없음";
+        let explanation;
+        if (now == null)
+          explanation =
+            days[7] === null
+              ? "오늘은 품절입니다. 이전 가격으로 오늘 값을 대신할 수 없습니다."
+              : "오늘 기록이 없어 할인 여부를 알 수 없습니다.";
+        else if (strict.reason === "budget")
+          explanation = "오늘 " + money(now) + "원은 예산을 넘었습니다.";
+        else if (strict.reason === "earlier")
+          explanation =
+            "어제 " +
+            money(days[6]) +
+            "원도 예산 이내였습니다. 오늘 처음 예산 안에 들어온 할인을 찾습니다.";
+        else if (strict.reason === "few")
+          explanation =
+            "지난 7일 중 " +
+            strict.low +
+            "일은 인하 기준에 미달합니다. 기준을 만족한 날은 최대 " +
+            (7 - strict.low) +
+            "일입니다.";
+        else if (strict.reason === "prior")
+          explanation =
+            "어제 가격을 확인할 수 없습니다." +
+            (copied[6] != null
+              ? " 직전 " +
+                money(copied[6]) +
+                "원이 어제도 유지됐는지는 알 수 없습니다."
+              : "");
+        else if (strict.reason === "gap")
+          explanation =
+            "기준 이상은 " +
+            strict.high +
+            "일입니다. " +
+            (5 - strict.high) +
+            "일을 더 확인해야 합니다." +
+            (risk
+              ? " 직전 값을 복사하면 " + filled.high + "일로 늘어납니다."
+              : "");
+        else
+          explanation =
+            "어제 예산을 넘었다가 오늘 " +
+            money(now) +
+            "원으로 내려왔습니다. " +
+            strict.high +
+            "일이 인하 기준을 충족합니다.";
+        $("reason").textContent = explanation;
+        $("threshold").textContent =
+          now == null
+            ? "오늘 가격이 없어 일주일 기준을 계산할 수 없습니다."
+            : "오늘 합계에 최소 인하액을 더한 " +
+              money(strict.target) +
+              "원 이상인 날을 셉니다. 색이 있는 복사 금액은 미확인입니다.";
+        $("ledger").replaceChildren();
+        days.forEach((value, index) => {
+          const tr = element("tr"),
+            today = index === 7;
+          const th = element(
+            "th",
+            null,
+            today
+              ? "오늘"
+              : index === 6
+                ? "어제"
+                : fmtDay(source.last - 7 + index),
+          );
+          th.scope = "row";
+          th.title = dayString(source.last - 7 + index);
+          const used = today ? now : copied[index],
+            estimated = value == null && used != null;
+          const actual =
+            value === null
+              ? "품절"
+              : value === undefined
+                ? "누락"
+                : money(value);
+          const grade = today
+            ? "기준일"
+            : value == null || now == null
+              ? "—"
+              : value >= strict.target
+                ? "충족"
+                : "미달";
+          tr.append(
+            th,
+            element("td", null, actual),
+            element(
+              "td",
+              estimated ? "estimate" : "",
+              used == null ? "—" : money(used),
+            ),
+            element("td", grade === "충족" ? "active" : "", grade),
+          );
+          $("ledger").append(tr);
+        });
+        const canReveal = example && sku === "OW-01";
+        $("reveal").hidden = !canReveal;
+        $("reveal").textContent = shownPrice
+          ? "어제 가격 다시 가리기"
+          : "예시에서 가린 어제 가격 확인";
+        $("feedback").textContent =
+          $("matches").textContent +
+          " " +
+          sku +
+          " " +
+          $("verdict").textContent +
+          ". " +
+          $("reason").textContent;
+      }
+      for (const button of buttons)
+        button.addEventListener("click", () => {
+          tab = button.dataset.filter;
+          current = 0;
+          selected = "";
+          renderList();
+        });
+      for (const id of ["cap", "minimum"])
+        $(id).addEventListener("input", () => {
+          current = 0;
+          refresh();
+        });
+      $("query").addEventListener("input", () => {
+        current = 0;
+        renderList();
+      });
+      $("prev").onclick = () => {
+        current = Math.max(0, current - 1);
+        renderList();
+      };
+      $("next").onclick = () => {
+        current++;
+        renderList();
+      };
+      $("back").onclick = () =>
+        $("list").querySelector('[aria-pressed="true"]')?.focus();
+      $("reveal").onclick = () => {
+        if (!example || selected !== "OW-01") return;
+        shownPrice = !shownPrice;
+        source = parseCSV(sample(shownPrice));
+        selectPage();
+        refresh();
+      };
+      $("reset").onclick = () => {
+        generation++;
+        ready = true;
+        example = true;
+        shownPrice = false;
+        invalidFile = false;
+        $("save").disabled = false;
+        $("cap").value = "100000";
+        $("minimum").value = "5000";
+        source = parseCSV(sample());
+        selectPage();
+        refresh();
+      };
+      function download(text, filename) {
+        if (!ready || invalidFile) return;
+        const a = element("a");
+        const url = URL.createObjectURL(
+          new Blob([text], { type: "text/csv;charset=utf-8" }),
+        );
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      }
+      $("save").onclick = () => download(source.raw, "OfferWatch-daybook.csv");
+      $("download").onclick = () => {
+        if (!$("dashboard").hidden && !$("download").disabled)
+          download(cartCSV(source, results), "OfferWatch-cart-candidates.csv");
+      };
+      $("file").addEventListener("change", async (ev) => {
+        const file = ev.target.files[0];
+        ev.target.value = "";
+        if (!file) return;
+        const token = ++generation;
+        ready = false;
+        $("save").disabled = true;
+        $("dashboard").hidden = true;
+        $("problem").hidden = true;
+        $("feedback").textContent = "가격표를 읽습니다.";
+        try {
+          if (file.size > MAXFILE) throw Error("4MiB 이하 CSV를 선택하세요.");
+          const bytes = await file.arrayBuffer();
+          if (token !== generation) return;
+          const parsed = parseCSV(
+            new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
+              bytes,
+            ),
+          );
+          source = parsed;
+          example = false;
+          invalidFile = false;
+          ready = true;
+          $("save").disabled = false;
+          selectPage();
+          refresh();
+        } catch (error) {
+          if (token !== generation) return;
+          invalidFile = true;
+          ready = true;
+          $("problem").textContent =
+            (error instanceof TypeError
+              ? "UTF-8 인코딩을 확인하세요."
+              : error.message) + " 새 파일을 열거나 예시를 복원하세요.";
+          $("feedback").textContent = "";
+          $("problem").hidden = false;
+        }
+      });
+      refresh();
+    </script>
+  </body>
+</html>

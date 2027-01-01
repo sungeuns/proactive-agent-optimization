@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>쿠폰 할인 개수 공지 만들기 · OfferWatch</title>
+    <script defer src="lantern-limit.js"></script>
+    <style>
+      :root {
+        --ink: #123847;
+        --muted: #415f68;
+        --green: #00634e;
+        --line: #c9d7d0;
+        --rust: #913f22;
+        background: #f6f7f1;
+        color: var(--ink);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: auto;
+        max-width: 1120px;
+        padding: 0 clamp(14px, 4vw, 42px) 24px;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      fieldset,
+      dl,
+      dd {
+        margin: 0;
+      }
+      fieldset {
+        min-width: 0;
+        border: 0;
+        padding: 0;
+      }
+      p,
+      small {
+        color: var(--muted);
+      }
+      header,
+      footer,
+      .row,
+      .brand,
+      .choices,
+      .actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+      }
+      header,
+      footer,
+      .row {
+        justify-content: space-between;
+      }
+      header,
+      footer {
+        padding-block: 15px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-size: 1.18rem;
+        letter-spacing: -0.03em;
+        color: var(--ink);
+      }
+      .brand::before {
+        content: "";
+        width: 21px;
+        height: 21px;
+        border-radius: 55% 55% 3px 55%;
+        background: radial-gradient(circle, white 2px, var(--green) 3px);
+      }
+      h1 {
+        font-size: clamp(1.65rem, 3.45vw, 2.45rem);
+        line-height: 1.26;
+        letter-spacing: -0.045em;
+        margin: 22px 0 8px;
+      }
+      h2,
+      legend {
+        font-size: 1.13rem;
+        font-weight: 750;
+        padding: 0;
+        margin-bottom: 10px;
+      }
+      h3,
+      label {
+        font-weight: 650;
+        font-size: 0.98rem;
+      }
+      .note,
+      .hint,
+      small {
+        font-size: 0.9rem;
+      }
+      .note {
+        margin-top: 10px;
+      }
+      #settings,
+      .work {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-block: 18px;
+      }
+      #settings {
+        background: #e0eee7;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+      }
+      #settings > *,
+      .work > * {
+        min-width: 0;
+        padding: clamp(14px, 2vw, 22px);
+      }
+      #settings fieldset {
+        margin-block: auto;
+      }
+      #settings legend {
+        float: left;
+        width: 100%;
+      }
+      #settings .choices {
+        clear: both;
+      }
+      .choices {
+        gap: 6px;
+      }
+      .choices label,
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        min-height: 44px;
+      }
+      .choices label {
+        flex: 1 1 auto;
+        border: 1px solid #829c99;
+        border-radius: 10px;
+        padding: 8px 11px;
+        background: white;
+        justify-content: center;
+      }
+      .choices label:has(:checked) {
+        background: #d1f4e6;
+        border-color: var(--green);
+        color: var(--green);
+        box-shadow: inset 0 0 0 1px var(--green);
+      }
+      input {
+        margin: 0;
+        height: 18px;
+        width: 18px;
+        accent-color: var(--green);
+        flex-shrink: 0;
+      }
+      :focus-visible {
+        outline: 3px solid #235bc3;
+        outline-offset: 3px;
+      }
+      #receipt {
+        background: var(--ink);
+        color: white;
+        border-radius: 15px;
+        font-size: 0.93rem;
+      }
+      #receipt h2 {
+        color: #b7efe0;
+        font-size: 0.94rem;
+      }
+      #receipt .row {
+        gap: 0 8px;
+      }
+      #receipt dd {
+        margin-left: auto;
+      }
+      #receipt .total {
+        border-top: 1px dashed #81979e;
+        margin-top: 9px;
+        padding-top: 8px;
+        align-items: baseline;
+      }
+      #total {
+        color: #ffdc87;
+        font-size: 1.5rem;
+        font-weight: 750;
+      }
+      #gap {
+        font-weight: 650;
+      }
+      .work > * {
+        border-radius: 15px;
+        background: white;
+        border: 1px solid var(--line);
+      }
+      #preview,
+      #result {
+        margin: 14px 0;
+        background: #edf3ee;
+        padding: 13px 15px;
+        border-radius: 10px;
+        color: var(--ink);
+      }
+      #preview {
+        font-weight: 650;
+      }
+      #custom-panel {
+        margin-block: 14px;
+      }
+      .check {
+        font-size: 0.93rem;
+        margin-top: 6px;
+      }
+      textarea {
+        width: 100%;
+        display: block;
+        resize: vertical;
+        font: inherit;
+        line-height: 1.5;
+        color: var(--ink);
+        padding: 10px;
+        margin-block: 6px;
+        border: 1px solid #829c99;
+        border-radius: 9px;
+        word-break: normal;
+        white-space: pre-wrap;
+      }
+      #line,
+      #saved {
+        font-family: ui-monospace, monospace;
+      }
+      #line {
+        background: #f6f7f1;
+      }
+      #result {
+        background: #fff1e7;
+        color: var(--rust);
+      }
+      #result[data-state="same"] {
+        background: #e0f3e8;
+        color: var(--green);
+      }
+      #result[data-state="empty"] {
+        background: #eef2f2;
+        color: var(--muted);
+      }
+      #detail {
+        margin-top: 3px;
+        font-size: 0.93rem;
+      }
+      #error {
+        color: var(--rust);
+        font-size: 0.92rem;
+        font-weight: 650;
+      }
+      a {
+        color: var(--green);
+        text-underline-offset: 4px;
+        font-weight: 650;
+      }
+      button {
+        font: inherit;
+        font-size: 0.91rem;
+        font-weight: 650;
+        color: var(--green);
+        padding: 8px 12px;
+        min-height: 44px;
+        cursor: pointer;
+        background: white;
+        border: 1px solid #829c99;
+        border-radius: 9px;
+      }
+      button:hover {
+        background: #daf4e8;
+      }
+      button:disabled {
+        background: #edf2ef;
+        color: #52696f;
+        cursor: default;
+      }
+      #select:enabled {
+        color: white;
+        background: var(--green);
+      }
+      #select:enabled:hover {
+        background: #054535;
+      }
+      #examples legend {
+        font-size: 0.93rem;
+      }
+      #marked-examples {
+        display: contents;
+      }
+      #examples button {
+        padding-inline: 9px;
+      }
+      .actions {
+        gap: 6px;
+      }
+      #selection:not(:empty) {
+        display: block;
+        margin-top: 6px;
+      }
+      #saved-label {
+        margin-top: 10px;
+        display: block;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        margin-top: 16px;
+      }
+      @media (max-width: 820px) {
+        #settings,
+        .work {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 12px;
+        }
+        #settings {
+          gap: 0;
+        }
+        header {
+          padding: 10px 0;
+        }
+        h1 {
+          margin-top: 16px;
+        }
+      }
+      @media (max-width: 420px) {
+        .choices label {
+          font-size: 0.92rem;
+          padding-inline: 7px;
+          gap: 5px;
+        }
+        #receipt {
+          font-size: 0.87rem;
+        }
+        .actions button {
+          flex: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b class="brand">OfferWatch</b>
+      <span>판매자 실습 · 무료 · 오프라인</span>
+    </header>
+    <main>
+      <h1>쿠폰으로 몇 개까지 할인되나요?</h1>
+      <p>
+        실험용 WooCommerce 쿠폰의 할인 개수를 고르면 공지 한 줄이 만들어집니다.
+        저장한 HTML과 같은지 대조해 보세요.
+      </p>
+      <noscript>이 실습에는 자바스크립트가 필요합니다.</noscript>
+      <div id="settings">
+        <fieldset aria-describedby="terms values">
+          <legend>1. 한 주문에서 할인받는 개수</legend>
+          <div class="choices">
+            <label
+              ><input
+                type="radio"
+                name="limit"
+                id="two"
+                value="2"
+                checked
+                autocomplete="off"
+              />최대 두 개</label
+            >
+            <label
+              ><input
+                type="radio"
+                name="limit"
+                id="all"
+                value="0"
+                autocomplete="off"
+              />대상 전부</label
+            >
+          </div>
+          <p class="note" id="terms">
+            대상 상품을 원하는 맛으로 섞어 <b>두 개 이상</b> 사면 쿠폰을 쓸 수
+            있습니다. 할인은 개당 5,000원이고 한국 배송은 무료입니다.
+          </p>
+          <p class="note" id="values">
+            속성 값 <b>2</b>는 최대 두 개, <b>0</b>은 수량 제한 없이 전부
+            할인한다는 뜻입니다. 0개 할인이 아닙니다.
+          </p>
+        </fieldset>
+        <section id="receipt" aria-labelledby="receipt-heading">
+          <h2 id="receipt-heading">세 개를 산다면 · 예산 297,700원</h2>
+          <dl>
+            <div class="row">
+              <dt>같은 맛 두 개</dt>
+              <dd>104,200원 × 2</dd>
+            </div>
+            <div class="row">
+              <dt>다른 맛 한 개</dt>
+              <dd>104,300원 × 1</dd>
+            </div>
+            <div class="row">
+              <dt>할인 전 합계</dt>
+              <dd>312,700원</dd>
+            </div>
+            <div class="row">
+              <dt>쿠폰 할인</dt>
+              <dd id="discount"></dd>
+            </div>
+          </dl>
+          <div class="row total" role="status" aria-atomic="true">
+            <strong id="total"></strong><span id="gap"></span>
+          </div>
+        </section>
+      </div>
+      <div class="work">
+        <section aria-labelledby="make-heading">
+          <h2 id="make-heading">2. 공지 한 줄 만들기</h2>
+          <fieldset aria-label="문구 형식" aria-describedby="formats">
+            <div class="choices">
+              <label
+                ><input
+                  type="radio"
+                  name="mode"
+                  id="default"
+                  value="default"
+                  checked
+                  autocomplete="off"
+                />기본 문구</label
+              >
+              <label
+                ><input
+                  type="radio"
+                  name="mode"
+                  id="free"
+                  value="custom"
+                  autocomplete="off"
+                />직접 쓰기</label
+              >
+              <label
+                ><input
+                  type="radio"
+                  name="mode"
+                  id="standard"
+                  value="standard"
+                  autocomplete="off"
+                />표준 문구</label
+              >
+            </div>
+          </fieldset>
+          <p class="note" id="formats">
+            기본 문구와 직접 쓴 문구에는 <code>data-ow-limit</code> 속성이
+            붙습니다. 표준 문구는 속성 없이 한국어만 씁니다.
+          </p>
+          <p id="preview" role="status"></p>
+          <div id="custom-panel" hidden>
+            <label for="custom">손님에게 보일 문구</label>
+            <textarea
+              id="custom"
+              rows="3"
+              aria-describedby="rules error"
+              autocomplete="off"
+              spellcheck="false"
+            ></textarea>
+            <p id="rules" class="hint">
+              앞뒤 공백 없이 1~160자로 쓰세요. &lt; &gt; &amp; ' " 및 제어 문자,
+              줄바꿈은 넣을 수 없습니다.
+            </p>
+            <p role="status" id="error"></p>
+            <label class="check"
+              ><input type="checkbox" id="confirm" autocomplete="off" /><span
+                >문구가 ‘<b id="meaning"></b> 할인’이라는 뜻과 맞는지 직접
+                확인했습니다.</span
+              ></label
+            >
+            <p class="hint">
+              뜻은 자동으로 판단하지 않습니다. 문구나 설정을 바꾸면 다시
+              확인하세요.
+            </p>
+          </div>
+          <label for="line">현재 설정으로 만든 HTML</label>
+          <textarea
+            id="line"
+            rows="3"
+            readonly
+            spellcheck="false"
+            aria-describedby="scope"
+          ></textarea>
+          <button type="button" id="select">한 줄 전체 선택</button>
+          <small role="status" id="selection"></small>
+          <p class="note" id="scope">
+            할인 개수만 표시하는 예시입니다. 전체 쿠폰 조건은 별도로 안내하세요.
+          </p>
+        </section>
+        <section aria-labelledby="check-heading">
+          <h2 id="check-heading">3. 저장한 한 줄 대조하기</h2>
+          <p id="instructions">
+            저장 후 편집기에서 HTML을 다시 열어 해당 문단만 붙여넣으세요. 설정을
+            바꿔도 이 칸은 그대로 남습니다.
+          </p>
+          <label id="saved-label" for="saved">저장한 HTML 한 줄</label>
+          <textarea
+            id="saved"
+            rows="3"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="instructions result"
+            placeholder="여기에 붙여넣으면 바로 대조합니다."
+          ></textarea>
+          <div id="result" role="status" aria-atomic="true">
+            <strong id="verdict"></strong>
+            <p id="detail"></p>
+          </div>
+          <fieldset id="examples">
+            <legend>저장한 문단 대신 예시 넣기</legend>
+            <div class="actions">
+              <button type="button" data-example="current">현재 한 줄</button>
+              <button type="button" data-example="previous">이전 한 줄</button>
+              <span id="marked-examples" class="actions">
+                <button type="button" data-example="attribute">
+                  속성만 이전 값
+                </button>
+                <button type="button" data-example="missing">속성 삭제</button>
+              </span>
+              <button type="button" data-example="invalid">태그 추가</button>
+            </div>
+          </fieldset>
+        </section>
+      </div>
+      <p class="note">
+        입력은 이 화면에서 텍스트로만 대조합니다. 외부 전송, 브라우저 저장, 실제
+        매장 연동, 승인 및 알림 발송은 없습니다.
+      </p>
+      <details class="note">
+        <summary>저장한 문장이 일치하면 바로 알려도 될까요?</summary>
+        <p>
+          등록할 때부터 매장 설정과 대조해야 합니다. 세 개 모두 할인되던 행사에
+          두 개까지만 할인된다는 옛 안내가 남아 있었다면, 공지를 고치기만 해도
+          새로운 행사처럼 보입니다.
+        </p>
+        <p>
+          기기에서 장바구니 금액을 확인한 뒤에도 매장 원본과 공개 조건을 다시
+          대조하세요. 이 화면은 한 문단만 비교하며 매장의 최신 상태는 알 수
+          없습니다.
+        </p>
+      </details>
+    </main>
+    <footer>
+      <a href="lantern-blend.ko.html">맛 조합 비교 실습</a>
+      <button id="reset" type="button">처음으로 되돌리기</button>
+    </footer>
+  </body>
+</html>

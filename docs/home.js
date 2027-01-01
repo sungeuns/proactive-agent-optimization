@@ -1,0 +1,237 @@
+"use strict";
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const hash = location.hash;
+  if (hash && /^#[\w-]+$/.test(hash) && !$(hash.slice(1))) {
+    const url = new URL("lab.html", location.href);
+    url.search = location.search;
+    url.hash = hash;
+    location.replace(url.href);
+    return;
+  }
+  const root =
+    "https://github.com/sungeuns/proactive-agent-optimization/blob/main/research/catch-renew-";
+  const dict = Array.from(document.querySelectorAll("[data-en]"), (e) => [
+    e,
+    e.textContent,
+    e.dataset.en,
+  ]);
+  const input = new URLSearchParams(location.search).get("lang");
+  let en = input === "en",
+    topic = "flash",
+    frame = null,
+    reset = null;
+  const t = (ko, english) => (en ? english : ko);
+  const cases = {
+    scheduled: [100000, 818, 2797],
+    lower: [99000, 499, 2802],
+    fee: [100001],
+    sold: [100000],
+    surprise: [100000],
+    withdraw: [100000],
+  };
+  const money = (v) => "₩" + v.toLocaleString("en-US");
+  const label = (ms) => (ms / 1000).toFixed(2);
+  const progress = (ms) => ms / 30 + "%";
+  const current = () => $("scenario").value;
+  function result(name, begin) {
+    return begin
+      ? t(
+          "종료 " + label(3000 - begin) + "초 전 표시",
+          label(3000 - begin) + "s before expiry",
+        )
+      : {
+          fee: t("예산 초과 · 알림 없음", "Over budget · Silent"),
+          sold: t("품절 · 알림 없음", "Sold out · Silent"),
+          withdraw: t("동의 철회 · 알림 없음", "Opted out · Silent"),
+          surprise: t("다음 확인 전 종료", "Missed between checks"),
+        }[name];
+  }
+  function showRest() {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+    const key = current(),
+      [total, begin, end] = cases[key],
+      ok = !!begin;
+    const out = result(key, begin);
+    $("timer").textContent = "03.00";
+    $("progress").style.width = "100%";
+    $("flag").hidden = !ok;
+    $("flag").style.left = progress(begin || 0);
+    $("cost").textContent =
+      key === "sold" ? t("품절", "Sold out") : money(total);
+    $("verdict").textContent = out;
+    $("verdict").dataset.state = key === "surprise" ? "miss" : "";
+    $("discount").textContent =
+      key === "sold"
+        ? t("품절", "Sold out")
+        : key === "fee"
+          ? "₩100,001"
+          : key === "lower"
+            ? "−20.8%"
+            : "−20%";
+    $("notice").classList.remove("away");
+    $("notice").classList.toggle("quiet", !ok);
+    $("elapsed").textContent = ok ? "+" + label(begin) + "s" : "—";
+    $("noticeTitle").textContent = ok
+      ? t("설정한 한도에 들어왔어요", "Within your budget")
+      : t("알림이 표시되지 않았어요", "No alert on screen");
+    $("noticeDetail").textContent = ok
+      ? t(
+          "배송비 포함 " + total.toLocaleString("en-US") + "원",
+          money(total) + " including delivery",
+        )
+      : out;
+    $("milestone").textContent = ok
+      ? t("알림 표시", "Alert visible")
+      : t("알림 없음", "No alert");
+    $("playLabel").textContent = t("3초 실험 재생", "Replay 3 seconds");
+    $("play").setAttribute("aria-pressed", "false");
+  }
+  function start() {
+    if (frame !== null) {
+      showRest();
+      return;
+    }
+    showRest();
+    const [, begin, end] = cases[current()];
+    const zero = performance.now();
+    $("playLabel").textContent = t("재생 중지", "Stop replay");
+    $("play").setAttribute("aria-pressed", "true");
+    $("verdict").textContent = t("기록 재생 중", "Replaying");
+    $("discount").hidden = false;
+    function tick(now) {
+      const ms = Math.min(3000, Math.max(0, now - zero));
+      $("timer").textContent = label(3000 - ms).padStart(5, "0");
+      $("progress").style.width = progress(ms);
+      $("notice").classList.toggle(
+        "away",
+        !(begin && ms >= begin && ms <= end),
+      );
+      if (ms >= 3000) {
+        showRest();
+        $("timer").textContent = "00.00";
+        $("playLabel").textContent = t("다시 재생", "Replay");
+        $("milestone").textContent = t("재생 결과", "Result");
+        return;
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    tick(zero);
+  }
+  function chart() {
+    const flash = topic === "flash";
+    for (const id of ["flash", "scheduled"])
+      $(id).setAttribute("aria-pressed", String(id === topic));
+    $("source").href = root + (flash ? "flash" : "launch") + ".ko.md";
+    $("finding").textContent = flash
+      ? t(
+          "매장 변경 신호로 12건을 모두 포착했습니다",
+          "Recheck when the store changes",
+        )
+      : t(
+          "예약 시각을 알면 그때 다시 확인할 수 있습니다",
+          "A start time tells the agent when to return",
+        );
+    $("findingText").textContent = flash
+      ? t(
+          "3초짜리 행사 12건을 비교했습니다. 행사당 등록 1회와 관찰 2회로 요청을 맞추고, 매장 변경 신호가 오면 가격과 재고를 다시 읽었습니다. 두 형식 모두 12건을 제때 알렸습니다.",
+          "Across 12 three-second offers, each agent used three requests. After registration, the agent waited for a change and then checked the price and stock. Both formats caught all 12 with a signal.",
+        )
+      : t(
+          "30초마다 확인하는 비서에 다음 시작 시각을 알려 줬습니다. 같은 시각을 담은 HTML 표와 JSON이 8건 중 같은 6건을 알렸습니다. 확인 사이에 시작해 끝난 할인은 놓쳤습니다.",
+          "At 30-second intervals, a start time helped both the HTML table and JSON catch the same six out of eight sales. Sales that came and went between checks were missed.",
+        );
+    const rows = flash
+      ? [
+          [t("정기 조회", "Periodic") + " · HTML", 2, 12, false],
+          [t("정기 조회", "Periodic") + " · JSON", 3, 12, false],
+          [t("변경 신호", "Signal") + " · HTML", 12, 12, true],
+          [t("변경 신호", "Signal") + " · JSON", 12, 12, true],
+        ]
+      : [
+          [t("정기 조회만", "Interval only") + " · JSON", 0, 8, false],
+          [t("예고 시각", "Start time") + " · HTML", 6, 8, true],
+          [t("예고 시각", "Start time") + " · JSON", 6, 8, true],
+        ];
+    $("bars").replaceChildren();
+    for (const [name, count, all, signal] of rows) {
+      const title = document.createElement("div");
+      title.className = "bar-label";
+      title.textContent = name;
+      const score = document.createElement("b");
+      score.textContent = count + " / " + all;
+      title.append(score);
+      const bar = document.createElement("meter");
+      bar.max = all;
+      bar.value = count;
+      bar.setAttribute("aria-label", name);
+      if (signal) bar.className = "announced";
+      $("bars").append(title, bar);
+    }
+    $("caveat").textContent = flash
+      ? t(
+          "오알림 0/20건 · 대기 연결 중앙값 5.24초. 무관한 변경에 먼저 반응하면 할인을 놓칠 수 있습니다. 정기 조회의 한 건 차이로 형식의 우열을 판단할 수 없습니다.",
+          "0/20 false alerts. Median wait 5.24s. Unrelated changes can use the check too early. A one-case gap cannot establish a format advantage.",
+        )
+      : t(
+          "오알림 0/50건 · HTML 표는 동일한 공개 정보를 변환해 만들었습니다. 위의 상품 페이지 시험과 조건이 다릅니다.",
+          "0/50 false alerts. This table was built from the same public data. It differs from the storefront HTML in the other test.",
+        );
+  }
+  function model() {
+    const sec = Number($("lead").value),
+      count = Math.min(300, 29 + sec);
+    $("seconds").textContent = t(sec + "초 전", sec + " s");
+    $("count").textContent = count;
+    $("chance").value = count;
+    $("limit").textContent = t(
+      "1초 넘게 남았을 때만 셉니다. 응답이 즉시 온다면 271초 전 예고로 300가지 모두 가능합니다. 실제 표시율은 연결 지연과 동시 접속에 따라 달라집니다.",
+      "We require more than one second to spare. With instant responses, 271 seconds of notice covers all 300 cases. Latency and concurrent requests can reduce actual delivery.",
+    );
+  }
+  $("lead").oninput = model;
+
+  function language() {
+    model();
+    document.documentElement.lang = en ? "en" : "ko";
+    for (const [node, ko, english] of dict)
+      node.textContent = en ? english : ko;
+    for (const el of document.querySelectorAll(".lab"))
+      el.href = "lab.html?lang=" + (en ? "en" : "ko");
+    $("language").textContent = en ? "한국어" : "EN";
+    $("language").lang = en ? "ko" : "en";
+    $("language").setAttribute("aria-label", en ? "한국어" : "English");
+    showRest();
+    chart();
+  }
+  $("language").onclick = () => {
+    en = !en;
+    language();
+  };
+  $("scenario").onchange = showRest;
+  $("play").onclick = start;
+  for (const key of ["flash", "scheduled"])
+    $(key).onclick = () => {
+      topic = key;
+      chart();
+    };
+  $("copy").onclick = async () => {
+    clearTimeout(reset);
+    try {
+      await navigator.clipboard.writeText($("command").textContent);
+      $("copy").textContent = t("복사됨", "Copied");
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents($("command"));
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      $("copy").textContent = t("선택됨", "Selected");
+    }
+    reset = setTimeout(() => {
+      $("copy").textContent = t("복사", "Copy");
+    }, 2000);
+  };
+  language();
+})();

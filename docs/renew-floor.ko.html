@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>할인 알림과 매장 부하 · OfferWatch</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f6f1;color:#152d2a;font:16px/1.56 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+header,main,footer{width:min(1080px,93%);margin:auto}
+header,footer,.line,.selectors{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,footer{padding:18px 0;border-bottom:1px solid #c4d2c9}
+header strong{font-size:21px;letter-spacing:-.6px}
+small,p{color:#445f59}small{font-size:14px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,4vw,46px);letter-spacing:-.06em;line-height:1.25;margin:36px 0 12px}
+h2{font-size:23px;letter-spacing:-.04em}h3{font-size:17px}
+button,select,textarea{font:inherit;color:inherit;max-width:100%;min-width:0}
+button,select{cursor:pointer;font-weight:650;background:white;border-radius:9px;border:1px solid #9baea6;min-height:44px;padding:8px 13px}
+button:hover,.main{background:#105c50;color:#fff;border-color:#105c50}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #b25716;outline-offset:3px}
+a{color:#115446;text-underline-offset:3px}
+.line{gap:10px;justify-content:flex-start}
+.selectors{margin:16px 0;justify-content:flex-start}
+label{font-size:15px;font-weight:700}label select{display:block;margin-top:5px}
+section{padding:24px;margin-top:24px;background:white;border:1px solid #d6dfd9;border-radius:18px}
+section>p{margin:7px 0 14px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+article{padding:18px;background:#f4f6f4;border-radius:12px}
+article:last-child{background:#e5f3e9}
+article b{display:block;font-size:clamp(24px,2.8vw,32px);letter-spacing:-.04em}
+.track{background:#d2ddd8;height:9px;border-radius:8px;overflow:hidden;margin:8px 0 12px}
+.track span{display:block;height:100%;background:#167966}
+dl{margin:0}dl div{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;border-top:1px solid #ccd8d0;padding:6px 0;gap:6px}
+dt{color:#425952;font-size:14px}dd{font-weight:670;margin:0}
+.note{padding:13px 17px;border-radius:11px;background:#153e38;color:white;margin:15px 0 5px}
+.warning{background:#fff1db;color:#793c0a}
+#err{color:#98310e;min-height:1.6em}
+textarea{display:block;width:100%;resize:vertical;font:14px/1.6 ui-monospace,monospace;min-height:140px;margin:10px 0 0;border-radius:10px;background:#fbfbf9;border:1px solid #9baea6;padding:12px}
+#answer{margin-bottom:12px}
+summary{cursor:pointer;font-weight:700;padding:10px 0}
+footer{padding-bottom:36px}
+@media(max-width:570px){section{padding:16px}h1{margin-top:24px}.selectors label{width:100%}.selectors select{width:100%}header small{display:none}}
+</style></head><body>
+<header><strong>OfferWatch</strong><small>비공개 실습 · 브라우저에서만 계산</small><button id="kit">실습 ZIP 받기</button></header>
+<main>
+<h1>할인 소식에 비서 2,000개가 응답하면</h1>
+<p>배송료를 미리 알려주면 누가 제때 가격을 확인할 수 있을까요? 임시 WooCommerce 매장의 실제 처리량과 내 자료의 예상 효과를 따로 살펴보세요.</p>
+<div class="line" style="margin-top:18px"><button class="main" id="jump">내 자료로 비교 ↓</button><small>가입·업로드 없이 사용</small></div>
+<section>
+<h2>배송료 공지와 조회 순서</h2>
+<p>상품 95,000원, 배송료 4,000원, 할인은 발표 3초 뒤에 끝납니다. 화면에 쓸 1.4초를 남기기 위해 발표 후 1.6초가 되기 전에 받은 적격 회신만 셉니다.</p>
+<div class="selectors"><label>회차당 등록 조건<select id="scene">
+<option value="rare">20개가 예산 충족</option><option value="medium">200개가 예산 충족</option><option value="dense">2,000개가 예산 충족</option><option value="burst">20개 충족 · 동시 출발</option><option value="stale">배송료 1원 과대 공지</option><option value="fee">실제 포장비 1원 추가</option><option value="off">회신 직전 동의 철회</option><option value="edit">조회 도중 배송료 1원 인하</option></select></label>
+<label>공개 방식<select id="format"><option value="all">두 형식 합계</option><option value="html">HTML</option><option value="ld">JSON-LD</option></select></label></div>
+<div id="cards" class="grid" aria-live="polite"></div>
+<p class="note" id="summary"></p>
+<small>신청은 한 프로그램에서 등록별 소켓을 거쳐 대기열에 들어간 횟수입니다. 마감 여유가 있는 신청만 독립 카트로 확인했습니다. 회차마다 미리 정한 등록 한 건을 가상 화면으로 관측했습니다. 정확한 가격이 1초 이상 보이고 마감 전에 사라져야 성공입니다.</small>
+</section>
+<section>
+<h2>배송료가 틀렸을 때</h2>
+<p>모든 비서가 신청 한 번씩을 보냅니다. 예산을 넘을 듯한 요청만 늦추거나, 예상 초과액이 작을수록 먼저 신청합니다. 같은 실험 안에서 비교하세요.</p>
+<div class="selectors">
+<label>추가 실험<select id="experiment"><option value="tiers">예상 초과액별로 나누기</option><option value="spread">혼잡 줄이기 · 새 예산 배치</option></select></label>
+<label>실제보다 비싸게 공지한 금액<select id="offset"></select></label>
+</div>
+<div id="ranking" class="grid" aria-live="polite"></div>
+<p class="note" id="cost"></p>
+<small>각 방식에 2회씩, 회당 20건이 예산을 충족합니다. 형식에 따라 가상 예산 배치도 달라 두 형식의 차이를 재는 데 쓸 수 없습니다. 신청 시각에서 예산 범위를 유추할 수 있어 운영 적용은 보류합니다.</small>
+</section>
+<section id="shop">
+<h2>내 자료로 비교</h2>
+<p>조회는 기존처럼 유지하고, 생략했다면 놓쳤을 기회만 셉니다. 상품가가 예산 안인 등록을 사용하세요. 개인 정보나 주문번호를 넣지 마세요.</p>
+<div class="line"><button id="reset">예시 복원</button><button id="bad">잘못된 보장</button><button id="open">CSV 열기</button><input type="file" id="file" accept=".csv" hidden></div>
+<details><summary>열 이름과 보장 조건 보기</summary><p>왼쪽부터 건수, 한도, 상품가, 공지 배송료, 실제 합계, 적용 범위, 경과 시간, 보장 기간입니다. 금액은 원, 시간은 밀리초입니다. 모르는 배송료나 합계는 ?로 적습니다.</p>
+<p>fixed는 매장이 같은 조건에서 기한 내 더 낮은 합계가 없다고 보장하는 경우입니다. 배송 안내만으로 판단하지 마세요. estimate는 예측, changed는 변경, private는 개인 조건, unknown은 미상입니다. 이 네 조건과 기한이 끝난 조건은 생략하지 않습니다.</p></details>
+<label for="csv">비교할 CSV</label>
+<textarea id="csv" spellcheck="false" autocomplete="off"></textarea>
+<p id="err" role="alert"></p>
+<div id="answer" aria-live="polite"></div>
+<div class="line"><button class="main" id="save">합계만 저장</button><small>자동 조회·구매·발송 없음</small></div>
+</section>
+</main>
+<footer><a href="index.html">OfferWatch 홈</a><a href="renew-phase.ko.html">할인 알림 시간표</a><a href="renew-evidence.ko.html">화면 기록 점검</a></footer>
+<script>
+/* Local shadow comparison only. No transmission, cart writes, or delivery. */
+"use strict";
+const OfferWatchFloor = (() => {
+  const header =
+    "count,cap_krw,item_krw,ship_krw,actual_krw,scope,age_ms,valid_ms";
+  const scopes = new Set([
+    "fixed",
+    "estimate",
+    "changed",
+    "private",
+    "unknown",
+  ]);
+  const isAmount = (x) => Number.isSafeInteger(x) && x >= 0 && x <= 1e9;
+  function check(ok) {
+    if (!ok) throw new TypeError("열 이름, 범위와 정수 형식을 확인하세요.");
+  }
+  function decision({ cap, item, shipping, scope, age, ttl }) {
+    check(
+      [cap, item, age, ttl].every(isAmount) &&
+        item > 0 &&
+        scopes.has(scope) &&
+        (shipping === null || isAmount(shipping)),
+    );
+    if (
+      shipping === null ||
+      scope === "unknown" ||
+      scope === "private" ||
+      scope === "changed" ||
+      age >= ttl
+    )
+      return "check";
+    if (item + shipping <= cap) return "check";
+    return scope === "fixed" ? "shadowSkip" : "shadowDelay";
+  }
+  function rows(csv) {
+    check(typeof csv === "string" && csv.length <= 1000000);
+    const lines = csv
+      .replace(/^\ufeff/, "")
+      .replace(/\r\n/g, "\n")
+      .replace(/\n$/, "")
+      .split("\n");
+    check(
+      lines.shift() === header && lines.length > 0 && lines.length <= 10000,
+    );
+    const amount = (s) => {
+      check(/^(0|[1-9][0-9]{0,9})$/.test(s) && isAmount(+s));
+      return +s;
+    };
+    return lines.map((line, i) => {
+      try {
+        const cols = line.split(",");
+        check(cols.length === 8);
+        const [n, c, p, s, x, scope, a, t] = cols;
+        const r = {
+          count: amount(n),
+          cap: amount(c),
+          item: amount(p),
+          shipping: s === "?" ? null : amount(s),
+          actual: x === "?" ? null : amount(x),
+          scope,
+          age: amount(a),
+          ttl: amount(t),
+        };
+        check(r.count > 0 && r.count <= 1e6 && r.cap >= r.item);
+        decision(r);
+        return r;
+      } catch {
+        throw new TypeError(
+          i + 2 + "행의 조건을 확인하세요. 예산은 상품가 이상이어야 합니다.",
+        );
+      }
+    });
+  }
+  function audit(csv) {
+    const r = {
+      requests: 0,
+      remain: 0,
+      delayed: 0,
+      skipped: 0,
+      qualified: 0,
+      lost: 0,
+      unknown: 0,
+      unchecked: 0,
+      violations: 0,
+      stale: 0,
+    };
+    for (const row of rows(csv)) {
+      const { count, cap, actual, item, shipping, age, ttl, scope } = row;
+      const k = decision(row),
+        skip = k === "shadowSkip";
+      r.requests += count;
+      if (age >= ttl || scope === "changed") r.stale += count;
+      if (skip) r.skipped += count;
+      else r.remain += count;
+      if (k === "shadowDelay") r.delayed += count;
+      if (actual === null) {
+        r.unknown += count;
+        if (skip) r.unchecked += count;
+      } else {
+        if (actual <= cap) {
+          r.qualified += count;
+          if (skip) r.lost += count;
+        }
+        if (
+          scope === "fixed" &&
+          shipping !== null &&
+          age < ttl &&
+          item + shipping > actual
+        )
+          r.violations += count;
+      }
+    }
+    const target = (f) =>
+      r.qualified > 0 &&
+      r.unknown === 0 &&
+      r.violations === 0 &&
+      r.remain * f <= r.requests;
+    return {
+      ...r,
+      ten: target(10),
+      hundred: target(100),
+      status:
+        r.violations > 0
+          ? "stop"
+          : r.unknown > 0 || r.qualified === 0
+            ? "incomplete"
+            : "observed",
+    };
+  }
+  // Experimental local replay for a cohort of 2,000. No scheduler or network I/O.
+  function slot(row, index, stagger = true) {
+    check(
+      Number.isSafeInteger(index) &&
+        index >= 0 &&
+        index < 2000 &&
+        typeof stagger === "boolean",
+    );
+    const ordinary = Math.floor((391 * index) / 1999);
+    if (
+      decision(row) === "check" &&
+      (row.shipping === null ||
+        row.age >= row.ttl ||
+        !["fixed", "estimate"].includes(row.scope))
+    )
+      return 100 + ordinary;
+    const gap = Math.max(0, row.item + row.shipping - row.cap);
+    if (stagger && gap * 100 > row.item) return 492 + ordinary;
+    let tier = 0;
+    while (tier < 13 && gap >= 2 ** tier) tier++;
+    return 100 + tier * 28 + (index % 28);
+  }
+  return { header, decision, audit, slot };
+})();
+if (typeof module === "object" && module.exports)
+  module.exports = OfferWatchFloor;
+
+const data = {"base":[{"shop":0,"scene":"rare","format":"html","arm":"unit","eligible":20,"revoked":0,"requests":2000,"peak100":523,"carts":29,"api":87,"bytes":17835,"publication":713,"deliveredBodyBytes":1426000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1603.38},{"shop":0,"scene":"rare","format":"html","arm":"later","eligible":20,"revoked":0,"requests":2000,"peak100":503,"carts":29,"api":87,"bytes":17835,"publication":747,"deliveredBodyBytes":1494000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1649.83},{"shop":0,"scene":"rare","format":"html","arm":"floor","eligible":20,"revoked":0,"requests":20,"peak100":9,"carts":20,"api":60,"bytes":12300,"publication":747,"deliveredBodyBytes":1494000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1130.93},{"shop":0,"scene":"rare","format":"ld","arm":"unit","eligible":20,"revoked":0,"requests":2000,"peak100":504,"carts":29,"api":87,"bytes":17835,"publication":1474,"deliveredBodyBytes":2948000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1614.41},{"shop":0,"scene":"rare","format":"ld","arm":"later","eligible":20,"revoked":0,"requests":2000,"peak100":503,"carts":29,"api":87,"bytes":17835,"publication":1546,"deliveredBodyBytes":3092000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1614.22},{"shop":0,"scene":"rare","format":"ld","arm":"floor","eligible":20,"revoked":0,"requests":20,"peak100":9,"carts":20,"api":60,"bytes":12300,"publication":1546,"deliveredBodyBytes":3092000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1146.74},{"shop":0,"scene":"medium","format":"html","arm":"unit","eligible":200,"revoked":0,"requests":2000,"peak100":511,"carts":30,"api":90,"bytes":18450,"publication":713,"deliveredBodyBytes":1426000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1653.64},{"shop":0,"scene":"medium","format":"html","arm":"later","eligible":200,"revoked":0,"requests":2000,"peak100":462,"carts":30,"api":90,"bytes":18450,"publication":747,"deliveredBodyBytes":1494000,"hits":29,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1633.34},{"shop":0,"scene":"medium","format":"html","arm":"floor","eligible":200,"revoked":0,"requests":200,"peak100":63,"carts":30,"api":90,"bytes":18450,"publication":747,"deliveredBodyBytes":1494000,"hits":29,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1637.06},{"shop":0,"scene":"medium","format":"ld","arm":"unit","eligible":200,"revoked":0,"requests":2000,"peak100":517,"carts":28,"api":84,"bytes":17220,"publication":1474,"deliveredBodyBytes":2948000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1637.79},{"shop":0,"scene":"medium","format":"ld","arm":"later","eligible":200,"revoked":0,"requests":2000,"peak100":459,"carts":29,"api":87,"bytes":17835,"publication":1546,"deliveredBodyBytes":3092000,"hits":28,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1610.1},{"shop":0,"scene":"medium","format":"ld","arm":"floor","eligible":200,"revoked":0,"requests":200,"peak100":63,"carts":30,"api":90,"bytes":18450,"publication":1546,"deliveredBodyBytes":3092000,"hits":29,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1645.39},{"shop":0,"scene":"dense","format":"html","arm":"unit","eligible":2000,"revoked":0,"requests":2000,"peak100":511,"carts":30,"api":90,"bytes":18450,"publication":713,"deliveredBodyBytes":1426000,"hits":29,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1649.65},{"shop":0,"scene":"dense","format":"html","arm":"later","eligible":2000,"revoked":0,"requests":2000,"peak100":512,"carts":31,"api":93,"bytes":19065,"publication":747,"deliveredBodyBytes":1494000,"hits":30,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1651.59},{"shop":0,"scene":"dense","format":"html","arm":"floor","eligible":2000,"revoked":0,"requests":2000,"peak100":511,"carts":29,"api":87,"bytes":17835,"publication":747,"deliveredBodyBytes":1494000,"hits":28,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1621.27},{"shop":0,"scene":"dense","format":"ld","arm":"unit","eligible":2000,"revoked":0,"requests":2000,"peak100":521,"carts":31,"api":93,"bytes":19065,"publication":1474,"deliveredBodyBytes":2948000,"hits":30,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1648.99},{"shop":0,"scene":"dense","format":"ld","arm":"later","eligible":2000,"revoked":0,"requests":2000,"peak100":506,"carts":29,"api":87,"bytes":17835,"publication":1546,"deliveredBodyBytes":3092000,"hits":28,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1607.47},{"shop":0,"scene":"dense","format":"ld","arm":"floor","eligible":2000,"revoked":0,"requests":2000,"peak100":514,"carts":31,"api":93,"bytes":19065,"publication":1546,"deliveredBodyBytes":3092000,"hits":30,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1636.34},{"shop":0,"scene":"burst","format":"html","arm":"unit","eligible":20,"revoked":0,"requests":2000,"peak100":2000,"carts":30,"api":90,"bytes":18450,"publication":713,"deliveredBodyBytes":1426000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1637.51},{"shop":0,"scene":"burst","format":"html","arm":"later","eligible":20,"revoked":0,"requests":2000,"peak100":1980,"carts":29,"api":87,"bytes":17835,"publication":747,"deliveredBodyBytes":1494000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1617.14},{"shop":0,"scene":"burst","format":"html","arm":"floor","eligible":20,"revoked":0,"requests":20,"peak100":20,"carts":20,"api":60,"bytes":12300,"publication":747,"deliveredBodyBytes":1494000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1102.09},{"shop":0,"scene":"burst","format":"ld","arm":"unit","eligible":20,"revoked":0,"requests":2000,"peak100":1995,"carts":28,"api":84,"bytes":17220,"publication":1474,"deliveredBodyBytes":2948000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1648.69},{"shop":0,"scene":"burst","format":"ld","arm":"later","eligible":20,"revoked":0,"requests":2000,"peak100":1980,"carts":30,"api":90,"bytes":18450,"publication":1546,"deliveredBodyBytes":3092000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1620.19},{"shop":0,"scene":"burst","format":"ld","arm":"floor","eligible":20,"revoked":0,"requests":20,"peak100":20,"carts":20,"api":60,"bytes":12300,"publication":1546,"deliveredBodyBytes":3092000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1062.4},{"shop":0,"scene":"stale","format":"html","arm":"unit","eligible":20,"revoked":0,"requests":2000,"peak100":513,"carts":29,"api":87,"bytes":17835,"publication":713,"deliveredBodyBytes":1426000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1601.43},{"shop":0,"scene":"stale","format":"html","arm":"later","eligible":20,"revoked":0,"requests":2000,"peak100":505,"carts":22,"api":66,"bytes":13530,"publication":747,"deliveredBodyBytes":1494000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1651.5},{"shop":0,"scene":"stale","format":"html","arm":"floor","eligible":20,"revoked":0,"requests":0,"peak100":0,"carts":0,"api":0,"bytes":0,"publication":747,"deliveredBodyBytes":1494000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":0.0},{"shop":0,"scene":"stale","format":"ld","arm":"unit","eligible":20,"revoked":0,"requests":2000,"peak100":504,"carts":30,"api":90,"bytes":18450,"publication":1474,"deliveredBodyBytes":2948000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1606.58},{"shop":0,"scene":"stale","format":"ld","arm":"later","eligible":20,"revoked":0,"requests":2000,"peak100":505,"carts":22,"api":66,"bytes":13530,"publication":1546,"deliveredBodyBytes":3092000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1647.73},{"shop":0,"scene":"stale","format":"ld","arm":"floor","eligible":20,"revoked":0,"requests":0,"peak100":0,"carts":0,"api":0,"bytes":0,"publication":1546,"deliveredBodyBytes":3092000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":0.0},{"shop":0,"scene":"fee","format":"html","arm":"unit","eligible":0,"revoked":0,"requests":2000,"peak100":511,"carts":29,"api":87,"bytes":17864,"publication":713,"deliveredBodyBytes":1426000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1604.67},{"shop":0,"scene":"fee","format":"html","arm":"later","eligible":0,"revoked":0,"requests":2000,"peak100":505,"carts":28,"api":84,"bytes":17248,"publication":747,"deliveredBodyBytes":1494000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1622.37},{"shop":0,"scene":"fee","format":"html","arm":"floor","eligible":0,"revoked":0,"requests":20,"peak100":9,"carts":20,"api":60,"bytes":12320,"publication":747,"deliveredBodyBytes":1494000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1164.49},{"shop":0,"scene":"fee","format":"ld","arm":"unit","eligible":0,"revoked":0,"requests":2000,"peak100":516,"carts":28,"api":84,"bytes":17248,"publication":1474,"deliveredBodyBytes":2948000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1648.03},{"shop":0,"scene":"fee","format":"ld","arm":"later","eligible":0,"revoked":0,"requests":2000,"peak100":504,"carts":29,"api":87,"bytes":17864,"publication":1546,"deliveredBodyBytes":3092000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1632.56},{"shop":0,"scene":"fee","format":"ld","arm":"floor","eligible":0,"revoked":0,"requests":20,"peak100":9,"carts":20,"api":60,"bytes":12320,"publication":1546,"deliveredBodyBytes":3092000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1146.45},{"shop":0,"scene":"off","format":"html","arm":"unit","eligible":null,"revoked":29,"requests":2000,"peak100":511,"carts":29,"api":87,"bytes":17835,"publication":713,"deliveredBodyBytes":1426000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1602.68},{"shop":0,"scene":"off","format":"html","arm":"later","eligible":null,"revoked":28,"requests":2000,"peak100":505,"carts":28,"api":84,"bytes":17220,"publication":747,"deliveredBodyBytes":1494000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1611.9},{"shop":0,"scene":"off","format":"html","arm":"floor","eligible":null,"revoked":20,"requests":20,"peak100":9,"carts":20,"api":60,"bytes":12300,"publication":747,"deliveredBodyBytes":1494000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1180.74},{"shop":0,"scene":"off","format":"ld","arm":"unit","eligible":null,"revoked":30,"requests":2000,"peak100":519,"carts":30,"api":90,"bytes":18450,"publication":1474,"deliveredBodyBytes":2948000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1650.37},{"shop":0,"scene":"off","format":"ld","arm":"later","eligible":null,"revoked":29,"requests":2000,"peak100":505,"carts":29,"api":87,"bytes":17835,"publication":1546,"deliveredBodyBytes":3092000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1637.25},{"shop":0,"scene":"off","format":"ld","arm":"floor","eligible":null,"revoked":20,"requests":20,"peak100":9,"carts":20,"api":60,"bytes":12300,"publication":1546,"deliveredBodyBytes":3092000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1273.94},{"shop":0,"scene":"edit","format":"html","arm":"pending","eligible":40,"revoked":0,"requests":20,"peak100":9,"carts":20,"api":60,"bytes":12300,"publication":1494,"deliveredBodyBytes":1494000,"hits":18,"retained":18,"new":0,"display":"miss","probe":false,"lastMs":1631.12},{"shop":0,"scene":"edit","format":"html","arm":"drop","eligible":40,"revoked":0,"requests":20,"peak100":9,"carts":1,"api":3,"bytes":615,"publication":1494,"deliveredBodyBytes":1494000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":617.78},{"shop":0,"scene":"edit","format":"html","arm":"refresh","eligible":40,"revoked":0,"requests":60,"peak100":40,"carts":19,"api":57,"bytes":11685,"publication":1494,"deliveredBodyBytes":2988000,"hits":17,"retained":8,"new":9,"display":"shown","probe":true,"lastMs":1649.64},{"shop":0,"scene":"edit","format":"ld","arm":"pending","eligible":40,"revoked":0,"requests":20,"peak100":9,"carts":18,"api":54,"bytes":11070,"publication":3092,"deliveredBodyBytes":3092000,"hits":16,"retained":16,"new":0,"display":"miss","probe":false,"lastMs":1655.76},{"shop":0,"scene":"edit","format":"ld","arm":"drop","eligible":40,"revoked":0,"requests":20,"peak100":9,"carts":1,"api":3,"bytes":615,"publication":3092,"deliveredBodyBytes":3092000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":616.06},{"shop":0,"scene":"edit","format":"ld","arm":"refresh","eligible":40,"revoked":0,"requests":60,"peak100":40,"carts":18,"api":54,"bytes":11070,"publication":3092,"deliveredBodyBytes":6184000,"hits":16,"retained":7,"new":9,"display":"shown","probe":true,"lastMs":1603.16},{"shop":1,"scene":"edit","format":"ld","arm":"refresh","eligible":40,"revoked":0,"requests":60,"peak100":40,"carts":20,"api":60,"bytes":12300,"publication":3092,"deliveredBodyBytes":6184000,"hits":18,"retained":9,"new":9,"display":"miss","probe":false,"lastMs":1609.37},{"shop":1,"scene":"edit","format":"ld","arm":"drop","eligible":40,"revoked":0,"requests":20,"peak100":9,"carts":1,"api":3,"bytes":615,"publication":3092,"deliveredBodyBytes":3092000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":642.91},{"shop":1,"scene":"edit","format":"ld","arm":"pending","eligible":40,"revoked":0,"requests":20,"peak100":9,"carts":20,"api":60,"bytes":12300,"publication":3092,"deliveredBodyBytes":3092000,"hits":19,"retained":19,"new":0,"display":"miss","probe":false,"lastMs":1594.09},{"shop":1,"scene":"edit","format":"html","arm":"refresh","eligible":40,"revoked":0,"requests":60,"peak100":40,"carts":21,"api":63,"bytes":12915,"publication":1494,"deliveredBodyBytes":2988000,"hits":19,"retained":9,"new":10,"display":"shown","probe":true,"lastMs":1637.08},{"shop":1,"scene":"edit","format":"html","arm":"drop","eligible":40,"revoked":0,"requests":20,"peak100":9,"carts":1,"api":3,"bytes":615,"publication":1494,"deliveredBodyBytes":1494000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":645.09},{"shop":1,"scene":"edit","format":"html","arm":"pending","eligible":40,"revoked":0,"requests":20,"peak100":9,"carts":20,"api":60,"bytes":12300,"publication":1494,"deliveredBodyBytes":1494000,"hits":18,"retained":18,"new":0,"display":"miss","probe":false,"lastMs":1650.14},{"shop":1,"scene":"rare","format":"ld","arm":"floor","eligible":20,"revoked":0,"requests":20,"peak100":8,"carts":20,"api":60,"bytes":12300,"publication":1546,"deliveredBodyBytes":3092000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1102.47},{"shop":1,"scene":"rare","format":"ld","arm":"later","eligible":20,"revoked":0,"requests":2000,"peak100":503,"carts":30,"api":90,"bytes":18450,"publication":1546,"deliveredBodyBytes":3092000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1637.18},{"shop":1,"scene":"rare","format":"ld","arm":"unit","eligible":20,"revoked":0,"requests":2000,"peak100":505,"carts":30,"api":90,"bytes":18450,"publication":1474,"deliveredBodyBytes":2948000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1609.16},{"shop":1,"scene":"rare","format":"html","arm":"floor","eligible":20,"revoked":0,"requests":20,"peak100":8,"carts":20,"api":60,"bytes":12300,"publication":747,"deliveredBodyBytes":1494000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1117.75},{"shop":1,"scene":"rare","format":"html","arm":"later","eligible":20,"revoked":0,"requests":2000,"peak100":503,"carts":30,"api":90,"bytes":18450,"publication":747,"deliveredBodyBytes":1494000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1606.88},{"shop":1,"scene":"rare","format":"html","arm":"unit","eligible":20,"revoked":0,"requests":2000,"peak100":514,"carts":30,"api":90,"bytes":18450,"publication":713,"deliveredBodyBytes":1426000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1603.6}],"bands":[{"scene":"bands","format":"html","arm":"spread","eligible":20,"revoked":0,"requests":2000,"peak100":517,"carts":27,"api":81,"bytes":16605,"publication":747,"deliveredBodyBytes":1494000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1618.76,"seed":2,"error":0,"readyMs":34.01},{"scene":"bands","format":"html","arm":"later","eligible":20,"revoked":0,"requests":2000,"peak100":514,"carts":28,"api":84,"bytes":17220,"publication":747,"deliveredBodyBytes":1494000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1630.93,"seed":2,"error":0,"readyMs":63.66},{"scene":"bands","format":"html","arm":"bands","eligible":20,"revoked":0,"requests":2000,"peak100":1808,"carts":29,"api":87,"bytes":17835,"publication":747,"deliveredBodyBytes":1494000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1642.7,"seed":2,"error":0,"readyMs":61.01},{"scene":"bands","format":"html","arm":"spread","eligible":20,"revoked":0,"requests":2000,"peak100":517,"carts":22,"api":66,"bytes":13530,"publication":747,"deliveredBodyBytes":1494000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1651.27,"seed":2,"error":1,"readyMs":64.57},{"scene":"bands","format":"html","arm":"later","eligible":20,"revoked":0,"requests":2000,"peak100":519,"carts":19,"api":57,"bytes":11685,"publication":747,"deliveredBodyBytes":1494000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1634.13,"seed":2,"error":1,"readyMs":64.48},{"scene":"bands","format":"html","arm":"bands","eligible":20,"revoked":0,"requests":2000,"peak100":1808,"carts":27,"api":81,"bytes":16605,"publication":747,"deliveredBodyBytes":1494000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1631.47,"seed":2,"error":1,"readyMs":49.86},{"scene":"bands","format":"html","arm":"spread","eligible":20,"revoked":0,"requests":2000,"peak100":517,"carts":28,"api":84,"bytes":17220,"publication":747,"deliveredBodyBytes":1494000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1651.76,"seed":2,"error":100,"readyMs":68.78},{"scene":"bands","format":"html","arm":"later","eligible":20,"revoked":0,"requests":2000,"peak100":517,"carts":19,"api":57,"bytes":11685,"publication":747,"deliveredBodyBytes":1494000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1637.72,"seed":2,"error":100,"readyMs":67.82},{"scene":"bands","format":"html","arm":"bands","eligible":20,"revoked":0,"requests":2000,"peak100":1863,"carts":24,"api":72,"bytes":14760,"publication":747,"deliveredBodyBytes":1494000,"hits":12,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1618.48,"seed":2,"error":100,"readyMs":29.26},{"scene":"bands","format":"html","arm":"spread","eligible":20,"revoked":0,"requests":2000,"peak100":517,"carts":28,"api":84,"bytes":17220,"publication":747,"deliveredBodyBytes":1494000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1619.54,"seed":2,"error":500,"readyMs":59.51},{"scene":"bands","format":"html","arm":"later","eligible":20,"revoked":0,"requests":2000,"peak100":519,"carts":19,"api":57,"bytes":11685,"publication":747,"deliveredBodyBytes":1494000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1626.19,"seed":2,"error":500,"readyMs":67.73},{"scene":"bands","format":"html","arm":"bands","eligible":20,"revoked":0,"requests":2000,"peak100":1899,"carts":23,"api":69,"bytes":14145,"publication":747,"deliveredBodyBytes":1494000,"hits":19,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1631.0,"seed":2,"error":500,"readyMs":65.49},{"scene":"bands","format":"ld","arm":"bands","eligible":20,"revoked":0,"requests":2000,"peak100":1901,"carts":23,"api":69,"bytes":14145,"publication":1546,"deliveredBodyBytes":3092000,"hits":18,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1608.21,"seed":3,"error":500,"readyMs":49.0},{"scene":"bands","format":"ld","arm":"later","eligible":20,"revoked":0,"requests":2000,"peak100":517,"carts":19,"api":57,"bytes":11685,"publication":1546,"deliveredBodyBytes":3092000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1606.39,"seed":3,"error":500,"readyMs":85.08},{"scene":"bands","format":"ld","arm":"spread","eligible":20,"revoked":0,"requests":2000,"peak100":517,"carts":28,"api":84,"bytes":17220,"publication":1546,"deliveredBodyBytes":3092000,"hits":1,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1600.03,"seed":3,"error":500,"readyMs":50.44},{"scene":"bands","format":"ld","arm":"bands","eligible":20,"revoked":0,"requests":2000,"peak100":1855,"carts":24,"api":72,"bytes":14760,"publication":1546,"deliveredBodyBytes":3092000,"hits":14,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1636.74,"seed":3,"error":100,"readyMs":74.74},{"scene":"bands","format":"ld","arm":"later","eligible":20,"revoked":0,"requests":2000,"peak100":518,"carts":19,"api":57,"bytes":11685,"publication":1546,"deliveredBodyBytes":3092000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1626.7,"seed":3,"error":100,"readyMs":47.84},{"scene":"bands","format":"ld","arm":"spread","eligible":20,"revoked":0,"requests":2000,"peak100":521,"carts":29,"api":87,"bytes":17835,"publication":1546,"deliveredBodyBytes":3092000,"hits":1,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1643.18,"seed":3,"error":100,"readyMs":48.86},{"scene":"bands","format":"ld","arm":"bands","eligible":20,"revoked":0,"requests":2000,"peak100":1805,"carts":27,"api":81,"bytes":16605,"publication":1546,"deliveredBodyBytes":3092000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1651.04,"seed":3,"error":1,"readyMs":51.85},{"scene":"bands","format":"ld","arm":"later","eligible":20,"revoked":0,"requests":2000,"peak100":517,"carts":19,"api":57,"bytes":11685,"publication":1546,"deliveredBodyBytes":3092000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1606.34,"seed":3,"error":1,"readyMs":50.38},{"scene":"bands","format":"ld","arm":"spread","eligible":20,"revoked":0,"requests":2000,"peak100":517,"carts":29,"api":87,"bytes":17835,"publication":1546,"deliveredBodyBytes":3092000,"hits":1,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1648.81,"seed":3,"error":1,"readyMs":84.01},{"scene":"bands","format":"ld","arm":"bands","eligible":20,"revoked":0,"requests":2000,"peak100":1804,"carts":29,"api":87,"bytes":17835,"publication":1546,"deliveredBodyBytes":3092000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1648.32,"seed":3,"error":0,"readyMs":49.93},{"scene":"bands","format":"ld","arm":"later","eligible":20,"revoked":0,"requests":2000,"peak100":514,"carts":29,"api":87,"bytes":17835,"publication":1546,"deliveredBodyBytes":3092000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1642.46,"seed":3,"error":0,"readyMs":55.48},{"scene":"bands","format":"ld","arm":"spread","eligible":20,"revoked":0,"requests":2000,"peak100":517,"carts":29,"api":87,"bytes":17835,"publication":1546,"deliveredBodyBytes":3092000,"hits":1,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1623.06,"seed":3,"error":0,"readyMs":88.72},{"scene":"bands","format":"ld","arm":"bands","eligible":20,"revoked":0,"requests":2000,"peak100":1829,"carts":27,"api":81,"bytes":16605,"publication":1546,"deliveredBodyBytes":3092000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1655.98,"seed":4,"error":0,"readyMs":50.93},{"scene":"bands","format":"ld","arm":"stagger","eligible":20,"revoked":0,"requests":2000,"peak100":413,"carts":28,"api":84,"bytes":17220,"publication":1546,"deliveredBodyBytes":3092000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1622.56,"seed":4,"error":0,"readyMs":51.9},{"scene":"bands","format":"ld","arm":"bands","eligible":20,"revoked":0,"requests":2000,"peak100":1829,"carts":28,"api":84,"bytes":17220,"publication":1546,"deliveredBodyBytes":3092000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1627.05,"seed":4,"error":1,"readyMs":58.64},{"scene":"bands","format":"ld","arm":"stagger","eligible":20,"revoked":0,"requests":2000,"peak100":412,"carts":26,"api":78,"bytes":15990,"publication":1546,"deliveredBodyBytes":3092000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1627.07,"seed":4,"error":1,"readyMs":51.26},{"scene":"bands","format":"ld","arm":"bands","eligible":20,"revoked":0,"requests":2000,"peak100":1874,"carts":25,"api":75,"bytes":15375,"publication":1546,"deliveredBodyBytes":3092000,"hits":14,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1641.59,"seed":4,"error":100,"readyMs":85.67},{"scene":"bands","format":"ld","arm":"stagger","eligible":20,"revoked":0,"requests":2000,"peak100":423,"carts":24,"api":72,"bytes":14760,"publication":1546,"deliveredBodyBytes":3092000,"hits":13,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1620.67,"seed":4,"error":100,"readyMs":48.74},{"scene":"bands","format":"ld","arm":"bands","eligible":20,"revoked":0,"requests":2000,"peak100":1894,"carts":24,"api":72,"bytes":14760,"publication":1546,"deliveredBodyBytes":3092000,"hits":18,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1640.69,"seed":4,"error":500,"readyMs":86.13},{"scene":"bands","format":"ld","arm":"stagger","eligible":20,"revoked":0,"requests":2000,"peak100":472,"carts":23,"api":69,"bytes":14145,"publication":1546,"deliveredBodyBytes":3092000,"hits":17,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1623.43,"seed":4,"error":500,"readyMs":86.32},{"scene":"bands","format":"ld","arm":"bands","eligible":20,"revoked":0,"requests":2000,"peak100":1973,"carts":23,"api":69,"bytes":14145,"publication":1546,"deliveredBodyBytes":3092000,"hits":11,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1648.57,"seed":4,"error":951,"readyMs":48.33},{"scene":"bands","format":"ld","arm":"stagger","eligible":20,"revoked":0,"requests":2000,"peak100":520,"carts":20,"api":60,"bytes":12300,"publication":1546,"deliveredBodyBytes":3092000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1617.25,"seed":4,"error":951,"readyMs":85.31},{"scene":"bands","format":"ld","arm":"bands","eligible":20,"revoked":0,"requests":2000,"peak100":1980,"carts":23,"api":69,"bytes":14145,"publication":1546,"deliveredBodyBytes":3092000,"hits":12,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1646.36,"seed":4,"error":1000,"readyMs":47.95},{"scene":"bands","format":"ld","arm":"stagger","eligible":20,"revoked":0,"requests":2000,"peak100":517,"carts":21,"api":63,"bytes":12915,"publication":1546,"deliveredBodyBytes":3092000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1624.19,"seed":4,"error":1000,"readyMs":86.9},{"scene":"bands","format":"html","arm":"stagger","eligible":20,"revoked":0,"requests":2000,"peak100":517,"carts":19,"api":57,"bytes":11685,"publication":747,"deliveredBodyBytes":1494000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1611.77,"seed":5,"error":1000,"readyMs":28.59},{"scene":"bands","format":"html","arm":"bands","eligible":20,"revoked":0,"requests":2000,"peak100":1985,"carts":23,"api":69,"bytes":14145,"publication":747,"deliveredBodyBytes":1494000,"hits":15,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1642.48,"seed":5,"error":1000,"readyMs":69.78},{"scene":"bands","format":"html","arm":"stagger","eligible":20,"revoked":0,"requests":2000,"peak100":517,"carts":20,"api":60,"bytes":12300,"publication":747,"deliveredBodyBytes":1494000,"hits":0,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1623.24,"seed":5,"error":951,"readyMs":67.98},{"scene":"bands","format":"html","arm":"bands","eligible":20,"revoked":0,"requests":2000,"peak100":1977,"carts":23,"api":69,"bytes":14145,"publication":747,"deliveredBodyBytes":1494000,"hits":8,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1640.42,"seed":5,"error":951,"readyMs":33.71},{"scene":"bands","format":"html","arm":"stagger","eligible":20,"revoked":0,"requests":2000,"peak100":465,"carts":23,"api":69,"bytes":14145,"publication":747,"deliveredBodyBytes":1494000,"hits":18,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1607.69,"seed":5,"error":500,"readyMs":32.0},{"scene":"bands","format":"html","arm":"bands","eligible":20,"revoked":0,"requests":2000,"peak100":1885,"carts":24,"api":72,"bytes":14760,"publication":747,"deliveredBodyBytes":1494000,"hits":18,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1617.99,"seed":5,"error":500,"readyMs":31.31},{"scene":"bands","format":"html","arm":"stagger","eligible":20,"revoked":0,"requests":2000,"peak100":422,"carts":24,"api":72,"bytes":14760,"publication":747,"deliveredBodyBytes":1494000,"hits":14,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1601.38,"seed":5,"error":100,"readyMs":61.86},{"scene":"bands","format":"html","arm":"bands","eligible":20,"revoked":0,"requests":2000,"peak100":1852,"carts":25,"api":75,"bytes":15375,"publication":747,"deliveredBodyBytes":1494000,"hits":15,"retained":0,"new":0,"display":"miss","probe":false,"lastMs":1600.19,"seed":5,"error":100,"readyMs":31.52},{"scene":"bands","format":"html","arm":"stagger","eligible":20,"revoked":0,"requests":2000,"peak100":409,"carts":28,"api":84,"bytes":17220,"publication":747,"deliveredBodyBytes":1494000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1627.99,"seed":5,"error":1,"readyMs":68.12},{"scene":"bands","format":"html","arm":"bands","eligible":20,"revoked":0,"requests":2000,"peak100":1805,"carts":28,"api":84,"bytes":17220,"publication":747,"deliveredBodyBytes":1494000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1621.14,"seed":5,"error":1,"readyMs":64.57},{"scene":"bands","format":"html","arm":"stagger","eligible":20,"revoked":0,"requests":2000,"peak100":412,"carts":28,"api":84,"bytes":17220,"publication":747,"deliveredBodyBytes":1494000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1604.05,"seed":5,"error":0,"readyMs":71.24},{"scene":"bands","format":"html","arm":"bands","eligible":20,"revoked":0,"requests":2000,"peak100":1805,"carts":26,"api":78,"bytes":15990,"publication":747,"deliveredBodyBytes":1494000,"hits":20,"retained":0,"new":0,"display":"shown","probe":true,"lastMs":1628.06,"seed":5,"error":0,"readyMs":48.49}]};
+const sample = "count,cap_krw,item_krw,ship_krw,actual_krw,scope,age_ms,valid_ms\n1980,98000,95000,4000,99000,fixed,15,3000\n20,99000,95000,4000,99000,fixed,20,3000\n";
+const bundle = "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";
+"use strict";
+const $ = (id) => document.getElementById(id),
+  num = (x) => x.toLocaleString("ko-KR");
+function node(tag, text, cls) {
+  const el = document.createElement(tag);
+  if (text !== undefined) el.textContent = text;
+  if (cls) el.className = cls;
+  return el;
+}
+function item(term, value) {
+  const line = node("div");
+  line.append(node("dt", term), node("dd", value));
+  return line;
+}
+function draw(id, rows, names) {
+  $(id).replaceChildren();
+  for (const [key, title] of Object.entries(names)) {
+    const g = rows.filter((r) => r.arm === key),
+      sum = (k) => g.reduce((a, r) => a + (r[k] ?? 0), 0);
+    const card = node("article"),
+      track = node("div", undefined, "track"),
+      fill = node("span");
+    const hits = sum("hits"),
+      valid = sum("eligible");
+    fill.style.width = (valid ? (100 * hits) / valid : 0) + "%";
+    track.append(fill);
+    const label = valid ? num(hits) + " / " + num(valid) : num(hits) + "건";
+    card.append(
+      node("h3", title),
+      node("small", "제때 받은 적격 회신"),
+      node("b", label),
+      track,
+    );
+    const stats = node("dl");
+    stats.append(
+      item("신청", num(sum("requests"))),
+      item("실행한 카트", num(sum("carts"))),
+      item("100ms 최대 신청", num(Math.max(...g.map((x) => x.peak100)))),
+      item(
+        "화면 확인",
+        g.filter((x) => x.display === "shown").length + " / " + g.length,
+      ),
+    );
+    if (g[0].scene === "edit")
+      stats.append(
+        item("기존 · 신규 회신", sum("retained") + " · " + sum("new")),
+      );
+    card.append(stats);
+    $(id).append(card);
+  }
+}
+function base() {
+  const k = $("scene").value,
+    f = $("format").value,
+    rows = data.base.filter(
+      (x) => x.scene === k && (f === "all" || f === x.format),
+    );
+  const names =
+    k === "edit"
+      ? {
+          pending: "대기 중인 요청 유지",
+          drop: "이전 판 폐기",
+          refresh: "변경 후 다시 선별",
+        }
+      : {
+          unit: "상품가만 보고 신청",
+          later: "예산 초과 예상 시 대기",
+          floor: "보장한 최저액으로 생략",
+        };
+  draw("cards", rows, names);
+  const hints = {
+    rare: "배송료가 정확할 때 두 방식 모두 적격 회신을 지켰습니다. 초과 요청을 생략하면 신청 수는 100분의 1이 됐습니다.",
+    medium:
+      "신청은 10분의 1로 줄어도 한 작업자가 모든 적격 등록을 마감 전에 처리하지 못했습니다.",
+    dense: "모두 예산 안이면 생략할 요청이 없습니다. 카트 처리량이 한계입니다.",
+    burst:
+      "시작을 나누지 않으면 100ms 안에 거의 모두 신청합니다. 대기 방식은 혼잡 시점을 뒤로 옮깁니다.",
+    fee: "카트 합계는 99,001원이었습니다. 최종 검산이 없으면 잘못된 알림이 나갈 수 있습니다.",
+    stale:
+      "이전 공지를 그대로 보장으로 취급한 실패 사례입니다. 실제로는 99,000원인데 생략 방식은 대상 전부를 놓쳤습니다.",
+    off: "카트 결과를 돌려주기 직전에 처리된 등록의 동의를 철회했습니다. 미처리 건의 동의는 확인할 수 없습니다.",
+    edit: "오래된 첫 응답은 모두 버렸습니다. 다시 선별하면 새 기회를 얻는 대신 기존 대기자가 밀립니다.",
+  };
+  $("summary").textContent =
+    "방식당 " + rows.length / 3 + "회 합계 · " + hints[k];
+}
+function offsets() {
+  const second = $("experiment").value === "spread",
+    prior = Number($("offset").value || 1);
+  const values = second ? [0, 1, 100, 500, 951, 1000] : [0, 1, 100, 500];
+  $("offset").replaceChildren(
+    ...values.map((v) => new Option(num(v) + "원", String(v))),
+  );
+  $("offset").value = String(values.includes(prior) ? prior : 1);
+  rank();
+}
+function rank() {
+  const s = $("experiment").value === "spread",
+    e = +$("offset").value;
+  const rows = data.bands.filter((x) => x.error === e && x.seed >= 4 === s);
+  draw(
+    "ranking",
+    rows,
+    s
+      ? { bands: "초과액별로 분산", stagger: "큰 초과액을 뒤로 분산" }
+      : {
+          spread: "고르게 분산",
+          later: "초과하면 모두 대기",
+          bands: "초과액별로 분산",
+        },
+  );
+  $("cost").textContent = s
+    ? e > 950
+      ? "오차가 950원을 넘자 적격 등록도 뒤로 밀렸습니다. 한도에 가까운 등록을 먼저 찾기 어렵습니다."
+      : "상품가의 1% 넘게 초과할 것으로 보이는 요청을 뒤쪽 392ms에 나눠 보냈습니다."
+    : "예상 초과액이 1원, 2~3원, 4~7원처럼 커질 때마다 28ms씩 더 기다립니다. 같은 구간에 많이 몰리면 순간 부하가 커집니다.";
+}
+function download(name, blob) {
+  const a = node("a");
+  a.download = name;
+  a.href = URL.createObjectURL(blob);
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+let result = null,
+  version = 0;
+function calculate(error) {
+  version++;
+  result = null;
+  $("save").disabled = true;
+  $("answer").replaceChildren();
+  $("err").textContent = "";
+  try {
+    if (error) throw error;
+    result = OfferWatchFloor.audit($("csv").value);
+    const n = result,
+      report = node("dl");
+    report.append(
+      item("기존 신청 → 생략 후", num(n.requests) + " → " + num(n.remain)),
+      item("실제 합계가 예산 이내", num(n.qualified)),
+      item("잘못 생략한 기회", num(n.lost)),
+      item("공지한 최저액 위반", num(n.violations)),
+      item("합계 미상", num(n.unknown)),
+      item("예상 초과로 대기 후보", num(n.delayed)),
+    );
+    const msg =
+      n.status === "stop"
+        ? "생략 중단 · 보장한 최저액보다 실제 합계가 더 낮습니다."
+        : n.status === "incomplete"
+          ? "판단 보류 · 미확인 합계가 있거나 적격 사례가 없습니다."
+          : (n.hundred
+              ? "100배 기준 충족"
+              : n.ten
+                ? "10배 기준 충족"
+                : "10배 기준 미달") +
+            " · 이 표의 신청 수 기준입니다. 실제 대기 시간과 표시 여부는 별도 측정하세요.";
+    $("answer").append(
+      report,
+      node("p", msg, n.status === "observed" ? "note" : "note warning"),
+    );
+    $("save").disabled = false;
+  } catch (e) {
+    $("err").textContent = e.message;
+  }
+}
+function fill(s) {
+  $("csv").value = s;
+  calculate();
+}
+$("scene").onchange = $("format").onchange = base;
+$("experiment").onchange = offsets;
+$("offset").onchange = rank;
+$("jump").onclick = () => {
+  $("shop").scrollIntoView();
+  $("csv").focus({ preventScroll: true });
+};
+$("csv").oninput = () => calculate();
+$("reset").onclick = () => fill(sample);
+$("bad").onclick = () =>
+  fill(sample.replace("20,99000,95000,4000", "20,99000,95000,4001"));
+$("open").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  const file = $("file").files[0];
+  if (!file) return;
+  $("file").value = "";
+  const v = ++version;
+  try {
+    if (file.size > 1e6) throw Error();
+    const text = await file.text();
+    if (v === version) fill(text);
+  } catch {
+    if (v === version) calculate(new Error("1MB 이내의 CSV를 확인하세요."));
+  }
+};
+$("save").onclick = () => {
+  if (result)
+    download(
+      "queue-summary.json",
+      new Blob([JSON.stringify(result, null, 2)], { type: "application/json" }),
+    );
+};
+if ($("kit"))
+  $("kit").onclick = () =>
+    download(
+      "OfferWatch-Queue.zip",
+      new Blob([Uint8Array.from(atob(bundle), (x) => x.charCodeAt(0))], {
+        type: "application/zip",
+      }),
+    );
+base();
+offsets();
+fill(sample);
+
+</script>
+</body></html>

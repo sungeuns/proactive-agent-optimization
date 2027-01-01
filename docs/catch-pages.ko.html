@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; script-src 'self' 'sha256-UPYC5u7fvmis6K8oG0Qcs5fsG+xzMeGpP37IsWokpzc='; style-src 'sha256-ZRnZYNEFzGu9BwrinvzNKqGs25AMeKzwBBROJQdP5VM='; form-action 'none'; base-uri 'none'"
+    />
+    <title>변경분으로 가격표 복원하기 · OfferWatch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        font:
+          16px/1.58 system-ui,
+          sans-serif;
+        background: #f4f5ee;
+        color: #123237;
+        --green: #006554;
+        --line: #d6dfd8;
+        --muted: #465d60;
+      }
+      body {
+        margin: 0;
+      }
+      main,
+      header,
+      footer {
+        margin: auto;
+        width: min(1080px, calc(100% - 36px));
+        overflow-wrap: anywhere;
+        word-break: keep-all;
+      }
+      header,
+      footer,
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      header {
+        padding: 16px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 0.9rem;
+      }
+      header b {
+        font-size: 1.23rem;
+        letter-spacing: -0.04em;
+      }
+      em,
+      header span,
+      .label,
+      a {
+        color: var(--green);
+        font-weight: 750;
+        font-style: normal;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        letter-spacing: -0.065em;
+        line-height: 1.21;
+        font-size: clamp(2rem, 4vw, 3.3rem);
+        margin: 32px 0 12px;
+      }
+      h2 {
+        font-size: 1.27rem;
+        letter-spacing: -0.04em;
+        margin-bottom: 14px;
+      }
+      .lead {
+        margin-bottom: 24px;
+        max-width: 740px;
+        font-size: 1.06rem;
+      }
+      .label {
+        font-size: 0.88rem;
+        letter-spacing: 0.015em;
+      }
+      .layout,
+      .outcome {
+        display: grid;
+        grid-template-columns: 2fr 3fr;
+        gap: 16px;
+      }
+      section,
+      details {
+        background: white;
+        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: 19px;
+        min-width: 0;
+      }
+      .settings {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      label,
+      button,
+      summary {
+        display: block;
+        font-size: 0.93rem;
+        font-weight: 700;
+        min-width: 0;
+      }
+      input,
+      select,
+      button {
+        font: inherit;
+        color: inherit;
+        background: white;
+        max-width: 100%;
+        min-width: 0;
+        padding: 9px;
+        border-radius: 10px;
+        border: 1px solid #8eaaa5;
+      }
+      input,
+      select {
+        display: block;
+        width: 100%;
+        font-size: 1rem;
+        font-weight: 550;
+        margin-top: 5px;
+      }
+      #scenario {
+        margin-bottom: 12px;
+      }
+      input[aria-invalid="true"] {
+        border-color: #98371b;
+      }
+      small,
+      .note,
+      footer {
+        font-size: 0.88rem;
+        color: var(--muted);
+      }
+      .note {
+        margin-top: 12px;
+      }
+      #problem {
+        color: #98371b;
+        font-weight: 700;
+      }
+      #problem:not(:empty) {
+        margin-top: 10px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #ledger {
+        margin-top: 16px;
+      }
+      #csvControls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 9px;
+      }
+      #csvControls label {
+        width: 12rem;
+        max-width: 100%;
+      }
+      #csvStatus {
+        font-weight: 650;
+        color: var(--green);
+        margin: 12px 0;
+      }
+      #csvStatus.error {
+        color: #98371b;
+      }
+      #csvResults {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+        font-variant-numeric: tabular-nums;
+      }
+      #csvResults div {
+        background: #eff3ef;
+        padding: 14px;
+        border-radius: 12px;
+      }
+      #csvResults h3 {
+        font-size: 1rem;
+      }
+      #csvResults strong {
+        display: block;
+        color: var(--green);
+        margin-top: 7px;
+      }
+      #csvResults p {
+        font-size: 0.9rem;
+        margin-top: 6px;
+      }
+      button,
+      summary {
+        cursor: pointer;
+        color: var(--green);
+        font-weight: 700;
+      }
+      :focus-visible {
+        outline: 3px solid #c76400;
+        outline-offset: 3px;
+      }
+      button:hover {
+        background: #e6f5ee;
+      }
+      button[aria-pressed="true"] {
+        background: #14514d;
+        color: white;
+        border-color: #14514d;
+      }
+      button:disabled {
+        cursor: default;
+        background: #f0f1ef;
+        color: #64706e;
+      }
+      .tabular,
+      .bar,
+      li,
+      output {
+        font-variant-numeric: tabular-nums;
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 4px 12px;
+      }
+      .bar strong {
+        font-size: 1.3rem;
+        letter-spacing: -0.035em;
+      }
+      meter {
+        width: 100%;
+        display: block;
+        height: 26px;
+        margin: 0 0 10px;
+        accent-color: var(--green);
+      }
+      meter::-webkit-meter-bar {
+        background: #eef2ef;
+        border: none;
+      }
+      meter::-webkit-meter-optimum-value {
+        background: #048169;
+      }
+      #full::-webkit-meter-optimum-value {
+        background: #486265;
+      }
+      #ratio {
+        color: var(--green);
+        font-weight: 750;
+      }
+      #recovery,
+      details {
+        margin-top: 16px;
+      }
+      #track {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        list-style: none;
+        margin: 0 0 18px;
+        padding: 0;
+        gap: 8px;
+      }
+      li {
+        padding: 13px 15px;
+        background: #eef2ef;
+        border-radius: 12px;
+        display: grid;
+        gap: 4px;
+      }
+      li strong {
+        font-size: 1.2rem;
+        letter-spacing: -0.03em;
+      }
+      li span {
+        font-size: 0.89rem;
+        font-weight: 650;
+      }
+      li.missing {
+        background: #fff2df;
+        color: #85431b;
+      }
+      li.received {
+        background: #ddf6ea;
+        color: #114e41;
+      }
+      li small {
+        font-size: 0.86rem;
+      }
+      #routes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+      .outcome {
+        align-items: start;
+      }
+      #summary {
+        display: block;
+        background: #163b3e;
+        color: #fff;
+        border-radius: 12px;
+        padding: 14px 17px;
+      }
+      #summary b {
+        display: block;
+        font-size: 1.25rem;
+        margin-bottom: 4px;
+      }
+      #summary span {
+        font-size: 0.92rem;
+      }
+      #summary.hit {
+        background: #d5f4e5;
+        color: #064538;
+      }
+      details {
+        padding: 17px 22px;
+      }
+      pre {
+        border-radius: 10px;
+        background: #132f33;
+        color: #e0f7f1;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        max-height: 15rem;
+        overflow: auto;
+        padding: 12px;
+        font:
+          0.88rem/1.65 ui-monospace,
+          monospace;
+      }
+      footer {
+        padding: 22px 0 36px;
+      }
+      @media (max-width: 850px) {
+        .layout,
+        .outcome {
+          grid-template-columns: 1fr;
+        }
+        section,
+        details {
+          padding: 17px;
+        }
+        h1 {
+          margin-top: 20px;
+        }
+      }
+      @media (max-width: 640px) {
+        #track {
+          grid-template-columns: 1fr 1fr;
+        }
+        li {
+          padding: 11px;
+        }
+        li strong {
+          font-size: 1rem;
+        }
+        #routes button {
+          font-size: 0.89rem;
+        }
+      }
+      @media (max-width: 440px) {
+        .settings {
+          gap: 9px;
+        }
+        main,
+        header,
+        footer {
+          width: calc(100% - 24px);
+        }
+        label {
+          font-size: 0.85rem;
+        }
+        input,
+        select {
+          padding: 8px 6px;
+        }
+        header {
+          gap: 5px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b>Offer<em>Watch</em></b
+      ><span>오프라인 모의실험</span>
+    </header>
+    <main>
+      <h1>한 상품이 바뀌면 전부 다시 보낼까요?</h1>
+      <p class="lead">
+        매장은 처음에 전체 가격표를 보내고, 그다음부터는 바뀐 부분만 보낼 수
+        있습니다. 비서가 중간 두 장을 놓쳤다면 처음과 지금 가격이 같은 책의
+        재할인을 알아볼 수 있을까요?
+      </p>
+      <div class="layout">
+        <section aria-labelledby="setup">
+          <div class="label">01　매장과 비서</div>
+          <h2 id="setup">가격과 상황 바꾸기</h2>
+          <label
+            >실험 상황<select id="scenario" autocomplete="off">
+              <option value="return">중간 가격을 거쳐 원래 가격으로</option>
+              <option value="unknown">중간 가격 미상</option>
+              <option value="withdraw">사용자가 동의 철회</option>
+              <option value="old">3시간 1초 뒤 복귀</option>
+            </select></label
+          >
+          <div class="settings">
+            <label
+              >책 외 상품 수<select id="others" autocomplete="off">
+                <option value="10">10개</option>
+                <option value="100">100개</option>
+                <option value="1000" selected>1,000개</option>
+              </select></label
+            >
+            <label
+              >개인 예산 (원)<input
+                id="cap"
+                inputmode="numeric"
+                autocomplete="off"
+                value="100000"
+            /></label>
+            <label
+              >처음과 지금 (원)<input
+                id="low"
+                inputmode="numeric"
+                autocomplete="off"
+                value="99000"
+            /></label>
+            <label
+              >중간 가격 (원)<input
+                id="high"
+                inputmode="numeric"
+                autocomplete="off"
+                value="120000"
+            /></label>
+          </div>
+          <p id="problem" role="alert"></p>
+          <p class="note">
+            책 한 권의 배송비 포함 총액입니다. 예산은 비서 안에서만 씁니다.
+          </p>
+        </section>
+        <section aria-labelledby="sizes">
+          <div class="label">02　매장 · 가격표 네 장</div>
+          <h2 id="sizes">같은 시각에 발행한 본문 비교</h2>
+          <div class="bar">
+            <label for="full">매번 전체 가격표</label
+            ><strong id="fullBytes">—</strong>
+          </div>
+          <meter id="full" min="0" max="1" value="0"></meter>
+          <div class="bar">
+            <label for="changed">처음만 전체, 이후 변경분</label
+            ><strong id="pageBytes">—</strong>
+          </div>
+          <meter id="changed" min="0" max="1" value="0"></meter>
+          <p id="ratio" role="status"></p>
+          <p class="note">
+            두 방식 모두 첫 가격표를 포함합니다. 마지막에 책 외 상품 하나의
+            가격도 바뀝니다. 압축 전 JSON 본문의 합계로, 전송 헤더·재시도·캐시
+            효과는 제외했습니다.
+          </p>
+        </section>
+      </div>
+      <section id="recovery" aria-labelledby="trial">
+        <div class="label">03　개인 비서 · 연결 복구</div>
+        <h2 id="trial">놓친 두 장을 차례로 받아 보세요</h2>
+        <ol id="track" aria-label="매장 관측과 비서 수신 상태"></ol>
+        <div class="outcome">
+          <div>
+            <div id="routes" role="group" aria-label="복귀 시 받을 가격표">
+              <button type="button" aria-pressed="true">최신만</button>
+              <button type="button" aria-pressed="false">한 장 복구</button>
+              <button type="button" aria-pressed="false">두 장 복구</button>
+            </div>
+            <p id="routeHelp" class="note"></p>
+          </div>
+          <output id="summary" aria-live="polite" aria-atomic="true"
+            ><b id="result"></b><span id="reason"></span
+          ></output>
+        </div>
+        <p class="note">
+          위 가격은 매장의 기록입니다. 비서는 수신한 가격표만 읽습니다. 매장이
+          같은 상품과 배송 조건을 유지하고, 매번 모든 상품의 가격 또는 미상
+          여부를 확인한다고 가정합니다. 검토 후보가 생기면 장바구니 총액과 재고,
+          행사 기한과 사용자 동의를 다시 확인해야 합니다. 알림을 보내거나
+          주문하지 않습니다.
+        </p>
+      </section>
+      <details>
+        <summary>매장이 보낸 변경분 세 장 확인하기</summary>
+        <p class="note">
+          각 줄에는 매장 코드, 이전과 현재 시각, 가격이 바뀐 기록이 들어
+          있습니다. 시각은 자정부터 지난 초입니다. 상품 가격을 확인할 수 없게
+          되면 <code>null</code>로 표시합니다. 빠진 가격표를 모두 받아도 미상인
+          가격을 추정하지 않습니다.
+        </p>
+        <pre id="bodies" tabindex="0" aria-label="공개 변경분 원문"></pre>
+      </details>
+      <section id="ledger" aria-labelledby="ledgerTitle">
+        <div class="label">04　내 매장 · 시간별 가격표</div>
+        <h2 id="ledgerTitle">발행량을 10분의 1로 줄일 수 있을까요?</h2>
+        <p><a href="catch-follow.ko.html">이 CSV로 공개 파일을 만들고 비서에서 추가분만 받기 →</a></p>
+        <div id="csvControls">
+          <input
+            id="ledgerFile"
+            type="file"
+            accept=".csv,text/csv"
+            hidden
+            aria-label="매장 가격표 CSV"
+          />
+          <button type="button" id="chooseCSV">내 CSV 열기</button>
+          <button type="button" id="sampleCSV">예시 24시간 계산</button>
+          <label
+            >장당 추가 바이트<input
+              id="fee"
+              value="1024"
+              inputmode="numeric"
+              autocomplete="off"
+              aria-describedby="csvRules"
+          /></label>
+        </div>
+        <p id="csvRules" class="note">
+          매시간 전체 가격표 한 장을 발행한 경우와, 처음만 전체를 보내고 매시간
+          변경분 한 장을 발행한 경우입니다. 양쪽에 같은 헤더 크기를 가정합니다.
+          0~65,535바이트를 입력하세요.
+        </p>
+        <div aria-live="polite" aria-atomic="true">
+          <p id="csvStatus">파일은 기기에서만 읽고 합계만 표시합니다.</p>
+          <div id="csvResults" hidden>
+            <div id="plain"></div>
+            <div id="gzip"></div>
+          </div>
+        </div>
+        <p class="note">
+          UTF-8 CSV(최대 8 MiB)의 첫 줄은 <code>hour,sku,total</code>입니다.
+          0부터 4~168시간 연속으로 매시간 모든 상품의 배송 포함 총액을
+          기록하세요. 확인한 상품이 없는 시각은 <code>2,,</code>처럼 한 줄만
+          남깁니다.
+        </p>
+        <p class="note">
+          상품 코드는 총 2,000개까지, 영문 대문자·숫자로 시작하고
+          마침표·밑줄·붙임표를 포함해 50자까지입니다. 총액은 1~12자리 양의
+          정수입니다. 공백, 따옴표, 숫자 앞의 0, 같은 시각의 중복 상품과 고객
+          정보는 빼세요.
+        </p>
+      </section>
+    </main>
+    <footer>
+      <a href="catch-carry.ko.html#bundle"
+        >가격표 한 장에 몇 상품씩 담을지 비교하기 →</a
+      ><span>기기 안에서만 실행</span>
+    </footer>
+    <script src="catch-reader.js"></script>
+    <script src="catch-carry.js"></script>
+    <script src="catch-pages.js"></script>
+    <script>
+      "use strict";
+      const get = (id) => document.getElementById(id);
+      const inputs = ["cap", "low", "high"].map(get);
+      const routes = Array.from(get("routes").querySelectorAll("button"));
+      const format = (n) => n.toLocaleString("ko-KR");
+      const money = (n) => format(n) + "원";
+      const clock = (t) =>
+        new Date(t * 1000).toISOString().slice(11, t % 60 === 0 ? 16 : 19);
+      const bytes = (text) => new TextEncoder().encode(text).length;
+      const total = (pages) => pages.reduce((sum, raw) => sum + bytes(raw), 0);
+      const series = "Store";
+      let restored = 0;
+
+      function seller(low, high, count, mode) {
+        const now = mode === "old" ? 44401 : 36000;
+        const price = [low, high, mode === "unknown" ? null : low, low];
+        const times = [32400, 33600, 34800, now];
+        const stock = {};
+        for (let i = 1; i <= count; i++)
+          stock["ITEM" + String(i).padStart(4, "0")] = 10000 + i;
+        const rows = times.map((t, i) => {
+          const items = { ...stock };
+          if (i === 3) items.ITEM0001 += 500;
+          if (price[i] !== null) items.BOOK = price[i];
+          return [t, items];
+        });
+        const full = rows.map((row) =>
+          CatchPages.publish({ series, tables: [row] }),
+        );
+        const pages = rows.map((_, i) =>
+          i === 0
+            ? full[0]
+            : CatchPages.publish({ series, tables: rows.slice(i - 1, i + 1) }),
+        );
+        return { full, pages, price, times, now };
+      }
+
+      function sizes({ full, pages }) {
+        const a = total(full),
+          b = total(pages);
+        for (const [id, n] of [
+          ["full", a],
+          ["changed", b],
+        ]) {
+          get(id).max = Math.max(a, b);
+          get(id).value = n;
+          get(id).setAttribute("aria-valuetext", format(n) + "바이트");
+        }
+        get("fullBytes").textContent = format(a) + " B";
+        get("pageBytes").textContent = format(b) + " B";
+        get("ratio").textContent =
+          "변경분 방식의 본문은 전체 발행의 " +
+          ((100 * b) / a).toFixed(1) +
+          "%입니다.";
+        get("bodies").textContent = pages.slice(1).join("\n");
+      }
+      function card(title, text, hit = false) {
+        get("result").textContent = title;
+        get("reason").textContent = text;
+        get("summary").classList.toggle("hit", hit);
+      }
+
+      function receive({ times, pages, price, now }, mode, cap) {
+        const watch = { series, sku: "BOOK", cap, stop: 18 * 3600 };
+        const events = [];
+        const items = [];
+        for (let i = 0; i < pages.length; i++) {
+          const missing = i > restored && i < 3;
+          const item = document.createElement("li");
+          item.className = missing ? "missing" : "received";
+          const time = document.createElement("small");
+          time.textContent =
+            clock(times[i]) + (i ? " · 변경분 " + i : " · 전체");
+          const amount = document.createElement("strong");
+          amount.textContent =
+            price[i] === null ? "가격 미상" : money(price[i]);
+          const label = document.createElement("span");
+          label.textContent =
+            i === 0
+              ? "처음 등록"
+              : i === 3
+                ? "최신 도착"
+                : missing
+                  ? "미수신"
+                  : "복구";
+          item.append(time, amount, label);
+          items.push(item);
+          if (!missing)
+            events.push(["sync", i === 0 ? times[0] : now, times[i], pages[i]]);
+          if (i === 0 && mode === "withdraw") events.push(["withdraw"]);
+        }
+        get("track").replaceChildren(...items);
+        events.push(["take", now, now], ["take", now, now]);
+        const report = CatchPages.inspect({ watch, events });
+        get("routeHelp").textContent =
+          "비서는 " +
+          clock(now) +
+          "에 다시 연결됩니다. " +
+          (restored < 2
+            ? "중간 변경분 " + (2 - restored) + "장이 아직 없습니다."
+            : "변경분 세 장을 시간 순서대로 읽었습니다.");
+        if (report.status === "reject") {
+          if (restored === 2) throw Error();
+          return card(
+            "누락분 필요",
+            "이전 가격표와 이어지지 않아 판정을 보류했습니다. " +
+              clock(times[restored + 1]) +
+              " 변경분부터 순서대로 받아야 합니다.",
+          );
+        }
+        const [first, second] = report.results.slice(-2);
+        if (first.status === "withdrawn") {
+          get("routeHelp").textContent =
+            "사용자가 첫 등록 후 감시를 철회했습니다. 복구하더라도 감시는 다시 시작되지 않습니다.";
+          return card(
+            "동의 철회",
+            "대기 중인 검토를 지우고 이후 가격을 검토하지 않습니다.",
+          );
+        }
+        if (second.status !== "empty") throw Error();
+        if (first.status === "review")
+          return card(
+            "검토 후보 " + money(first.total),
+            clock(first.over_at) +
+              "에 예산을 넘었다가 다시 예산 안에 들어왔습니다. " +
+              clock(first.observed) +
+              " 총액으로 한 번 꺼냈고 두 번째는 비어 있습니다.",
+            true,
+          );
+        if (mode === "unknown")
+          return card(
+            "연속 기록 부족",
+            "09:40에 매장이 책 가격을 확인하지 못했습니다. 가격표는 모두 받았지만 그 공백을 건너 할인을 판단하지 않습니다.",
+          );
+        if (price.at(-1) > cap)
+          return card("예산 초과", "마지막 총액이 예산보다 높습니다.");
+        if (price[1] <= cap)
+          return card(
+            "새 진입 없음",
+            "계속 예산 안에 있어 새로 확인할 할인이 없습니다.",
+          );
+        if (mode === "old")
+          return card(
+            "검토 기한 경과",
+            "09:20에 예산을 넘은 기록이 3시간보다 오래되어 기존 가격으로 검토하지 않습니다.",
+          );
+        return card("후보 없음", "검토할 수 있는 새 진입이 없습니다.");
+      }
+      function update() {
+        const invalid = inputs
+          .map((input) => {
+            const bad = !/^[1-9][0-9]{0,11}$/.test(input.value);
+            input.setAttribute("aria-invalid", String(bad));
+            return bad;
+          })
+          .some(Boolean);
+        get("problem").textContent = "";
+        try {
+          if (invalid) throw Error();
+          const [cap, low, high] = inputs.map((input) => Number(input.value));
+          const mode = get("scenario").value;
+          const sample = seller(low, high, Number(get("others").value), mode);
+          sizes(sample);
+          receive(sample, mode, cap);
+          routes.forEach((button, i) => {
+            button.disabled = false;
+            button.setAttribute("aria-pressed", String(i === restored));
+          });
+        } catch {
+          get("problem").textContent = invalid
+            ? "금액은 쉼표 없이 1~12자리 양의 정수로 입력하세요."
+            : "실습 파일 세 개가 같은 폴더에 있는지 확인하세요.";
+          get("track").replaceChildren();
+          for (const id of ["bodies", "ratio", "routeHelp"])
+            get(id).textContent = "";
+          for (const id of ["fullBytes", "pageBytes"])
+            get(id).textContent = "—";
+          for (const id of ["full", "changed"]) {
+            get(id).value = 0;
+            get(id).setAttribute("aria-valuetext", "계산 대기");
+          }
+          for (const btn of routes) btn.disabled = true;
+          card("비교 대기", "입력을 확인하면 다시 계산합니다.");
+        }
+      }
+      routes.forEach(
+        (button, i) =>
+          (button.onclick = () => {
+            restored = i;
+            update();
+          }),
+      );
+      get("others").onchange = update;
+      get("scenario").onchange = update;
+      for (const input of inputs) input.oninput = update;
+      update();
+      // Keep only byte counts after reading a local ledger. A newer import cancels
+      // unfinished parsing and compression. Fee changes use the latest input at render.
+      const csvFile = get("ledgerFile"),
+        fee = get("fee"),
+        csvStatus = get("csvStatus");
+      let generation = 0,
+        totals = null;
+      class LedgerError extends Error {}
+      function requireCSV(valid, message) {
+        if (!valid) throw new LedgerError(message);
+      }
+      const pause = () => new Promise((resolve) => setTimeout(resolve, 0));
+      async function boardsFrom(text, job) {
+        const header = "hour,sku,total";
+        const lines = /([^\r\n]*)(?:\r\n?|\n|$)/g;
+        requireCSV(
+          lines.exec(text)[1] === header,
+          "첫 줄에 hour,sku,total을 입력하세요.",
+        );
+        const hours = new Map(),
+          names = new Set();
+        for (let line = 2; lines.lastIndex < text.length; line++) {
+          if (line % 4096 === 0) {
+            await pause();
+            if (job !== generation) return null;
+          }
+          const data = lines.exec(text)[1];
+          const row =
+            /^(0|[1-9][0-9]{0,2}),(?:([A-Z0-9][A-Z0-9_.-]{0,49}),([1-9][0-9]{0,11})|,)$/.exec(
+              data,
+            );
+          requireCSV(
+            row && Number(row[1]) <= 167,
+            "CSV " + line + "행의 시각, 상품 코드, 금액 형식을 확인하세요.",
+          );
+          const hour = Number(row[1]),
+            sku = row[2],
+            board = hours.get(hour);
+          requireCSV(
+            board !== null && (!board || (sku && !Object.hasOwn(board, sku))),
+            "CSV " +
+              line +
+              "행에서 중복 상품 또는 빈 시각과의 충돌을 확인하세요.",
+          );
+          if (!sku) {
+            hours.set(hour, null);
+            continue;
+          }
+          names.add(sku);
+          requireCSV(names.size <= 2000, "상품은 최대 2,000개입니다.");
+          const next = board || {};
+          next[sku] = Number(row[3]);
+          hours.set(hour, next);
+        }
+        requireCSV(
+          names.size > 0 &&
+            hours.size >= 4 &&
+            Math.max(...hours.keys()) === hours.size - 1,
+          "상품을 하나 이상 포함해 0부터 4~168시간을 연속으로 작성하세요.",
+        );
+        return Array.from({ length: hours.size }, (_, h) => [
+          1700000000 + 3600 * h,
+          hours.get(h) || {},
+        ]);
+      }
+      async function compressed(raw) {
+        const body = new Blob([raw])
+          .stream()
+          .pipeThrough(new CompressionStream("gzip"));
+        return (await new Response(body).arrayBuffer()).byteLength;
+      }
+      async function measure(tables, job) {
+        const counts = {
+          hours: tables.length,
+          plain: [0, 0],
+          gzip: typeof CompressionStream === "function" ? [0, 0] : null,
+        };
+        for (let h = 0; h < tables.length; h++) {
+          if (h % 3 === 0) await pause();
+          if (job !== generation) return null;
+          const all = CatchPages.publish({ series, tables: [tables[h]] });
+          const diff = h
+            ? CatchPages.publish({ series, tables: [tables[h - 1], tables[h]] })
+            : all;
+          counts.plain[0] += bytes(all);
+          counts.plain[1] += bytes(diff);
+          if (counts.gzip) {
+            try {
+              const [a, b] = await Promise.all([
+                compressed(all),
+                compressed(diff),
+              ]);
+              counts.gzip[0] += a;
+              counts.gzip[1] += b;
+            } catch {
+              counts.gzip = null;
+            }
+          }
+        }
+        return counts;
+      }
+      function displayCosts() {
+        const valid =
+          /^(0|[1-9][0-9]{0,4})$/.test(fee.value) && Number(fee.value) <= 65535;
+        fee.setAttribute("aria-invalid", String(!valid));
+        if (!totals) return;
+        get("csvResults").hidden = !valid;
+        csvStatus.classList.toggle("error", !valid);
+        if (!valid) {
+          get("plain").replaceChildren();
+          get("gzip").replaceChildren();
+          csvStatus.textContent =
+            "장당 추가 바이트는 0~65,535 사이의 정수로 입력하세요.";
+          return;
+        }
+        const overhead = Number(fee.value) * totals.hours;
+        csvStatus.textContent =
+          totals.source +
+          " · 각 " +
+          totals.hours +
+          "장 · 방식별 헤더 합계 " +
+          format(overhead) +
+          " B";
+        for (const [id, title] of [
+          ["plain", "압축 전"],
+          ["gzip", "장별 gzip 압축 후"],
+        ]) {
+          const panel = get(id);
+          panel.replaceChildren();
+          function line(tag, text) {
+            const el = document.createElement(tag);
+            el.textContent = text;
+            panel.append(el);
+          }
+          line("h3", title);
+          if (!totals[id]) {
+            line("p", "이 브라우저에서는 gzip 크기를 측정할 수 없습니다.");
+            continue;
+          }
+          const [a, b] = totals[id],
+            full = a + overhead,
+            changed = b + overhead;
+          line(
+            "p",
+            "전체 발행 " + format(a) + " B · 변경분 방식 " + format(b) + " B",
+          );
+          line(
+            "p",
+            "헤더 포함 " + format(full) + " B → " + format(changed) + " B",
+          );
+          line(
+            "strong",
+            "헤더 포함 10분의 1 이하 " +
+              (10 * changed <= full ? "달성" : "미달"),
+          );
+        }
+      }
+      async function importCSV(file) {
+        const job = ++generation;
+        totals = null;
+        get("csvResults").hidden = true;
+        get("plain").replaceChildren();
+        get("gzip").replaceChildren();
+        csvStatus.classList.remove("error");
+        csvStatus.textContent = "가격표를 계산하고 있습니다.";
+        try {
+          let text;
+          if (file) {
+            requireCSV(
+              file.size && file.size <= 8 * 1024 * 1024,
+              "비어 있지 않은 8 MiB 이하 파일을 선택하세요.",
+            );
+            try {
+              text = new TextDecoder("utf-8", { fatal: true }).decode(
+                await file.arrayBuffer(),
+              );
+            } catch {
+              throw new LedgerError("UTF-8 CSV 파일을 확인하세요.");
+            }
+          } else {
+            const lines = ["hour,sku,total"];
+            for (let h = 0; h < 24; h++)
+              for (let i = 1; i <= 1000; i++)
+                lines.push(
+                  h +
+                    ",ITEM" +
+                    String(i).padStart(4, "0") +
+                    "," +
+                    (10000 + i + (i === 1 ? h : 0)),
+                );
+            text = lines.join("\n");
+          }
+          if (job !== generation) return;
+          const tables = await boardsFrom(text, job);
+          if (job !== generation) return;
+          let result;
+          try {
+            result = await measure(tables, job);
+          } catch {
+            throw new LedgerError(
+              "발행기를 실행할 수 없습니다. 실습 파일을 확인하세요.",
+            );
+          }
+          if (job !== generation) return;
+          totals = {
+            ...result,
+            source: file ? "내 CSV" : "예시 · 매시간 한 상품만 변동",
+          };
+          displayCosts();
+        } catch (error) {
+          if (job !== generation) return;
+          csvStatus.classList.add("error");
+          csvStatus.textContent =
+            error instanceof LedgerError
+              ? error.message
+              : "파일을 확인한 뒤 다시 계산하세요.";
+        }
+      }
+      get("chooseCSV").onclick = () => csvFile.click();
+      csvFile.onchange = () => {
+        const file = csvFile.files[0];
+        csvFile.value = "";
+        if (file) importCSV(file);
+      };
+      get("sampleCSV").onclick = () => importCSV(null);
+      fee.oninput = displayCosts;
+    </script>
+  </body>
+</html>

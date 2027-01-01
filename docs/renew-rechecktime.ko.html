@@ -1,0 +1,1403 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';base-uri 'none';form-action 'none';connect-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';object-src 'none'"
+    />
+    <title>선점 만료와 재확인 시각 · OfferWatch</title>
+    <style>
+      :root {
+        --ink: #143339;
+        --teal: #006753;
+        --muted: #48636a;
+        --line: #d5e1df;
+        --mint: #dbf4eb;
+        --red: #8b370e;
+        --peach: #fff1df;
+        --indigo: #43388e;
+        --lavender: #f0efff;
+        background: #f4f8f7;
+        color: var(--ink);
+        font:
+          16px/1.5 system-ui,
+          -apple-system,
+          "Noto Sans KR",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        width: min(1170px, 94%);
+        margin: auto;
+      }
+      p,
+      h1,
+      h2,
+      h3,
+      figure,
+      ol {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(1.75rem, 4vw, 2.55rem);
+        line-height: 1.25;
+        margin: 1.3rem 0 0.52rem;
+        letter-spacing: -0.045em;
+      }
+      h2 {
+        font-size: 1.18rem;
+        letter-spacing: -0.03em;
+      }
+      button,
+      input,
+      select {
+        max-width: 100%;
+        background: white;
+        color: inherit;
+        border: 1px solid #94a9ad;
+        border-radius: 10px;
+        font: inherit;
+        padding: 0.5rem 0.66rem;
+        min-height: 44px;
+      }
+      button,
+      summary {
+        font-size: 0.91rem;
+        font-weight: 725;
+        cursor: pointer;
+      }
+      button:hover:enabled {
+        background: var(--mint);
+        border-color: var(--teal);
+      }
+      button.primary,
+      button[aria-pressed="true"] {
+        background: var(--teal);
+        color: white;
+        border-color: var(--teal);
+      }
+      button.primary:hover:enabled,
+      button[aria-pressed="true"]:hover:enabled {
+        background: #00473c;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.62;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #375abb;
+        outline-offset: 3px;
+      }
+      select {
+        width: 100%;
+        font-weight: 680;
+        font-size: 1rem;
+      }
+      input {
+        width: 100%;
+        text-align: right;
+        font-weight: 560;
+        margin-top: 0.26rem;
+      }
+      input[aria-invalid="true"],
+      .error {
+        background: var(--peach);
+        color: var(--red);
+        border-color: var(--red);
+      }
+      .error {
+        border-radius: 10px;
+        padding: 0.6rem 0.8rem;
+        font-size: 0.9rem;
+      }
+      .error:empty {
+        display: none;
+      }
+      label {
+        font-weight: 675;
+        font-size: 0.89rem;
+      }
+      p,
+      small,
+      .hint,
+      footer {
+        color: var(--muted);
+      }
+      small,
+      .hint,
+      footer {
+        font-size: 0.875rem;
+      }
+      header {
+        padding: 1.25rem 0 1rem;
+      }
+      .row,
+      .belt,
+      .brand {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.46rem;
+      }
+      .row {
+        justify-content: space-between;
+      }
+      .brand {
+        font-size: 1.12rem;
+        color: var(--teal);
+      }
+      .brand svg {
+        flex: none;
+      }
+      .pane {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: clamp(0.84rem, 2vw, 1.28rem);
+      }
+
+      .pane {
+        padding: clamp(0.92rem, 2.1vw, 1.22rem);
+      }
+      .top {
+        gap: 0.85rem;
+      }
+      .presets,
+      .layout,
+      .fields,
+      .stack {
+        display: grid;
+        gap: 0.8rem;
+      }
+      .presets {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .layout {
+        margin: 1rem auto;
+        grid-template-columns: 0.93fr 1.07fr;
+        gap: 1rem;
+      }
+      .stack {
+        align-content: start;
+        gap: 1rem;
+      }
+      .fields {
+        grid-template-columns: 1fr 1fr;
+        margin-top: 0.85rem;
+        gap: 0.72rem 0.9rem;
+      }
+      .fields label {
+        display: grid;
+        align-content: end;
+      }
+      label select {
+        margin-top: 0.26rem;
+      }
+      .tag {
+        display: inline-block;
+        padding: 0.25rem 0.56rem;
+        border-radius: 8px;
+        font-weight: 730;
+        background: var(--mint);
+        color: var(--teal);
+        font-size: 0.83rem;
+      }
+      .tag.private {
+        background: var(--lavender);
+        color: var(--indigo);
+      }
+      .tag.warning {
+        background: var(--peach);
+        color: var(--red);
+      }
+      .hint,
+      .error {
+        margin-top: 0.55rem;
+      }
+      .hero {
+        background: #15363c;
+        padding: 1.18rem 1.31rem;
+        border-radius: 18px;
+        color: white;
+      }
+      .hero h2 {
+        font-size: 1rem;
+        color: #cae4e7;
+        font-weight: 650;
+      }
+      .hero p {
+        color: white;
+      }
+      .hero #public {
+        display: block;
+        font-size: clamp(1.65rem, 3vw, 2.2rem);
+        font-weight: 780;
+        margin: 0.4rem 0;
+        color: #9ff3d7;
+        letter-spacing: -0.04em;
+        line-height: 1.22;
+      }
+      .hero.late #public {
+        color: #ffd5a9;
+      }
+      .hero .tag {
+        color: #d9fff5;
+        background: #2b575d;
+      }
+      .hero .delay {
+        margin-top: 0.84rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border-top: 1px solid #4c6f75;
+        gap: 1rem;
+        padding-top: 0.75rem;
+      }
+      .delay b,
+      .delay small {
+        display: block;
+      }
+      .delay small {
+        color: #d0e7ec;
+        font-size: 0.83rem;
+      }
+      .delay b {
+        font-size: 1.07rem;
+        margin-top: 0.16rem;
+      }
+      .hero #why {
+        font-size: 0.95rem;
+      }
+      #journey {
+        display: grid;
+        gap: 0.22rem;
+        margin: 0.8rem 0 0.5rem;
+        padding: 0;
+        list-style: none;
+      }
+      #journey li {
+        display: grid;
+        grid-template-columns: 1.88rem 1fr auto;
+        gap: 0.12rem 0.6rem;
+        align-items: center;
+        border-radius: 11px;
+        padding: 0.52rem 0.62rem;
+      }
+      #journey li small {
+        grid-column: 2 / -1;
+        font-size: 0.84rem;
+      }
+      #journey li b {
+        text-align: right;
+        color: #0a6450;
+      }
+      #journey li.bad b {
+        color: var(--red);
+      }
+      #journey li:nth-child(odd) {
+        background: #f0f6f5;
+      }
+      #journey li.bad {
+        background: var(--peach);
+      }
+      #journey li span {
+        grid-row: 1/3;
+        display: grid;
+        place-items: center;
+        width: 1.8rem;
+        height: 1.8rem;
+        background: #d6eae4;
+        color: #164e43;
+        border-radius: 50%;
+        font-size: 0.8rem;
+        font-weight: 760;
+      }
+      #journey li.bad span {
+        background: #ffddb5;
+        color: #78330b;
+      }
+      .meter {
+        display: flex;
+        background: #e1eae9;
+        overflow: hidden;
+        border-radius: 0.44rem;
+        height: 0.86rem;
+        gap: 0;
+      }
+      .meter i {
+        display: block;
+        flex-shrink: 0;
+      }
+      .waiting {
+        background: #347f80;
+      }
+      .rounding {
+        background: #f0ad67;
+      }
+      .checking {
+        background: #6453b5;
+      }
+      .spare {
+        background: #c2dfd4;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.33rem 0.85rem;
+        font-size: 0.83rem;
+        color: var(--muted);
+        margin-top: 0.53rem;
+      }
+      .legend i {
+        display: inline-block;
+        height: 0.63rem;
+        width: 0.63rem;
+        border-radius: 3px;
+        margin-right: 0.27rem;
+      }
+      .plan-graph {
+        border-top: 1px solid var(--line);
+        padding-top: 0.87rem;
+        margin-top: 0.65rem;
+      }
+      .modes {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.38rem;
+        margin: 0.75rem auto;
+      }
+      .modes button {
+        padding: 0.46rem 0.35rem;
+      }
+      #simulate {
+        width: 100%;
+        margin-top: 0.85rem;
+      }
+      #outcome {
+        margin: 0.75rem auto 0;
+        background: var(--lavender);
+        color: #383174;
+        font-weight: 630;
+        font-size: 0.94rem;
+        border-radius: 11px;
+        padding: 0.75rem;
+      }
+      #outcome.fail {
+        background: var(--peach);
+        color: var(--red);
+      }
+      #outcome.pass {
+        background: var(--mint);
+        color: var(--teal);
+      }
+      .log {
+        display: grid;
+        gap: 0.32rem;
+        margin-top: 0.78rem;
+      }
+      .line {
+        display: grid;
+        grid-template-columns: 1.1fr 0.67fr 1.6fr;
+        gap: 0.62rem;
+        align-items: center;
+        border-radius: 8px;
+        font-size: 0.92rem;
+        padding: 0.52rem 0.58rem;
+        color: #2d525a;
+      }
+      .line:first-child {
+        color: var(--muted);
+        font-size: 0.82rem;
+        font-weight: 680;
+        padding-top: 0.05rem;
+        padding-bottom: 0.16rem;
+      }
+      .line > span:nth-child(2) {
+        text-align: right;
+      }
+      .line.win {
+        background: #e1f5ee;
+        color: #075544;
+        font-weight: 700;
+      }
+      .line:not(.win):nth-child(even) {
+        background: #f2f6f6;
+      }
+      .line small {
+        display: block;
+        color: inherit;
+        font-size: 0.78rem;
+      }
+      .bar {
+        display: grid;
+        grid-template-columns: 1fr 4.3rem;
+        align-items: center;
+        text-align: right;
+        gap: 0.58rem;
+      }
+      .bar i {
+        display: block;
+        position: relative;
+        background: #d8e1e1;
+        border-radius: 0.28rem;
+        height: 0.62rem;
+      }
+      .bar i b {
+        display: block;
+        height: 100%;
+        border-radius: 0.28rem;
+        background: #308979;
+      }
+      .bar i u {
+        height: 1.04rem;
+        position: absolute;
+        top: -0.2rem;
+        width: 2px;
+        background: #4f388e;
+      }
+      #pager {
+        margin-top: 0.8rem;
+      }
+      .belt.edit {
+        margin-top: 0.78rem;
+      }
+      #source {
+        font-weight: 660;
+      }
+      details {
+        margin-top: 0.88rem;
+      }
+      details + details {
+        border-top: 1px solid var(--line);
+        padding-top: 0.82rem;
+      }
+      summary {
+        line-height: 1.65;
+      }
+      code {
+        background: #edf3f3;
+        border-radius: 0.25rem;
+        padding: 0.16rem 0.24rem;
+      }
+      footer {
+        padding: 1rem 0 2rem;
+      }
+      @media (max-width: 920px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .stack {
+          display: contents;
+        }
+        body {
+          max-width: 700px;
+        }
+        .hero {
+          order: 0;
+        }
+        .flow {
+          order: 1;
+        }
+        .controls {
+          order: 2;
+        }
+        .check {
+          order: 3;
+        }
+        .seller {
+          order: 4;
+        }
+        .editor {
+          order: 5;
+        }
+      }
+      @media (max-width: 645px) {
+        .presets {
+          grid-template-columns: 1fr 1fr;
+          gap: 0.43rem;
+        }
+        header {
+          padding: 0.85rem 0;
+        }
+        .top button {
+          font-size: 0.84rem;
+        }
+        h1 {
+          font-size: clamp(1.55rem, 6vw, 2rem);
+          margin-top: 1rem;
+        }
+        .layout {
+          margin: 0.73rem auto;
+          gap: 0.8rem;
+        }
+        .hero {
+          padding: 1rem;
+        }
+        .line {
+          font-size: 0.88rem;
+          gap: 0.5rem;
+          padding: 0.54rem 0.37rem;
+        }
+        .bar {
+          grid-template-columns: 1fr 3.72rem;
+          gap: 0.35rem;
+        }
+        #journey li {
+          padding: 0.45rem;
+          gap: 0.15rem 0.48rem;
+        }
+        .fields {
+          gap: 0.55rem;
+        }
+        .fields input,
+        .fields select {
+          padding: 0.48rem 0.4rem;
+        }
+      }
+      @media (max-width: 410px) {
+        .top .belt {
+          width: 100%;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        .fields label,
+        .tag,
+        .modes button,
+        .presets button {
+          font-size: 0.82rem;
+        }
+        h2 {
+          font-size: 1.07rem;
+        }
+        #journey li {
+          grid-template-columns: 1.6rem 1fr;
+          gap: 0.12rem 0.52rem;
+        }
+        #journey li b {
+          text-align: left;
+          grid-column: 2;
+        }
+        #journey li span {
+          width: 1.6rem;
+          height: 1.6rem;
+          align-self: start;
+          grid-row: 1/4;
+        }
+        #journey li small {
+          font-size: 0.8rem;
+        }
+        .line {
+          grid-template-columns: 1fr 0.74fr 1fr;
+          gap: 0.4rem;
+          font-size: 0.83rem;
+        }
+        .bar {
+          display: flex;
+          flex-direction: column-reverse;
+          align-items: stretch;
+          gap: 0.25rem;
+        }
+        .bar i {
+          height: 0.38rem;
+        }
+        .bar i u {
+          height: 0.67rem;
+          top: -0.14rem;
+        }
+        .delay b {
+          font-size: 0.96rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="row top">
+        <strong class="brand"
+          ><svg width="33" height="33" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="currentColor" />
+            <path
+              d="M8 8h16v17l-4-2-4 2-4-2-4 2z M12 13h8 M12 18h5"
+              stroke="white"
+              fill="none"
+              stroke-width="2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+          </svg>
+          OfferWatch</strong
+        >
+        <div class="belt">
+          <button id="open">선점 CSV 열기</button>
+          <input
+            id="file"
+            type="file"
+            accept=".csv,text/csv"
+            hidden
+            aria-label="내 CSV 선택"
+          />
+          <button id="kit" class="primary">실습 도구 ZIP</button>
+        </div>
+      </div>
+
+      <h1>선점이 풀리면 언제 다시 확인할까요?</h1>
+      <p>
+        먼저 풀리는 한 건만으로는 원하는 수량을 채우지 못할 수 있습니다. 같은
+        상품을 여러 개 사려는 비서가 언제 재고를 다시 확인하면 좋을지 계산해
+        보세요.
+      </p>
+    </header>
+    <main>
+      <div class="presets" role="group" aria-label="선점과 마감 예시">
+        <button id="normal">여러 건이 함께 만료</button>
+        <button id="late">마감과 동시에 완료</button>
+        <button id="now">지금도 수량 충분</button>
+        <button id="short">전부 풀려도 부족</button>
+      </div>
+      <p id="notice" role="alert" class="error"></p>
+      <div class="layout">
+        <div class="stack">
+          <section class="hero" id="hero" aria-labelledby="timing">
+            <div class="row">
+              <h2 id="timing">비서에 공개할 재확인 시각</h2>
+              <span class="tag">시각만 공개</span>
+            </div>
+            <div role="status" aria-atomic="true">
+              <strong id="public"></strong>
+              <p id="why"></p>
+            </div>
+            <div class="delay">
+              <div><small>내부 완료 예상</small><b id="finishTime"></b></div>
+              <div><small>마감까지 여유</small><b id="margin"></b></div>
+            </div>
+          </section>
+          <section class="pane controls" aria-labelledby="personal">
+            <div class="row">
+              <h2 id="personal">구매 조건과 시간</h2>
+              <span class="tag private">내부 계산</span>
+            </div>
+            <p class="hint">지금을 0ms로 둡니다. 1,000ms는 1초입니다.</p>
+            <div class="fields">
+              <label
+                >보유량 (개)<input
+                  id="stock"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  aria-describedby="problem"
+              /></label>
+              <label
+                >원하는 수량 (개)<input
+                  id="want"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  aria-describedby="problem"
+              /></label>
+              <label
+                >공개 단위 (ms)<input
+                  id="step"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  aria-describedby="problem"
+              /></label>
+              <label
+                >재확인 소요 (ms)<input
+                  id="cost"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  aria-describedby="problem"
+              /></label>
+              <label
+                >행사 마감 (ms)<input
+                  id="close"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  aria-describedby="problem"
+              /></label>
+            </div>
+            <p class="error" role="alert" id="problem"></p>
+            <p class="hint">
+              공개할 시각은 단위에 맞춰 올립니다. 재확인은 마감 시각보다 일찍
+              끝나야 합니다.
+            </p>
+          </section>
+          <section class="pane check" aria-labelledby="simulateTitle">
+            <div class="row">
+              <h2 id="simulateTitle">예상대로 풀렸을까요?</h2>
+              <span class="tag private">모의 실험</span>
+            </div>
+            <p class="hint">
+              시각을 정한 뒤 상황이 달라졌다고 가정하고, 재확인이 끝날 때 남은
+              수량을 비교합니다.
+            </p>
+            <div class="modes" role="group" aria-label="재확인할 때의 변화">
+              <button id="same">변화 없음</button>
+              <button id="extend">선점 연장</button>
+              <button id="again">재선점</button>
+            </div>
+            <p id="simulationHint" class="hint"></p>
+            <button id="simulate" class="primary">재확인 모의 실행</button>
+            <p id="outcome" role="status"></p>
+            <p class="hint">
+              예정 시각만으로 알리지 않습니다. 실제 알림 전에는 최신 재고와 결제
+              총액, 마감, 사용자 동의를 다시 확인하세요.
+            </p>
+          </section>
+        </div>
+        <div class="stack">
+          <section class="pane flow" aria-labelledby="flowTitle">
+            <div class="row">
+              <h2 id="flowTitle">첫 만료부터 확인 완료까지</h2>
+              <span class="tag" id="status"></span>
+            </div>
+            <ol id="journey"></ol>
+            <div class="plan-graph" id="graph">
+              <div id="meter" class="meter" aria-hidden="true"></div>
+              <div class="legend" aria-hidden="true">
+                <span><i class="waiting"></i>수량 대기</span>
+                <span><i class="rounding"></i>올림으로 추가</span>
+                <span><i class="checking"></i>재확인</span>
+                <span><i class="spare"></i>여유</span>
+              </div>
+              <p id="graph-note" class="hint"></p>
+            </div>
+          </section>
+          <section class="pane seller" aria-labelledby="released">
+            <div class="row">
+              <h2 id="released">만료 시각별 남는 수량</h2>
+              <span class="tag private">판매자 내부</span>
+            </div>
+            <p class="hint" id="totals"></p>
+            <div class="log" id="log"></div>
+            <div class="row" id="pager">
+              <span class="hint" id="page"></span>
+              <div class="belt">
+                <button id="prev">이전</button><button id="next">다음</button>
+              </div>
+            </div>
+            <p class="hint">
+              같은 시각에 끝나는 선점은 합쳤습니다. 보라색 선은 원하는
+              수량입니다. 마감 뒤의 기록도 표시합니다.
+            </p>
+          </section>
+          <section class="pane editor" aria-labelledby="editorTitle">
+            <div class="row">
+              <h2 id="editorTitle">선점 기록 바꾸기</h2>
+              <span class="tag private" id="source"></span>
+            </div>
+            <p class="hint">
+              한 행은 한 건의 선점입니다. 원본 행 순서대로 고르세요.
+            </p>
+            <div class="fields">
+              <label>수정할 행<select id="row"></select></label>
+              <label
+                >만료까지 (ms)<input
+                  id="expires"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  aria-describedby="rowProblem"
+              /></label>
+              <label
+                >선점 수량 (개)<input
+                  id="quantity"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  aria-describedby="rowProblem"
+              /></label>
+            </div>
+            <p class="error" role="alert" id="rowProblem"></p>
+            <div class="belt edit">
+              <button id="add">행 추가</button
+              ><button id="remove">행 삭제</button
+              ><button id="reset">원본 복원</button>
+            </div>
+            <p class="hint">
+              행을 추가하면 마지막 만료 시각에 1개를 더합니다. 원본 복원은 현재
+              파일의 기록과 조건을 처음 상태로 돌립니다.
+            </p>
+          </section>
+        </div>
+      </div>
+      <section class="pane" aria-labelledby="files">
+        <div class="row">
+          <h2 id="files">판매자 내부 CSV로 실험하기</h2>
+          <div class="belt">
+            <button id="sample">예시 CSV 받기</button
+            ><button id="save" class="primary">내부 CSV 저장</button>
+          </div>
+        </div>
+        <p class="hint">
+          파일에는 만료까지 남은 시간과 수량만 넣습니다. 개별 선점 내역은 비서에
+          제공하지 마세요. 저장 파일에는 보유량과 개인의 구매 조건이 들어가지
+          않습니다.
+        </p>
+        <details>
+          <summary>입력 형식과 계산 조건</summary>
+          <p class="hint">
+            첫 줄은 <code>expires_ms,quantity</code>입니다.
+            <code>1200,1</code>은 1,200ms 후 한 개가 풀리는 선점 한 건입니다. 한
+            상품의 선점 1~128건을 같은 기준 시각에서 기록하세요. 같은 시각이
+            여러 번 나와도 되고 순서는 자유입니다.
+          </p>
+          <p class="hint">
+            UTF-8로 저장하고 따옴표와 공백, 빈 행은 빼세요. 숫자는 앞자리 0이
+            없는 정수입니다. 만료와 마감은 1~86,400,000ms, 공개 단위는
+            1~60,000ms, 재확인 소요는 0~60,000ms입니다. 보유량과 원하는 수량, 각
+            선점 수량은 1~9,999개이고 선점 수량 합계는 보유량 이하여야 합니다.
+          </p>
+          <p class="hint">
+            내 CSV를 열면 예시 조건으로 시작합니다. 선점 합계가 예시의
+            보유량보다 크면 보유량을 선점 합계로 맞춥니다. 실제 수량과 조건에
+            맞게 수정하세요. 상단 예시를 선택하면 편집 중인 값이 초기화됩니다.
+          </p>
+        </details>
+        <details>
+          <summary>시각만 알려도 따로 재확인해야 하는 이유</summary>
+          <p class="hint">
+            만료 시각부터 해당 수량이 모두 풀리고 다른 변동이 없다고 가정합니다.
+            공개 단위에 맞춰 올리면 너무 일찍 깨우는 일을 줄이지만, 늦어진 만큼
+            확인 시간이 부족해질 수도 있습니다.
+          </p>
+          <p class="hint">
+            ‘여러 건이 함께 만료’에서 처음에는 1개만 남아 있습니다. 첫 만료
+            후에도 2개입니다. 2,600ms에 두 건이 더 풀리면 5개가 됩니다. ‘선점
+            연장’이나 ‘재선점’을 선택해 같은 재확인 시각에서 결과가 달라지는지
+            비교하세요.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      이 기기에서만 계산하는 실습입니다. 화면의 공개 시각은 예시이며 외부 전송,
+      실제 재고 조회, 알림, 주문은 없습니다. 새로 열면 기본 예시로 돌아갑니다.
+    </footer>
+
+    <script id="model">
+      "use strict";
+      const header = "expires_ms,quantity",
+        day = 86400000;
+      function need(condition) {
+        if (!condition)
+          throw new Error("선점 기록 또는 계산 조건을 확인하세요.");
+      }
+      function integer(n, max, min = 1) {
+        need(Number.isInteger(n) && n >= min && n <= max);
+        return n;
+      }
+      function number(s, max, min = 1) {
+        need(typeof s === "string" && /^(?:0|[1-9][0-9]{0,7})$/.test(s));
+        return integer(Number(s), max, min);
+      }
+      function validate(rows) {
+        need(Array.isArray(rows) && rows.length >= 1 && rows.length <= 128);
+        let count = 0;
+        for (const row of rows) {
+          need(Array.isArray(row) && row.length === 2);
+          integer(row[0], day);
+          count += integer(row[1], 9999);
+        }
+        return count;
+      }
+      function parse(text) {
+        need(typeof text === "string" && text.length <= 65536);
+        const [first, ...lines] = text
+          .replace(/^\uFEFF/, "")
+          .replace(/\r\n?/g, "\n")
+          .replace(/\n$/, "")
+          .split("\n");
+        need(first === header && lines.length >= 1 && lines.length <= 128);
+        const rows = lines.map((line) => {
+          const fields = line.split(",");
+          need(fields.length === 2);
+          return [number(fields[0], day), number(fields[1], 9999)];
+        });
+        validate(rows);
+        return rows;
+      }
+      function csv(rows) {
+        validate(rows);
+        return [header, ...rows.map((row) => row.join(","))].join("\n") + "\n";
+      }
+      function releases(rows, stock) {
+        let free = integer(stock, 9999) - validate(rows);
+        need(free >= 0);
+        const grouped = new Map();
+        for (const [at, quantity] of rows)
+          grouped.set(at, quantity + (grouped.get(at) || 0));
+        return [...grouped]
+          .sort((a, b) => a[0] - b[0])
+          .map(([at, quantity]) => ({
+            at,
+            quantity,
+            free: (free += quantity),
+          }));
+      }
+      function evaluate(rows, stock, want, step, close, cost) {
+        integer(want, 9999);
+        integer(step, 60000);
+        integer(close, day);
+        integer(cost, 60000, 0);
+        const events = releases(rows, stock);
+        const now = stock - validate(rows) >= want;
+        const first = now ? 0 : events[0].at;
+        const ready = now
+          ? 0
+          : (events.find((row) => row.free >= want)?.at ?? null);
+        const review = ready === null ? null : Math.ceil(ready / step) * step;
+        const finish = review === null ? null : review + cost;
+        return {
+          first,
+          ready,
+          review,
+          finish,
+          timely: finish !== null && finish < close,
+        };
+      }
+      function example() {
+        return [
+          [1200, 1],
+          [2600, 1],
+          [2600, 2],
+          [5200, 2],
+          [7500, 1],
+        ];
+      }
+      // A hypothetical second check, never an order, reservation or network request.
+      function simulate(rows, stock, want, step, close, cost, scenario) {
+        const plan = evaluate(rows, stock, want, step, close, cost);
+        need(plan.timely && ["same", "extend", "again"].includes(scenario));
+        let free = stock;
+        for (const [expiration, quantity] of rows) {
+          if (
+            expiration > plan.finish ||
+            (scenario === "extend" && expiration === plan.ready)
+          )
+            free -= quantity;
+        }
+        if (scenario === "again") free = Math.max(0, want - 1);
+        return { free, enough: free >= want };
+      }
+    </script>
+
+    <script>
+      "use strict";
+      const at = (id) => document.getElementById(id);
+      const put = (id, value) => (at(id).textContent = value);
+      const fmt = (n) => n.toLocaleString("ko-KR");
+      const ms = (n) => (n === null ? "예정 없음" : fmt(n) + "ms");
+      const amount = (n) => fmt(n) + "개";
+      function node(tag, text, cls) {
+        const el = document.createElement(tag);
+        if (text !== null) el.textContent = text;
+        if (cls) el.className = cls;
+        return el;
+      }
+      const settings = ["stock", "want", "step", "close", "cost"];
+      const ranges = [9999, 9999, 60000, day, 60000];
+      const defaults = {
+        normal: [8, 5, 1000, 5000, 600],
+        late: [8, 5, 1000, 3600, 600],
+        now: [12, 5, 1000, 5000, 600],
+        short: [8, 9, 1000, 5000, 600],
+      };
+      const modes = ["same", "extend", "again"];
+      let rows = [],
+        original = [],
+        initial = [],
+        preset = "",
+        index = 0,
+        page = 0,
+        scenario = "same";
+      const pageSize = 6;
+      function load(data, key) {
+        const chosen = (defaults[key] ?? defaults.normal).slice();
+        chosen[0] = Math.max(chosen[0], validate(data));
+        need(chosen[0] <= 9999);
+        original = data.map((pair) => pair.slice());
+        initial = chosen;
+        preset = key;
+        reset();
+      }
+      function reset() {
+        rows = original.map((pair) => pair.slice());
+        scenario = "same";
+        page = 0;
+        settings.forEach((k, i) => (at(k).value = String(initial[i])));
+        put("notice", "");
+        select(0);
+      }
+      function select(i) {
+        index = i;
+        at("row").replaceChildren(
+          ...rows.map((_, i) => new Option(i + 1 + "행", String(i + 1))),
+        );
+        at("row").selectedIndex = i;
+        at("expires").value = String(rows[i][0]);
+        at("quantity").value = String(rows[i][1]);
+        update();
+      }
+      function read(id, max, min = 1) {
+        const input = at(id);
+        try {
+          const n = number(input.value, max, min);
+          input.setAttribute("aria-invalid", "false");
+          return n;
+        } catch {
+          input.setAttribute("aria-invalid", "true");
+          return null;
+        }
+      }
+      function inputs() {
+        const expires = read("expires", day),
+          qty = read("quantity", 9999);
+        const ok = expires !== null && qty !== null;
+        if (ok) rows[index] = [expires, qty];
+        at("row").disabled = !ok;
+        at("add").disabled = !ok || rows.length >= 128;
+        at("remove").disabled = rows.length === 1;
+        put(
+          "rowProblem",
+          ok
+            ? ""
+            : "만료는 1~86,400,000ms, 수량은 1~9,999개입니다. 앞자리 0 없이 입력하세요.",
+        );
+        const values = settings.map((k, i) =>
+          read(k, ranges[i], k === "cost" ? 0 : 1),
+        );
+        const missing = values.indexOf(null);
+        let error = "";
+        if (missing >= 0)
+          error =
+            [
+              "보유량은 1~9,999개입니다.",
+              "원하는 수량은 1~9,999개입니다.",
+              "공개 단위는 1~60,000ms입니다.",
+              "마감은 1~86,400,000ms입니다.",
+              "재확인 소요는 0~60,000ms입니다.",
+            ][missing] + " 앞자리 0 없이 입력하세요.";
+        else if (validate(rows) > values[0]) {
+          at("stock").setAttribute("aria-invalid", "true");
+          error =
+            "선점 합계 " +
+            amount(validate(rows)) +
+            "가 보유량을 넘습니다. 수량을 조정하세요.";
+        }
+        put("problem", error);
+        const changed = !ok || csv(rows) !== csv(original);
+        put(
+          "source",
+          (preset ? "예시" : "내 CSV") +
+            " · " +
+            rows.length +
+            "건" +
+            (changed ? " · 수정" : ""),
+        );
+        for (const key of Object.keys(defaults))
+          at(key).setAttribute(
+            "aria-pressed",
+            String(
+              preset === key &&
+                !changed &&
+                values.every((v, i) => v === initial[i]),
+            ),
+          );
+        at("save").disabled = !ok || !!error;
+        return ok && !error ? values : null;
+      }
+      function showPlan(plan, [stock, want, step, close, cost], events) {
+        const { first, ready, review, finish, timely } = plan;
+        const enough = ready !== null;
+        const diff = enough ? close - finish : null;
+        at("hero").className = timely ? "hero" : "hero late";
+        put(
+          "public",
+          !timely
+            ? "공개 시각 없음"
+            : review === 0
+              ? "지금 확인"
+              : ms(review) + " 뒤",
+        );
+        put("finishTime", ms(finish));
+        put(
+          "margin",
+          !enough ? "계산 불가" : diff < 0 ? ms(-diff) + " 초과" : ms(diff),
+        );
+        put(
+          "why",
+          !enough
+            ? "모든 선점이 풀려도 " + amount(want - stock) + " 부족합니다."
+            : !timely
+              ? diff === 0
+                ? "완료 시각이 마감과 같습니다. 이번 행사에서는 이미 늦습니다."
+                : "마감 전에 확인을 마칠 수 없습니다."
+              : ready === 0
+                ? "현재 수량으로 충분해도 최신 재고와 가격은 확인해야 합니다."
+                : "이 시각에 비서가 재확인을 시작합니다. 재고를 보장하지 않습니다.",
+        );
+        at("status").className = timely ? "tag" : "tag warning";
+        put(
+          "status",
+          timely ? "마감 전 가능" : enough ? "마감에 늦음" : "수량 부족",
+        );
+        const early = first === 0 ? stock - validate(rows) : events[0].free;
+        const steps = [
+          [
+            first === 0 ? "현재 수량" : "첫 만료",
+            first,
+            "구매 가능 " +
+              amount(early) +
+              (early < want
+                ? " · 아직 " + amount(want - early) + " 부족"
+                : " · 수량 충족"),
+            early < want,
+          ],
+          [
+            "수량 충족 예상",
+            ready,
+            !enough
+              ? "보유량보다 원하는 수량이 많습니다."
+              : ready === 0
+                ? "현재 이미 " + amount(want) + " 이상입니다."
+                : ms(ready) + "에 처음 " + amount(want) + " 이상이 됩니다.",
+            !enough,
+          ],
+          [
+            "공개 단위로 올림",
+            review,
+            !enough
+              ? "수량을 충족할 시점이 없습니다."
+              : ms(step) + " 단위 · " + ms(review - ready) + " 추가",
+            false,
+          ],
+          [
+            "재확인 완료",
+            finish,
+            enough
+              ? "확인 소요 " + ms(cost) + " · 마감 " + ms(close)
+              : "재확인을 예약하지 않습니다.",
+            !timely,
+          ],
+        ];
+        at("journey").replaceChildren(
+          ...steps.map(([name, time, detail, bad], i) => {
+            const li = node("li", null, bad ? "bad" : "");
+            li.append(
+              node("span", String(i + 1)),
+              node("strong", name),
+              node("b", ms(time)),
+              node("small", detail),
+            );
+            return li;
+          }),
+        );
+        at("graph").hidden = !enough;
+        if (enough) {
+          const widths = [ready, review - ready, cost, Math.max(0, diff)];
+          at("meter").replaceChildren(
+            ...["waiting", "rounding", "checking", "spare"].map((cls, i) => {
+              const el = node("i", null, cls);
+              el.style.width =
+                (100 * widths[i]) / Math.max(close, finish) + "%";
+              return el;
+            }),
+          );
+          put(
+            "graph-note",
+            "0ms부터 " +
+              ms(Math.max(close, finish)) +
+              "까지 · 마감 " +
+              ms(close) +
+              " 미포함",
+          );
+        }
+      }
+      function showLog(plan, [stock, want], events) {
+        const held = validate(rows);
+        put(
+          "totals",
+          "현재 " +
+            amount(stock - held) +
+            " 구매 가능 · " +
+            amount(held) +
+            " 선점 중 · " +
+            amount(want) +
+            " 필요",
+        );
+        const first = page * pageSize,
+          last = Math.min(events.length, first + pageSize);
+        const top = node("div", null, "line");
+        for (const s of ["만료", "풀림", "구매 가능"])
+          top.append(node("span", s));
+        const lines = events.slice(first, last).map((event) => {
+          const { at: time, free, quantity } = event;
+          const win = time === plan.ready;
+          const line = node("div", null, "line" + (win ? " win" : ""));
+          const cell = node("span", ms(time));
+          if (win) cell.append(node("small", "처음 충족"));
+          const bar = node("span", null, "bar"),
+            track = node("i", null);
+          const length = node("b", null);
+          length.style.width = (100 * free) / Math.max(stock, want) + "%";
+          const mark = node("u", null);
+          mark.style.left =
+            "calc(" + (100 * want) / Math.max(stock, want) + "% - 2px)";
+          track.append(length, mark);
+          bar.append(track, node("span", amount(free)));
+          line.append(cell, node("span", "+" + fmt(quantity)), bar);
+          return line;
+        });
+        at("log").replaceChildren(top, ...lines);
+        at("pager").hidden = events.length <= pageSize;
+        put("page", first + 1 + "~" + last + " / " + events.length + "시점");
+        at("prev").disabled = page === 0;
+        at("next").disabled = last === events.length;
+      }
+      function setSimulation(plan, values) {
+        for (const mode of modes)
+          at(mode).setAttribute("aria-pressed", String(scenario === mode));
+        put(
+          "simulationHint",
+          scenario === "same"
+            ? "선점이 예정대로 끝나고 새 선점은 없습니다."
+            : scenario === "extend"
+              ? plan?.ready === 0
+                ? "이미 수량이 충분해 연장할 만료 건이 없습니다."
+                : "처음 수량을 충족하는 시각에 끝날 선점이 모두 재확인 완료 뒤까지 연장됩니다."
+              : "다른 사람이 먼저 선점해 원하는 수량보다 1개 적게 남습니다.",
+        );
+        at("outcome").className = "";
+        at("simulate").disabled = !plan?.timely;
+        put(
+          "outcome",
+          !plan
+            ? "입력값을 확인하세요."
+            : plan.timely
+              ? "재확인 전 · 알림 보류"
+              : "제때 확인할 수 없어 예약하지 않습니다.",
+        );
+        at("simulate").onclick = () => {
+          if (!plan?.timely) return;
+          const { free, enough } = simulate(rows, ...values, scenario);
+          put(
+            "outcome",
+            ms(plan.finish) +
+              "에 " +
+              amount(free) +
+              " 남음 · " +
+              (enough
+                ? "수량 충족, 결제 조건 확인 필요"
+                : "수량 부족, 알림 보류"),
+          );
+          at("outcome").className = enough ? "pass" : "fail";
+        };
+      }
+      function update(navigate = false) {
+        const values = inputs();
+        at("journey").hidden = at("log").hidden = at("totals").hidden = !values;
+        if (values) {
+          const plan = evaluate(rows, ...values),
+            events = releases(rows, values[0]);
+          if (!navigate)
+            page = Math.floor(
+              Math.max(
+                0,
+                events.findIndex((e) => e.at === plan.ready),
+              ) / pageSize,
+            );
+          showPlan(plan, values, events);
+          showLog(plan, values, events);
+          setSimulation(plan, values);
+        } else {
+          at("pager").hidden = at("graph").hidden = true;
+          for (const k of ["finishTime", "margin"]) put(k, "—");
+          put("public", "입력 확인");
+          put("why", "수량과 시간 조건을 확인하세요.");
+          put("status", "입력 확인");
+          setSimulation(null, null);
+        }
+      }
+      for (const key of Object.keys(defaults))
+        at(key).onclick = () => load(example(), key);
+      for (const key of [...settings, "expires", "quantity"])
+        at(key).oninput = () => update();
+      for (const mode of modes)
+        at(mode).onclick = () => {
+          scenario = mode;
+          update(true);
+        };
+      at("row").onchange = () => select(at("row").selectedIndex);
+      at("reset").onclick = reset;
+      at("add").onclick = () => {
+        rows.push([Math.max(...rows.map((r) => r[0])), 1]);
+        select(rows.length - 1);
+      };
+      at("remove").onclick = () => {
+        rows.splice(index, 1);
+        select(Math.min(index, rows.length - 1));
+      };
+      at("prev").onclick = () => {
+        page--;
+        update(true);
+      };
+      at("next").onclick = () => {
+        page++;
+        update(true);
+      };
+      at("open").onclick = () => at("file").click();
+      at("file").onchange = async (event) => {
+        const file = event.target.files[0];
+        event.target.value = "";
+        if (!file) return;
+        at("open").disabled = true;
+        try {
+          need(file.size <= 65536);
+          const text = new TextDecoder("utf-8", {
+            fatal: true,
+            ignoreBOM: true,
+          }).decode(await file.arrayBuffer());
+          load(parse(text), "");
+        } catch {
+          put(
+            "notice",
+            "CSV를 열 수 없습니다. 이전 조건을 유지합니다. 입력 규칙을 확인하세요.",
+          );
+        } finally {
+          at("open").disabled = false;
+        }
+      };
+      function save(payload, name, type) {
+        const a = node("a", null);
+        a.href = URL.createObjectURL(new Blob([payload], { type }));
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+      at("save").onclick = () =>
+        save(csv(rows), "offerwatch-rechecktime.csv", "text/csv;charset=utf-8");
+      at("sample").onclick = () =>
+        save(csv(example()), "example.csv", "text/csv;charset=utf-8");
+      at("kit").onclick = () => {
+        const kit =
+          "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";
+        save(
+          Uint8Array.from(atob(kit), (c) => c.charCodeAt(0)),
+          "OfferWatch-RecheckTools.zip",
+          "application/zip",
+        );
+      };
+      load(example(), "normal");
+    </script>
+  </body>
+</html>

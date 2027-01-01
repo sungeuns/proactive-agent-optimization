@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>OfferWatch · 알림을 보냈는데 화면에 떴을까?</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        font:
+          16px/1.65 system-ui,
+          sans-serif;
+        color: #142f39;
+        background: #f5f6f1;
+        --ink: #142f39;
+        --gray: #49636a;
+        --green: #076956;
+        --orange: #ab461d;
+        --rule: #d5deda;
+      }
+      body {
+        margin: 0;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      main,
+      header {
+        max-width: 1020px;
+        margin: auto;
+        padding: 0 28px;
+      }
+      header,
+      .row,
+      nav,
+      .legend,
+      .buttons,
+      .stats {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding-block: 19px;
+        font-weight: 750;
+        border-bottom: 1px solid var(--rule);
+      }
+      header strong {
+        font-size: 19px;
+        letter-spacing: -0.04em;
+      }
+      nav {
+        font-size: 14px;
+        gap: 20px;
+      }
+      a {
+        color: var(--green);
+        text-underline-offset: 4px;
+      }
+      main {
+        padding-bottom: 64px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(30px, 4.6vw, 48px);
+        line-height: 1.22;
+        letter-spacing: -0.055em;
+        margin: 5px 0 13px;
+      }
+      h2 {
+        font-size: clamp(22px, 3.5vw, 29px);
+        letter-spacing: -0.045em;
+        line-height: 1.3;
+        margin-top: 4px;
+      }
+      h3 {
+        font-size: 18px;
+      }
+      .intro {
+        margin: 36px 0 23px;
+      }
+      p {
+        max-width: 74ch;
+        color: var(--gray);
+      }
+      small,
+      .eyebrow {
+        font-size: 14px;
+        color: var(--gray);
+      }
+      .eyebrow {
+        font-weight: 750;
+        color: var(--green);
+      }
+      section {
+        margin: 20px auto;
+        border: 1px solid var(--rule);
+        padding: 26px;
+        background: white;
+        border-radius: 19px;
+      }
+      .stats {
+        gap: 0;
+        border-radius: 16px;
+        background: var(--ink);
+        color: white;
+        padding: 18px 8px;
+      }
+      .stats div {
+        flex: 1;
+        min-width: 0;
+        padding: 0 20px;
+      }
+      .stats div + div {
+        border-left: 1px solid #40626a;
+      }
+      .stats b {
+        display: block;
+        font-size: 31px;
+        line-height: 1.4;
+        font-variant-numeric: tabular-nums;
+      }
+      .stats span {
+        font-size: 14px;
+        color: #c6dfdf;
+      }
+      .stats div:last-child b {
+        color: #7fefc4;
+      }
+      select,
+      button,
+      textarea {
+        font: inherit;
+        border: 1px solid #90a8a7;
+        border-radius: 9px;
+        background: white;
+        color: var(--ink);
+        padding: 8px 12px;
+        max-width: 100%;
+      }
+      button,
+      select {
+        cursor: pointer;
+        min-height: 44px;
+        font-weight: 650;
+      }
+      button:hover {
+        background: #eaf6ef;
+      }
+      button.main {
+        color: white;
+        background: var(--green);
+        border-color: var(--green);
+      }
+      button.main:hover {
+        background: #044a3b;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 3px solid #b76412;
+        outline-offset: 3px;
+      }
+      label {
+        display: grid;
+        gap: 3px;
+        font-size: 14px;
+        color: var(--gray);
+      }
+      #frame {
+        margin: 20px 0 10px;
+      }
+      .lane,
+      .axis {
+        display: grid;
+        grid-template-columns: 122px minmax(0, 1fr) 86px;
+        align-items: center;
+        gap: 12px;
+        font-size: 15px;
+      }
+      .lane {
+        border-top: 1px solid var(--rule);
+        min-height: 54px;
+      }
+      .lane strong:last-child {
+        text-align: right;
+      }
+      .axis {
+        margin-bottom: 6px;
+      }
+      .axis div {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        color: var(--gray);
+        font-variant-numeric: tabular-nums;
+      }
+      .strip {
+        position: relative;
+        height: 27px;
+        border-radius: 5px;
+        background: repeating-linear-gradient(
+          to right,
+          #eef2f0,
+          #eef2f0 calc(28.17% - 1px),
+          #cfdad5 calc(28.17% - 1px),
+          #cfdad5 28.17%
+        );
+      }
+      .mark {
+        position: absolute;
+        height: 100%;
+        background: #097c65;
+        border-radius: 4px;
+        color: white;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        line-height: 27px;
+        font-variant-numeric: tabular-nums;
+        font-size: 13px;
+      }
+      .mark.short {
+        background: repeating-linear-gradient(
+          135deg,
+          #b55822,
+          #b55822 5px,
+          #ce7449 5px,
+          #ce7449 8px
+        );
+      }
+      .mark.extra {
+        background: #85529b;
+      }
+      .mark.old {
+        background: #72868b;
+      }
+      .ok {
+        color: var(--green);
+      }
+      .bad {
+        color: var(--orange);
+      }
+      .legend,
+      .buttons {
+        justify-content: flex-start;
+        font-size: 14px;
+        gap: 10px 18px;
+        margin-top: 14px;
+      }
+      .legend span:before {
+        display: inline-block;
+        content: "";
+        background: var(--c);
+        width: 11px;
+        height: 11px;
+        border-radius: 3px;
+        margin-right: 6px;
+      }
+      .note {
+        padding: 14px 16px;
+        background: #eef6f2;
+        border-radius: 10px;
+        margin: 17px 0 10px;
+        line-height: 1.65;
+      }
+      details {
+        margin-top: 15px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 650;
+      }
+      li {
+        margin: 6px 0;
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        resize: vertical;
+        min-height: 155px;
+        white-space: pre;
+        overflow: auto;
+        font:
+          14px/1.7 ui-monospace,
+          monospace;
+        margin: 8px 0 0;
+      }
+      section > p {
+        margin: 13px 0;
+      }
+      #card {
+        font-weight: 700;
+        color: white;
+        background: #173447;
+        border: 3px solid #6ddfb2;
+        border-radius: 13px;
+        padding: 16px;
+        text-align: center;
+        max-width: 440px;
+        min-height: 64px;
+        margin: 12px 0;
+      }
+      code,
+      pre {
+        font-family: ui-monospace, monospace;
+        color: var(--green);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      pre {
+        padding: 12px 16px;
+        border: 1px solid var(--rule);
+        border-radius: 9px;
+        background: #f8faf7;
+      }
+      footer {
+        font-size: 14px;
+        color: var(--gray);
+      }
+      @media (max-width: 720px) {
+        main,
+        header {
+          padding-inline: 15px;
+        }
+        header {
+          padding-block: 13px;
+        }
+        nav {
+          gap: 14px;
+        }
+        section {
+          padding: 16px;
+        }
+        .intro {
+          margin: 22px 0 16px;
+        }
+        .stats div {
+          padding: 0 8px;
+        }
+        .stats b {
+          font-size: 23px;
+        }
+        .stats span {
+          font-size: 13px;
+        }
+        .stats {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          row-gap: 14px;
+          padding: 14px;
+        }
+        .stats div:nth-child(3) {
+          border: 0;
+        }
+        .lane,
+        .axis {
+          grid-template-columns: 72px minmax(0, 1fr) 61px;
+          gap: 6px;
+          font-size: 13px;
+        }
+        .axis div {
+          font-size: 11px;
+        }
+        .buttons {
+          gap: 8px;
+        }
+        #scene {
+          max-width: 100%;
+        }
+        .row {
+          justify-content: flex-start;
+        }
+        .legend {
+          gap: 6px 12px;
+        }
+        button,
+        select {
+          padding-inline: 10px;
+        }
+      }
+      table {
+        width: 100%;
+        margin-top: 18px;
+        border-collapse: collapse;
+        font-size: clamp(13px, 2.3vw, 16px);
+      }
+      th,
+      td {
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+        padding: 10px 3px;
+        border-bottom: 1px solid var(--rule);
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+        width: 43%;
+      }
+      td:nth-child(2) {
+        font-weight: 750;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>OfferWatch</strong>
+      <nav aria-label="실습">
+        <a href="#screen">표시 실험</a><a href="#shop">매장 검사</a
+        ><a href="#compare">문서 비교</a><a href="#app">비서 연결</a>
+      </nav>
+    </header>
+    <main>
+      <div class="intro">
+        <div class="eyebrow">기한이 있는 할인 알림 · 오프라인 실험실</div>
+        <h1>알림을 보냈는데 화면에 떴을까?</h1>
+        <p>
+          배송 포함 99,000원. 같은 상품과 기한으로 시험했습니다. 정확한 알림이
+          마감 전에 1초 이상 한 번만 보인 횟수를 비교해 보세요.
+        </p>
+      </div>
+      <div class="stats" id="stats" aria-label="각 방식의 성공 횟수"></div>
+      <section id="screen">
+        <div class="row">
+          <div>
+            <div class="eyebrow">01 &nbsp; 기기에서 관측한 기록</div>
+            <h2>어느 순간에 놓쳤을까?</h2>
+          </div>
+          <div class="row">
+            <label>조건<select id="scene"></select></label>
+            <label
+              >반복<select id="turn">
+                <option value="0">1회차</option>
+                <option value="1">2회차</option>
+                <option value="2">3회차</option>
+                <option value="3">4회차</option>
+              </select></label
+            >
+          </div>
+        </div>
+        <div id="frame" aria-live="polite"></div>
+        <div class="legend">
+          <span style="--c: #097c65">1초 이상</span
+          ><span style="--c: #b55822">1초 미만</span
+          ><span style="--c: #85529b">중복</span
+          ><span style="--c: #72868b">이전 판</span>
+        </div>
+        <div class="note" id="why"></div>
+        <small
+          >격리된 가상 화면 4개에서 장애를 반복했습니다. 방식별 36건 중 철회
+          4건을 분모에서 뺐습니다. 화면 확인 방식은 판정과 같은 관측기를 씁니다.
+          사람의 열람률이나 실제 장애 빈도는 알 수 없습니다.</small
+        >
+        <details>
+          <summary>선택한 회차의 표시 시간과 전체 누락 보기</summary>
+          <ul id="details"></ul>
+        </details>
+      </section>
+      <section id="shop">
+        <div class="eyebrow">02 &nbsp; 매장이 제공한 이력</div>
+        <h2>배송비 1원이 바꾼 알림</h2>
+        <p>
+          시험 매장의 실제 가격표입니다. 첫 판에 이미 한도 안이었고 중간에
+          넘었다가 마지막 판에 다시 들어온 예산 구간을 찾습니다. 고객의 실제
+          예산은 필요 없습니다.
+        </p>
+        <div class="buttons">
+          <button id="island">63122 구역</button
+          ><button id="city">04524 구역</button
+          ><button id="gap">3판이 빠지면</button>
+        </div>
+        <div id="range" class="note" role="status"></div>
+        <details id="editor">
+          <summary>내 매장 CSV로 검사하기</summary>
+          <label for="input"
+            >동일 매장·상품·배송 구역의 2~20,000판, 원화 단품만 붙여 넣으세요.
+            이름과 주소 등 개인정보는 빼세요.</label
+          ><textarea
+            id="input"
+            spellcheck="false"
+            wrap="off"
+            autocapitalize="off"
+            autocomplete="off"
+          ></textarea>
+          <div class="buttons">
+            <button class="main" id="inspect">기기에서 계산</button
+            ><button id="erase">입력 지우기</button>
+          </div>
+        </details>
+        <small
+          >현재가만 보면 중간 가격을 알 수 없습니다. 기록하지 않은 변경도 있을
+          수 있습니다. 과거 후보를 찾는 실습이며 판매 가능 여부와 마감은 알림
+          전에 다시 확인해야 합니다.</small
+        >
+      </section>
+      <section id="compare">
+        <div class="row">
+          <div>
+            <div class="eyebrow">03 &nbsp; 판매자 문서 40개 비교</div>
+            <h2>가격 이력을 넣으면 달라질까?</h2>
+          </div>
+          <label
+            >알림 종류<select id="kind">
+              <option value="return">한도 안으로 다시 진입</option>
+              <option value="first">처음 한도 안으로 진입</option>
+            </select></label
+          >
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>매장 문서</th>
+              <th>정확한 표시</th>
+              <th>전송 본문</th>
+            </tr>
+          </thead>
+          <tbody id="pairs"></tbody>
+        </table>
+        <div id="reason" class="note" role="status"></div>
+        <small
+          >두 구역의 한 상품을 시험 매장 기록으로 재생했습니다. 모든 방식이 같은
+          문법을 읽는 전용 비서를 사용했습니다. 1초 연속 표시와 로컬 확인 기록을
+          함께 검증했습니다. 실제 열람이나 매출은 측정하지 않았습니다.</small
+        >
+      </section>
+      <section id="app">
+        <div class="eyebrow">04 &nbsp; 개인 비서 연동</div>
+        <h2>내 브라우저에서도 1초를 채울까?</h2>
+        <p>
+          아래 예시 카드를 화면 안에 두세요. 숨기기 버튼을 누르거나 다른 탭으로
+          가면 다시 셉니다. 최대 6초 동안 측정합니다.
+        </p>
+        <div id="card">예시 카드를 준비했습니다.</div>
+        <div class="buttons">
+          <button id="probe" class="main">표시 측정 시작</button
+          ><button id="hide" disabled>잠깐 숨기기</button>
+        </div>
+        <p id="reading" role="status">
+          화면 캡처, 알림 권한, 네트워크 연결을 사용하지 않습니다. 이 페이지
+          안의 표시 상태만 확인합니다.
+        </p>
+        <hr />
+        <h3>내 기기에서 알림 인계를 시험하려면</h3>
+        <p>
+          실습 파일은 Python 3.12 이상과 SQLite JSON이 있는 Linux용입니다. 아래
+          명령은 가상의 장바구니와 표시 시각으로 선점, 반납, 인계와 영수증
+          확인을 재현합니다. 실제 알림이나 구매는 없습니다.
+        </p>
+        <button id="download" class="main">OfferWatch-Show.pyz 받기</button>
+        <pre>python3 -I -B OfferWatch-Show.pyz demo</pre>
+        <small id="sha"></small>
+      </section>
+      <footer>
+        2026년 12월 29일 UTC · 기기 실험은 합성 상품 WX-101, 가격 이력은 별도
+        WooCommerce 시험 매장의 CL-101입니다. 브라우저 측정은 기기 실험 집계에
+        포함하지 않습니다.
+      </footer>
+      <noscript>실습을 사용하려면 JavaScript가 필요합니다.</noscript>
+    </main>
+    <script type="application/json" id="records">
+      {"cases":[{"turn":0,"scene":"normal","by":{"take":{"runs":[["a",129,1457,106,14]],"samples":289,"unknown":0,"sent":1,"ack":null,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",130,1458,106,14]],"samples":289,"unknown":0,"sent":1,"ack":null,"commits":[[117,true]],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",131,1459,106,14]],"samples":289,"unknown":0,"sent":1,"ack":null,"commits":[[1155,true]],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",132,1460,106,14]],"samples":289,"unknown":0,"sent":1,"ack":1149,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":0,"scene":"before","by":{"take":{"runs":[],"samples":264,"unknown":0,"sent":0,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",1929,3302,95,28]],"samples":264,"unknown":0,"sent":1,"ack":null,"commits":[[1918,true]],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",1931,3306,95,28]],"samples":264,"unknown":0,"sent":1,"ack":null,"commits":[[2956,true]],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",1933,3309,95,27]],"samples":264,"unknown":0,"sent":1,"ack":2953,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":0,"scene":"after","by":{"take":{"runs":[["a",128,1444,75,26]],"samples":226,"unknown":0,"sent":1,"ack":null,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",129,1446,75,27],["a",1938,3296,91,27]],"samples":226,"unknown":0,"sent":2,"ack":null,"commits":[[1923,true]],"change":null,"success":0,"miss":0,"duplicate":1,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",130,1448,75,27],["a",1939,3299,91,27]],"samples":226,"unknown":0,"sent":2,"ack":null,"commits":[[2953,true]],"change":null,"success":0,"miss":0,"duplicate":1,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",131,1450,75,27]],"samples":226,"unknown":0,"sent":1,"ack":1158,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":0,"scene":"paused","by":{"take":{"runs":[],"samples":263,"unknown":0,"sent":1,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[],"samples":263,"unknown":0,"sent":1,"ack":null,"commits":[[119,true]],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[],"samples":263,"unknown":0,"sent":1,"ack":null,"commits":[[1157,true]],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",1927,3310,111,14]],"samples":263,"unknown":0,"sent":2,"ack":2942,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":0,"scene":"brief","by":{"take":{"runs":[["a",146,483,28,13]],"samples":285,"unknown":0,"sent":1,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":1,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",133,483,29,14]],"samples":285,"unknown":0,"sent":1,"ack":null,"commits":[[123,true]],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":1,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",134,484,29,14]],"samples":285,"unknown":0,"sent":1,"ack":null,"commits":[[1160,true]],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":1,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",135,485,29,14],["a",1927,3302,109,16]],"samples":285,"unknown":0,"sent":2,"ack":2943,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":1,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":0,"scene":"renew","by":{"take":{"runs":[["a",131,481,29,14],["b",1924,3304,108,16]],"samples":285,"unknown":0,"sent":2,"ack":null,"commits":[],"change":494,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",132,482,29,14],["b",1940,3305,107,16]],"samples":285,"unknown":0,"sent":2,"ack":null,"commits":[[123,true],[1925,true]],"change":496,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",133,483,29,14],["b",1927,3306,108,15]],"samples":285,"unknown":0,"sent":2,"ack":null,"commits":[[1147,false],[2948,true]],"change":497,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",134,484,29,14],["b",1943,3307,107,16]],"samples":285,"unknown":0,"sent":2,"ack":2965,"commits":[],"change":498,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":0,"scene":"revoke","by":{"take":{"runs":[["a",149,474,23,15]],"samples":284,"unknown":0,"sent":1,"ack":null,"commits":[],"change":488,"success":0,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",134,476,24,17]],"samples":284,"unknown":0,"sent":1,"ack":null,"commits":[[118,true]],"change":489,"success":0,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",136,477,24,16]],"samples":284,"unknown":0,"sent":1,"ack":null,"commits":[[1148,false]],"change":490,"success":0,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",138,478,24,16]],"samples":284,"unknown":0,"sent":1,"ack":null,"commits":[],"change":491,"success":0,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":0,"scene":"blind","by":{"take":{"runs":[["a",128,1457,104,17]],"samples":285,"unknown":0,"sent":1,"ack":null,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",130,1458,104,16]],"samples":285,"unknown":0,"sent":1,"ack":null,"commits":[[117,true]],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",131,1459,104,16]],"samples":285,"unknown":0,"sent":1,"ack":null,"commits":[[1156,true]],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",133,1460,104,16],["a",1935,3302,108,14]],"samples":285,"unknown":0,"sent":2,"ack":2955,"commits":[],"change":null,"success":0,"miss":0,"duplicate":1,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":0,"scene":"late","by":{"take":{"runs":[],"samples":203,"unknown":0,"sent":0,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[],"samples":203,"unknown":0,"sent":0,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":4},"timer":{"runs":[],"samples":203,"unknown":0,"sent":0,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":4},"seen":{"runs":[],"samples":203,"unknown":0,"sent":0,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":4}}},{"turn":1,"scene":"after","by":{"take":{"runs":[["a",131,1460,106,14]],"samples":286,"unknown":0,"sent":1,"ack":null,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",132,1461,106,14],["a",1927,3299,109,16]],"samples":286,"unknown":0,"sent":2,"ack":null,"commits":[[1918,true]],"change":null,"success":0,"miss":0,"duplicate":1,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",133,1462,106,14],["a",1928,3301,109,16]],"samples":286,"unknown":0,"sent":2,"ack":null,"commits":[[2954,true]],"change":null,"success":0,"miss":0,"duplicate":1,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",134,1462,106,14]],"samples":286,"unknown":0,"sent":1,"ack":1152,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":1,"scene":"paused","by":{"take":{"runs":[],"samples":288,"unknown":0,"sent":1,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[],"samples":288,"unknown":0,"sent":1,"ack":null,"commits":[[119,true]],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[],"samples":288,"unknown":0,"sent":1,"ack":null,"commits":[[1149,true]],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",1923,3312,111,14]],"samples":288,"unknown":0,"sent":2,"ack":2942,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":1,"scene":"brief","by":{"take":{"runs":[["a",127,473,28,15]],"samples":285,"unknown":0,"sent":1,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":1,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",129,474,28,14]],"samples":285,"unknown":0,"sent":1,"ack":null,"commits":[[124,true]],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":1,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",130,475,28,14]],"samples":285,"unknown":0,"sent":1,"ack":null,"commits":[[1154,true]],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":1,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",132,476,28,14],["a",1945,3302,108,15]],"samples":285,"unknown":0,"sent":2,"ack":2965,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":1,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":1,"scene":"renew","by":{"take":{"runs":[["a",132,480,28,15],["b",1928,3299,107,15]],"samples":284,"unknown":0,"sent":2,"ack":null,"commits":[],"change":492,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",134,481,28,14],["b",1929,3301,107,15]],"samples":284,"unknown":0,"sent":2,"ack":null,"commits":[[125,true],[1925,true]],"change":494,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",135,482,28,14],["b",1931,3302,107,14]],"samples":284,"unknown":0,"sent":2,"ack":null,"commits":[[1147,false],[2955,true]],"change":495,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",136,483,28,14],["b",1932,3303,107,14]],"samples":284,"unknown":0,"sent":2,"ack":2946,"commits":[],"change":497,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":1,"scene":"revoke","by":{"take":{"runs":[["a",134,478,28,16]],"samples":287,"unknown":0,"sent":1,"ack":null,"commits":[],"change":490,"success":0,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",122,479,29,16]],"samples":287,"unknown":0,"sent":1,"ack":null,"commits":[[118,true]],"change":491,"success":0,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",123,479,29,16]],"samples":287,"unknown":0,"sent":1,"ack":null,"commits":[[1148,false]],"change":492,"success":0,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",139,480,28,16]],"samples":287,"unknown":0,"sent":1,"ack":null,"commits":[],"change":493,"success":0,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":1,"scene":"blind","by":{"take":{"runs":[["a",129,1450,93,16]],"samples":240,"unknown":0,"sent":1,"ack":null,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",130,1452,93,16]],"samples":240,"unknown":0,"sent":1,"ack":null,"commits":[[119,true]],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",131,1453,93,16]],"samples":240,"unknown":0,"sent":1,"ack":null,"commits":[[1149,true]],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",132,1455,93,16],["a",1936,3306,89,27]],"samples":240,"unknown":0,"sent":2,"ack":2949,"commits":[],"change":null,"success":0,"miss":0,"duplicate":1,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":1,"scene":"late","by":{"take":{"runs":[],"samples":167,"unknown":0,"sent":0,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[],"samples":167,"unknown":0,"sent":0,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":4},"timer":{"runs":[],"samples":167,"unknown":0,"sent":0,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":4},"seen":{"runs":[],"samples":167,"unknown":0,"sent":0,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":4}}},{"turn":1,"scene":"normal","by":{"take":{"runs":[["a",133,1445,83,26]],"samples":226,"unknown":0,"sent":1,"ack":null,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",135,1447,83,27]],"samples":226,"unknown":0,"sent":1,"ack":null,"commits":[[117,true]],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",136,1449,83,27]],"samples":226,"unknown":0,"sent":1,"ack":null,"commits":[[1148,true]],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",138,1451,83,27]],"samples":226,"unknown":0,"sent":1,"ack":1154,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":1,"scene":"before","by":{"take":{"runs":[],"samples":242,"unknown":0,"sent":0,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",1934,3302,99,24]],"samples":242,"unknown":0,"sent":1,"ack":null,"commits":[[1920,true]],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",1935,3303,99,22]],"samples":242,"unknown":0,"sent":1,"ack":null,"commits":[[2950,true]],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",1937,3304,99,27]],"samples":242,"unknown":0,"sent":1,"ack":2957,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":2,"scene":"brief","by":{"take":{"runs":[["a",148,481,25,15]],"samples":248,"unknown":0,"sent":1,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":1,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",135,483,26,15]],"samples":248,"unknown":0,"sent":1,"ack":null,"commits":[[128,true]],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":1,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",136,484,26,15]],"samples":248,"unknown":0,"sent":1,"ack":null,"commits":[[1160,true]],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":1,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",151,485,25,15],["a",1944,3307,100,17]],"samples":248,"unknown":0,"sent":2,"ack":2962,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":1,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":2,"scene":"renew","by":{"take":{"runs":[["a",139,486,26,15],["b",1926,3308,90,26]],"samples":234,"unknown":0,"sent":2,"ack":null,"commits":[],"change":501,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",140,488,26,16],["b",1942,3310,89,27]],"samples":234,"unknown":0,"sent":2,"ack":null,"commits":[[129,true],[1925,true]],"change":504,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",142,489,26,15],["b",1929,3312,90,27]],"samples":234,"unknown":0,"sent":2,"ack":null,"commits":[[1158,false],[2949,true]],"change":506,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",128,491,27,16],["b",1930,3314,90,27]],"samples":234,"unknown":0,"sent":2,"ack":2945,"commits":[],"change":508,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":2,"scene":"revoke","by":{"take":{"runs":[["a",165,485,22,27]],"samples":219,"unknown":0,"sent":1,"ack":null,"commits":[],"change":499,"success":0,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",150,486,23,26]],"samples":219,"unknown":0,"sent":1,"ack":null,"commits":[[136,true]],"change":501,"success":0,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",152,488,23,24]],"samples":219,"unknown":0,"sent":1,"ack":null,"commits":[[1166,false]],"change":502,"success":0,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",154,489,23,28]],"samples":219,"unknown":0,"sent":1,"ack":null,"commits":[],"change":504,"success":0,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":2,"scene":"blind","by":{"take":{"runs":[["a",150,1450,89,27]],"samples":268,"unknown":0,"sent":1,"ack":null,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",151,1450,89,26]],"samples":268,"unknown":0,"sent":1,"ack":null,"commits":[[144,true]],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",153,1451,89,27]],"samples":268,"unknown":0,"sent":1,"ack":null,"commits":[[1167,true]],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",155,1452,89,26],["a",1937,3311,109,16]],"samples":268,"unknown":0,"sent":2,"ack":2960,"commits":[],"change":null,"success":0,"miss":0,"duplicate":1,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":2,"scene":"late","by":{"take":{"runs":[],"samples":195,"unknown":0,"sent":0,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[],"samples":195,"unknown":0,"sent":0,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":4},"timer":{"runs":[],"samples":195,"unknown":0,"sent":0,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":4},"seen":{"runs":[],"samples":195,"unknown":0,"sent":0,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":4}}},{"turn":2,"scene":"normal","by":{"take":{"runs":[["a",132,1453,91,16]],"samples":258,"unknown":0,"sent":1,"ack":null,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",133,1454,91,16]],"samples":258,"unknown":0,"sent":1,"ack":null,"commits":[[126,true]],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",135,1456,91,16]],"samples":258,"unknown":0,"sent":1,"ack":null,"commits":[[1158,true]],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",136,1457,91,16]],"samples":258,"unknown":0,"sent":1,"ack":1149,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":2,"scene":"before","by":{"take":{"runs":[],"samples":246,"unknown":0,"sent":0,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",1928,3304,99,16]],"samples":246,"unknown":0,"sent":1,"ack":null,"commits":[[1919,true]],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",1928,3305,99,16]],"samples":246,"unknown":0,"sent":1,"ack":null,"commits":[[2949,true]],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",1942,3305,98,16]],"samples":246,"unknown":0,"sent":1,"ack":2957,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":2,"scene":"after","by":{"take":{"runs":[["a",126,1452,99,16]],"samples":281,"unknown":0,"sent":1,"ack":null,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",127,1453,99,16],["a",1928,3311,111,13]],"samples":281,"unknown":0,"sent":2,"ack":null,"commits":[[1916,true]],"change":null,"success":0,"miss":0,"duplicate":1,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",128,1454,99,16],["a",1929,3312,111,13]],"samples":281,"unknown":0,"sent":2,"ack":null,"commits":[[2947,true]],"change":null,"success":0,"miss":0,"duplicate":1,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",129,1455,99,16]],"samples":281,"unknown":0,"sent":1,"ack":1145,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":2,"scene":"paused","by":{"take":{"runs":[],"samples":287,"unknown":0,"sent":1,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[],"samples":287,"unknown":0,"sent":1,"ack":null,"commits":[[116,true]],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[],"samples":287,"unknown":0,"sent":1,"ack":null,"commits":[[1154,true]],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",1931,3308,109,16]],"samples":287,"unknown":0,"sent":2,"ack":2948,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":3,"scene":"revoke","by":{"take":{"runs":[["a",129,477,28,13]],"samples":288,"unknown":0,"sent":1,"ack":null,"commits":[],"change":489,"success":0,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",143,478,27,13]],"samples":288,"unknown":0,"sent":1,"ack":null,"commits":[[128,true]],"change":490,"success":0,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",131,479,28,13]],"samples":288,"unknown":0,"sent":1,"ack":null,"commits":[[1149,false]],"change":491,"success":0,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",132,480,28,13]],"samples":288,"unknown":0,"sent":1,"ack":null,"commits":[],"change":492,"success":0,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":3,"scene":"blind","by":{"take":{"runs":[["a",127,1450,106,15]],"samples":287,"unknown":0,"sent":1,"ack":null,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",128,1451,106,15]],"samples":287,"unknown":0,"sent":1,"ack":null,"commits":[[123,true]],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",130,1452,106,15]],"samples":287,"unknown":0,"sent":1,"ack":null,"commits":[[1153,true]],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",131,1453,106,15],["a",1941,3301,107,16]],"samples":287,"unknown":0,"sent":2,"ack":2955,"commits":[],"change":null,"success":0,"miss":0,"duplicate":1,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":3,"scene":"late","by":{"take":{"runs":[],"samples":203,"unknown":0,"sent":0,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[],"samples":203,"unknown":0,"sent":0,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":4},"timer":{"runs":[],"samples":203,"unknown":0,"sent":0,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":4},"seen":{"runs":[],"samples":203,"unknown":0,"sent":0,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":4}}},{"turn":3,"scene":"normal","by":{"take":{"runs":[["a",132,1452,101,27]],"samples":249,"unknown":0,"sent":1,"ack":null,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",133,1453,101,27]],"samples":249,"unknown":0,"sent":1,"ack":null,"commits":[[124,true]],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",120,1454,102,27]],"samples":249,"unknown":0,"sent":1,"ack":null,"commits":[[1147,true]],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",135,1456,101,27]],"samples":249,"unknown":0,"sent":1,"ack":1147,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":3,"scene":"before","by":{"take":{"runs":[],"samples":247,"unknown":0,"sent":0,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",1928,3308,94,26]],"samples":247,"unknown":0,"sent":1,"ack":null,"commits":[[1922,true]],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",1929,3309,94,25]],"samples":247,"unknown":0,"sent":1,"ack":null,"commits":[[2950,true]],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",1931,3310,94,26]],"samples":247,"unknown":0,"sent":1,"ack":2955,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":3,"scene":"after","by":{"take":{"runs":[["a",162,1460,90,16]],"samples":232,"unknown":0,"sent":1,"ack":null,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",149,1462,91,16],["a",1925,3301,82,27]],"samples":232,"unknown":0,"sent":2,"ack":null,"commits":[[1919,true]],"change":null,"success":0,"miss":0,"duplicate":1,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",150,1463,91,16],["a",1939,3303,81,27]],"samples":232,"unknown":0,"sent":2,"ack":null,"commits":[[2956,true]],"change":null,"success":0,"miss":0,"duplicate":1,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",151,1465,91,16]],"samples":232,"unknown":0,"sent":1,"ack":1175,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":3,"scene":"paused","by":{"take":{"runs":[],"samples":217,"unknown":0,"sent":1,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[],"samples":217,"unknown":0,"sent":1,"ack":null,"commits":[[131,true]],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[],"samples":217,"unknown":0,"sent":1,"ack":null,"commits":[[1167,true]],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",1933,3305,81,27]],"samples":217,"unknown":0,"sent":2,"ack":2957,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":3,"scene":"brief","by":{"take":{"runs":[["a",152,476,24,15]],"samples":232,"unknown":0,"sent":1,"ack":null,"commits":[],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":1,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",153,477,24,15]],"samples":232,"unknown":0,"sent":1,"ack":null,"commits":[[136,true]],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":1,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",154,479,24,15]],"samples":232,"unknown":0,"sent":1,"ack":null,"commits":[[1167,true]],"change":null,"success":0,"miss":1,"duplicate":0,"lost":1,"partial":1,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",155,480,24,15],["a",1939,3300,84,27]],"samples":232,"unknown":0,"sent":2,"ack":2968,"commits":[],"change":null,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":1,"wrong":0,"withdrawn":0,"pending":null}}},{"turn":3,"scene":"renew","by":{"take":{"runs":[["a",134,480,25,16],["b",1930,3304,91,28]],"samples":236,"unknown":0,"sent":2,"ack":null,"commits":[],"change":495,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"reply":{"runs":[["a",135,481,25,16],["b",1931,3306,91,28]],"samples":236,"unknown":0,"sent":2,"ack":null,"commits":[[122,true],[1917,true]],"change":497,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"timer":{"runs":[["a",136,483,25,16],["b",1933,3307,91,28]],"samples":236,"unknown":0,"sent":2,"ack":null,"commits":[[1156,false],[2947,true]],"change":499,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null},"seen":{"runs":[["a",137,484,25,16],["b",1934,3309,91,27]],"samples":236,"unknown":0,"sent":2,"ack":2955,"commits":[],"change":501,"success":1,"miss":0,"duplicate":0,"lost":0,"partial":0,"wrong":0,"withdrawn":0,"pending":null}}}],"totals":{"take":{"samples":9116,"unknown":0,"sent":32,"success":16,"miss":16,"duplicate":0,"lost":16,"partial":4,"wrong":0,"withdrawn":0},"reply":{"samples":9116,"unknown":0,"sent":40,"success":16,"miss":12,"duplicate":4,"lost":8,"partial":4,"wrong":0,"withdrawn":0},"timer":{"samples":9116,"unknown":0,"sent":40,"success":16,"miss":12,"duplicate":4,"lost":8,"partial":4,"wrong":0,"withdrawn":0},"seen":{"samples":9116,"unknown":0,"sent":48,"success":24,"miss":4,"duplicate":4,"lost":0,"partial":4,"wrong":0,"withdrawn":0}},"sha":"d92127a84fae594cfd5a9eb66cef5f24b32bbf345653b8ca20f16d7d621b53a6","csv":{"63122":"shop,sku,zone,revision,observed_ms,unit_krw,shipping_krw,available,until_ms\nPocketLab,CL-101,63122,1,1798585329599,95000,4000,1,1798585359599\nPocketLab,CL-101,63122,2,1798585331869,96000,4000,1,1798585361869\nPocketLab,CL-101,63122,3,1798585334073,96000,4001,1,1798585364073\nPocketLab,CL-101,63122,4,1798585336133,96000,4000,1,1798585366133\n","04524":"shop,sku,zone,revision,observed_ms,unit_krw,shipping_krw,available,until_ms\nPocketLab,CL-101,04524,1,1798585330694,95000,4000,1,1798585360694\nPocketLab,CL-101,04524,2,1798585332976,96000,4000,1,1798585362976\nPocketLab,CL-101,04524,3,1798585335057,96000,4000,1,1798585365057\nPocketLab,CL-101,04524,4,1798585337124,96000,4000,1,1798585367124\n"},"pairs":{"return":{"html":{"eligible":3,"hit":0,"wrong":0,"asks":0,"bytes":1104,"incomplete":8},"offers":{"eligible":3,"hit":0,"wrong":0,"asks":0,"bytes":4920,"incomplete":8},"text":{"eligible":3,"hit":3,"wrong":0,"asks":3,"bytes":1647,"incomplete":2},"marked":{"eligible":3,"hit":3,"wrong":0,"asks":3,"bytes":6007,"incomplete":2}},"first":{"html":{"eligible":2,"hit":2,"wrong":0,"asks":2,"bytes":276,"incomplete":0},"offers":{"eligible":2,"hit":2,"wrong":0,"asks":2,"bytes":1230,"incomplete":0},"text":{"eligible":2,"hit":2,"wrong":0,"asks":2,"bytes":276,"incomplete":0},"marked":{"eligible":2,"hit":2,"wrong":0,"asks":2,"bytes":1430,"incomplete":0}}}}
+    </script>
+    <script type="application/octet-stream" id="binary">
+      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
+    </script>
+    <script>
+      "use strict";
+// Seller-side, descriptive only. The current campaign may already be over.
+function inspectOffer(raw) {
+  function need(ok) {
+    if (!ok) throw new Error("CSV");
+  }
+  need(raw.length > 0 && raw.length <= 4194304 && !/[^ -~\r\n]/.test(raw));
+  const [head, ...lines] = raw
+    .replaceAll("\r\n", "\n")
+    .replace(/\n$/, "")
+    .split("\n");
+  need(
+    head ===
+      "shop,sku,zone,revision,observed_ms,unit_krw,shipping_krw,available,until_ms" &&
+      lines.length >= 2 &&
+      lines.length <= 20000,
+  );
+  let scope, prev;
+  const rows = lines.map((line) => {
+    const f = line.split(",");
+    need(
+      f.length === 9 &&
+        f
+          .slice(0, 2)
+          .every((k) => /^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$/.test(k)) &&
+        /^[0-9]{5}$/.test(f[2]),
+    );
+    scope ??= f.slice(0, 3).join(",");
+    need(
+      f.slice(0, 3).join(",") === scope &&
+        f.slice(3).every((x) => /^(0|[1-9][0-9]{0,15})$/.test(x)),
+    );
+    const [r, t, u, s, a, e] = f.slice(3).map(Number);
+    need(
+      r > 0 &&
+        Number.isSafeInteger(r) &&
+        t > 0 &&
+        e > t &&
+        e < 4102444800000 &&
+        u > 0 &&
+        u < 1e10 &&
+        s < 1e10 &&
+        a <= 1,
+    );
+    need(!prev || (r > prev.r && r - prev.r <= t - prev.t));
+    prev = { r, t, total: u + s, a };
+    return prev;
+  });
+  const first = rows[0],
+    last = rows.at(-1);
+  const out = {
+    rows: rows.length,
+    missing: last.r - first.r + 1 - rows.length,
+  };
+  if (!first.a || !last.a) return { ...out, status: "unavailable" };
+  const minimum = Math.max(first.total, last.total);
+  let top;
+  for (const item of rows.slice(1, -1))
+    if (item.a && item.total > minimum && (!top || item.total > top.total))
+      top = item;
+  return top
+    ? {
+        ...out,
+        status: "observed",
+        minimum,
+        maximum: top.total - 1,
+        revision: top.r,
+      }
+    : { ...out, status: out.missing ? "incomplete" : "none_observed" };
+}
+if (typeof module !== "undefined") module.exports = inspectOffer;
+
+    </script>
+    <script>
+      "use strict";
+// The host owns this page. A sample describes a DOM state at a rendering callback.
+// It cannot establish that a user saw the pixels or that the device is unlocked.
+const OfferDisplay = (() => {
+  function text(h) {
+    const m = h?.message;
+    if (
+      h?.status !== "claimed" ||
+      m?.status !== "ready" ||
+      m.currency !== "KRW" ||
+      ![m.total, m.revision, m.until, h.lease_until].every(
+        (x) => Number.isSafeInteger(x) && x > 0,
+      ) ||
+      h.lease_until > m.until ||
+      typeof m.sku !== "string" ||
+      !/^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$/.test(m.sku)
+    )
+      throw new TypeError("invalid handle");
+    return (
+      m.sku +
+      " · " +
+      m.revision +
+      "판 · 배송 포함 " +
+      m.total.toLocaleString("ko-KR") +
+      "원"
+    );
+  }
+  function shown(card, label) {
+    if (
+      document.visibilityState !== "visible" ||
+      window !== window.top ||
+      !card.isConnected ||
+      card.childElementCount ||
+      card.textContent !== label ||
+      card.innerText !== label
+    )
+      return false;
+    const style = getComputedStyle(card);
+    if (
+      parseFloat(style.fontSize) < 12 ||
+      /^rgba\(.+, 0\)$/.test(style.color) ||
+      style.color === style.backgroundColor
+    )
+      return false;
+    const r = card.getBoundingClientRect();
+    if (
+      r.top < 0 ||
+      r.left < 0 ||
+      r.bottom > innerHeight ||
+      r.right > innerWidth ||
+      r.width < 80 ||
+      r.height < 18 ||
+      card.scrollHeight > card.clientHeight + 1 ||
+      card.scrollWidth > card.clientWidth + 1
+    )
+      return false;
+    for (let el = card; el; el = el.parentElement) {
+      const css = getComputedStyle(el);
+      if (
+        css.visibility !== "visible" ||
+        css.opacity !== "1" ||
+        css.filter !== "none" ||
+        css.clipPath !== "none"
+      )
+        return false;
+    }
+    for (const x of [0.12, 0.5, 0.88])
+      for (const y of [0.25, 0.5, 0.75])
+        if (
+          document.elementFromPoint(
+            r.left + x * r.width,
+            r.top + y * r.height,
+          ) !== card
+        )
+          return false;
+    return true;
+  }
+  function observe(card, handle, signal) {
+    const label = text(handle),
+      deadline = handle.lease_until;
+    return new Promise((resolve) => {
+      let times = [],
+        origin,
+        tick,
+        frame,
+        timeout,
+        settled = false;
+      const clear = () => {
+        times = [];
+      };
+      function close(samples) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        cancelAnimationFrame(frame);
+        document.removeEventListener("visibilitychange", clear);
+        window.removeEventListener("pagehide", cancel);
+        signal?.removeEventListener("abort", cancel);
+        resolve(samples);
+      }
+      function cancel() {
+        close([]);
+      }
+      function read() {
+        const now = Date.now(),
+          mono = performance.now();
+        if (now >= deadline || signal?.aborted) return cancel();
+        if (!shown(card, label)) clear();
+        else {
+          if (
+            times.length &&
+            (now <= times.at(-1) ||
+              now - times.at(-1) > 150 ||
+              mono - tick > 150 ||
+              mono <= tick)
+          )
+            clear();
+          if (!times.length) origin = mono;
+          tick = mono;
+          times.push(now);
+          if (now - times[0] >= 1010 && mono - origin >= 1000)
+            return close(times);
+        }
+        frame = requestAnimationFrame(read);
+      }
+      if (signal?.aborted || deadline - Date.now() <= 1000) return cancel();
+      signal?.addEventListener("abort", cancel, { once: true });
+      document.addEventListener("visibilitychange", clear);
+      window.addEventListener("pagehide", cancel, { once: true });
+      timeout = setTimeout(cancel, Math.min(30000, deadline - Date.now()));
+      frame = requestAnimationFrame(read);
+    });
+  }
+  return Object.freeze({ text, observe });
+})();
+
+    </script>
+    <script>
+      "use strict";
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const { cases, totals, sha, csv } = JSON.parse($("records").textContent);
+  const modes = {
+    take: "먼저 인출",
+    reply: "번호 확인",
+    timer: "1초 대기",
+    seen: "화면 확인",
+  };
+  const data = {
+    paused: [
+      "알림 일시정지",
+      "첫 요청에 알림 번호가 나왔지만 화면은 비어 있었습니다. 실험 장치가 첫 요청을 닫고 일시정지를 푼 뒤 화면을 확인하는 방식만 재시도했습니다.",
+    ],
+    after: [
+      "보낸 직후 종료",
+      "발신자가 번호를 받자마자 멈췄습니다. 번호 확인과 시간 대기 방식은 아직 장부에서 인출하지 못했습니다. 두 방식에서 같은 알림을 두 번 띄웠고, 별도 관측기가 있으면 첫 표시를 확인했습니다.",
+    ],
+    brief: [
+      "금방 닫힌 알림",
+      "첫 알림이 1초 전에 닫혔습니다. 화면 확인은 두 번째 시도에서 1초를 채웠습니다. 첫 번째의 짧은 표시도 사용자가 봤을 수 있습니다.",
+    ],
+    before: [
+      "보내기 전 종료",
+      "첫 발신자가 멈추자 이미 인출한 한 방식만 재시도할 기회를 잃었습니다.",
+    ],
+    blind: [
+      "관측기 중단",
+      "처음 1.7초 동안 확인을 중단하자 같은 알림이 두 번 떴습니다. 실험 기록에는 두 표시가 모두 남았습니다.",
+    ],
+    late: [
+      "기한 임박",
+      "첫 발신자가 멈춘 뒤 재시도까지 남은 시간이 부족했습니다. 실험 기한인 2.47초까지 1초를 채울 수 없어 전부 놓쳤습니다.",
+    ],
+    renew: [
+      "같은 금액의 새 판",
+      "첫 알림은 4판입니다. 같은 99,000원인 6판으로 교체됐습니다. 새 판이 뜬 시간만 성공으로 셉니다.",
+    ],
+    revoke: [
+      "구독 철회",
+      "첫 표시가 1초를 채우기 전에 철회하고 실험 장치가 알림을 닫았습니다. 이후 재등장은 없었습니다. 이 회차는 성공률에서 뺐습니다.",
+    ],
+    normal: [
+      "정상 표시",
+      "중단이 없으면 네 방식 모두 한 번씩 보였습니다. 실제 장애 빈도에 따라 전체 이점이 달라집니다.",
+    ],
+  };
+  function element(tag, parent, text, cls) {
+    const n = document.createElement(tag);
+    if (text != null) n.textContent = text;
+    if (cls) n.className = cls;
+    parent.append(n);
+    return n;
+  }
+  for (const [id, title] of Object.entries(modes)) {
+    const stat = element("div", $("stats"));
+    const t = totals[id];
+    element("span", stat, title);
+    element("b", stat, t.success + " / " + (t.success + t.miss + t.duplicate));
+  }
+  for (const [id, [name]] of Object.entries(data))
+    $("scene").add(new Option(name, id));
+  function draw() {
+    const scene = $("scene").value,
+      turn = Number($("turn").value);
+    const record = cases.find((r) => r.scene === scene && r.turn === turn);
+    $("why").textContent = data[scene][1];
+    $("frame").replaceChildren();
+    $("details").replaceChildren();
+    const axis = element("div", $("frame"), null, "axis");
+    element("span", axis, "시작 후");
+    const labels = element("div", axis);
+    labels.style.position = "relative";
+    labels.style.height = "22px";
+    for (let i = 0; i < 4; i++) {
+      const n = element("span", labels, i + "초");
+      n.style.position = "absolute";
+      n.style.left = (i / 3.55) * 100 + "%";
+      if (i) n.style.transform = "translateX(-50%)";
+    }
+    element("span", axis, "판정");
+    for (const [mode, title] of Object.entries(modes)) {
+      const r = record.by[mode],
+        t = totals[mode];
+      const lane = element("div", $("frame"), null, "lane");
+      element("strong", lane, title);
+      const strip = element("div", lane, null, "strip");
+      const notes = [];
+      let seen = false;
+      for (const [key, a, b] of r.runs) {
+        const old = key === "a" && ["renew", "revoke"].includes(scene);
+        const kind = old ? "old" : b - a < 1000 ? "short" : seen ? "extra" : "";
+        if (kind === "") seen = true;
+        const n = element("span", strip, null, "mark " + kind);
+        n.style.left = a / 35.5 + "%";
+        n.style.width = (b - a) / 35.5 + "%";
+        n.title =
+          (key === "a" ? "4" : "6") +
+          "판 " +
+          a +
+          "~" +
+          b +
+          "ms (" +
+          (b - a) +
+          "ms)";
+        if (b - a >= 1000 && strip.clientWidth > 210)
+          n.textContent = ((b - a) / 1000).toFixed(2) + "초";
+        notes.push(n.title);
+      }
+      if (scene === "late") {
+        const line = element("i", strip);
+        line.style.cssText =
+          "position:absolute;left:69.58%;inset-block:0;border-left:2px dashed #ab461d";
+      }
+      element(
+        "strong",
+        lane,
+        r.success ? "성공" : r.duplicate ? "중복" : r.miss ? "누락" : "철회",
+        r.success ? "ok" : r.miss || r.duplicate ? "bad" : "",
+      );
+      element(
+        "li",
+        $("details"),
+        title +
+          " · " +
+          (notes.join(", ") || "표시 없음") +
+          (r.ack ? " · 확인 " + r.ack + "ms" : "") +
+          " · 전체 누락 " +
+          t.miss +
+          "건, 중복 " +
+          t.duplicate +
+          "건",
+      );
+    }
+  }
+  $("scene").onchange = $("turn").onchange = draw;
+  draw();
+  const won = (x) => x.toLocaleString("ko-KR") + "원";
+  function scan() {
+    try {
+      const r = inspectOffer($("input").value);
+      const labels = {
+        incomplete: "빠진 판이 있어 한도 초과 여부를 판단할 수 없습니다.",
+        none_observed: "기록된 가격에서 재진입한 구간이 없습니다.",
+        unavailable: "처음 또는 마지막에 구매할 수 없었던 상품입니다.",
+      };
+      const range =
+        r.status === "observed"
+          ? won(r.minimum) +
+            (r.maximum === r.minimum ? "" : "~" + won(r.maximum)) +
+            " 한도에서 재진입했습니다. " +
+            r.revision +
+            "판의 배송 포함 " +
+            won(r.maximum + 1) +
+            "이 근거입니다."
+          : labels[r.status];
+      $("range").textContent =
+        range + (r.missing ? " 누락된 판 " + r.missing + "개." : "");
+    } catch {
+      $("range").textContent =
+        "CSV 형식을 확인하세요. 한 구역의 연속된 시각과 증가하는 판 번호가 필요합니다.";
+    }
+  }
+  function load(text) {
+    $("input").value = text;
+    scan();
+  }
+  $("island").onclick = () => load(csv["63122"]);
+  $("city").onclick = () => load(csv["04524"]);
+  $("gap").onclick = () =>
+    load(
+      csv["63122"]
+        .split("\n")
+        .filter((_, i) => i !== 3)
+        .join("\n"),
+    );
+  $("input").oninput = () => {
+    $("range").textContent = "계산할 새 가격표가 있습니다.";
+  };
+  $("inspect").onclick = scan;
+  $("erase").onclick = () => {
+    $("input").value = "";
+    $("range").textContent = "입력을 지웠습니다.";
+  };
+  $("island").click();
+  function compare() {
+    const which = $("kind").value;
+    const result = JSON.parse($("records").textContent).pairs[which];
+    $("pairs").replaceChildren();
+    for (const [mode, label] of Object.entries({
+      html: "HTML",
+      offers: "HTML + JSON-LD",
+      text: "HTML에 이력 추가",
+      marked: "JSON-LD에 이력 추가",
+    })) {
+      const t = result[mode];
+      const row = element("tr", $("pairs"));
+      element("td", row, label);
+      element("td", row, t.hit + " / " + t.eligible, t.hit ? "ok" : "bad");
+      element("td", row, t.bytes.toLocaleString("ko-KR") + " B");
+    }
+    $("reason").textContent =
+      which === "first"
+        ? "등록 당시 이미 예산 밖이었습니다. 복귀할 때 현재가만 있어도 두 구역 모두 한도 안에 들어온 사실을 확인했습니다. 각 방식의 문서 2개를 합친 크기입니다."
+        : "중간에 한도를 넘긴 기록이 필요했습니다. 이력이 있으면 문장과 전용 속성 모두 대상 3건을 확인했습니다. 나머지 5건에서 잘못 띄운 알림은 없었습니다. 각 방식의 문서 8개를 합친 크기입니다.";
+  }
+  $("kind").onchange = compare;
+  compare();
+  const card = $("card");
+  let timer;
+  $("hide").onclick = () => {
+    clearTimeout(timer);
+    card.style.visibility = "hidden";
+    timer = setTimeout(() => {
+      card.style.visibility = "visible";
+    }, 480);
+  };
+  $("probe").onclick = async () => {
+    const until = Date.now() + 6000;
+    const h = {
+      status: "claimed",
+      lease_until: until,
+      message: {
+        sku: "CL-101",
+        status: "ready",
+        currency: "KRW",
+        total: 100000,
+        revision: 4,
+        until,
+      },
+    };
+    card.textContent = OfferDisplay.text(h);
+    $("probe").disabled = true;
+    $("hide").disabled = false;
+    $("reading").textContent = "1초 동안 연속해서 보이는지 확인하고 있습니다.";
+    card.scrollIntoView({ block: "center" });
+    const samples = await OfferDisplay.observe(card, h);
+    $("reading").textContent = samples.length
+      ? "연속 " +
+        (samples.at(-1) - samples[0]) +
+        "ms · 화면 안의 카드 상태 " +
+        samples.length +
+        "회 확인. 실제 열람 여부는 알 수 없습니다."
+      : "6초 안에 연속 1초를 확인하지 못했습니다.";
+    $("probe").disabled = false;
+    $("hide").disabled = true;
+  };
+  $("sha").textContent = "SHA-256 · " + sha;
+  $("download").onclick = () => {
+    const bytes = Uint8Array.from(atob($("binary").textContent.trim()), (c) =>
+      c.charCodeAt(0),
+    );
+    const url = URL.createObjectURL(
+      new Blob([bytes], { type: "application/octet-stream" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "OfferWatch-Show.pyz";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  };
+})();
+
+    </script>
+  </body>
+</html>

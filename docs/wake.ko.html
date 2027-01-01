@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yamLWr33S/Ml3ihwTYT5eT/wEw4TCHRcADK9cc53e+k='; style-src 'sha256-6lnYzgKieD3CUc83GqdQVWXP2pRiMZaWYhD0GwNRW4w='; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>가격 재확인 시각 계산기 · OfferWatch</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172840;--dim:#495f75;--line:#d6e1ee;--green:#006755;--blue:#2148a2;--warn:#923f06}
+body{margin:0;color:var(--ink);background:#f4f6fa;font:16px/1.55 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+header{background:#152649;color:white;border-top:6px solid #7fded0;padding:2rem 0 3rem}
+header>div,main{width:min(94%,1020px);margin:auto}
+header strong{font-size:.81rem;letter-spacing:.12em;color:#91ecd6}
+header p{color:#e1ebff}
+h1,h2,p{margin:.38rem 0}
+h1{letter-spacing:-.05em;font-size:clamp(1.6rem,5vw,2.45rem);line-height:1.3}
+h2{letter-spacing:-.035em;font-size:1.23rem}
+main{margin:-1.8rem auto 2.7rem}
+section,.card{padding:clamp(.95rem,2.6vw,1.5rem);margin-bottom:1rem;background:white;border:1px solid var(--line);border-radius:14px}
+.grid,.pair,.trio,.header,.headings,dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}
+.grid{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);align-items:start}
+.header{grid-template-columns:minmax(0,3fr) minmax(5rem,1fr)}
+.headings{grid-template-columns:auto 1fr;align-items:center;margin-bottom:1rem}
+.trio{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:.8rem}
+h2 span{color:var(--green);padding-right:.45rem}
+label,summary{display:block;font-size:.93rem;font-weight:670}
+summary{display:list-item;cursor:pointer;color:var(--blue);font-size:1rem}
+input,textarea,select,button{display:block;width:100%;min-width:0;color:var(--ink);border:1px solid #93a6bd;border-radius:7px;font:inherit;font-weight:450;background:white;padding:.58rem .62rem;margin:.25rem 0 .6rem}
+input,textarea,pre{font: .91rem/1.55 ui-monospace,monospace}
+select,button{margin:0;font-size:.95rem}
+button,select{cursor:pointer;font-weight:640;color:var(--blue);background:#f1f5fc}
+button{width:auto;border:0;padding:.55rem .85rem}
+button:hover{background:#dce7fa}
+textarea{resize:vertical;min-height:2.7rem;white-space:pre}
+:focus-visible{outline:3px solid #e69422;outline-offset:3px}
+hr{border:0;border-top:1px solid var(--line);margin:1rem 0}
+.hint,footer,small{font-size:.9rem;color:var(--dim)}
+footer{margin:1rem .25rem}
+.outcome{padding:1rem;margin:.8rem 0;background:#e8f8f2;border-left:4px solid var(--green);border-radius:8px;color:var(--green)}
+.outcome.stop{background:#fff4e7;color:var(--warn);border-color:#c6702b}
+#status{font-size:1.3rem;letter-spacing:-.025em}
+#utc{display:block;font-weight:600}
+dl{margin:.7rem 0}
+dt{font-size:.87rem;color:var(--dim)}
+dd{font-size:1.2rem;font-weight:700;margin:.1rem 0}
+pre{background:#142541;color:#ecf2ff;padding:.85rem;white-space:pre-wrap;border-radius:8px}
+[role=alert]{color:var(--warn);font-weight:650}
+[role=alert]:empty{margin:0}
+#merchant>summary{font-size:1.1rem}
+@media(max-width:780px){
+.grid{display:flex;flex-direction:column-reverse;gap:0;align-items:stretch}
+.grid>section{min-width:0}
+header{padding:1.35rem 0 2.7rem}
+.headings{grid-template-columns:1fr;gap:.35rem}
+.trio{grid-template-columns:1fr;gap:0}
+}
+@media(max-width:525px){
+.pair,.header{grid-template-columns:minmax(0,1fr);gap:0}
+textarea{white-space:pre-wrap}
+#date,#control{height:4.25rem}
+}
+</style>
+</head>
+<body>
+<header><div>
+<strong>OFFERWATCH　 /　 오프라인 실험</strong>
+<h1>가격을 언제 다시 확인할까요?</h1>
+<p>판매자의 캐시 설정과 개인 에이전트의 조회 한도를 함께 적용해 다음 확인 시각을 계산합니다.</p>
+</div></header>
+<main>
+<section aria-label="실험 선택">
+<div class="headings">
+<label for="example">사례 불러오기</label>
+<select id="example">
+<option value="normal">기본 · 이미 12초 지난 응답</option>
+<option value="floor">캐시 만료 · 최소 간격 적용</option>
+<option value="cap">긴 캐시 수명 · 최대 간격 적용</option>
+<option value="resume">에이전트 재시작 · 예정 시각 경과</option>
+<option value="budget">남은 조회 없음</option>
+<option value="expired">감시 종료와 재확인 시각이 같음</option>
+<option value="custom">직접 입력</option>
+</select>
+</div>
+<p class="hint">가상 시계로 계산하며 입력을 바꾸면 바로 반영합니다. 실제 조회나 알림 예약은 하지 않습니다.</p>
+</section>
+<div class="grid">
+<section id="agent" aria-label="에이전트 입력">
+<h2><span>01</span>받은 응답</h2>
+<label>Cache-Control<textarea id="control" rows="1" autocomplete="off" spellcheck="false"></textarea></label>
+<div class="header">
+<label>Date · GMT<textarea id="date" rows="1" autocomplete="off" spellcheck="false"></textarea></label>
+<label>Age · 초<textarea id="age" rows="1" inputmode="numeric" autocomplete="off"></textarea></label>
+</div>
+<p class="hint">max-age는 0~86,400초로 한 번만 적으세요. private 또는 public과 must-revalidate 외의 지시자는 지원하지 않습니다.</p>
+<hr>
+<h2><span>02</span>가상 시계와 개인 한도</h2>
+<p class="hint">시각은 모두 유닉스 밀리초입니다. 간격은 응답 수신 시각부터 셉니다.</p>
+<div class="pair">
+<label>요청 전송<input id="sent_ms" autocomplete="off" inputmode="numeric"></label>
+<label>응답 수신<input id="received_ms" autocomplete="off" inputmode="numeric"></label>
+<label>현재 시각<input id="now_ms" autocomplete="off" inputmode="numeric"></label>
+<label>감시 종료 · 해당 시각 제외<input id="until_ms" autocomplete="off" inputmode="numeric"></label>
+<label>최소 간격 · ms<input id="floor_ms" autocomplete="off" inputmode="numeric"></label>
+<label>최대 간격 · ms<input id="cap_ms" autocomplete="off" inputmode="numeric"></label>
+<label>남은 조회 횟수<input id="remaining" autocomplete="off" inputmode="numeric"></label>
+</div>
+<button id="reset" type="button">기본 사례 복원</button>
+</section>
+<section aria-label="계산 결과">
+<h2>다음 가격 확인</h2>
+<p id="alert" role="alert"></p>
+<noscript>이 도구를 사용하려면 JavaScript가 필요합니다.</noscript>
+<div id="results" hidden>
+<div role="status">
+<div id="outcome" class="outcome"><strong id="status"></strong><time id="utc"></time></div>
+<dl><div><dt>남은 캐시 수명</dt><dd id="fresh"></dd></div><div><dt>지금부터 대기</dt><dd id="wait"></dd></div></dl>
+<p id="why"></p>
+</div>
+<hr>
+<p class="hint" id="clock"></p>
+<p class="hint">Age에 요청 왕복 시간을 더한 값과 Date부터 수신까지 흐른 시간 중 큰 값을 캐시 수명에서 뺍니다. 재시작해도 수신 시각은 유지합니다.</p>
+<hr>
+<details><summary>에이전트 계산 결과 · JSON</summary><pre id="json" tabindex="0"></pre></details>
+</div>
+</section>
+</div>
+<details class="card" id="merchant">
+<summary>판매자용 · 공개 일정에서 max-age 계산</summary>
+<p>캐시 저장이 허용된 공개 상품에만 사용하세요. 이미 공개한 변경 시각과 허용 수명 상한 중 더 이른 때까지만 캐시를 유지하는 응답 예시입니다.</p>
+<p class="hint">여기서는 유닉스 <strong>초</strong>를 사용합니다. 지난 시각은 건너뜁니다. 미공개 행사나 개인 가격은 입력하지 마세요.</p>
+<div class="trio">
+<label>응답 시각 · 초<input id="seller_date" inputmode="numeric" autocomplete="off" value="1924992000"></label>
+<label>허용 수명 상한 · 초<input id="seller_cap" inputmode="numeric" autocomplete="off" value="300"></label>
+<label>공개 변경 시각 · 한 줄에 하나<textarea id="edges" rows="2" autocomplete="off" spellcheck="false">1924992030
+1924992060</textarea></label>
+</div>
+<p role="alert" id="seller_alert"></p>
+<div id="seller_result" hidden>
+<p id="seller_text" role="status"></p>
+<pre id="seller_json" tabindex="0"></pre>
+</div>
+<p class="hint">판매자 계산은 위 에이전트 입력과 독립적입니다. 기존 저장 금지나 접근 제한을 유지하세요. 이 예시는 서버 설정을 변경하지 않습니다.</p>
+</details>
+<footer>정보는 이 탭에서만 계산합니다. 재확인 시각에는 최신 가격과 상품 옵션, 재고를 다시 확인하세요. 알림을 보내기 전에는 동의, 배송비 포함 결제액과 행사 종료 시각도 확인해야 합니다.</footer>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const MAX = 4102444800, MAX_MS = MAX * 1000;
+const base = {
+  date:"Wed, 01 Jan 2031 00:00:00 GMT", control:"private, max-age=30, must-revalidate", age:"12",
+  sent_ms:1924992012000, received_ms:1924992012250, now_ms:1924992017250,
+  floor_ms:1000, cap_ms:60000, until_ms:1924992060000, remaining:2
+};
+const samples = {
+  normal:{}, floor:{control:"private, max-age=0",now_ms:base.received_ms},
+  cap:{control:"private, max-age=3600",cap_ms:10000}, resume:{now_ms:1924992045000},
+  budget:{remaining:0}, expired:{until_ms:1924992030000}
+};
+function check(ok,message) { if (!ok) throw new Error(message); }
+function bounded(value,lo,hi,message) {
+  check(Number.isSafeInteger(value) && value >= lo && value <= hi,message);
+  return value;
+}
+function number(s) {
+  return /^[0-9]+$/.test(s) ? Number(s) : NaN;
+}
+function timing(r) {
+  const help = "Cache-Control의 max-age 값, 중복 또는 지원하지 않는 지시자를 확인하세요.";
+  check(typeof r.control === "string" && r.control.length <= 200,help);
+  const tokens = r.control.split(",").map(x => x.replace(/^[ \t]+|[ \t]+$/g,"").toLowerCase());
+  check(new Set(tokens).size === tokens.length && !(tokens.includes("private") && tokens.includes("public")),help);
+  let ttl;
+  for (const token of tokens) {
+    if (["private","public","must-revalidate"].includes(token)) continue;
+    const match = /^max-age=([0-9]{1,5})$/.exec(token);
+    check(match && ttl === undefined,help);
+    ttl = bounded(Number(match[1]),0,86400,help);
+  }
+  check(ttl !== undefined,help);
+  const epoch = Date.parse(r.date);
+  check(typeof r.date === "string" && r.date.length === 29 && epoch >= 1000 &&
+    epoch <= MAX_MS && new Date(epoch).toUTCString() === r.date,"Date는 요일이 일치하는 GMT 형식이어야 합니다.");
+  check(typeof r.age === "string" && /^[0-9]{1,10}$/.test(r.age),"Age는 1~10자리의 0 이상 정수로 적으세요.");
+  bounded(r.sent_ms,1,MAX_MS,"요청 전송 시각을 유닉스 밀리초로 확인하세요.");
+  bounded(r.received_ms,Math.max(r.sent_ms,epoch),MAX_MS,"응답 수신 시각은 Date와 요청 전송 시각보다 이를 수 없습니다.");
+  const corrected = Math.max(r.received_ms - epoch, Number(r.age)*1000 + r.received_ms - r.sent_ms);
+  return {corrected,delay:Math.max(0,ttl*1000-corrected)};
+}
+function simulate(r) {
+  check(r && typeof r === "object" && Object.keys(r).length === Object.keys(base).length &&
+    Object.keys(base).every(k=>Object.hasOwn(r,k)),"응답과 개인 한도 입력을 확인하세요.");
+  const {delay} = timing(r);
+  bounded(r.now_ms,r.received_ms,MAX_MS,"현재 시각은 응답 수신 이후여야 합니다.");
+  bounded(r.floor_ms,1,86400000,"최소 간격은 1~86,400,000ms 범위입니다.");
+  bounded(r.cap_ms,r.floor_ms,86400000,"최대 간격은 최소 간격 이상, 86,400,000ms 이하여야 합니다.");
+  bounded(r.until_ms,1,MAX_MS,"감시 종료 시각을 유닉스 밀리초로 확인하세요.");
+  bounded(r.remaining,0,10000,"조회 횟수는 0~10,000 사이 정수입니다.");
+  const fresh_remaining_ms = Math.max(0,delay+r.received_ms-r.now_ms);
+  if (!r.remaining) return {fresh_remaining_ms,status:"budget"};
+  const target = Math.max(r.now_ms,r.received_ms+Math.min(r.cap_ms,Math.max(delay,r.floor_ms)));
+  if (target>=r.until_ms) return {fresh_remaining_ms,status:"expired"};
+  return {fresh_remaining_ms,status:"recheck_only",at_ms:target,wait_ms:target-r.now_ms};
+}
+const utc = ms => new Date(ms).toISOString().replace("T"," ").replace("Z"," UTC");
+const duration = ms => ms.toLocaleString("ko-KR")+" ms";
+function render() {
+  $("results").hidden = true;
+  $("json").textContent = $("alert").textContent = $("utc").textContent = "";
+  $("utc").removeAttribute("datetime");
+  try {
+    const row = Object.fromEntries(Object.keys(base).map(k=>[k,typeof base[k] === "string" ? $(k).value : number($(k).value)]));
+    const result = simulate(row);
+    const {delay,corrected} = timing(row);
+    const active = result.status==="recheck_only";
+    $("outcome").className = active ? "outcome" : "outcome stop";
+    $("fresh").textContent = duration(result.fresh_remaining_ms);
+    $("wait").textContent = active ? duration(result.wait_ms) : "해당 없음";
+    $("clock").textContent = "현재 " + utc(row.now_ms) + " · 수신 당시 보정한 경과 시간 " + duration(corrected);
+    if (active) {
+      $("status").textContent = result.wait_ms ? "이 시각에 다시 확인" : "지금 다시 확인";
+      $("utc").dateTime = new Date(result.at_ms).toISOString();
+      $("utc").textContent = utc(result.at_ms);
+      $("why").textContent = !result.wait_ms ? "계산한 조회 시각이 이미 됐습니다. 현재 시각부터 다시 대기할 필요가 없습니다."
+        : delay<row.floor_ms ? "과도한 요청을 막기 위해 최소 간격까지 기다립니다."
+        : delay>row.cap_ms ? "캐시 수명이 길어도 개인의 최대 간격이 되면 재확인합니다."
+        : "현재 캐시 수명이 끝날 때 가격을 다시 확인합니다.";
+    } else {
+      $("status").textContent = result.status==="expired" ? "감시 기한 초과" : "조회 횟수 소진";
+      $("why").textContent = result.status==="expired" ? "다음 확인 시각이 감시 종료와 같거나 더 늦어 조회하지 않습니다." : "남은 조회 횟수가 없어 다시 확인하지 않습니다.";
+    }
+    $("json").textContent = JSON.stringify(result,null,2);
+    $("results").hidden = false;
+  } catch(err) { $("alert").textContent = err.message; }
+}
+function load(mode) {
+  $("example").value = mode;
+  for (const [key,value] of Object.entries({...base,...samples[mode]}))
+    $(key).value = mode==="custom" ? "" : value;
+  render();
+  if (mode==="custom") $("control").focus();
+}
+function seller() {
+  $("seller_result").hidden = true;
+  $("seller_json").textContent = $("seller_alert").textContent = "";
+  try {
+    const epoch = bounded(number($("seller_date").value),1,MAX,"응답 시각을 유닉스 초로 확인하세요.");
+    let ttl = bounded(number($("seller_cap").value),1,86400,"수명 상한은 1~86,400초입니다.");
+    const edges = $("edges").value.replace(/\n$/,"").split("\n");
+    check(edges.length<=10000,"공개 변경 시각은 최대 10,000개입니다.");
+    for (const entry of edges) {
+      const when = bounded(number(entry),1,MAX,"공개한 변경 시각을 한 줄에 하나씩 유닉스 초로 입력하세요.");
+      if (when>epoch) ttl = Math.min(ttl,when-epoch);
+    }
+    const headers = {Date:new Date(epoch*1000).toUTCString(),"Cache-Control":"private, max-age="+ttl+", must-revalidate"};
+    $("seller_text").textContent = "캐시 수명 "+ttl+"초 · "+utc((epoch+ttl)*1000)+"에 만료";
+    $("seller_json").textContent = JSON.stringify({example_only:headers},null,2);
+    $("seller_result").hidden = false;
+  } catch(err) { $("seller_alert").textContent = err.message; }
+}
+for (const k of Object.keys(base)) $(k).oninput = () => { $("example").value = "custom"; render(); };
+for (const k of ["seller_date","seller_cap","edges"]) $(k).oninput = seller;
+$("example").onchange = () => load($("example").value);
+$("reset").onclick = () => load("normal");
+load("normal");
+seller();
+</script>
+</body>
+</html>

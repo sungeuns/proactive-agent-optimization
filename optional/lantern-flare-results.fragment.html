@@ -1,0 +1,255 @@
+<style>
+  .lab {
+    margin: 20px 0;
+    border: 1px solid var(--line);
+    background: white;
+    padding: clamp(12px, 3vw, 24px);
+    border-radius: 16px;
+  }
+  .lab p {
+    font-size: 0.93rem;
+    line-height: 1.65;
+    margin: 9px 0;
+  }
+  .lab .pairs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 18px 0 8px;
+  }
+  .lab label {
+    display: grid;
+    gap: 6px;
+    color: var(--navy);
+    font-weight: 700;
+    min-width: 0;
+  }
+  #scale label {
+    display: block;
+  }
+  #scale #mult {
+    color: var(--leaf);
+  }
+  .lab select {
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid #748c8f;
+    color: var(--navy);
+    background: white;
+    width: 100%;
+    min-width: 0;
+    font-size: 0.97rem;
+    min-height: 46px;
+  }
+  .lab .box {
+    padding: 14px;
+    color: var(--navy);
+    font-size: 0.93rem;
+    background: #edf2f2;
+    border-radius: 12px;
+  }
+  .lab .box:nth-child(2) {
+    background: var(--mint);
+  }
+  .lab .box strong {
+    display: block;
+    font-size: clamp(1.2rem, 3.4vw, 1.66rem);
+    letter-spacing: -0.045em;
+    padding-block: 4px;
+  }
+  .lab .bar {
+    height: 10px;
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .lab .bar span {
+    height: 100%;
+    display: block;
+    background: #486b78;
+  }
+  .lab .box:nth-child(2) .bar span {
+    background: var(--leaf);
+  }
+  .lab .finding {
+    padding: 14px 16px;
+    background: var(--navy);
+    border-radius: 10px;
+    color: white;
+    font-weight: 650;
+  }
+  .lab .hint {
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+  .lab a,
+  header a {
+    color: var(--leaf);
+    text-underline-offset: 4px;
+  }
+  .lab .byline {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--leaf);
+    margin: 0 0 6px;
+  }
+  @media (max-width: 570px) {
+    .lab .pairs {
+      grid-template-columns: 1fr;
+    }
+    #scale label {
+      display: block;
+    }
+    #scale #mult {
+      color: var(--leaf);
+    }
+    .lab select {
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid #748c8f;
+      color: var(--navy);
+      background: white;
+      font-size: 0.91rem;
+    }
+  }
+</style>
+<section class="lab" id="observations" aria-labelledby="actual-heading">
+  <p class="byline">격리 매장 실측 · 같은 10가지 상황</p>
+  <h2 id="actual-heading">실제로 어떤 알림이 표시됐을까요?</h2>
+  <p>
+    위에서 고른 상황과 방식에 해당하는 실험 기록을 보여 줍니다. 판매자 공지
+    형식만 바꾼 두 경우를 한 쌍으로 비교하세요.
+  </p>
+  <label
+    >에이전트를 깨우는 방법<select id="path">
+      <option value="edge_check">확대 신호 + 점검</option>
+      <option value="edge">한도 확대 신호</option>
+      <option value="queue_check">웹훅 + 점검</option>
+      <option value="queue">웹훅</option>
+      <option value="poll">정기 조회</option>
+    </select></label
+  >
+  <div aria-live="polite">
+    <p id="context-case"></p>
+    <div class="pairs">
+      <div class="box">
+        한국어 HTML<strong id="html-result"></strong
+        ><span id="html-cost"></span>
+      </div>
+      <div class="box">
+        구조화된 JSON<strong id="json-result"></strong
+        ><span id="json-cost"></span>
+      </div>
+    </div>
+    <p class="finding" id="counts-actual"></p>
+  </div>
+  <p class="hint">
+    전체 합계는 동의 철회와 조건 유지도 포함합니다. 카트를 한 번 확인할 때 HTTP
+    요청 2회가 필요했습니다. 알림은 가상 화면에서 상품·수량·가격·코드를 0.5초
+    이상 연속 확인한 경우입니다. 조회와 표시를 재현했으며, 외부 웹훅 전송은
+    모의했습니다.
+  </p>
+  <a href="#scenario">다른 상황 고르기 ↑</a>
+</section>
+<section class="lab" id="history" aria-labelledby="replay-heading">
+  <p class="byline">과거 쇼핑 기록 재생 · 가상 관심 등록</p>
+  <h2 id="replay-heading">조회 횟수를 줄이면 할인도 더 놓칠까요?</h2>
+  <p>
+    첫 조회 뒤 같은 상품을 다시 보거나 담거나 사기 전까지, 최대 하루 동안 5%
+    이상 저렴해진 첫 구간을 찾습니다. 아래에서는 실제 매장 실험과 별도로 기록 속
+    단가가 다음 관측까지 유지된다고 가정했습니다.
+  </p>
+  <div class="pairs">
+    <label
+      >정기 조회 간격<select id="period">
+        <option value="poll300">5분</option>
+        <option value="poll900">15분</option>
+        <option value="poll3600">1시간</option>
+        <option value="poll14400">4시간</option>
+      </select></label
+    >
+    <label
+      >변경 신호 전달 조건<select id="delivery">
+        <option value="copies">독립 소실 · 3회 발송</option>
+        <option value="shared">공동 소실 · 3회 발송</option>
+        <option value="loss">10% 소실 · 1회 발송</option>
+        <option value="repair3600">10% 소실 + 1시간 점검</option>
+        <option value="repair21600">10% 소실 + 6시간 점검</option>
+        <option value="hint5">소실 없음 · 5초 지연</option>
+        <option value="hint60">소실 없음 · 60초 지연</option>
+      </select></label
+    >
+    <label
+      >포착을 인정할 시간<select id="deadline">
+        <option value="first">첫 인하 구간 전체</option>
+        <option value="under60">인하 후 60초 미만</option>
+        <option value="under900">인하 후 15분 미만</option>
+      </select></label
+    >
+    <label
+      >분석할 자료<select id="cohort">
+        <option value="all">원본 6개 전체</option>
+        <option value="without">인하가 몰린 11월 제외</option>
+      </select></label
+    >
+  </div>
+  <div aria-live="polite">
+    <p id="population"></p>
+    <div class="pairs">
+      <div class="box">
+        정기 조회로 포착<strong id="period-hits"></strong>
+        <div class="bar"><span id="period-bar"></span></div>
+        <span id="period-work"></span>
+      </div>
+      <div class="box">
+        변경 신호로 포착<strong id="delivery-hits"></strong>
+        <div class="bar"><span id="delivery-bar"></span></div>
+        <span id="delivery-work"></span>
+      </div>
+    </div>
+    <p id="difference" class="finding"></p>
+  </div>
+  <p>
+    소실 확률은 10%로 가정했습니다. 3회 발송은 최초와 30초, 60초 뒤에
+    시도합니다. 세 번 모두 같은 장애를 겪는 ‘공동 소실’을 골라 재시도의 한계를
+    확인하세요.
+  </p>
+  <p class="hint">
+    첫 조회, 추가 조회, 구독과 해지, 기기별 발송 시도를 같은 비용의 작업으로
+    셉니다. 시간 선택은 포착을 평가하는 기준만 바꿉니다. 일괄 조회와 공유 캐시는
+    제외했습니다. 모의 작업 수에서 실제 운영비와 알림 도달률을 추정할 수
+    없습니다.
+  </p>
+</section>
+<section class="lab" id="scale" aria-labelledby="scale-heading">
+  <p class="byline">묶음 조회 실험 · 전체 자료에 고정</p>
+  <h2 id="scale-heading">매장 요청을 묶어도 10배 차이가 날까요?</h2>
+  <p>
+    같은 계정의 여러 상품을 5분 경계마다 모아서 읽었습니다. 변경 신호도 같은
+    계정에서 같은 초에 겹치는 작업을 묶었습니다. 소실 확률 10%의 독립적인 세 번
+    발송과 첫 인하 구간 전체를 비교합니다.
+  </p>
+  <p id="overlap"></p>
+  <label for="weight"
+    >구독 또는 해지 한 번의 비용 · 조회 <span id="mult"></span>회분</label
+  >
+  <input
+    type="range"
+    id="weight"
+    min="0"
+    max="10"
+    value="1"
+    step="0.05"
+    style="width: 100%; min-height: 44px; accent-color: var(--leaf)"
+  />
+  <div aria-live="polite">
+    <p class="finding" id="weighted"></p>
+    <p id="boundary"></p>
+  </div>
+  <p class="hint">
+    같은 계정의 묶음 크기에 제한이 없고 발송 비용이 조회 비용과 같다고
+    가정했습니다. 이전 선택과 독립된 비교입니다. 기기 간 공유 캐시와 바이트
+    차이는 반영하지 않았습니다.
+  </p>
+</section>

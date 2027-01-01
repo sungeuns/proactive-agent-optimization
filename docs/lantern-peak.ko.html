@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>할인이 계속된 걸까요, 다시 시작된 걸까요? · OfferWatch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+        background: #f6f5ee;
+        color: #172d30;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      main {
+        max-width: 1050px;
+        margin: auto;
+        padding: 20px clamp(14px, 4vw, 40px) 48px;
+      }
+      header,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        border-bottom: 1px solid #c9d2c9;
+        padding: 0 0 14px;
+        color: #12594b;
+      }
+      header small {
+        font-size: 13px;
+      }
+      h1 {
+        font-size: clamp(27px, 4vw, 43px);
+        line-height: 1.22;
+        letter-spacing: -0.052em;
+        margin: 27px 0 12px;
+      }
+      h2 {
+        font-size: 20px;
+        letter-spacing: -0.03em;
+        margin: 0 0 6px;
+      }
+      p {
+        color: #42575a;
+        margin: 6px 0 14px;
+      }
+      b,
+      strong {
+        font-weight: 730;
+      }
+      section {
+        border: 1px solid #cdd6d0;
+        background: #fffefa;
+        border-radius: 17px;
+        padding: clamp(14px, 3vw, 26px);
+        margin-top: 18px;
+      }
+      button,
+      select {
+        color: #224b47;
+        background: white;
+        min-height: 44px;
+        padding: 9px 14px;
+        font: 600 14px/1.4 system-ui;
+        border: 1px solid #b3c6bf;
+        border-radius: 9px;
+        cursor: pointer;
+        max-width: 100%;
+      }
+      button[aria-pressed="true"] {
+        background: #125649;
+        color: white;
+        border-color: #125649;
+      }
+      :focus-visible {
+        outline: 3px solid #be6600;
+        outline-offset: 3px;
+      }
+      nav {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        margin: 22px 0 16px;
+      }
+      fieldset {
+        padding: 0;
+        border: 0;
+        margin: 0;
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      label,
+      legend {
+        font-size: 14px;
+        font-weight: 700;
+      }
+      legend {
+        margin-bottom: 6px;
+      }
+      #status {
+        background: #e5f1e7;
+        border-left: 4px solid #1d6957;
+        padding: 13px 16px;
+        margin: 8px 0 20px;
+        border-radius: 0 9px 9px 0;
+        font-weight: 620;
+      }
+      #chart {
+        margin: 16px 0;
+      }
+      .bar {
+        display: grid;
+        grid-template-columns: minmax(170px, 1fr) 3fr minmax(78px, auto);
+        align-items: center;
+        gap: 14px;
+        padding: 9px 0;
+        font-size: 15px;
+      }
+      .bar strong {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .track {
+        height: 14px;
+        border-radius: 3px;
+        background: #edf0ec;
+        overflow: hidden;
+      }
+      .track div {
+        height: 100%;
+        background: #176a57;
+        border-radius: 3px;
+      }
+      .bar.issue .track div {
+        background: #bc5b30;
+      }
+      .bar.base .track div {
+        background: #607781;
+      }
+      summary {
+        font-weight: 700;
+        cursor: pointer;
+        padding: 10px 0;
+      }
+      .small,
+      footer {
+        color: #4d6566;
+        font-size: 14px;
+      }
+      #detail {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 9px;
+        margin-top: 13px;
+      }
+      .card {
+        background: #f2f5f1;
+        border-radius: 10px;
+        padding: 13px;
+      }
+      .card b,
+      .card span {
+        display: block;
+      }
+      .card b {
+        font-size: 14px;
+      }
+      .card span {
+        color: #155647;
+        font-weight: 700;
+        margin-top: 3px;
+      }
+      .card small {
+        color: #415659;
+        display: block;
+        line-height: 1.55;
+        margin-top: 5px;
+      }
+      footer {
+        padding-top: 20px;
+      }
+      @media (max-width: 630px) {
+        .bar {
+          grid-template-columns: 1fr auto;
+          gap: 5px;
+        }
+        .track {
+          grid-row: 2;
+          grid-column: 1/-1;
+          height: 10px;
+        }
+        #detail {
+          grid-template-columns: 1fr 1fr;
+        }
+        .card {
+          padding: 10px;
+        }
+        .card small {
+          font-size: 13px;
+        }
+        button {
+          padding: 8px 11px;
+        }
+      }
+      @media (max-width: 355px) {
+        #detail {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .duo {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(265px, 100%), 1fr));
+        gap: 12px;
+        margin: 14px 0;
+      }
+      .story {
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: #f1f4ef;
+      }
+      .story.bad {
+        background: #fff1e6;
+      }
+      .story b {
+        display: block;
+        font-size: 14px;
+      }
+      .story strong {
+        display: block;
+        font-size: 22px;
+        margin-top: 8px;
+        color: #185646;
+      }
+      .story.bad strong {
+        color: #934118;
+      }
+      nav {
+        margin: 16px 0 8px;
+      }
+      #chart {
+        margin: 9px 0;
+      }
+      #detail {
+        grid-template-columns: repeat(auto-fit, minmax(min(238px, 100%), 1fr));
+      }
+      #detail .card span {
+        font-size: 22px;
+      }
+      label span {
+        display: block;
+        margin-bottom: 4px;
+      }
+      #pitch {
+        max-width: 52em;
+      }
+      #strip {
+        display: grid;
+        grid-template-columns: repeat(27, 1fr);
+        gap: 3px;
+        margin: 10px 0 16px;
+      }
+      #strip button {
+        padding: 1px;
+        font-size: 13px;
+        min-width: 0;
+        border-radius: 4px;
+        background: #f6f6f2;
+        color: #465762;
+      }
+      #strip .offer {
+        background: #dff2e6;
+        color: #105340;
+      }
+      #strip .repeat {
+        background: #fae3cc;
+        color: #763510;
+      }
+      #strip button[aria-pressed="true"] {
+        background: #163d35;
+        color: #fff;
+      }
+      #strip button:hover {
+        box-shadow: inset 0 0 0 2px #14785e;
+      }
+      @media (max-width: 800px) {
+        #strip {
+          grid-template-columns: repeat(9, 1fr);
+        }
+      }
+      #detail .card span {
+        font-size: 18px;
+      }
+      #detail .lost {
+        background: #fff0e0;
+      }
+      .lost span {
+        color: #963d17;
+      }
+      .story small {
+        display: block;
+        margin-top: 5px;
+      }
+      #chart .bar span {
+        font-weight: 600;
+      }
+      #legend {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      #path {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 18px 0;
+      }
+      #path div {
+        padding: 9px 14px;
+        background: #edf2ef;
+        border-radius: 7px;
+        flex-grow: 1;
+        border: 1px solid transparent;
+      }
+      #path small,
+      #path strong {
+        display: block;
+      }
+      #path small {
+        color: #415659;
+        font-size: 13px;
+      }
+      #path .over {
+        background: #ffe9d9;
+        color: #8b3216;
+      }
+      #path .kept {
+        border: 2px solid #a94421;
+        padding: 8px 13px;
+      }
+      #path .seen {
+        background: #15493f;
+        color: white;
+      }
+      #path .seen small {
+        color: #e3f7ed;
+      }
+      #cast {
+        background: #173e39;
+        color: white;
+        border-radius: 14px;
+        padding: 15px 19px;
+      }
+      #cast span {
+        display: block;
+        font-size: 14px;
+        color: #d3ebe6;
+      }
+      #cast b {
+        font-size: 19px;
+      }
+      #detail {
+        grid-template-columns: repeat(auto-fit, minmax(min(165px, 100%), 1fr));
+      }
+      #detail .card span {
+        font-size: 16px;
+      }
+      #choices {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      #example {
+        padding: 14px;
+        background: #f3f3ee;
+        white-space: pre-wrap;
+        word-break: break-all;
+        border-radius: 10px;
+        font: 14px/1.5 monospace;
+      }
+      h3 {
+        margin: 10px 0 4px;
+        font-size: 17px;
+      }
+      @media (max-width: 470px) {
+        #detail {
+          grid-template-columns: 1fr 1fr;
+        }
+        #detail .card b {
+          font-size: 13px;
+        }
+        #detail .card span {
+          font-size: 15px;
+        }
+        #strip {
+          gap: 2px;
+        }
+      }
+    </style>
+    <script defer src="lantern-peak-data.js"></script>
+    <script defer src="lantern-peak.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b>OfferWatch　/　가격 이력</b
+        ><small>개인 에이전트 실험실　·　오프라인</small>
+      </header>
+      <h1>할인이 계속된 걸까요,<br />다시 시작된 걸까요?</h1>
+      <p id="pitch">
+        “배송비까지 10만 원 이하가 될 때마다 한 번씩 알려줘.” 이 약속을 지키려면
+        내가 접속하지 않은 사이에 가격이 올랐는지도 알아야 합니다.
+      </p>
+      <noscript
+        >저장된 결과를 재생하려면 JavaScript를 켜 주세요. 이 파일은 통신이나
+        알림을 실행하지 않습니다.</noscript
+      >
+      <section>
+        <div class="row">
+          <h2>에이전트가 놓친 가격 한 번</h2>
+          <div id="choices">
+            <button id="return">한도를 1원 넘김</button>
+            <button id="stay">할인 유지</button>
+            <button id="ended">이미 끝난 할인</button>
+          </div>
+        </div>
+        <div id="path"></div>
+        <div id="cast" role="status"></div>
+        <p id="why"></p>
+        <div class="row">
+          <label
+            >기기에서만 예산 변경　<select id="budget">
+              <option value="97000">97,000원</option>
+              <option value="98000">98,000원</option>
+              <option value="99000">99,000원</option>
+              <option selected value="100000">100,000원</option>
+              <option value="100001">100,001원</option>
+              <option value="105000">105,000원</option>
+            </select></label
+          >
+          <button id="reset">실측 예산으로</button>
+        </div>
+        <p id="scope" class="small"></p>
+        <details>
+          <summary>매장에서 보낸 정보 보기</summary>
+          <p>
+            짧은 상품 HTML에 넣은 가격 이력입니다. 각 쌍은 공개한 순번과 해당
+            시점의 배송비 포함 합계입니다. 사용자가 고른 예산은 포함되지
+            않습니다.
+          </p>
+          <pre id="example"></pre>
+        </details>
+      </section>
+      <section>
+        <div class="row">
+          <h2>화면에 제때 나타난 알림</h2>
+          <label
+            >확인 시점　<select id="schedule">
+              <option value="periodic">공백 뒤 복귀</option>
+              <option value="drops">가격 하락 직후</option>
+            </select></label
+          >
+          <label
+            >실험 기록　<select id="metric">
+              <option value="shown">전체 기회 중 표시</option>
+              <option value="reachable">복귀 때 유효한 기회 중 표시</option>
+              <option value="duplicate">중복 표시</option>
+              <option value="cart">카트 확인</option>
+              <option value="gzip">HTML 압축 본문</option>
+              <option value="full">카트 포함 압축 본문</option>
+            </select></label
+          >
+        </div>
+        <div id="status" role="status"></div>
+        <div id="chart"></div>
+        <p class="small" id="note"></p>
+        <p class="small" id="condition"></p>
+        <details>
+          <summary>다섯 방법의 비교 조건</summary>
+          <p>
+            현재 합계를 정확히 읽을 수 있는 동일한 WooCommerce 간이 상품 HTML을
+            사용했습니다. 판 번호, 최근 두 번의 변동 직전 합계, 또는 올랐다
+            내려온 고점 중 이후에 같은 값 이상으로 돌아오지 않은 마지막 시점과
+            금액을 추가했습니다. 고점은 최대 여덟 개입니다. 네 방식의 에이전트
+            규칙은 같습니다. 마지막 대조만 예산 안이면 매번 표시합니다.
+          </p>
+          <p>
+            한 상점의 한 상품, 준비된 82개 상태에 두 일정을 적용했습니다. 공백
+            뒤 복귀는 가입과 26번의 복귀입니다. 하락 직후는 가입과 45번의 하락,
+            마지막 점검입니다. 처음 한도를 충족한 때와 다시 예산 안으로 들어온
+            때가 각각 한 기회입니다. 공백 속에서 끝난 기회도 전체 분모에
+            넣었습니다.
+          </p>
+          <p>
+            선택한 배송료와 상품을 실제 카트에서 확인한 뒤 해당 회차
+            시작으로부터 5초 안에 SKU와 합계가 가상 화면에 최소 0.5초 보이고
+            사라져야 성공입니다. 실제 고객의 기기에 발송하지 않았습니다. 상점과
+            카트 처리 시간이 섞여 있어 먼저 표시된 방법을 더 빠르다고 단정할 수
+            없습니다.
+          </p>
+        </details>
+      </section>
+      <section>
+        <h2>한 회차씩 확인하기</h2>
+        <p>
+          번호를 누르면 맨 위의 가격 흐름도 바뀝니다. 아래는 공백 뒤 복귀 일정을
+          예산 10만 원으로 시험한 기록입니다.
+        </p>
+        <div id="strip" role="group" aria-label="가입과 복귀 회차"></div>
+        <div class="small" id="legend">
+          <span>연두 · 한도 진입</span><span>살구 · 공백 중 재진입</span
+          ><span>회색 · 새 기회 없음</span>
+        </div>
+        <h3 id="visit"></h3>
+        <div id="detail"></div>
+      </section>
+      <section>
+        <h2>지난 판매 기록에서는 얼마나 자주 생겼을까요?</h2>
+        <p>
+          Amazon Marketplace의 상품가와 배송료를 더한 뒤, 처음 관측한 날부터
+          21일간의 합계가 빠짐없이 있는 경우를 재생했습니다. 방문 간격과 등록일
+          대비 원하는 인하 폭을 바꿔 보세요.
+        </p>
+        <div class="row">
+          <label
+            ><span>다시 확인하는 간격</span
+            ><select id="interval">
+              <option value="1">매일</option>
+              <option value="3">3일</option>
+              <option value="7" selected>7일</option>
+              <option value="21">21일</option>
+            </select></label
+          >
+          <label
+            ><span>등록일보다 얼마나 저렴해야 하나요?</span
+            ><select id="cut">
+              <option value="0">같은 금액도 허용</option>
+              <option value="1">1% 이상</option>
+              <option value="5" selected>5% 이상</option>
+              <option value="10">10% 이상</option>
+            </select></label
+          >
+        </div>
+        <div class="duo" id="estimate" aria-live="polite"></div>
+        <p id="advice"></p>
+        <p class="small">
+          공개 기록의 하루 첫 관측값을 쓴 후보 수입니다. 같은 물류 표시가 유지된
+          상품·판매자만 포함했습니다. 실제 알림이나 구매, 사용자 선호를 측정하지
+          않았습니다.
+        </p>
+      </section>
+      <section>
+        <div class="row">
+          <h2>가격이 내릴 때만 기기를 깨운다면?</h2>
+          <label
+            >신호 조건　<select id="delivery">
+              <option value="full">모두 도착</option>
+              <option value="loss">4번에 1번 누락</option>
+              <option value="backup">누락 후 매주 확인</option>
+            </select></label
+          >
+        </div>
+        <p>
+          같은 21일 기록에서 5% 이상 저렴해질 때를 기다립니다. 매장이 배송비
+          포함 합계가 내릴 때마다 직전과 현재 금액을 보냈다고 가정합니다.
+        </p>
+        <div id="wake" class="duo" aria-live="polite"></div>
+        <p id="assumption" class="small"></p>
+        <p class="small">
+          등록 후 기기에서 처리한 상품별 날짜 수입니다. 관심 상품의 정보만
+          받는다고 가정했습니다. 매장의 관측, 구독과 전송 비용, 실제 알림 수신은
+          측정하지 않았습니다.
+        </p>
+      </section>
+      <footer>
+        Le Chen, Alan Mislove, Christo Wilson · An Empirical Analysis of
+        Algorithmic Pricing on Amazon Marketplace · WWW 2016<br />이 화면은
+        저장된 자료만 읽습니다. 외부 통신, 알림 발송, 주문은 없습니다.
+      </footer>
+    </main>
+  </body>
+</html>

@@ -22,6 +22,8 @@ fi
 python3 -B -m optional.mcp.check
 python3 -B -m optional.interop.check
 node optional/stream/check.cjs
+node optional/stream/catalog-check.cjs
+node optional/stream/catalog-context.cjs
 node optional/a2a/check.cjs > artifacts/a2a/replay.json
 cmp results/a2a.json artifacts/a2a/replay.json
 python3 -B -m optional.mcp.webhook > artifacts/mcp/webhook-a2a.jsonl

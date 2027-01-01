@@ -1,0 +1,1906 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';base-uri 'none';form-action 'none';connect-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';object-src 'none'"
+    />
+    <title>공개 상품 옵션과 선점 재고 비교 · ShelfBell · OfferWatch</title>
+    <style>
+      :root {
+        font:
+          16px/1.55 system-ui,
+          -apple-system,
+          "Apple SD Gothic Neo",
+          "Noto Sans KR",
+          sans-serif;
+        color: #241e37;
+        background: #f7f7fb;
+        --ink: #352653;
+        --muted: #615e77;
+        --line: #e1dfea;
+        --green: #096448;
+        --rust: #a43b14;
+        --violet: #573c95;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        letter-spacing: -0.025em;
+        font-variant-numeric: tabular-nums;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      header,
+      main,
+      footer {
+        width: min(1090px, 92%);
+        margin: auto;
+      }
+      header,
+      .brand,
+      .actions,
+      .top,
+      .modes,
+      .quantities,
+      .sub,
+      #cases,
+      .signal,
+      .summary {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      header,
+      .top,
+      .sub,
+      .summary {
+        justify-content: space-between;
+      }
+      .actions,
+      .top,
+      .sub,
+      #cases,
+      .signal,
+      .summary {
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 16px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        gap: 8px;
+        font-size: 19px;
+        letter-spacing: -0.045em;
+        font-weight: 800;
+      }
+      .brand span {
+        font-size: 16px;
+        color: var(--muted);
+        font-weight: 550;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.35;
+        letter-spacing: -0.052em;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(27px, 3.3vw, 39px);
+      }
+      h2 {
+        font-size: clamp(20px, 1.95vw, 24px);
+      }
+      h3 {
+        font-size: 17px;
+      }
+      p,
+      footer,
+      .note {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .intro {
+        padding: 22px 0 18px;
+      }
+      .intro p {
+        margin-top: 6px;
+        font-size: 15px;
+      }
+      button,
+      #sku,
+      textarea {
+        font: inherit;
+        letter-spacing: inherit;
+        font-size: 14px;
+        border: 1px solid #cbc8dc;
+        color: var(--ink);
+        background: white;
+        border-radius: 10px;
+        padding: 9px 14px;
+        min-height: 43px;
+        font-weight: 640;
+      }
+      button,
+      summary,
+      .attest {
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.48;
+        cursor: default;
+      }
+      button:hover:not(:disabled) {
+        border-color: #6651a2;
+        background: #efecf6;
+      }
+      button.primary,
+      button[aria-pressed="true"] {
+        background: var(--ink);
+        color: white;
+        border-color: var(--ink);
+      }
+      button.primary:hover:not(:disabled),
+      button[aria-pressed="true"]:hover:not(:disabled) {
+        background: #533b7e;
+      }
+      button.small {
+        font-size: 13px;
+        min-height: 37px;
+        padding: 6px 11px;
+      }
+      :focus-visible {
+        outline: 3px solid #8d54d9;
+        outline-offset: 3px;
+      }
+      .panel,
+      #notice,
+      .evidence {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 20px 24px;
+        margin-bottom: 14px;
+        box-shadow: 0 4px 12px #24103d04;
+      }
+      .modes,
+      .quantities {
+        gap: 6px;
+      }
+      .quantities strong {
+        font-size: 14px;
+        margin-right: 6px;
+      }
+      .quantities button {
+        padding-inline: 18px;
+      }
+      #cases {
+        margin-top: 12px;
+        gap: 7px;
+      }
+      #cases button {
+        min-height: 38px;
+        font-weight: 550;
+        font-size: 14px;
+        padding: 6px 12px;
+        border-radius: 24px;
+      }
+      #cases button[aria-pressed="true"] {
+        background: #ece7fd;
+        color: #422f76;
+        border-color: #755aa6;
+        font-weight: 730;
+      }
+      #cases button small {
+        font-size: 13px;
+        padding-right: 6px;
+        opacity: 0.75;
+      }
+      .note {
+        font-size: 13px;
+        margin-top: 10px;
+      }
+      #workspace {
+        margin-top: 17px;
+        padding-top: 15px;
+        border-top: 1px solid var(--line);
+      }
+      #workspace .sub > div {
+        flex: 1 1 460px;
+      }
+      #workspace h2 {
+        font-size: 20px;
+      }
+      #workspace .sub p,
+      #nextStep p,
+      #shop > p {
+        margin-top: 6px;
+      }
+      #slots,
+      #sources {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin: 14px auto;
+      }
+      .slot {
+        border-radius: 12px;
+        padding: 15px;
+        background: #f6f6fb;
+        border: 1px solid transparent;
+        display: flex;
+        flex-direction: column;
+      }
+      .slot > p {
+        font-size: 13px;
+        margin: 4px 0 auto;
+      }
+      .slot .actions {
+        margin: 12px 0 9px;
+        gap: 6px;
+      }
+      .slot .actions button:last-child {
+        background: transparent;
+        border-color: transparent;
+      }
+      .slot .actions button:last-child:enabled:hover {
+        border-color: var(--line);
+      }
+      .slot[data-mode="invalid"] {
+        background: #fff4ef;
+        border-color: #e0b299;
+      }
+      .slot[data-mode="valid"] {
+        background: #edf8f3;
+        border-color: #c2e1d3;
+      }
+      .slot p[role="status"] {
+        font-weight: 630;
+        margin: 9px 0 0;
+      }
+      .slot[data-mode="invalid"] p[role="status"] {
+        color: var(--rust);
+      }
+      .slot[data-mode="valid"] p[role="status"] {
+        color: var(--green);
+      }
+      textarea {
+        resize: none;
+        width: 100%;
+        border-style: dashed;
+        padding: 11px 9px;
+        font-size: 16px;
+        font-weight: 500;
+        text-align: center;
+        line-height: 1.5;
+      }
+      textarea::placeholder {
+        font-size: 14px;
+        color: #706989;
+      }
+      #settings {
+        display: grid;
+        grid-template-columns: minmax(170px, 1fr) 2.4fr auto;
+        gap: 17px;
+        align-items: center;
+      }
+      #settings label {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      #settings > div {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+      }
+      #settings > div label {
+        white-space: nowrap;
+        flex: none;
+      }
+      #sku {
+        font-size: 16px;
+        font-weight: 550;
+        padding-inline: 9px;
+        width: 100%;
+      }
+      #attest {
+        width: 19px;
+        height: 19px;
+        accent-color: var(--ink);
+        margin: 2px 0 0;
+        flex: none;
+      }
+      .attest {
+        display: flex;
+        gap: 9px;
+      }
+      #notice {
+        color: #5c4c77;
+        background: #f2eefb;
+        font-weight: 600;
+      }
+      #notice.error {
+        background: #fff2eb;
+        border-color: #e1b099;
+        color: #88391a;
+      }
+      .result {
+        display: grid;
+        grid-template-columns: 1fr minmax(245px, 32%);
+        gap: 24px;
+        align-items: center;
+        padding: 23px 26px;
+        border-radius: 18px;
+        background: var(--ink);
+        color: white;
+      }
+      .result h2 {
+        font-size: clamp(23px, 2.2vw, 28px);
+        text-wrap: pretty;
+      }
+      .result p {
+        color: #e8e1f3;
+      }
+      .result .tag {
+        font-size: 14px;
+        color: #ffd48b;
+        font-weight: 600;
+        margin-bottom: 5px;
+      }
+      #reason {
+        margin-top: 8px;
+      }
+      #cart {
+        border-left: 1px solid #70628c;
+        padding-left: 22px;
+      }
+      #cart b {
+        display: block;
+        font-weight: 730;
+        font-size: 21px;
+        color: #ffd48b;
+        letter-spacing: -0.04em;
+      }
+      #cart p,
+      #cart span {
+        font-size: 13px;
+      }
+      #cart p {
+        margin-top: 3px;
+      }
+      .evidence {
+        margin: 0;
+        padding: 17px 20px;
+        display: flex;
+        flex-direction: column;
+      }
+      .evidence h3 {
+        font-size: 16px;
+        letter-spacing: -0.035em;
+      }
+      .evidence small {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .signal {
+        gap: 11px;
+        margin: 14px 0;
+      }
+      .signal strong {
+        font-size: 21px;
+        letter-spacing: -0.04em;
+      }
+      .signal i {
+        display: inline-block;
+        border: 1px solid #b8b4c8;
+        background: #efeff6;
+        border-radius: 5px;
+        width: 20px;
+        height: 22px;
+        position: relative;
+      }
+      .signal i + i {
+        margin-left: -7px;
+      }
+      .signal i:before {
+        content: "";
+        position: absolute;
+        left: 4px;
+        right: 4px;
+        top: 4px;
+        border-top: 2px solid #c0bbd1;
+      }
+      .signal i.yes {
+        background: #167357;
+        border-color: #167357;
+      }
+      .signal i.yes:before {
+        border-color: #bee4d6;
+      }
+      .signal i.no {
+        background: #ffefe6;
+        border: 1px dashed var(--rust);
+      }
+      .signal i.no:before {
+        border-color: #cc6e48;
+      }
+      .signal i.maybe {
+        background: repeating-linear-gradient(
+          -45deg,
+          #e2dbee 0 3px,
+          #f7f1ff 3px 6px
+        );
+      }
+      .evidence p {
+        margin-top: auto;
+        font-size: 13px;
+      }
+      .evidence p + p {
+        margin-top: 5px;
+      }
+      .evidence[data-state="missing"] {
+        background: #fbfaff;
+        border-style: dashed;
+      }
+      .possible {
+        color: var(--green);
+      }
+      .short,
+      .conflict {
+        color: var(--rust);
+      }
+      .unknown,
+      .review,
+      .missing {
+        color: var(--muted);
+      }
+      #unit {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      #matrix {
+        margin-top: 13px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 0.55fr 1fr 1fr 1fr;
+        align-items: center;
+        gap: 10px;
+        text-align: center;
+        padding: 11px 13px;
+        border-bottom: 1px solid var(--line);
+        font-size: 15px;
+        font-weight: 660;
+      }
+      .row:first-child {
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 560;
+      }
+      .row > *:first-child {
+        text-align: left;
+      }
+      .row.active {
+        background: #f3effd;
+      }
+      #nextStep {
+        background: #eeebf6;
+        border-color: #e1dbee;
+      }
+      #nextStep p {
+        color: #453c5a;
+      }
+      #nextStep h2 {
+        font-size: 19px;
+      }
+      details {
+        border-top: 1px solid var(--line);
+        padding-top: 13px;
+        margin-top: 14px;
+        font-size: 14px;
+      }
+      details p,
+      details > code {
+        display: block;
+        margin-top: 10px;
+      }
+      summary,
+      a {
+        font-weight: 650;
+        color: #553f82;
+      }
+      code {
+        font-size: 14px;
+        letter-spacing: 0;
+      }
+      #shop {
+        scroll-margin: 12px;
+      }
+      #unitbell {
+        font-size: 14px;
+        display: inline-block;
+        margin-top: 17px;
+      }
+      footer {
+        font-size: 13px;
+        padding-bottom: 26px;
+      }
+      @media (max-width: 960px) {
+        .panel,
+        .result,
+        .evidence {
+          padding: 17px 18px;
+        }
+        #settings {
+          grid-template-columns: 1fr auto;
+          gap: 12px;
+        }
+        .attest {
+          grid-column: 1;
+        }
+        #apply {
+          grid-column: 2;
+          grid-row: 1/3;
+        }
+        #sku {
+          max-width: 300px;
+        }
+        #sources,
+        #slots {
+          gap: 9px;
+        }
+        .evidence,
+        .slot {
+          padding: 14px;
+        }
+      }
+      @media (max-width: 760px) {
+        #slots,
+        #sources {
+          grid-template-columns: 1fr;
+        }
+        #slots {
+          gap: 7px;
+        }
+        .slot {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          gap: 4px 9px;
+          align-items: center;
+        }
+        .slot .actions {
+          grid-column: 2;
+          grid-row: 1/3;
+          margin: 0;
+        }
+        .slot p {
+          margin: 0;
+        }
+        .slot textarea,
+        .slot p[role="status"] {
+          grid-column: 1/-1;
+        }
+        .slot textarea {
+          margin-top: 4px;
+        }
+        .slot p[role="status"] {
+          margin-top: 2px;
+        }
+        .result {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+        #cart {
+          border-left: 0;
+          padding: 11px 0 0;
+          border-top: 1px solid #70628c;
+          display: flex;
+          gap: 4px 12px;
+          flex-wrap: wrap;
+          align-items: center;
+        }
+        #cart p {
+          flex: 1 1 100%;
+          margin: 0;
+        }
+        #cart b {
+          font-size: 18px;
+        }
+        .signal {
+          margin: 9px 0;
+          gap: 10px;
+        }
+        .signal strong {
+          font-size: 19px;
+        }
+        .evidence {
+          padding: 14px 17px;
+        }
+        .evidence h3 {
+          font-size: 16px;
+        }
+        .intro p {
+          font-size: 14px;
+        }
+        #cases button {
+          font-size: 13px;
+        }
+      }
+      @media (max-width: 550px) {
+        header,
+        main,
+        footer {
+          width: 94%;
+        }
+        header {
+          padding: 12px 0;
+        }
+        .brand {
+          font-size: 16px;
+          gap: 6px;
+        }
+        .brand span {
+          font-size: 14px;
+        }
+        .brand svg {
+          width: 26px;
+        }
+        #kit {
+          font-size: 13px;
+          padding-inline: 9px;
+        }
+        .intro {
+          padding: 16px 0;
+        }
+        .panel,
+        .result,
+        .evidence {
+          padding: 15px 13px;
+        }
+        .top {
+          gap: 10px;
+        }
+        .modes,
+        .quantities {
+          width: 100%;
+        }
+        .modes button,
+        .quantities button {
+          flex: 1;
+          padding-inline: 10px;
+        }
+        .quantities strong {
+          margin: 0 8px 0 2px;
+        }
+        #cases {
+          gap: 5px;
+        }
+        #cases button {
+          padding: 6px 9px;
+        }
+        #settings {
+          display: flex;
+          flex-direction: column;
+          gap: 11px;
+          align-items: stretch;
+        }
+        #sku {
+          max-width: none;
+        }
+        .slot {
+          padding: 12px;
+        }
+        .slot h3 {
+          font-size: 15px;
+        }
+        .slot .actions {
+          gap: 0;
+        }
+        .slot .actions button {
+          padding: 6px 8px;
+          font-size: 12px;
+        }
+        .slot > p {
+          font-size: 12px;
+        }
+        .row {
+          grid-template-columns: 0.58fr 1fr 1fr 1.25fr;
+          padding: 10px 3px;
+          gap: 4px;
+          font-size: 13px;
+        }
+        .row:first-child {
+          font-size: 12px;
+        }
+        .result .tag {
+          font-size: 13px;
+        }
+        #report h2 {
+          font-size: 20px;
+        }
+      }
+      @media (max-width: 390px) {
+        .slot {
+          grid-template-columns: 1fr;
+        }
+        .slot .actions {
+          grid-column: 1;
+          grid-row: auto;
+          margin-top: 3px;
+        }
+        .row {
+          font-size: 12px;
+        }
+        .brand {
+          gap: 4px;
+        }
+        .brand span,
+        #kit {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#352653" />
+          <path
+            d="M7 26h22M10 23v-9h7v9Zm11 0V9h5v14Z"
+            fill="none"
+            stroke="#fbf9ff"
+            stroke-width="2.1"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle cx="13.5" cy="8" r="2.8" fill="#ffbf6c" />
+        </svg>
+        OfferWatch <span>ShelfBell</span>
+      </div>
+      <button id="kit">실습 ZIP ↓</button>
+    </header>
+    <main>
+      <section class="intro">
+        <h1>‘재고 있음’만 보고 두&nbsp;개를 살 수 있을까요?</h1>
+        <p>
+          WooCommerce가 공개한 주문 한도와 선점분을 뺀 수량을 비교합니다. 매장에
+          접속하거나 주문하지 않고 이 기기에서만 읽습니다.
+        </p>
+      </section>
+      <section class="panel config" id="compare">
+        <div class="top">
+          <div class="modes">
+            <button id="lab">시험 매장</button
+            ><button id="local">내 자료 비교</button>
+          </div>
+          <div class="quantities" role="group" aria-label="원하는 수량">
+            <strong>필요한 수량</strong><button id="one">1개</button
+            ><button id="two">2개</button>
+          </div>
+        </div>
+        <div id="examples">
+          <div id="cases" role="group" aria-label="상황 선택"></div>
+          <p class="note" id="origin"></p>
+        </div>
+        <div id="workspace" hidden>
+          <div class="sub">
+            <div>
+              <h2>파일 한 개만 있어도 시작할 수 있습니다</h2>
+              <p>
+                아래 칸에서 파일을 열거나 붙여넣으세요. 비회원에게 공개된 옵션과
+                지정된 판매자 출력만 사용하세요. 로그인 화면, 주문 내역, 쿠키,
+                인증 정보는 넣지 마세요.
+              </p>
+            </div>
+            <button id="clear" class="small">모두 비우기</button>
+          </div>
+          <div id="slots">
+            <section class="slot" id="htmlSlot">
+              <h3>옵션 폼 HTML</h3>
+              <p>data-product_variations 속성 1개</p>
+              <div class="actions">
+                <input
+                  type="file"
+                  id="htmlFile"
+                  hidden
+                  accept=".html,.htm,.txt,text/html,text/plain"
+                  autocomplete="off"
+                />
+                <button
+                  id="htmlOpen"
+                  class="small"
+                  aria-label="옵션 폼 HTML 파일 열기"
+                >
+                  파일 열기
+                </button>
+                <button
+                  id="htmlClear"
+                  class="small"
+                  aria-label="옵션 폼 HTML 자료 지우기"
+                  disabled
+                >
+                  지우기
+                </button>
+              </div>
+              <textarea
+                id="htmlPaste"
+                rows="1"
+                autocomplete="off"
+                spellcheck="false"
+                autocorrect="off"
+                autocapitalize="none"
+                aria-label="옵션 폼 HTML 붙여넣기"
+                placeholder="여기에 붙여넣기"
+              ></textarea>
+              <p role="status" id="htmlState">미입력</p>
+            </section>
+            <section class="slot" id="apiSlot">
+              <h3>Store API JSON</h3>
+              <p>해당 옵션의 공개 응답 하나</p>
+              <div class="actions">
+                <input
+                  type="file"
+                  id="apiFile"
+                  hidden
+                  accept=".json,.txt,application/json,text/plain"
+                  autocomplete="off"
+                />
+                <button
+                  id="apiOpen"
+                  class="small"
+                  aria-label="Store API JSON 파일 열기"
+                >
+                  파일 열기
+                </button>
+                <button
+                  id="apiClear"
+                  class="small"
+                  aria-label="Store API JSON 자료 지우기"
+                  disabled
+                >
+                  지우기
+                </button>
+              </div>
+              <textarea
+                id="apiPaste"
+                rows="1"
+                autocomplete="off"
+                spellcheck="false"
+                autocorrect="off"
+                autocapitalize="none"
+                aria-label="Store API JSON 붙여넣기"
+                placeholder="여기에 붙여넣기"
+              ></textarea>
+              <p role="status" id="apiState">미입력</p>
+            </section>
+            <section class="slot" id="sellerSlot">
+              <h3>판매자 근거 JSON</h3>
+              <p>선점 차감 후 0개 · 1개 · 2개 이상</p>
+              <div class="actions">
+                <input
+                  type="file"
+                  id="sellerFile"
+                  hidden
+                  accept=".json,.txt,application/json,text/plain"
+                  autocomplete="off"
+                />
+                <button
+                  id="sellerOpen"
+                  class="small"
+                  aria-label="판매자 근거 JSON 파일 열기"
+                >
+                  파일 열기
+                </button>
+                <button
+                  id="sellerClear"
+                  class="small"
+                  aria-label="판매자 근거 JSON 자료 지우기"
+                  disabled
+                >
+                  지우기
+                </button>
+              </div>
+              <textarea
+                id="sellerPaste"
+                rows="1"
+                autocomplete="off"
+                spellcheck="false"
+                autocorrect="off"
+                autocapitalize="none"
+                aria-label="판매자 근거 JSON 붙여넣기"
+                placeholder="여기에 붙여넣기"
+              ></textarea>
+              <p role="status" id="sellerState">미입력</p>
+            </section>
+          </div>
+          <form id="settings" autocomplete="off">
+            <div>
+              <label for="sku">옵션 SKU</label
+              ><input
+                id="sku"
+                placeholder="OW-Q"
+                value="OW-Q"
+                maxlength="65"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+              />
+            </div>
+            <label class="attest"
+              ><input type="checkbox" id="attest" autocomplete="off" />같은 원화
+              매장, 같은 시점과 상품 옵션에서 가져온 자료입니다.</label
+            >
+            <button id="apply" type="submit" class="primary">결과 확인</button>
+          </form>
+          <p class="note">
+            각각 UTF-8, 최대 1 MiB입니다. 붙여넣은 원문은 표시하지 않습니다.
+            자료를 바꾸면 다시 확인하세요. 예시로 돌아가면 내 자료를 비웁니다.
+          </p>
+        </div>
+      </section>
+      <noscript>비교하려면 이 기기에서 JavaScript를 켜세요.</noscript>
+      <p id="notice" role="status" hidden></p>
+      <section id="report" hidden>
+        <div class="result" id="result" aria-live="polite">
+          <div>
+            <p class="tag" id="tag"></p>
+            <h2 id="verdict"></h2>
+            <p id="reason"></p>
+          </div>
+          <div id="cart"></div>
+        </div>
+        <div id="sources"></div>
+        <div class="panel">
+          <div class="sub">
+            <h2>한 개와 두 개가 어떻게 다른가요?</h2>
+            <span id="unit"></span>
+          </div>
+          <div
+            id="matrix"
+            role="table"
+            aria-label="수량별 공개 자료와 판매자 근거 비교"
+          ></div>
+          <p class="note" id="qualifier"></p>
+          <details id="across" hidden>
+            <summary>시험 매장의 다섯 장면에서 담기 실패를 예측했나요?</summary>
+            <p id="mismatches"></p>
+            <p>
+              같은 옵션을 반복 확인한 소규모 사례입니다. 다른 판매자의 실패율을
+              추정하지 않습니다. 전량 선점된 상황과 한 개를 주문할 수 있는
+              상황을 비교해 보세요.
+            </p>
+          </details>
+        </div>
+        <div id="nextStep" class="panel">
+          <h2>어떤 조치가 필요할까요?</h2>
+          <p id="advice"></p>
+        </div>
+      </section>
+      <section class="panel" id="shop">
+        <div class="sub">
+          <h2>우리 매장에서 확인하기</h2>
+          <button id="start" class="small">내 자료 넣기 ↑</button>
+        </div>
+        <p>
+          공개 자료만으로는 다른 사람이 먼저 확보한 수량을 확인하기 어렵습니다.
+          정확한 재고 수 대신 한 개와 두 개를 주문할 수 있는지만 비교할 수
+          있습니다.
+        </p>
+        <details id="public">
+          <summary>공개 HTML과 JSON은 어디에서 찾나요?</summary>
+          <p>
+            로그아웃한 상태에서 공개 상품의 해당 옵션 SKU와 옵션 ID를
+            확인하세요. SKU는 영문자 또는 숫자로 시작하는 1~64자이며 점, 밑줄,
+            붙임표를 사용할 수 있습니다. 대소문자도 일치해야 합니다.
+          </p>
+          <p>
+            브라우저의 페이지 소스에서 <code>data-product_variations</code>를
+            포함한 상품 옵션 폼만 복사하세요. JSON 배열 대신 false가 들어 있거나
+            여러 폼이 섞이면 해당 칸을 지우고 API 자료부터 확인하세요.
+          </p>
+          <p>
+            WooCommerce Store API의 공개 상품 응답은 주문 정보나 인증 헤더 없이
+            본문 JSON만 사용합니다. 아래 경로의 마지막 숫자를 해당 옵션 ID로
+            바꾸세요. 매장에서 개별 옵션을 제공하지 않으면 이 칸을 비워 두세요.
+          </p>
+          <code>/wp-json/wc/store/v1/products/123</code>
+        </details>
+        <details id="merchant">
+          <summary>판매자 근거를 추가하려면</summary>
+          <p>
+            운영 권한이 있는 판매자는 격리된 복제 매장에서 실습 ZIP의 읽기 전용
+            PHP를 검토한 뒤 WP-CLI로 실행하세요. SKU는 실제 공개 옵션의 코드로
+            바꿉니다. 웹에 실행 경로를 열지 마세요.
+          </p>
+          <code id="php">wp eval-file shelfbell.php read OW-Q</code>
+          <p>
+            출력 JSON은 SKU와 단가, 선점을 차감한 수량 구간, 판정 구분 네 항목만
+            담습니다. 확인이 어려우면 수량과 가격은 비고 판정은 unknown입니다.
+            판매자 자료를 얻을 수 없으면 공개 자료부터 살펴보세요.
+          </p>
+          <p>
+            실습 ZIP의 비교기는 SKU, 수량, HTML, API, 판매자 파일 순으로
+            실행합니다. 빠진 파일은 -로 바꾸세요.
+          </p>
+          <code id="cli"
+            >python3 -I -B -S compare.py OW-Q 2 sample.html api.json
+            seller.json</code
+          >
+        </details>
+        <details id="rules">
+          <summary>무엇을 비교하고 언제 보류하나요?</summary>
+          <p>
+            공개 주문 상한은 해당 옵션에 한 번에 넣을 수 있다고 표시된 최대
+            수량입니다. 판매자 근거의 2는 두 개 이상을 뜻합니다. 절대 재고 수가
+            달라도 필요한 수량을 충족하는지로 비교합니다.
+          </p>
+          <p>
+            품절 표시는 부족으로 봅니다. 공개 상한이 없거나 예약 주문, 단독
+            구매, 최소 수량 등 조건을 해석하기 어려우면 보류합니다. SKU가
+            다르거나 한 옵션을 고를 수 없으면 다시 입력해야 합니다.
+          </p>
+          <p>
+            옵션 ID·단가가 어긋나거나 판단할 수 없는 자료가 하나라도 있으면
+            재확인을 먼저 요청합니다. 같은 기준에서 수량 판단이 갈리면
+            불일치입니다. 한 자료만 읽었다면 그 자료의 판단만 표시합니다.
+          </p>
+          <p>
+            입력 시각과 매장 출처는 자동 검증하지 않습니다. 자료에 적힌 단가를
+            대조하며 배송비, 세금, 수수료, 쿠폰은 따로 계산하지 않습니다. 이
+            결과로 구매가 확정되지 않습니다. 개인 비서는 알림 동의와 최신 비회원
+            장바구니를 다시 확인해야 합니다.
+          </p>
+        </details>
+        <a id="unitbell" href="renew-unitbell.ko.html" hidden
+          >UnitBell에서 시간에 따른 수량 복귀와 알림 비교하기 →</a
+        >
+      </section>
+    </main>
+    <footer>
+      입력한 자료를 외부로 보내거나 브라우저 저장소에 기록하지 않습니다. 실습
+      ZIP에는 내 자료가 들어가지 않습니다.
+    </footer>
+    <script id="model">
+      // prettier-ignore
+      const observed = [{"label":"할인 전 · 3개 가능","html":"\n\u003cform class=\"variations_form cart\" action=\"http://offerwatch.invalid/?product=demo\" method=\"post\" enctype='multipart/form-data' data-product_id=\"10\" data-product_variations=\"[{\u0026quot;attributes\u0026quot;:{\u0026quot;attribute_size\u0026quot;:\u0026quot;queen\u0026quot;},\u0026quot;availability_html\u0026quot;:\u0026quot;\u0026lt;p class=\\\u0026quot;stock in-stock\\\u0026quot;\u0026gt;3 in stock\u0026lt;\\/p\u0026gt;\\n\u0026quot;,\u0026quot;backorders_allowed\u0026quot;:false,\u0026quot;dimensions\u0026quot;:{\u0026quot;length\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;width\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;height\u0026quot;:\u0026quot;\u0026quot;},\u0026quot;dimensions_html\u0026quot;:\u0026quot;N\\/A\u0026quot;,\u0026quot;display_price\u0026quot;:97000,\u0026quot;display_regular_price\u0026quot;:120000,\u0026quot;gallery_image_ids\u0026quot;:[],\u0026quot;gallery_images_html\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;image\u0026quot;:{\u0026quot;title\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;caption\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;url\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;alt\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;src\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;srcset\u0026quot;:false,\u0026quot;sizes\u0026quot;:false},\u0026quot;image_id\u0026quot;:0,\u0026quot;is_downloadable\u0026quot;:false,\u0026quot;is_in_stock\u0026quot;:true,\u0026quot;is_purchasable\u0026quot;:true,\u0026quot;is_sold_individually\u0026quot;:\u0026quot;no\u0026quot;,\u0026quot;is_virtual\u0026quot;:false,\u0026quot;max_qty\u0026quot;:3,\u0026quot;min_qty\u0026quot;:1,\u0026quot;price_html\u0026quot;:\u0026quot;\u0026lt;span class=\\\u0026quot;price\\\u0026quot;\u0026gt;\u0026lt;del aria-hidden=\\\u0026quot;true\\\u0026quot;\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-amount amount\\\u0026quot;\u0026gt;\u0026lt;bdi\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-currencySymbol\\\u0026quot; translate=\\\u0026quot;no\\\u0026quot; dir=\\\u0026quot;auto\\\u0026quot;\u0026gt;\u0026amp;#8361;\u0026lt;\\/span\u0026gt;120,000\u0026lt;\\/bdi\u0026gt;\u0026lt;\\/span\u0026gt;\u0026lt;\\/del\u0026gt; \u0026lt;span class=\\\u0026quot;screen-reader-text\\\u0026quot;\u0026gt;Original price was: \u0026amp;#8361;120,000.\u0026lt;\\/span\u0026gt;\u0026lt;ins aria-hidden=\\\u0026quot;true\\\u0026quot;\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-amount amount\\\u0026quot;\u0026gt;\u0026lt;bdi\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-currencySymbol\\\u0026quot; translate=\\\u0026quot;no\\\u0026quot; dir=\\\u0026quot;auto\\\u0026quot;\u0026gt;\u0026amp;#8361;\u0026lt;\\/span\u0026gt;97,000\u0026lt;\\/bdi\u0026gt;\u0026lt;\\/span\u0026gt;\u0026lt;\\/ins\u0026gt;\u0026lt;span class=\\\u0026quot;screen-reader-text\\\u0026quot;\u0026gt;Current price is: \u0026amp;#8361;97,000.\u0026lt;\\/span\u0026gt;\u0026lt;\\/span\u0026gt;\u0026quot;,\u0026quot;sku\u0026quot;:\u0026quot;OW-Q\u0026quot;,\u0026quot;variation_description\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;variation_id\u0026quot;:11,\u0026quot;variation_is_active\u0026quot;:true,\u0026quot;variation_is_visible\u0026quot;:true,\u0026quot;weight\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;weight_html\u0026quot;:\u0026quot;N\\/A\u0026quot;},{\u0026quot;attributes\u0026quot;:{\u0026quot;attribute_size\u0026quot;:\u0026quot;single\u0026quot;},\u0026quot;availability_html\u0026quot;:\u0026quot;\u0026lt;p class=\\\u0026quot;stock in-stock\\\u0026quot;\u0026gt;1 in stock\u0026lt;\\/p\u0026gt;\\n\u0026quot;,\u0026quot;backorders_allowed\u0026quot;:false,\u0026quot;dimensions\u0026quot;:{\u0026quot;length\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;width\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;height\u0026quot;:\u0026quot;\u0026quot;},\u0026quot;dimensions_html\u0026quot;:\u0026quot;N\\/A\u0026quot;,\u0026quot;display_price\u0026quot;:95999,\u0026quot;display_regular_price\u0026quot;:120000,\u0026quot;gallery_image_ids\u0026quot;:[],\u0026quot;gallery_images_html\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;image\u0026quot;:{\u0026quot;title\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;caption\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;url\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;alt\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;src\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;srcset\u0026quot;:false,\u0026quot;sizes\u0026quot;:false},\u0026quot;image_id\u0026quot;:0,\u0026quot;is_downloadable\u0026quot;:false,\u0026quot;is_in_stock\u0026quot;:true,\u0026quot;is_purchasable\u0026quot;:true,\u0026quot;is_sold_individually\u0026quot;:\u0026quot;no\u0026quot;,\u0026quot;is_virtual\u0026quot;:false,\u0026quot;max_qty\u0026quot;:1,\u0026quot;min_qty\u0026quot;:1,\u0026quot;price_html\u0026quot;:\u0026quot;\u0026lt;span class=\\\u0026quot;price\\\u0026quot;\u0026gt;\u0026lt;del aria-hidden=\\\u0026quot;true\\\u0026quot;\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-amount amount\\\u0026quot;\u0026gt;\u0026lt;bdi\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-currencySymbol\\\u0026quot; translate=\\\u0026quot;no\\\u0026quot; dir=\\\u0026quot;auto\\\u0026quot;\u0026gt;\u0026amp;#8361;\u0026lt;\\/span\u0026gt;120,000\u0026lt;\\/bdi\u0026gt;\u0026lt;\\/span\u0026gt;\u0026lt;\\/del\u0026gt; \u0026lt;span class=\\\u0026quot;screen-reader-text\\\u0026quot;\u0026gt;Original price was: \u0026amp;#8361;120,000.\u0026lt;\\/span\u0026gt;\u0026lt;ins aria-hidden=\\\u0026quot;true\\\u0026quot;\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-amount amount\\\u0026quot;\u0026gt;\u0026lt;bdi\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-currencySymbol\\\u0026quot; translate=\\\u0026quot;no\\\u0026quot; dir=\\\u0026quot;auto\\\u0026quot;\u0026gt;\u0026amp;#8361;\u0026lt;\\/span\u0026gt;95,999\u0026lt;\\/bdi\u0026gt;\u0026lt;\\/span\u0026gt;\u0026lt;\\/ins\u0026gt;\u0026lt;span class=\\\u0026quot;screen-reader-text\\\u0026quot;\u0026gt;Current price is: \u0026amp;#8361;95,999.\u0026lt;\\/span\u0026gt;\u0026lt;\\/span\u0026gt;\u0026quot;,\u0026quot;sku\u0026quot;:\u0026quot;OW-S\u0026quot;,\u0026quot;variation_description\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;variation_id\u0026quot;:12,\u0026quot;variation_is_active\u0026quot;:true,\u0026quot;variation_is_visible\u0026quot;:true,\u0026quot;weight\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;weight_html\u0026quot;:\u0026quot;N\\/A\u0026quot;}]\"\u003e\n\t\n\t\t\t\u003ctable class=\"variations\" cellspacing=\"0\" role=\"presentation\"\u003e\n\t\t\t\u003ctbody\u003e\n\t\t\t\t\t\t\t\t\t\u003ctr\u003e\n\t\t\t\t\t\t\u003cth class=\"label\"\u003e\u003clabel for=\"size\"\u003esize\u003c/label\u003e\u003c/th\u003e\n\t\t\t\t\t\t\u003ctd class=\"value\"\u003e\n\t\t\t\t\t\t\t\u003cselect id=\"size\" class=\"\" name=\"attribute_size\" data-attribute_name=\"attribute_size\" data-show_option_none=\"yes\"\u003e\u003coption value=\"\"\u003eChoose an option\u003c/option\u003e\u003coption value=\"queen\" \u003equeen\u003c/option\u003e\u003coption value=\"single\" \u003esingle\u003c/option\u003e\u003c/select\u003e\u003ca aria-label=\"Clear options\" class=\"reset_variations\" href=\"#\"\u003eClear\u003c/a\u003e\t\t\t\t\t\t\u003c/td\u003e\n\t\t\t\t\t\u003c/tr\u003e\n\t\t\t\t\t\t\t\u003c/tbody\u003e\n\t\t\u003c/table\u003e\n\t\t\u003cdiv class=\"reset_variations_alert screen-reader-text\" role=\"alert\" aria-live=\"polite\" aria-relevant=\"all\"\u003e\u003c/div\u003e\n\t\t\t\t\u003ctemplate class=\"wc-product-gallery-default-template\"\u003e\u003cdiv class=\"woocommerce-product-gallery woocommerce-product-gallery--without-images woocommerce-product-gallery--columns-4 images\" data-columns=\"4\" style=\"opacity: 0; transition: opacity .25s ease-in-out;\"\u003e\n\t\u003cdiv class=\"woocommerce-product-gallery__wrapper\"\u003e\n\t\t\u003cdiv class=\"woocommerce-product-gallery__image woocommerce-product-gallery__image--placeholder\"\u003e\u003cimg src=\"http://offerwatch.invalid/wp-content/uploads/woocommerce-placeholder.webp\" alt=\"Awaiting product image\" class=\"wp-post-image\" /\u003e\u003c/div\u003e\t\u003c/div\u003e\n\u003c/div\u003e\u003c/template\u003e\n\t\t\n\t\t\u003cdiv class=\"single_variation_wrap\"\u003e\n\t\t\t\u003cdiv class=\"woocommerce-variation single_variation\" role=\"alert\" aria-relevant=\"additions\"\u003e\u003c/div\u003e\u003cdiv class=\"woocommerce-variation-add-to-cart variations_button\"\u003e\n\t\n\t\u003cdiv class=\"quantity\"\u003e\n\t\t\u003clabel class=\"screen-reader-text\" for=\"quantity_6b3556b80e816\"\u003eDemo quantity\u003c/label\u003e\n\t\u003cinput\n\t\ttype=\"number\"\n\t\t\t\tid=\"quantity_6b3556b80e816\"\n\t\tclass=\"input-text qty text\"\n\t\tname=\"quantity\"\n\t\tvalue=\"1\"\n\t\t\t\tmin=\"1\"\n\t\t\t\t\t\t\tstep=\"1\"\n\t\t\tplaceholder=\"\"\n\t\t\tinputmode=\"numeric\"\n\t\t\tautocomplete=\"off\"\n\t\t\t/\u003e\n\t\u003c/div\u003e\n\n\t\u003cbutton type=\"submit\" class=\"single_add_to_cart_button button alt wp-element-button\"\u003eAdd to cart\u003c/button\u003e\n\n\t\n\t\u003cinput type=\"hidden\" name=\"add-to-cart\" value=\"10\" /\u003e\n\t\u003cinput type=\"hidden\" name=\"product_id\" value=\"10\" /\u003e\n\t\u003cinput type=\"hidden\" name=\"variation_id\" class=\"variation_id\" value=\"0\" /\u003e\n\u003c/div\u003e\n\t\t\u003c/div\u003e\n\t\n\t\u003c/form\u003e\n\n","api":"{\"id\":11,\"name\":\"Demo\",\"slug\":\"demo-queen\",\"parent\":10,\"type\":\"variation\",\"variation\":\"size: queen\",\"permalink\":\"http:\\/\\/offerwatch.invalid\\/?product=demo\u0026attribute_size=queen\",\"sku\":\"OW-Q\",\"global_unique_id\":\"\",\"short_description\":\"\",\"description\":\"\",\"on_sale\":true,\"prices\":{\"price\":\"97000\",\"regular_price\":\"120000\",\"sale_price\":\"97000\",\"price_range\":null,\"currency_code\":\"KRW\",\"currency_symbol\":\"\\u20a9\",\"currency_minor_unit\":0,\"currency_decimal_separator\":\".\",\"currency_thousand_separator\":\",\",\"currency_prefix\":\"\\u20a9\",\"currency_suffix\":\"\"},\"price_html\":\"\u003cdel aria-hidden=\\\"true\\\"\u003e\u003cspan class=\\\"woocommerce-Price-amount amount\\\"\u003e\u003cspan class=\\\"woocommerce-Price-currencySymbol\\\" dir=\\\"auto\\\"\u003e\u0026#8361;\u003c\\/span\u003e120,000\u003c\\/span\u003e\u003c\\/del\u003e \u003cspan class=\\\"screen-reader-text\\\"\u003eOriginal price was: \u0026#8361;120,000.\u003c\\/span\u003e\u003cins aria-hidden=\\\"true\\\"\u003e\u003cspan class=\\\"woocommerce-Price-amount amount\\\"\u003e\u003cspan class=\\\"woocommerce-Price-currencySymbol\\\" dir=\\\"auto\\\"\u003e\u0026#8361;\u003c\\/span\u003e97,000\u003c\\/span\u003e\u003c\\/ins\u003e\u003cspan class=\\\"screen-reader-text\\\"\u003eCurrent price is: \u0026#8361;97,000.\u003c\\/span\u003e\",\"average_rating\":\"0\",\"review_count\":0,\"images\":[],\"categories\":[],\"tags\":[],\"brands\":[],\"attributes\":[],\"variations\":[],\"grouped_products\":[],\"has_options\":false,\"is_purchasable\":true,\"is_in_stock\":true,\"is_on_backorder\":false,\"low_stock_remaining\":null,\"stock_availability\":{\"text\":\"3 in stock\",\"class\":\"in-stock\"},\"sold_individually\":false,\"weight\":\"\",\"dimensions\":{\"length\":\"\",\"width\":\"\",\"height\":\"\"},\"formatted_weight\":\"N\\/A\",\"formatted_dimensions\":\"N\\/A\",\"add_to_cart\":{\"text\":\"Add to cart\",\"description\":\"Add to cart: \u0026ldquo;Demo \u0026#8211; queen\u0026rdquo;\",\"url\":\"http:\\/\\/offerwatch.invalid\\/?product=demo\u0026#38;attribute_size=queen\u0026#38;variation_id=11\u0026#38;add-to-cart=10\",\"single_text\":\"Add to cart\",\"minimum\":1,\"maximum\":3,\"multiple_of\":1},\"is_password_protected\":false,\"extensions\":{},\"_links\":{\"self\":[{\"href\":\"http:\\/\\/offerwatch.invalid\\/index.php?rest_route=\\/wc\\/store\\/v1\\/products\\/11\",\"targetHints\":{\"allow\":[\"GET\"]}}],\"collection\":[{\"href\":\"http:\\/\\/offerwatch.invalid\\/index.php?rest_route=\\/wc\\/store\\/v1\\/products\"}],\"up\":[{\"href\":\"http:\\/\\/offerwatch.invalid\\/index.php?rest_route=\\/wc\\/store\\/v1\\/products\\/10\"}],\"related\":[{\"embeddable\":true,\"href\":\"http:\\/\\/offerwatch.invalid\\/index.php?rest_route=%2Fwc%2Fstore%2Fv1%2Fproducts\u0026related=11\u0026per_page=10\"}]}}","seller":"{\"kind\":\"pair\",\"left\":2,\"sku\":\"OW-Q\",\"unit\":97000}","cart":[101000,198000]},{"label":"할인 중 · 전량 선점","html":"\n\u003cform class=\"variations_form cart\" action=\"http://offerwatch.invalid/?product=demo\" method=\"post\" enctype='multipart/form-data' data-product_id=\"10\" data-product_variations=\"[{\u0026quot;attributes\u0026quot;:{\u0026quot;attribute_size\u0026quot;:\u0026quot;queen\u0026quot;},\u0026quot;availability_html\u0026quot;:\u0026quot;\u0026lt;p class=\\\u0026quot;stock in-stock\\\u0026quot;\u0026gt;3 in stock\u0026lt;\\/p\u0026gt;\\n\u0026quot;,\u0026quot;backorders_allowed\u0026quot;:false,\u0026quot;dimensions\u0026quot;:{\u0026quot;length\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;width\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;height\u0026quot;:\u0026quot;\u0026quot;},\u0026quot;dimensions_html\u0026quot;:\u0026quot;N\\/A\u0026quot;,\u0026quot;display_price\u0026quot;:96000,\u0026quot;display_regular_price\u0026quot;:120000,\u0026quot;gallery_image_ids\u0026quot;:[],\u0026quot;gallery_images_html\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;image\u0026quot;:{\u0026quot;title\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;caption\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;url\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;alt\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;src\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;srcset\u0026quot;:false,\u0026quot;sizes\u0026quot;:false},\u0026quot;image_id\u0026quot;:0,\u0026quot;is_downloadable\u0026quot;:false,\u0026quot;is_in_stock\u0026quot;:true,\u0026quot;is_purchasable\u0026quot;:true,\u0026quot;is_sold_individually\u0026quot;:\u0026quot;no\u0026quot;,\u0026quot;is_virtual\u0026quot;:false,\u0026quot;max_qty\u0026quot;:3,\u0026quot;min_qty\u0026quot;:1,\u0026quot;price_html\u0026quot;:\u0026quot;\u0026lt;span class=\\\u0026quot;price\\\u0026quot;\u0026gt;\u0026lt;del aria-hidden=\\\u0026quot;true\\\u0026quot;\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-amount amount\\\u0026quot;\u0026gt;\u0026lt;bdi\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-currencySymbol\\\u0026quot; translate=\\\u0026quot;no\\\u0026quot; dir=\\\u0026quot;auto\\\u0026quot;\u0026gt;\u0026amp;#8361;\u0026lt;\\/span\u0026gt;120,000\u0026lt;\\/bdi\u0026gt;\u0026lt;\\/span\u0026gt;\u0026lt;\\/del\u0026gt; \u0026lt;span class=\\\u0026quot;screen-reader-text\\\u0026quot;\u0026gt;Original price was: \u0026amp;#8361;120,000.\u0026lt;\\/span\u0026gt;\u0026lt;ins aria-hidden=\\\u0026quot;true\\\u0026quot;\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-amount amount\\\u0026quot;\u0026gt;\u0026lt;bdi\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-currencySymbol\\\u0026quot; translate=\\\u0026quot;no\\\u0026quot; dir=\\\u0026quot;auto\\\u0026quot;\u0026gt;\u0026amp;#8361;\u0026lt;\\/span\u0026gt;96,000\u0026lt;\\/bdi\u0026gt;\u0026lt;\\/span\u0026gt;\u0026lt;\\/ins\u0026gt;\u0026lt;span class=\\\u0026quot;screen-reader-text\\\u0026quot;\u0026gt;Current price is: \u0026amp;#8361;96,000.\u0026lt;\\/span\u0026gt;\u0026lt;\\/span\u0026gt;\u0026quot;,\u0026quot;sku\u0026quot;:\u0026quot;OW-Q\u0026quot;,\u0026quot;variation_description\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;variation_id\u0026quot;:11,\u0026quot;variation_is_active\u0026quot;:true,\u0026quot;variation_is_visible\u0026quot;:true,\u0026quot;weight\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;weight_html\u0026quot;:\u0026quot;N\\/A\u0026quot;},{\u0026quot;attributes\u0026quot;:{\u0026quot;attribute_size\u0026quot;:\u0026quot;single\u0026quot;},\u0026quot;availability_html\u0026quot;:\u0026quot;\u0026lt;p class=\\\u0026quot;stock in-stock\\\u0026quot;\u0026gt;1 in stock\u0026lt;\\/p\u0026gt;\\n\u0026quot;,\u0026quot;backorders_allowed\u0026quot;:false,\u0026quot;dimensions\u0026quot;:{\u0026quot;length\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;width\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;height\u0026quot;:\u0026quot;\u0026quot;},\u0026quot;dimensions_html\u0026quot;:\u0026quot;N\\/A\u0026quot;,\u0026quot;display_price\u0026quot;:95999,\u0026quot;display_regular_price\u0026quot;:120000,\u0026quot;gallery_image_ids\u0026quot;:[],\u0026quot;gallery_images_html\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;image\u0026quot;:{\u0026quot;title\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;caption\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;url\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;alt\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;src\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;srcset\u0026quot;:false,\u0026quot;sizes\u0026quot;:false},\u0026quot;image_id\u0026quot;:0,\u0026quot;is_downloadable\u0026quot;:false,\u0026quot;is_in_stock\u0026quot;:true,\u0026quot;is_purchasable\u0026quot;:true,\u0026quot;is_sold_individually\u0026quot;:\u0026quot;no\u0026quot;,\u0026quot;is_virtual\u0026quot;:false,\u0026quot;max_qty\u0026quot;:1,\u0026quot;min_qty\u0026quot;:1,\u0026quot;price_html\u0026quot;:\u0026quot;\u0026lt;span class=\\\u0026quot;price\\\u0026quot;\u0026gt;\u0026lt;del aria-hidden=\\\u0026quot;true\\\u0026quot;\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-amount amount\\\u0026quot;\u0026gt;\u0026lt;bdi\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-currencySymbol\\\u0026quot; translate=\\\u0026quot;no\\\u0026quot; dir=\\\u0026quot;auto\\\u0026quot;\u0026gt;\u0026amp;#8361;\u0026lt;\\/span\u0026gt;120,000\u0026lt;\\/bdi\u0026gt;\u0026lt;\\/span\u0026gt;\u0026lt;\\/del\u0026gt; \u0026lt;span class=\\\u0026quot;screen-reader-text\\\u0026quot;\u0026gt;Original price was: \u0026amp;#8361;120,000.\u0026lt;\\/span\u0026gt;\u0026lt;ins aria-hidden=\\\u0026quot;true\\\u0026quot;\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-amount amount\\\u0026quot;\u0026gt;\u0026lt;bdi\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-currencySymbol\\\u0026quot; translate=\\\u0026quot;no\\\u0026quot; dir=\\\u0026quot;auto\\\u0026quot;\u0026gt;\u0026amp;#8361;\u0026lt;\\/span\u0026gt;95,999\u0026lt;\\/bdi\u0026gt;\u0026lt;\\/span\u0026gt;\u0026lt;\\/ins\u0026gt;\u0026lt;span class=\\\u0026quot;screen-reader-text\\\u0026quot;\u0026gt;Current price is: \u0026amp;#8361;95,999.\u0026lt;\\/span\u0026gt;\u0026lt;\\/span\u0026gt;\u0026quot;,\u0026quot;sku\u0026quot;:\u0026quot;OW-S\u0026quot;,\u0026quot;variation_description\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;variation_id\u0026quot;:12,\u0026quot;variation_is_active\u0026quot;:true,\u0026quot;variation_is_visible\u0026quot;:true,\u0026quot;weight\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;weight_html\u0026quot;:\u0026quot;N\\/A\u0026quot;}]\"\u003e\n\t\n\t\t\t\u003ctable class=\"variations\" cellspacing=\"0\" role=\"presentation\"\u003e\n\t\t\t\u003ctbody\u003e\n\t\t\t\t\t\t\t\t\t\u003ctr\u003e\n\t\t\t\t\t\t\u003cth class=\"label\"\u003e\u003clabel for=\"size\"\u003esize\u003c/label\u003e\u003c/th\u003e\n\t\t\t\t\t\t\u003ctd class=\"value\"\u003e\n\t\t\t\t\t\t\t\u003cselect id=\"size\" class=\"\" name=\"attribute_size\" data-attribute_name=\"attribute_size\" data-show_option_none=\"yes\"\u003e\u003coption value=\"\"\u003eChoose an option\u003c/option\u003e\u003coption value=\"queen\" \u003equeen\u003c/option\u003e\u003coption value=\"single\" \u003esingle\u003c/option\u003e\u003c/select\u003e\u003ca aria-label=\"Clear options\" class=\"reset_variations\" href=\"#\"\u003eClear\u003c/a\u003e\t\t\t\t\t\t\u003c/td\u003e\n\t\t\t\t\t\u003c/tr\u003e\n\t\t\t\t\t\t\t\u003c/tbody\u003e\n\t\t\u003c/table\u003e\n\t\t\u003cdiv class=\"reset_variations_alert screen-reader-text\" role=\"alert\" aria-live=\"polite\" aria-relevant=\"all\"\u003e\u003c/div\u003e\n\t\t\t\t\u003ctemplate class=\"wc-product-gallery-default-template\"\u003e\u003cdiv class=\"woocommerce-product-gallery woocommerce-product-gallery--without-images woocommerce-product-gallery--columns-4 images\" data-columns=\"4\" style=\"opacity: 0; transition: opacity .25s ease-in-out;\"\u003e\n\t\u003cdiv class=\"woocommerce-product-gallery__wrapper\"\u003e\n\t\t\u003cdiv class=\"woocommerce-product-gallery__image woocommerce-product-gallery__image--placeholder\"\u003e\u003cimg src=\"http://offerwatch.invalid/wp-content/uploads/woocommerce-placeholder.webp\" alt=\"Awaiting product image\" class=\"wp-post-image\" /\u003e\u003c/div\u003e\t\u003c/div\u003e\n\u003c/div\u003e\u003c/template\u003e\n\t\t\n\t\t\u003cdiv class=\"single_variation_wrap\"\u003e\n\t\t\t\u003cdiv class=\"woocommerce-variation single_variation\" role=\"alert\" aria-relevant=\"additions\"\u003e\u003c/div\u003e\u003cdiv class=\"woocommerce-variation-add-to-cart variations_button\"\u003e\n\t\n\t\u003cdiv class=\"quantity\"\u003e\n\t\t\u003clabel class=\"screen-reader-text\" for=\"quantity_6b3556bc49c0e\"\u003eDemo quantity\u003c/label\u003e\n\t\u003cinput\n\t\ttype=\"number\"\n\t\t\t\tid=\"quantity_6b3556bc49c0e\"\n\t\tclass=\"input-text qty text\"\n\t\tname=\"quantity\"\n\t\tvalue=\"1\"\n\t\t\t\tmin=\"1\"\n\t\t\t\t\t\t\tstep=\"1\"\n\t\t\tplaceholder=\"\"\n\t\t\tinputmode=\"numeric\"\n\t\t\tautocomplete=\"off\"\n\t\t\t/\u003e\n\t\u003c/div\u003e\n\n\t\u003cbutton type=\"submit\" class=\"single_add_to_cart_button button alt wp-element-button\"\u003eAdd to cart\u003c/button\u003e\n\n\t\n\t\u003cinput type=\"hidden\" name=\"add-to-cart\" value=\"10\" /\u003e\n\t\u003cinput type=\"hidden\" name=\"product_id\" value=\"10\" /\u003e\n\t\u003cinput type=\"hidden\" name=\"variation_id\" class=\"variation_id\" value=\"0\" /\u003e\n\u003c/div\u003e\n\t\t\u003c/div\u003e\n\t\n\t\u003c/form\u003e\n\n","api":"{\"id\":11,\"name\":\"Demo\",\"slug\":\"demo-queen\",\"parent\":10,\"type\":\"variation\",\"variation\":\"size: queen\",\"permalink\":\"http:\\/\\/offerwatch.invalid\\/?product=demo\u0026attribute_size=queen\",\"sku\":\"OW-Q\",\"global_unique_id\":\"\",\"short_description\":\"\",\"description\":\"\",\"on_sale\":true,\"prices\":{\"price\":\"96000\",\"regular_price\":\"120000\",\"sale_price\":\"96000\",\"price_range\":null,\"currency_code\":\"KRW\",\"currency_symbol\":\"\\u20a9\",\"currency_minor_unit\":0,\"currency_decimal_separator\":\".\",\"currency_thousand_separator\":\",\",\"currency_prefix\":\"\\u20a9\",\"currency_suffix\":\"\"},\"price_html\":\"\u003cdel aria-hidden=\\\"true\\\"\u003e\u003cspan class=\\\"woocommerce-Price-amount amount\\\"\u003e\u003cspan class=\\\"woocommerce-Price-currencySymbol\\\" dir=\\\"auto\\\"\u003e\u0026#8361;\u003c\\/span\u003e120,000\u003c\\/span\u003e\u003c\\/del\u003e \u003cspan class=\\\"screen-reader-text\\\"\u003eOriginal price was: \u0026#8361;120,000.\u003c\\/span\u003e\u003cins aria-hidden=\\\"true\\\"\u003e\u003cspan class=\\\"woocommerce-Price-amount amount\\\"\u003e\u003cspan class=\\\"woocommerce-Price-currencySymbol\\\" dir=\\\"auto\\\"\u003e\u0026#8361;\u003c\\/span\u003e96,000\u003c\\/span\u003e\u003c\\/ins\u003e\u003cspan class=\\\"screen-reader-text\\\"\u003eCurrent price is: \u0026#8361;96,000.\u003c\\/span\u003e\",\"average_rating\":\"0\",\"review_count\":0,\"images\":[],\"categories\":[],\"tags\":[],\"brands\":[],\"attributes\":[],\"variations\":[],\"grouped_products\":[],\"has_options\":false,\"is_purchasable\":true,\"is_in_stock\":true,\"is_on_backorder\":false,\"low_stock_remaining\":null,\"stock_availability\":{\"text\":\"3 in stock\",\"class\":\"in-stock\"},\"sold_individually\":false,\"weight\":\"\",\"dimensions\":{\"length\":\"\",\"width\":\"\",\"height\":\"\"},\"formatted_weight\":\"N\\/A\",\"formatted_dimensions\":\"N\\/A\",\"add_to_cart\":{\"text\":\"Add to cart\",\"description\":\"Add to cart: \u0026ldquo;Demo \u0026#8211; queen\u0026rdquo;\",\"url\":\"http:\\/\\/offerwatch.invalid\\/?product=demo\u0026#38;attribute_size=queen\u0026#38;variation_id=11\u0026#38;add-to-cart=10\",\"single_text\":\"Add to cart\",\"minimum\":1,\"maximum\":3,\"multiple_of\":1},\"is_password_protected\":false,\"extensions\":{},\"_links\":{\"self\":[{\"href\":\"http:\\/\\/offerwatch.invalid\\/index.php?rest_route=\\/wc\\/store\\/v1\\/products\\/11\",\"targetHints\":{\"allow\":[\"GET\"]}}],\"collection\":[{\"href\":\"http:\\/\\/offerwatch.invalid\\/index.php?rest_route=\\/wc\\/store\\/v1\\/products\"}],\"up\":[{\"href\":\"http:\\/\\/offerwatch.invalid\\/index.php?rest_route=\\/wc\\/store\\/v1\\/products\\/10\"}],\"related\":[{\"embeddable\":true,\"href\":\"http:\\/\\/offerwatch.invalid\\/index.php?rest_route=%2Fwc%2Fstore%2Fv1%2Fproducts\u0026related=11\u0026per_page=10\"}]}}","seller":"{\"kind\":\"none\",\"left\":0,\"sku\":\"OW-Q\",\"unit\":96000}","cart":[null,null]},{"label":"할인 중 · 1개 가능","html":"\n\u003cform class=\"variations_form cart\" action=\"http://offerwatch.invalid/?product=demo\" method=\"post\" enctype='multipart/form-data' data-product_id=\"10\" data-product_variations=\"[{\u0026quot;attributes\u0026quot;:{\u0026quot;attribute_size\u0026quot;:\u0026quot;queen\u0026quot;},\u0026quot;availability_html\u0026quot;:\u0026quot;\u0026lt;p class=\\\u0026quot;stock in-stock\\\u0026quot;\u0026gt;3 in stock\u0026lt;\\/p\u0026gt;\\n\u0026quot;,\u0026quot;backorders_allowed\u0026quot;:false,\u0026quot;dimensions\u0026quot;:{\u0026quot;length\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;width\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;height\u0026quot;:\u0026quot;\u0026quot;},\u0026quot;dimensions_html\u0026quot;:\u0026quot;N\\/A\u0026quot;,\u0026quot;display_price\u0026quot;:96000,\u0026quot;display_regular_price\u0026quot;:120000,\u0026quot;gallery_image_ids\u0026quot;:[],\u0026quot;gallery_images_html\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;image\u0026quot;:{\u0026quot;title\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;caption\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;url\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;alt\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;src\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;srcset\u0026quot;:false,\u0026quot;sizes\u0026quot;:false},\u0026quot;image_id\u0026quot;:0,\u0026quot;is_downloadable\u0026quot;:false,\u0026quot;is_in_stock\u0026quot;:true,\u0026quot;is_purchasable\u0026quot;:true,\u0026quot;is_sold_individually\u0026quot;:\u0026quot;no\u0026quot;,\u0026quot;is_virtual\u0026quot;:false,\u0026quot;max_qty\u0026quot;:3,\u0026quot;min_qty\u0026quot;:1,\u0026quot;price_html\u0026quot;:\u0026quot;\u0026lt;span class=\\\u0026quot;price\\\u0026quot;\u0026gt;\u0026lt;del aria-hidden=\\\u0026quot;true\\\u0026quot;\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-amount amount\\\u0026quot;\u0026gt;\u0026lt;bdi\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-currencySymbol\\\u0026quot; translate=\\\u0026quot;no\\\u0026quot; dir=\\\u0026quot;auto\\\u0026quot;\u0026gt;\u0026amp;#8361;\u0026lt;\\/span\u0026gt;120,000\u0026lt;\\/bdi\u0026gt;\u0026lt;\\/span\u0026gt;\u0026lt;\\/del\u0026gt; \u0026lt;span class=\\\u0026quot;screen-reader-text\\\u0026quot;\u0026gt;Original price was: \u0026amp;#8361;120,000.\u0026lt;\\/span\u0026gt;\u0026lt;ins aria-hidden=\\\u0026quot;true\\\u0026quot;\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-amount amount\\\u0026quot;\u0026gt;\u0026lt;bdi\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-currencySymbol\\\u0026quot; translate=\\\u0026quot;no\\\u0026quot; dir=\\\u0026quot;auto\\\u0026quot;\u0026gt;\u0026amp;#8361;\u0026lt;\\/span\u0026gt;96,000\u0026lt;\\/bdi\u0026gt;\u0026lt;\\/span\u0026gt;\u0026lt;\\/ins\u0026gt;\u0026lt;span class=\\\u0026quot;screen-reader-text\\\u0026quot;\u0026gt;Current price is: \u0026amp;#8361;96,000.\u0026lt;\\/span\u0026gt;\u0026lt;\\/span\u0026gt;\u0026quot;,\u0026quot;sku\u0026quot;:\u0026quot;OW-Q\u0026quot;,\u0026quot;variation_description\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;variation_id\u0026quot;:11,\u0026quot;variation_is_active\u0026quot;:true,\u0026quot;variation_is_visible\u0026quot;:true,\u0026quot;weight\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;weight_html\u0026quot;:\u0026quot;N\\/A\u0026quot;},{\u0026quot;attributes\u0026quot;:{\u0026quot;attribute_size\u0026quot;:\u0026quot;single\u0026quot;},\u0026quot;availability_html\u0026quot;:\u0026quot;\u0026lt;p class=\\\u0026quot;stock in-stock\\\u0026quot;\u0026gt;1 in stock\u0026lt;\\/p\u0026gt;\\n\u0026quot;,\u0026quot;backorders_allowed\u0026quot;:false,\u0026quot;dimensions\u0026quot;:{\u0026quot;length\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;width\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;height\u0026quot;:\u0026quot;\u0026quot;},\u0026quot;dimensions_html\u0026quot;:\u0026quot;N\\/A\u0026quot;,\u0026quot;display_price\u0026quot;:95999,\u0026quot;display_regular_price\u0026quot;:120000,\u0026quot;gallery_image_ids\u0026quot;:[],\u0026quot;gallery_images_html\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;image\u0026quot;:{\u0026quot;title\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;caption\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;url\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;alt\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;src\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;srcset\u0026quot;:false,\u0026quot;sizes\u0026quot;:false},\u0026quot;image_id\u0026quot;:0,\u0026quot;is_downloadable\u0026quot;:false,\u0026quot;is_in_stock\u0026quot;:true,\u0026quot;is_purchasable\u0026quot;:true,\u0026quot;is_sold_individually\u0026quot;:\u0026quot;no\u0026quot;,\u0026quot;is_virtual\u0026quot;:false,\u0026quot;max_qty\u0026quot;:1,\u0026quot;min_qty\u0026quot;:1,\u0026quot;price_html\u0026quot;:\u0026quot;\u0026lt;span class=\\\u0026quot;price\\\u0026quot;\u0026gt;\u0026lt;del aria-hidden=\\\u0026quot;true\\\u0026quot;\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-amount amount\\\u0026quot;\u0026gt;\u0026lt;bdi\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-currencySymbol\\\u0026quot; translate=\\\u0026quot;no\\\u0026quot; dir=\\\u0026quot;auto\\\u0026quot;\u0026gt;\u0026amp;#8361;\u0026lt;\\/span\u0026gt;120,000\u0026lt;\\/bdi\u0026gt;\u0026lt;\\/span\u0026gt;\u0026lt;\\/del\u0026gt; \u0026lt;span class=\\\u0026quot;screen-reader-text\\\u0026quot;\u0026gt;Original price was: \u0026amp;#8361;120,000.\u0026lt;\\/span\u0026gt;\u0026lt;ins aria-hidden=\\\u0026quot;true\\\u0026quot;\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-amount amount\\\u0026quot;\u0026gt;\u0026lt;bdi\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-currencySymbol\\\u0026quot; translate=\\\u0026quot;no\\\u0026quot; dir=\\\u0026quot;auto\\\u0026quot;\u0026gt;\u0026amp;#8361;\u0026lt;\\/span\u0026gt;95,999\u0026lt;\\/bdi\u0026gt;\u0026lt;\\/span\u0026gt;\u0026lt;\\/ins\u0026gt;\u0026lt;span class=\\\u0026quot;screen-reader-text\\\u0026quot;\u0026gt;Current price is: \u0026amp;#8361;95,999.\u0026lt;\\/span\u0026gt;\u0026lt;\\/span\u0026gt;\u0026quot;,\u0026quot;sku\u0026quot;:\u0026quot;OW-S\u0026quot;,\u0026quot;variation_description\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;variation_id\u0026quot;:12,\u0026quot;variation_is_active\u0026quot;:true,\u0026quot;variation_is_visible\u0026quot;:true,\u0026quot;weight\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;weight_html\u0026quot;:\u0026quot;N\\/A\u0026quot;}]\"\u003e\n\t\n\t\t\t\u003ctable class=\"variations\" cellspacing=\"0\" role=\"presentation\"\u003e\n\t\t\t\u003ctbody\u003e\n\t\t\t\t\t\t\t\t\t\u003ctr\u003e\n\t\t\t\t\t\t\u003cth class=\"label\"\u003e\u003clabel for=\"size\"\u003esize\u003c/label\u003e\u003c/th\u003e\n\t\t\t\t\t\t\u003ctd class=\"value\"\u003e\n\t\t\t\t\t\t\t\u003cselect id=\"size\" class=\"\" name=\"attribute_size\" data-attribute_name=\"attribute_size\" data-show_option_none=\"yes\"\u003e\u003coption value=\"\"\u003eChoose an option\u003c/option\u003e\u003coption value=\"queen\" \u003equeen\u003c/option\u003e\u003coption value=\"single\" \u003esingle\u003c/option\u003e\u003c/select\u003e\u003ca aria-label=\"Clear options\" class=\"reset_variations\" href=\"#\"\u003eClear\u003c/a\u003e\t\t\t\t\t\t\u003c/td\u003e\n\t\t\t\t\t\u003c/tr\u003e\n\t\t\t\t\t\t\t\u003c/tbody\u003e\n\t\t\u003c/table\u003e\n\t\t\u003cdiv class=\"reset_variations_alert screen-reader-text\" role=\"alert\" aria-live=\"polite\" aria-relevant=\"all\"\u003e\u003c/div\u003e\n\t\t\t\t\u003ctemplate class=\"wc-product-gallery-default-template\"\u003e\u003cdiv class=\"woocommerce-product-gallery woocommerce-product-gallery--without-images woocommerce-product-gallery--columns-4 images\" data-columns=\"4\" style=\"opacity: 0; transition: opacity .25s ease-in-out;\"\u003e\n\t\u003cdiv class=\"woocommerce-product-gallery__wrapper\"\u003e\n\t\t\u003cdiv class=\"woocommerce-product-gallery__image woocommerce-product-gallery__image--placeholder\"\u003e\u003cimg src=\"http://offerwatch.invalid/wp-content/uploads/woocommerce-placeholder.webp\" alt=\"Awaiting product image\" class=\"wp-post-image\" /\u003e\u003c/div\u003e\t\u003c/div\u003e\n\u003c/div\u003e\u003c/template\u003e\n\t\t\n\t\t\u003cdiv class=\"single_variation_wrap\"\u003e\n\t\t\t\u003cdiv class=\"woocommerce-variation single_variation\" role=\"alert\" aria-relevant=\"additions\"\u003e\u003c/div\u003e\u003cdiv class=\"woocommerce-variation-add-to-cart variations_button\"\u003e\n\t\n\t\u003cdiv class=\"quantity\"\u003e\n\t\t\u003clabel class=\"screen-reader-text\" for=\"quantity_6b3556b8f009d\"\u003eDemo quantity\u003c/label\u003e\n\t\u003cinput\n\t\ttype=\"number\"\n\t\t\t\tid=\"quantity_6b3556b8f009d\"\n\t\tclass=\"input-text qty text\"\n\t\tname=\"quantity\"\n\t\tvalue=\"1\"\n\t\t\t\tmin=\"1\"\n\t\t\t\t\t\t\tstep=\"1\"\n\t\t\tplaceholder=\"\"\n\t\t\tinputmode=\"numeric\"\n\t\t\tautocomplete=\"off\"\n\t\t\t/\u003e\n\t\u003c/div\u003e\n\n\t\u003cbutton type=\"submit\" class=\"single_add_to_cart_button button alt wp-element-button\"\u003eAdd to cart\u003c/button\u003e\n\n\t\n\t\u003cinput type=\"hidden\" name=\"add-to-cart\" value=\"10\" /\u003e\n\t\u003cinput type=\"hidden\" name=\"product_id\" value=\"10\" /\u003e\n\t\u003cinput type=\"hidden\" name=\"variation_id\" class=\"variation_id\" value=\"0\" /\u003e\n\u003c/div\u003e\n\t\t\u003c/div\u003e\n\t\n\t\u003c/form\u003e\n\n","api":"{\"id\":11,\"name\":\"Demo\",\"slug\":\"demo-queen\",\"parent\":10,\"type\":\"variation\",\"variation\":\"size: queen\",\"permalink\":\"http:\\/\\/offerwatch.invalid\\/?product=demo\u0026attribute_size=queen\",\"sku\":\"OW-Q\",\"global_unique_id\":\"\",\"short_description\":\"\",\"description\":\"\",\"on_sale\":true,\"prices\":{\"price\":\"96000\",\"regular_price\":\"120000\",\"sale_price\":\"96000\",\"price_range\":null,\"currency_code\":\"KRW\",\"currency_symbol\":\"\\u20a9\",\"currency_minor_unit\":0,\"currency_decimal_separator\":\".\",\"currency_thousand_separator\":\",\",\"currency_prefix\":\"\\u20a9\",\"currency_suffix\":\"\"},\"price_html\":\"\u003cdel aria-hidden=\\\"true\\\"\u003e\u003cspan class=\\\"woocommerce-Price-amount amount\\\"\u003e\u003cspan class=\\\"woocommerce-Price-currencySymbol\\\" dir=\\\"auto\\\"\u003e\u0026#8361;\u003c\\/span\u003e120,000\u003c\\/span\u003e\u003c\\/del\u003e \u003cspan class=\\\"screen-reader-text\\\"\u003eOriginal price was: \u0026#8361;120,000.\u003c\\/span\u003e\u003cins aria-hidden=\\\"true\\\"\u003e\u003cspan class=\\\"woocommerce-Price-amount amount\\\"\u003e\u003cspan class=\\\"woocommerce-Price-currencySymbol\\\" dir=\\\"auto\\\"\u003e\u0026#8361;\u003c\\/span\u003e96,000\u003c\\/span\u003e\u003c\\/ins\u003e\u003cspan class=\\\"screen-reader-text\\\"\u003eCurrent price is: \u0026#8361;96,000.\u003c\\/span\u003e\",\"average_rating\":\"0\",\"review_count\":0,\"images\":[],\"categories\":[],\"tags\":[],\"brands\":[],\"attributes\":[],\"variations\":[],\"grouped_products\":[],\"has_options\":false,\"is_purchasable\":true,\"is_in_stock\":true,\"is_on_backorder\":false,\"low_stock_remaining\":null,\"stock_availability\":{\"text\":\"3 in stock\",\"class\":\"in-stock\"},\"sold_individually\":false,\"weight\":\"\",\"dimensions\":{\"length\":\"\",\"width\":\"\",\"height\":\"\"},\"formatted_weight\":\"N\\/A\",\"formatted_dimensions\":\"N\\/A\",\"add_to_cart\":{\"text\":\"Add to cart\",\"description\":\"Add to cart: \u0026ldquo;Demo \u0026#8211; queen\u0026rdquo;\",\"url\":\"http:\\/\\/offerwatch.invalid\\/?product=demo\u0026#38;attribute_size=queen\u0026#38;variation_id=11\u0026#38;add-to-cart=10\",\"single_text\":\"Add to cart\",\"minimum\":1,\"maximum\":1,\"multiple_of\":1},\"is_password_protected\":false,\"extensions\":{},\"_links\":{\"self\":[{\"href\":\"http:\\/\\/offerwatch.invalid\\/index.php?rest_route=\\/wc\\/store\\/v1\\/products\\/11\",\"targetHints\":{\"allow\":[\"GET\"]}}],\"collection\":[{\"href\":\"http:\\/\\/offerwatch.invalid\\/index.php?rest_route=\\/wc\\/store\\/v1\\/products\"}],\"up\":[{\"href\":\"http:\\/\\/offerwatch.invalid\\/index.php?rest_route=\\/wc\\/store\\/v1\\/products\\/10\"}],\"related\":[{\"embeddable\":true,\"href\":\"http:\\/\\/offerwatch.invalid\\/index.php?rest_route=%2Fwc%2Fstore%2Fv1%2Fproducts\u0026related=11\u0026per_page=10\"}]}}","seller":"{\"kind\":\"one\",\"left\":1,\"sku\":\"OW-Q\",\"unit\":96000}","cart":[100000,null]},{"label":"할인 중 · 2개 가능","html":"\n\u003cform class=\"variations_form cart\" action=\"http://offerwatch.invalid/?product=demo\" method=\"post\" enctype='multipart/form-data' data-product_id=\"10\" data-product_variations=\"[{\u0026quot;attributes\u0026quot;:{\u0026quot;attribute_size\u0026quot;:\u0026quot;queen\u0026quot;},\u0026quot;availability_html\u0026quot;:\u0026quot;\u0026lt;p class=\\\u0026quot;stock in-stock\\\u0026quot;\u0026gt;3 in stock\u0026lt;\\/p\u0026gt;\\n\u0026quot;,\u0026quot;backorders_allowed\u0026quot;:false,\u0026quot;dimensions\u0026quot;:{\u0026quot;length\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;width\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;height\u0026quot;:\u0026quot;\u0026quot;},\u0026quot;dimensions_html\u0026quot;:\u0026quot;N\\/A\u0026quot;,\u0026quot;display_price\u0026quot;:96000,\u0026quot;display_regular_price\u0026quot;:120000,\u0026quot;gallery_image_ids\u0026quot;:[],\u0026quot;gallery_images_html\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;image\u0026quot;:{\u0026quot;title\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;caption\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;url\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;alt\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;src\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;srcset\u0026quot;:false,\u0026quot;sizes\u0026quot;:false},\u0026quot;image_id\u0026quot;:0,\u0026quot;is_downloadable\u0026quot;:false,\u0026quot;is_in_stock\u0026quot;:true,\u0026quot;is_purchasable\u0026quot;:true,\u0026quot;is_sold_individually\u0026quot;:\u0026quot;no\u0026quot;,\u0026quot;is_virtual\u0026quot;:false,\u0026quot;max_qty\u0026quot;:3,\u0026quot;min_qty\u0026quot;:1,\u0026quot;price_html\u0026quot;:\u0026quot;\u0026lt;span class=\\\u0026quot;price\\\u0026quot;\u0026gt;\u0026lt;del aria-hidden=\\\u0026quot;true\\\u0026quot;\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-amount amount\\\u0026quot;\u0026gt;\u0026lt;bdi\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-currencySymbol\\\u0026quot; translate=\\\u0026quot;no\\\u0026quot; dir=\\\u0026quot;auto\\\u0026quot;\u0026gt;\u0026amp;#8361;\u0026lt;\\/span\u0026gt;120,000\u0026lt;\\/bdi\u0026gt;\u0026lt;\\/span\u0026gt;\u0026lt;\\/del\u0026gt; \u0026lt;span class=\\\u0026quot;screen-reader-text\\\u0026quot;\u0026gt;Original price was: \u0026amp;#8361;120,000.\u0026lt;\\/span\u0026gt;\u0026lt;ins aria-hidden=\\\u0026quot;true\\\u0026quot;\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-amount amount\\\u0026quot;\u0026gt;\u0026lt;bdi\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-currencySymbol\\\u0026quot; translate=\\\u0026quot;no\\\u0026quot; dir=\\\u0026quot;auto\\\u0026quot;\u0026gt;\u0026amp;#8361;\u0026lt;\\/span\u0026gt;96,000\u0026lt;\\/bdi\u0026gt;\u0026lt;\\/span\u0026gt;\u0026lt;\\/ins\u0026gt;\u0026lt;span class=\\\u0026quot;screen-reader-text\\\u0026quot;\u0026gt;Current price is: \u0026amp;#8361;96,000.\u0026lt;\\/span\u0026gt;\u0026lt;\\/span\u0026gt;\u0026quot;,\u0026quot;sku\u0026quot;:\u0026quot;OW-Q\u0026quot;,\u0026quot;variation_description\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;variation_id\u0026quot;:11,\u0026quot;variation_is_active\u0026quot;:true,\u0026quot;variation_is_visible\u0026quot;:true,\u0026quot;weight\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;weight_html\u0026quot;:\u0026quot;N\\/A\u0026quot;},{\u0026quot;attributes\u0026quot;:{\u0026quot;attribute_size\u0026quot;:\u0026quot;single\u0026quot;},\u0026quot;availability_html\u0026quot;:\u0026quot;\u0026lt;p class=\\\u0026quot;stock in-stock\\\u0026quot;\u0026gt;1 in stock\u0026lt;\\/p\u0026gt;\\n\u0026quot;,\u0026quot;backorders_allowed\u0026quot;:false,\u0026quot;dimensions\u0026quot;:{\u0026quot;length\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;width\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;height\u0026quot;:\u0026quot;\u0026quot;},\u0026quot;dimensions_html\u0026quot;:\u0026quot;N\\/A\u0026quot;,\u0026quot;display_price\u0026quot;:95999,\u0026quot;display_regular_price\u0026quot;:120000,\u0026quot;gallery_image_ids\u0026quot;:[],\u0026quot;gallery_images_html\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;image\u0026quot;:{\u0026quot;title\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;caption\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;url\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;alt\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;src\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;srcset\u0026quot;:false,\u0026quot;sizes\u0026quot;:false},\u0026quot;image_id\u0026quot;:0,\u0026quot;is_downloadable\u0026quot;:false,\u0026quot;is_in_stock\u0026quot;:true,\u0026quot;is_purchasable\u0026quot;:true,\u0026quot;is_sold_individually\u0026quot;:\u0026quot;no\u0026quot;,\u0026quot;is_virtual\u0026quot;:false,\u0026quot;max_qty\u0026quot;:1,\u0026quot;min_qty\u0026quot;:1,\u0026quot;price_html\u0026quot;:\u0026quot;\u0026lt;span class=\\\u0026quot;price\\\u0026quot;\u0026gt;\u0026lt;del aria-hidden=\\\u0026quot;true\\\u0026quot;\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-amount amount\\\u0026quot;\u0026gt;\u0026lt;bdi\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-currencySymbol\\\u0026quot; translate=\\\u0026quot;no\\\u0026quot; dir=\\\u0026quot;auto\\\u0026quot;\u0026gt;\u0026amp;#8361;\u0026lt;\\/span\u0026gt;120,000\u0026lt;\\/bdi\u0026gt;\u0026lt;\\/span\u0026gt;\u0026lt;\\/del\u0026gt; \u0026lt;span class=\\\u0026quot;screen-reader-text\\\u0026quot;\u0026gt;Original price was: \u0026amp;#8361;120,000.\u0026lt;\\/span\u0026gt;\u0026lt;ins aria-hidden=\\\u0026quot;true\\\u0026quot;\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-amount amount\\\u0026quot;\u0026gt;\u0026lt;bdi\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-currencySymbol\\\u0026quot; translate=\\\u0026quot;no\\\u0026quot; dir=\\\u0026quot;auto\\\u0026quot;\u0026gt;\u0026amp;#8361;\u0026lt;\\/span\u0026gt;95,999\u0026lt;\\/bdi\u0026gt;\u0026lt;\\/span\u0026gt;\u0026lt;\\/ins\u0026gt;\u0026lt;span class=\\\u0026quot;screen-reader-text\\\u0026quot;\u0026gt;Current price is: \u0026amp;#8361;95,999.\u0026lt;\\/span\u0026gt;\u0026lt;\\/span\u0026gt;\u0026quot;,\u0026quot;sku\u0026quot;:\u0026quot;OW-S\u0026quot;,\u0026quot;variation_description\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;variation_id\u0026quot;:12,\u0026quot;variation_is_active\u0026quot;:true,\u0026quot;variation_is_visible\u0026quot;:true,\u0026quot;weight\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;weight_html\u0026quot;:\u0026quot;N\\/A\u0026quot;}]\"\u003e\n\t\n\t\t\t\u003ctable class=\"variations\" cellspacing=\"0\" role=\"presentation\"\u003e\n\t\t\t\u003ctbody\u003e\n\t\t\t\t\t\t\t\t\t\u003ctr\u003e\n\t\t\t\t\t\t\u003cth class=\"label\"\u003e\u003clabel for=\"size\"\u003esize\u003c/label\u003e\u003c/th\u003e\n\t\t\t\t\t\t\u003ctd class=\"value\"\u003e\n\t\t\t\t\t\t\t\u003cselect id=\"size\" class=\"\" name=\"attribute_size\" data-attribute_name=\"attribute_size\" data-show_option_none=\"yes\"\u003e\u003coption value=\"\"\u003eChoose an option\u003c/option\u003e\u003coption value=\"queen\" \u003equeen\u003c/option\u003e\u003coption value=\"single\" \u003esingle\u003c/option\u003e\u003c/select\u003e\u003ca aria-label=\"Clear options\" class=\"reset_variations\" href=\"#\"\u003eClear\u003c/a\u003e\t\t\t\t\t\t\u003c/td\u003e\n\t\t\t\t\t\u003c/tr\u003e\n\t\t\t\t\t\t\t\u003c/tbody\u003e\n\t\t\u003c/table\u003e\n\t\t\u003cdiv class=\"reset_variations_alert screen-reader-text\" role=\"alert\" aria-live=\"polite\" aria-relevant=\"all\"\u003e\u003c/div\u003e\n\t\t\t\t\u003ctemplate class=\"wc-product-gallery-default-template\"\u003e\u003cdiv class=\"woocommerce-product-gallery woocommerce-product-gallery--without-images woocommerce-product-gallery--columns-4 images\" data-columns=\"4\" style=\"opacity: 0; transition: opacity .25s ease-in-out;\"\u003e\n\t\u003cdiv class=\"woocommerce-product-gallery__wrapper\"\u003e\n\t\t\u003cdiv class=\"woocommerce-product-gallery__image woocommerce-product-gallery__image--placeholder\"\u003e\u003cimg src=\"http://offerwatch.invalid/wp-content/uploads/woocommerce-placeholder.webp\" alt=\"Awaiting product image\" class=\"wp-post-image\" /\u003e\u003c/div\u003e\t\u003c/div\u003e\n\u003c/div\u003e\u003c/template\u003e\n\t\t\n\t\t\u003cdiv class=\"single_variation_wrap\"\u003e\n\t\t\t\u003cdiv class=\"woocommerce-variation single_variation\" role=\"alert\" aria-relevant=\"additions\"\u003e\u003c/div\u003e\u003cdiv class=\"woocommerce-variation-add-to-cart variations_button\"\u003e\n\t\n\t\u003cdiv class=\"quantity\"\u003e\n\t\t\u003clabel class=\"screen-reader-text\" for=\"quantity_6b3556b9ea680\"\u003eDemo quantity\u003c/label\u003e\n\t\u003cinput\n\t\ttype=\"number\"\n\t\t\t\tid=\"quantity_6b3556b9ea680\"\n\t\tclass=\"input-text qty text\"\n\t\tname=\"quantity\"\n\t\tvalue=\"1\"\n\t\t\t\tmin=\"1\"\n\t\t\t\t\t\t\tstep=\"1\"\n\t\t\tplaceholder=\"\"\n\t\t\tinputmode=\"numeric\"\n\t\t\tautocomplete=\"off\"\n\t\t\t/\u003e\n\t\u003c/div\u003e\n\n\t\u003cbutton type=\"submit\" class=\"single_add_to_cart_button button alt wp-element-button\"\u003eAdd to cart\u003c/button\u003e\n\n\t\n\t\u003cinput type=\"hidden\" name=\"add-to-cart\" value=\"10\" /\u003e\n\t\u003cinput type=\"hidden\" name=\"product_id\" value=\"10\" /\u003e\n\t\u003cinput type=\"hidden\" name=\"variation_id\" class=\"variation_id\" value=\"0\" /\u003e\n\u003c/div\u003e\n\t\t\u003c/div\u003e\n\t\n\t\u003c/form\u003e\n\n","api":"{\"id\":11,\"name\":\"Demo\",\"slug\":\"demo-queen\",\"parent\":10,\"type\":\"variation\",\"variation\":\"size: queen\",\"permalink\":\"http:\\/\\/offerwatch.invalid\\/?product=demo\u0026attribute_size=queen\",\"sku\":\"OW-Q\",\"global_unique_id\":\"\",\"short_description\":\"\",\"description\":\"\",\"on_sale\":true,\"prices\":{\"price\":\"96000\",\"regular_price\":\"120000\",\"sale_price\":\"96000\",\"price_range\":null,\"currency_code\":\"KRW\",\"currency_symbol\":\"\\u20a9\",\"currency_minor_unit\":0,\"currency_decimal_separator\":\".\",\"currency_thousand_separator\":\",\",\"currency_prefix\":\"\\u20a9\",\"currency_suffix\":\"\"},\"price_html\":\"\u003cdel aria-hidden=\\\"true\\\"\u003e\u003cspan class=\\\"woocommerce-Price-amount amount\\\"\u003e\u003cspan class=\\\"woocommerce-Price-currencySymbol\\\" dir=\\\"auto\\\"\u003e\u0026#8361;\u003c\\/span\u003e120,000\u003c\\/span\u003e\u003c\\/del\u003e \u003cspan class=\\\"screen-reader-text\\\"\u003eOriginal price was: \u0026#8361;120,000.\u003c\\/span\u003e\u003cins aria-hidden=\\\"true\\\"\u003e\u003cspan class=\\\"woocommerce-Price-amount amount\\\"\u003e\u003cspan class=\\\"woocommerce-Price-currencySymbol\\\" dir=\\\"auto\\\"\u003e\u0026#8361;\u003c\\/span\u003e96,000\u003c\\/span\u003e\u003c\\/ins\u003e\u003cspan class=\\\"screen-reader-text\\\"\u003eCurrent price is: \u0026#8361;96,000.\u003c\\/span\u003e\",\"average_rating\":\"0\",\"review_count\":0,\"images\":[],\"categories\":[],\"tags\":[],\"brands\":[],\"attributes\":[],\"variations\":[],\"grouped_products\":[],\"has_options\":false,\"is_purchasable\":true,\"is_in_stock\":true,\"is_on_backorder\":false,\"low_stock_remaining\":null,\"stock_availability\":{\"text\":\"3 in stock\",\"class\":\"in-stock\"},\"sold_individually\":false,\"weight\":\"\",\"dimensions\":{\"length\":\"\",\"width\":\"\",\"height\":\"\"},\"formatted_weight\":\"N\\/A\",\"formatted_dimensions\":\"N\\/A\",\"add_to_cart\":{\"text\":\"Add to cart\",\"description\":\"Add to cart: \u0026ldquo;Demo \u0026#8211; queen\u0026rdquo;\",\"url\":\"http:\\/\\/offerwatch.invalid\\/?product=demo\u0026#38;attribute_size=queen\u0026#38;variation_id=11\u0026#38;add-to-cart=10\",\"single_text\":\"Add to cart\",\"minimum\":1,\"maximum\":2,\"multiple_of\":1},\"is_password_protected\":false,\"extensions\":{},\"_links\":{\"self\":[{\"href\":\"http:\\/\\/offerwatch.invalid\\/index.php?rest_route=\\/wc\\/store\\/v1\\/products\\/11\",\"targetHints\":{\"allow\":[\"GET\"]}}],\"collection\":[{\"href\":\"http:\\/\\/offerwatch.invalid\\/index.php?rest_route=\\/wc\\/store\\/v1\\/products\"}],\"up\":[{\"href\":\"http:\\/\\/offerwatch.invalid\\/index.php?rest_route=\\/wc\\/store\\/v1\\/products\\/10\"}],\"related\":[{\"embeddable\":true,\"href\":\"http:\\/\\/offerwatch.invalid\\/index.php?rest_route=%2Fwc%2Fstore%2Fv1%2Fproducts\u0026related=11\u0026per_page=10\"}]}}","seller":"{\"kind\":\"pair\",\"left\":2,\"sku\":\"OW-Q\",\"unit\":96000}","cart":[100000,196000]},{"label":"다시 전량 선점","html":"\n\u003cform class=\"variations_form cart\" action=\"http://offerwatch.invalid/?product=demo\" method=\"post\" enctype='multipart/form-data' data-product_id=\"10\" data-product_variations=\"[{\u0026quot;attributes\u0026quot;:{\u0026quot;attribute_size\u0026quot;:\u0026quot;queen\u0026quot;},\u0026quot;availability_html\u0026quot;:\u0026quot;\u0026lt;p class=\\\u0026quot;stock in-stock\\\u0026quot;\u0026gt;3 in stock\u0026lt;\\/p\u0026gt;\\n\u0026quot;,\u0026quot;backorders_allowed\u0026quot;:false,\u0026quot;dimensions\u0026quot;:{\u0026quot;length\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;width\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;height\u0026quot;:\u0026quot;\u0026quot;},\u0026quot;dimensions_html\u0026quot;:\u0026quot;N\\/A\u0026quot;,\u0026quot;display_price\u0026quot;:96000,\u0026quot;display_regular_price\u0026quot;:120000,\u0026quot;gallery_image_ids\u0026quot;:[],\u0026quot;gallery_images_html\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;image\u0026quot;:{\u0026quot;title\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;caption\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;url\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;alt\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;src\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;srcset\u0026quot;:false,\u0026quot;sizes\u0026quot;:false},\u0026quot;image_id\u0026quot;:0,\u0026quot;is_downloadable\u0026quot;:false,\u0026quot;is_in_stock\u0026quot;:true,\u0026quot;is_purchasable\u0026quot;:true,\u0026quot;is_sold_individually\u0026quot;:\u0026quot;no\u0026quot;,\u0026quot;is_virtual\u0026quot;:false,\u0026quot;max_qty\u0026quot;:3,\u0026quot;min_qty\u0026quot;:1,\u0026quot;price_html\u0026quot;:\u0026quot;\u0026lt;span class=\\\u0026quot;price\\\u0026quot;\u0026gt;\u0026lt;del aria-hidden=\\\u0026quot;true\\\u0026quot;\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-amount amount\\\u0026quot;\u0026gt;\u0026lt;bdi\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-currencySymbol\\\u0026quot; translate=\\\u0026quot;no\\\u0026quot; dir=\\\u0026quot;auto\\\u0026quot;\u0026gt;\u0026amp;#8361;\u0026lt;\\/span\u0026gt;120,000\u0026lt;\\/bdi\u0026gt;\u0026lt;\\/span\u0026gt;\u0026lt;\\/del\u0026gt; \u0026lt;span class=\\\u0026quot;screen-reader-text\\\u0026quot;\u0026gt;Original price was: \u0026amp;#8361;120,000.\u0026lt;\\/span\u0026gt;\u0026lt;ins aria-hidden=\\\u0026quot;true\\\u0026quot;\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-amount amount\\\u0026quot;\u0026gt;\u0026lt;bdi\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-currencySymbol\\\u0026quot; translate=\\\u0026quot;no\\\u0026quot; dir=\\\u0026quot;auto\\\u0026quot;\u0026gt;\u0026amp;#8361;\u0026lt;\\/span\u0026gt;96,000\u0026lt;\\/bdi\u0026gt;\u0026lt;\\/span\u0026gt;\u0026lt;\\/ins\u0026gt;\u0026lt;span class=\\\u0026quot;screen-reader-text\\\u0026quot;\u0026gt;Current price is: \u0026amp;#8361;96,000.\u0026lt;\\/span\u0026gt;\u0026lt;\\/span\u0026gt;\u0026quot;,\u0026quot;sku\u0026quot;:\u0026quot;OW-Q\u0026quot;,\u0026quot;variation_description\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;variation_id\u0026quot;:11,\u0026quot;variation_is_active\u0026quot;:true,\u0026quot;variation_is_visible\u0026quot;:true,\u0026quot;weight\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;weight_html\u0026quot;:\u0026quot;N\\/A\u0026quot;},{\u0026quot;attributes\u0026quot;:{\u0026quot;attribute_size\u0026quot;:\u0026quot;single\u0026quot;},\u0026quot;availability_html\u0026quot;:\u0026quot;\u0026lt;p class=\\\u0026quot;stock in-stock\\\u0026quot;\u0026gt;1 in stock\u0026lt;\\/p\u0026gt;\\n\u0026quot;,\u0026quot;backorders_allowed\u0026quot;:false,\u0026quot;dimensions\u0026quot;:{\u0026quot;length\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;width\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;height\u0026quot;:\u0026quot;\u0026quot;},\u0026quot;dimensions_html\u0026quot;:\u0026quot;N\\/A\u0026quot;,\u0026quot;display_price\u0026quot;:95999,\u0026quot;display_regular_price\u0026quot;:120000,\u0026quot;gallery_image_ids\u0026quot;:[],\u0026quot;gallery_images_html\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;image\u0026quot;:{\u0026quot;title\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;caption\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;url\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;alt\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;src\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;srcset\u0026quot;:false,\u0026quot;sizes\u0026quot;:false},\u0026quot;image_id\u0026quot;:0,\u0026quot;is_downloadable\u0026quot;:false,\u0026quot;is_in_stock\u0026quot;:true,\u0026quot;is_purchasable\u0026quot;:true,\u0026quot;is_sold_individually\u0026quot;:\u0026quot;no\u0026quot;,\u0026quot;is_virtual\u0026quot;:false,\u0026quot;max_qty\u0026quot;:1,\u0026quot;min_qty\u0026quot;:1,\u0026quot;price_html\u0026quot;:\u0026quot;\u0026lt;span class=\\\u0026quot;price\\\u0026quot;\u0026gt;\u0026lt;del aria-hidden=\\\u0026quot;true\\\u0026quot;\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-amount amount\\\u0026quot;\u0026gt;\u0026lt;bdi\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-currencySymbol\\\u0026quot; translate=\\\u0026quot;no\\\u0026quot; dir=\\\u0026quot;auto\\\u0026quot;\u0026gt;\u0026amp;#8361;\u0026lt;\\/span\u0026gt;120,000\u0026lt;\\/bdi\u0026gt;\u0026lt;\\/span\u0026gt;\u0026lt;\\/del\u0026gt; \u0026lt;span class=\\\u0026quot;screen-reader-text\\\u0026quot;\u0026gt;Original price was: \u0026amp;#8361;120,000.\u0026lt;\\/span\u0026gt;\u0026lt;ins aria-hidden=\\\u0026quot;true\\\u0026quot;\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-amount amount\\\u0026quot;\u0026gt;\u0026lt;bdi\u0026gt;\u0026lt;span class=\\\u0026quot;woocommerce-Price-currencySymbol\\\u0026quot; translate=\\\u0026quot;no\\\u0026quot; dir=\\\u0026quot;auto\\\u0026quot;\u0026gt;\u0026amp;#8361;\u0026lt;\\/span\u0026gt;95,999\u0026lt;\\/bdi\u0026gt;\u0026lt;\\/span\u0026gt;\u0026lt;\\/ins\u0026gt;\u0026lt;span class=\\\u0026quot;screen-reader-text\\\u0026quot;\u0026gt;Current price is: \u0026amp;#8361;95,999.\u0026lt;\\/span\u0026gt;\u0026lt;\\/span\u0026gt;\u0026quot;,\u0026quot;sku\u0026quot;:\u0026quot;OW-S\u0026quot;,\u0026quot;variation_description\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;variation_id\u0026quot;:12,\u0026quot;variation_is_active\u0026quot;:true,\u0026quot;variation_is_visible\u0026quot;:true,\u0026quot;weight\u0026quot;:\u0026quot;\u0026quot;,\u0026quot;weight_html\u0026quot;:\u0026quot;N\\/A\u0026quot;}]\"\u003e\n\t\n\t\t\t\u003ctable class=\"variations\" cellspacing=\"0\" role=\"presentation\"\u003e\n\t\t\t\u003ctbody\u003e\n\t\t\t\t\t\t\t\t\t\u003ctr\u003e\n\t\t\t\t\t\t\u003cth class=\"label\"\u003e\u003clabel for=\"size\"\u003esize\u003c/label\u003e\u003c/th\u003e\n\t\t\t\t\t\t\u003ctd class=\"value\"\u003e\n\t\t\t\t\t\t\t\u003cselect id=\"size\" class=\"\" name=\"attribute_size\" data-attribute_name=\"attribute_size\" data-show_option_none=\"yes\"\u003e\u003coption value=\"\"\u003eChoose an option\u003c/option\u003e\u003coption value=\"queen\" \u003equeen\u003c/option\u003e\u003coption value=\"single\" \u003esingle\u003c/option\u003e\u003c/select\u003e\u003ca aria-label=\"Clear options\" class=\"reset_variations\" href=\"#\"\u003eClear\u003c/a\u003e\t\t\t\t\t\t\u003c/td\u003e\n\t\t\t\t\t\u003c/tr\u003e\n\t\t\t\t\t\t\t\u003c/tbody\u003e\n\t\t\u003c/table\u003e\n\t\t\u003cdiv class=\"reset_variations_alert screen-reader-text\" role=\"alert\" aria-live=\"polite\" aria-relevant=\"all\"\u003e\u003c/div\u003e\n\t\t\t\t\u003ctemplate class=\"wc-product-gallery-default-template\"\u003e\u003cdiv class=\"woocommerce-product-gallery woocommerce-product-gallery--without-images woocommerce-product-gallery--columns-4 images\" data-columns=\"4\" style=\"opacity: 0; transition: opacity .25s ease-in-out;\"\u003e\n\t\u003cdiv class=\"woocommerce-product-gallery__wrapper\"\u003e\n\t\t\u003cdiv class=\"woocommerce-product-gallery__image woocommerce-product-gallery__image--placeholder\"\u003e\u003cimg src=\"http://offerwatch.invalid/wp-content/uploads/woocommerce-placeholder.webp\" alt=\"Awaiting product image\" class=\"wp-post-image\" /\u003e\u003c/div\u003e\t\u003c/div\u003e\n\u003c/div\u003e\u003c/template\u003e\n\t\t\n\t\t\u003cdiv class=\"single_variation_wrap\"\u003e\n\t\t\t\u003cdiv class=\"woocommerce-variation single_variation\" role=\"alert\" aria-relevant=\"additions\"\u003e\u003c/div\u003e\u003cdiv class=\"woocommerce-variation-add-to-cart variations_button\"\u003e\n\t\n\t\u003cdiv class=\"quantity\"\u003e\n\t\t\u003clabel class=\"screen-reader-text\" for=\"quantity_6b3556dae282f\"\u003eDemo quantity\u003c/label\u003e\n\t\u003cinput\n\t\ttype=\"number\"\n\t\t\t\tid=\"quantity_6b3556dae282f\"\n\t\tclass=\"input-text qty text\"\n\t\tname=\"quantity\"\n\t\tvalue=\"1\"\n\t\t\t\tmin=\"1\"\n\t\t\t\t\t\t\tstep=\"1\"\n\t\t\tplaceholder=\"\"\n\t\t\tinputmode=\"numeric\"\n\t\t\tautocomplete=\"off\"\n\t\t\t/\u003e\n\t\u003c/div\u003e\n\n\t\u003cbutton type=\"submit\" class=\"single_add_to_cart_button button alt wp-element-button\"\u003eAdd to cart\u003c/button\u003e\n\n\t\n\t\u003cinput type=\"hidden\" name=\"add-to-cart\" value=\"10\" /\u003e\n\t\u003cinput type=\"hidden\" name=\"product_id\" value=\"10\" /\u003e\n\t\u003cinput type=\"hidden\" name=\"variation_id\" class=\"variation_id\" value=\"0\" /\u003e\n\u003c/div\u003e\n\t\t\u003c/div\u003e\n\t\n\t\u003c/form\u003e\n\n","api":"{\"id\":11,\"name\":\"Demo\",\"slug\":\"demo-queen\",\"parent\":10,\"type\":\"variation\",\"variation\":\"size: queen\",\"permalink\":\"http:\\/\\/offerwatch.invalid\\/?product=demo\u0026attribute_size=queen\",\"sku\":\"OW-Q\",\"global_unique_id\":\"\",\"short_description\":\"\",\"description\":\"\",\"on_sale\":true,\"prices\":{\"price\":\"96000\",\"regular_price\":\"120000\",\"sale_price\":\"96000\",\"price_range\":null,\"currency_code\":\"KRW\",\"currency_symbol\":\"\\u20a9\",\"currency_minor_unit\":0,\"currency_decimal_separator\":\".\",\"currency_thousand_separator\":\",\",\"currency_prefix\":\"\\u20a9\",\"currency_suffix\":\"\"},\"price_html\":\"\u003cdel aria-hidden=\\\"true\\\"\u003e\u003cspan class=\\\"woocommerce-Price-amount amount\\\"\u003e\u003cspan class=\\\"woocommerce-Price-currencySymbol\\\" dir=\\\"auto\\\"\u003e\u0026#8361;\u003c\\/span\u003e120,000\u003c\\/span\u003e\u003c\\/del\u003e \u003cspan class=\\\"screen-reader-text\\\"\u003eOriginal price was: \u0026#8361;120,000.\u003c\\/span\u003e\u003cins aria-hidden=\\\"true\\\"\u003e\u003cspan class=\\\"woocommerce-Price-amount amount\\\"\u003e\u003cspan class=\\\"woocommerce-Price-currencySymbol\\\" dir=\\\"auto\\\"\u003e\u0026#8361;\u003c\\/span\u003e96,000\u003c\\/span\u003e\u003c\\/ins\u003e\u003cspan class=\\\"screen-reader-text\\\"\u003eCurrent price is: \u0026#8361;96,000.\u003c\\/span\u003e\",\"average_rating\":\"0\",\"review_count\":0,\"images\":[],\"categories\":[],\"tags\":[],\"brands\":[],\"attributes\":[],\"variations\":[],\"grouped_products\":[],\"has_options\":false,\"is_purchasable\":true,\"is_in_stock\":true,\"is_on_backorder\":false,\"low_stock_remaining\":null,\"stock_availability\":{\"text\":\"3 in stock\",\"class\":\"in-stock\"},\"sold_individually\":false,\"weight\":\"\",\"dimensions\":{\"length\":\"\",\"width\":\"\",\"height\":\"\"},\"formatted_weight\":\"N\\/A\",\"formatted_dimensions\":\"N\\/A\",\"add_to_cart\":{\"text\":\"Add to cart\",\"description\":\"Add to cart: \u0026ldquo;Demo \u0026#8211; queen\u0026rdquo;\",\"url\":\"http:\\/\\/offerwatch.invalid\\/?product=demo\u0026#38;attribute_size=queen\u0026#38;variation_id=11\u0026#38;add-to-cart=10\",\"single_text\":\"Add to cart\",\"minimum\":1,\"maximum\":3,\"multiple_of\":1},\"is_password_protected\":false,\"extensions\":{},\"_links\":{\"self\":[{\"href\":\"http:\\/\\/offerwatch.invalid\\/index.php?rest_route=\\/wc\\/store\\/v1\\/products\\/11\",\"targetHints\":{\"allow\":[\"GET\"]}}],\"collection\":[{\"href\":\"http:\\/\\/offerwatch.invalid\\/index.php?rest_route=\\/wc\\/store\\/v1\\/products\"}],\"up\":[{\"href\":\"http:\\/\\/offerwatch.invalid\\/index.php?rest_route=\\/wc\\/store\\/v1\\/products\\/10\"}],\"related\":[{\"embeddable\":true,\"href\":\"http:\\/\\/offerwatch.invalid\\/index.php?rest_route=%2Fwc%2Fstore%2Fv1%2Fproducts\u0026related=11\u0026per_page=10\"}]}}","seller":"{\"kind\":\"none\",\"left\":0,\"sku\":\"OW-Q\",\"unit\":96000}","cart":[null,null]}];
+      const SAMPLE = {
+        label: "가상 상품",
+        html: '\u003cform data-product_variations="[{&quot;variation_id&quot;:71,&quot;sku&quot;:&quot;OW-Q&quot;,&quot;display_price&quot;:96000,&quot;is_in_stock&quot;:true,&quot;is_purchasable&quot;:true,&quot;variation_is_active&quot;:true,&quot;variation_is_visible&quot;:true,&quot;backorders_allowed&quot;:false,&quot;is_sold_individually&quot;:&quot;no&quot;,&quot;min_qty&quot;:1,&quot;max_qty&quot;:3}]">',
+        api: '{"id":71,"sku":"OW-Q","prices":{"price":"96000","currency_code":"KRW","currency_minor_unit":0},"is_in_stock":true,"is_purchasable":true,"is_on_backorder":false,"sold_individually":false,"add_to_cart":{"minimum":1,"multiple_of":1,"maximum":3}}',
+        seller: '{"sku":"OW-Q","unit":96000,"left":1,"kind":"one"}',
+      };
+
+      const LIMIT = 1048576,
+        MAX_ID = Number.MAX_SAFE_INTEGER,
+        MAX_UNIT = 30000000,
+        MAX_QTY = 999999;
+      const CODE = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/;
+      const SOURCES = ["html", "api", "seller"];
+      const TITLES = {
+        html: "상품 옵션 HTML",
+        api: "Store API JSON",
+        seller: "판매자 근거 JSON",
+      };
+      const LABELS = {
+        possible: "수량 충족",
+        short: "수량 부족",
+        unknown: "판정 보류",
+        conflict: "수량 판단 불일치",
+        review: "근거 재확인",
+      };
+      function need(ok) {
+        if (!ok) throw new Error("자료 형식을 확인하세요.");
+      }
+      function integer(x, min, max) {
+        return Number.isSafeInteger(x) && x >= min && x <= max;
+      }
+      function record(x) {
+        return x !== null && typeof x === "object" && !Array.isArray(x);
+      }
+      function checkText(raw) {
+        need(typeof raw === "string" && raw.length > 0 && raw.length <= LIMIT);
+        let size = 0;
+        for (const s of raw) {
+          const c = s.codePointAt(0);
+          size += c <= 127 ? 1 : c <= 2047 ? 2 : c <= 65535 ? 3 : 4;
+        }
+        need(size <= LIMIT);
+        return raw;
+      }
+      // JSON.parse alone silently keeps the last duplicate key and turns 1.0 into 1.
+      // Keep numeric tokens distinguishable for fields requiring an integer.
+      const DECIMAL = Symbol("decimal");
+      function strictJSON(raw) {
+        let i = 0;
+        const quoted =
+          /"(?:[^"\\\u0000-\u001F]|\\(?:["\\/bfnrt]|u[\da-fA-F]{4}))*"/y;
+        const numeric = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[Ee][+-]?\d+)?/y;
+        function space() {
+          while (i < raw.length && " \t\n\r".includes(raw[i])) i++;
+        }
+        function read(re) {
+          re.lastIndex = i;
+          const token = re.exec(raw);
+          need(token);
+          i = re.lastIndex;
+          return token[0];
+        }
+        function value(depth) {
+          need(depth <= 64);
+          space();
+          const first = raw[i];
+          if (first === '"') return JSON.parse(read(quoted));
+          if (first === "{" || first === "[") {
+            i++;
+            space();
+            const object = first === "{",
+              close = object ? "}" : "]",
+              data = object ? Object.create(null) : [];
+            if (raw[i] !== close) {
+              while (true) {
+                if (object) {
+                  const key = JSON.parse(read(quoted));
+                  space();
+                  need(raw[i++] === ":" && !Object.hasOwn(data, key));
+                  data[key] = value(depth + 1);
+                } else data.push(value(depth + 1));
+                space();
+                if (raw[i] !== ",") break;
+                i++;
+                space();
+              }
+            }
+            need(raw[i++] === close);
+            return data;
+          }
+          for (const [token, literal] of [
+            ["true", true],
+            ["false", false],
+            ["null", null],
+          ])
+            if (raw.startsWith(token, i)) {
+              i += token.length;
+              return literal;
+            }
+          const token = read(numeric);
+          return /[.eE]/.test(token) ? DECIMAL : Number(token);
+        }
+        const result = value(0);
+        space();
+        need(i === raw.length);
+        return result;
+      }
+
+      function variations(raw) {
+        // Restricted tag scanner, never an HTML document. Only a quoted attribute
+        // of a form can supply data. Skip comments, raw script text and style text.
+        const unescape = {
+          "&quot;": '"',
+          "&#039;": "'",
+          "&amp;": "&",
+          "&lt;": "<",
+          "&gt;": ">",
+        };
+        let i = 0,
+          found = null;
+        const tag = /<([a-zA-Z][^\t\n\f\r />]*)/y;
+        const attribute = /[^\t\n\f\r />="'<]+/y;
+        const unquoted = /[^\t\n\f\r >"'<=]+/y;
+        const space = () => {
+          while (i < raw.length && " \t\n\f\r".includes(raw[i])) i++;
+        };
+        function read(pattern) {
+          pattern.lastIndex = i;
+          const match = pattern.exec(raw);
+          need(match);
+          i = pattern.lastIndex;
+          return match[0];
+        }
+        while ((i = raw.indexOf("<", i)) !== -1) {
+          if (raw.startsWith("<!--", i)) {
+            const end = raw.indexOf("-->", i + 4);
+            need(end >= 0);
+            i = end + 3;
+            continue;
+          }
+          if (!/[a-z]/i.test(raw[i + 1] || "")) {
+            i++;
+            continue;
+          }
+          const name = read(tag).slice(1).toLowerCase();
+          while (i < raw.length) {
+            space();
+            if (raw[i] === ">") {
+              i++;
+              break;
+            }
+            if (raw.startsWith("/>", i)) {
+              i += 2;
+              break;
+            }
+            const key = read(attribute).toLowerCase();
+            space();
+            let data = null,
+              quoted = false;
+            if (raw[i] === "=") {
+              i++;
+              space();
+              const q = raw[i];
+              quoted = q === '"' || q === "'";
+              if (quoted) {
+                const end = raw.indexOf(q, i + 1);
+                need(end !== -1);
+                data = raw.slice(i + 1, end);
+                i = end + 1;
+              } else data = read(unquoted);
+            }
+            if (key === "data-product_variations") {
+              need(name === "form" && quoted && data && found === null);
+              found = data;
+            }
+          }
+          need(raw[i - 1] === ">");
+          if (["script", "style", "textarea", "title"].includes(name)) {
+            const close = new RegExp("<\\/" + name + "\\s*>", "ig");
+            close.lastIndex = i;
+            need(close.exec(raw));
+            i = close.lastIndex;
+          }
+        }
+        need(found);
+        const values = strictJSON(
+          found.replace(/&(?:quot|#039|amp|lt|gt);/g, (s) => unescape[s]),
+        );
+        need(Array.isArray(values) && values.every(record));
+        return values;
+      }
+      function project(kind, x) {
+        need(record(x));
+        if (kind === "seller") {
+          need(
+            Object.keys(x).length === 4 &&
+              ["sku", "unit", "left", "kind"].every((k) => Object.hasOwn(x, k)),
+          );
+          if (x.kind === "unknown") {
+            need(x.unit === null && x.left === null);
+            return { id: null, unit: null, max: null };
+          }
+          need(
+            integer(x.unit, 1, MAX_UNIT) &&
+              integer(x.left, 0, 2) &&
+              x.kind === ["none", "one", "pair"][x.left],
+          );
+          return { id: null, unit: x.unit, max: x.left };
+        }
+        const api = kind === "api",
+          id = api ? x.id : x.variation_id;
+        need(integer(id, 1, MAX_ID));
+        if (api) {
+          const price = x.prices;
+          need(
+            record(price) &&
+              price.currency_code === "KRW" &&
+              price.currency_minor_unit === 0 &&
+              typeof price.price === "string" &&
+              /^[1-9][0-9]{0,7}$/.test(price.price),
+          );
+        }
+        const unit = api ? Number(x.prices.price) : x.display_price;
+        need(integer(unit, 1, MAX_UNIT));
+        let max = null;
+        if (x.is_in_stock === false) max = 0;
+        else if (x.is_in_stock === true && x.is_purchasable === true) {
+          if (api) {
+            const limit = x.add_to_cart;
+            if (
+              x.is_on_backorder === false &&
+              x.sold_individually === false &&
+              record(limit) &&
+              limit.minimum === 1 &&
+              limit.multiple_of === 1 &&
+              integer(limit.maximum, 1, MAX_QTY)
+            )
+              max = limit.maximum;
+          } else if (
+            x.variation_is_active === true &&
+            x.variation_is_visible === true &&
+            x.backorders_allowed === false &&
+            x.is_sold_individually === "no" &&
+            x.min_qty === 1 &&
+            integer(x.max_qty, 1, MAX_QTY)
+          )
+            max = x.max_qty;
+        }
+        return { id, unit, max };
+      }
+      // Discard every unrelated field, including product text, links, and markup.
+      function prepare(kind, raw) {
+        need(SOURCES.includes(kind));
+        const text = checkText(raw);
+        const values = kind === "html" ? variations(text) : [strictJSON(text)];
+        const records = new Map();
+        for (const item of values) {
+          if (
+            !record(item) ||
+            typeof item.sku !== "string" ||
+            !CODE.test(item.sku)
+          )
+            continue;
+          if (records.has(item.sku)) {
+            records.set(item.sku, null);
+            continue;
+          }
+          try {
+            records.set(item.sku, project(kind, item));
+          } catch {
+            records.set(item.sku, null);
+          }
+        }
+        need(records.size && [...records.values()].some(Boolean));
+        return records;
+      }
+      function validate(sku, qty) {
+        need(
+          typeof sku === "string" && CODE.test(sku) && (qty === 1 || qty === 2),
+        );
+      }
+      function assess(slots, sku, qty) {
+        validate(sku, qty);
+        const out = { html: null, api: null, seller: null };
+        const rows = [];
+        for (const kind of SOURCES)
+          if (slots[kind]) {
+            const row = slots[kind].get(sku);
+            need(row);
+            const state =
+              row.max === null
+                ? "unknown"
+                : row.max >= qty
+                  ? "possible"
+                  : "short";
+            out[kind] = { ...row, state };
+            rows.push(out[kind]);
+          }
+        need(rows.length);
+        const disagree = (key) =>
+          new Set(rows.map((r) => r[key]).filter((n) => n !== null)).size > 1;
+        out.verdict =
+          rows.some((r) => r.state === "unknown") ||
+          disagree("unit") ||
+          disagree("id")
+            ? "review"
+            : disagree("state")
+              ? "conflict"
+              : rows[0].state;
+        return out;
+      }
+      function compare(sku, qty, html = null, api = null, seller = null) {
+        const slots = {};
+        for (const [kind, raw] of Object.entries({ html, api, seller }))
+          if (raw !== null) slots[kind] = prepare(kind, raw);
+        return assess(slots, sku, qty);
+      }
+    </script>
+    <script>
+      const at = (id) => document.getElementById(id),
+        num = (n) => n.toLocaleString("ko-KR"),
+        won = (n) => num(n) + "원";
+      const examples = observed.length ? observed : [SAMPLE];
+      function el(tag, text, cls) {
+        const node = document.createElement(tag);
+        if (text !== undefined) node.textContent = text;
+        if (cls) node.className = cls;
+        return node;
+      }
+      let local = false,
+        qty = 2,
+        example = 0,
+        slots = {},
+        accepted = false;
+      const jobs = { html: 0, api: 0, seller: 0 };
+      const status = {};
+      function notify(message, error = false) {
+        at("notice").hidden = !message;
+        at("notice").textContent = message;
+        at("notice").className = error ? "error" : "";
+      }
+      function hide(message = "", error = false) {
+        at("report").hidden = true;
+        delete at("result").dataset.verdict;
+        for (const id of [
+          "tag",
+          "verdict",
+          "reason",
+          "cart",
+          "sources",
+          "unit",
+          "matrix",
+          "qualifier",
+          "mismatches",
+          "advice",
+        ])
+          at(id).replaceChildren();
+        notify(message, error);
+      }
+      function slotState(kind, mode, text) {
+        status[kind] = mode;
+        at(kind + "Slot").dataset.mode = mode;
+        at(kind + "State").textContent = text;
+        at(kind + "Clear").disabled = mode === "empty";
+      }
+      function reset(kind) {
+        ++jobs[kind];
+        delete slots[kind];
+        at(kind + "File").value = "";
+        at(kind + "Paste").value = "";
+        slotState(kind, "empty", "미입력");
+      }
+      function uncheck(
+        message = "비교할 자료를 넣고 옵션과 시점을 확인하세요.",
+      ) {
+        accepted = false;
+        at("attest").checked = false;
+        hide(message);
+      }
+      function purge() {
+        for (const kind of SOURCES) reset(kind);
+        slots = {};
+        accepted = false;
+        at("attest").checked = false;
+        at("sku").value = "OW-Q";
+        hide();
+      }
+      function failed(kind) {
+        delete slots[kind];
+        const hint = {
+          html: "옵션 폼과 SKU·단가를 확인하세요.",
+          api: "같은 옵션의 원화 상품 응답인지 확인하세요.",
+          seller: "출력 형식과 수량 구간을 확인하세요.",
+        };
+        slotState(kind, "invalid", "읽기 실패 · " + hint[kind]);
+        uncheck("실패한 칸을 교체하거나 지운 뒤 비교하세요.");
+      }
+      function consume(kind, raw) {
+        try {
+          slots[kind] = prepare(kind, raw);
+          slotState(kind, "valid", "읽음 · SKU 확인 전");
+          uncheck("옵션 SKU와 자료 시점을 확인하고 결과 확인을 누르세요.");
+        } catch {
+          failed(kind);
+        }
+      }
+      async function openFile(kind, file) {
+        if (!local || !file) return;
+        reset(kind);
+        const job = jobs[kind];
+        uncheck("읽는 중입니다.");
+        slotState(kind, "reading", "읽는 중");
+        if (file.size > LIMIT || !file.size) {
+          failed(kind);
+          slotState(kind, "invalid", "1바이트~1 MiB 파일만 가능합니다.");
+          return;
+        }
+        try {
+          const data = await file.arrayBuffer();
+          if (!local || job !== jobs[kind]) return;
+          consume(
+            kind,
+            new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
+              data,
+            ),
+          );
+        } catch {
+          if (local && job === jobs[kind]) failed(kind);
+        }
+      }
+      function bind(kind) {
+        const file = at(kind + "File"),
+          area = at(kind + "Paste");
+        at(kind + "Open").onclick = () => file.click();
+        file.onchange = () => openFile(kind, file.files[0]);
+        at(kind + "Clear").onclick = () => {
+          reset(kind);
+          uncheck();
+          at(kind + "Open").focus();
+        };
+        area.onpaste = (e) => {
+          e.preventDefault();
+          if (!local) return;
+          reset(kind);
+          consume(kind, e.clipboardData?.getData("text/plain") || "");
+        };
+        area.onbeforeinput = (e) => e.preventDefault();
+        area.oninput = () => {
+          area.value = "";
+        };
+      }
+      function quantities() {
+        for (const [id, n] of [
+          ["one", 1],
+          ["two", 2],
+        ])
+          at(id).setAttribute("aria-pressed", String(n === qty));
+      }
+      function setMode(personal) {
+        purge();
+        local = personal;
+        qty = 2;
+        quantities();
+        at("examples").hidden = personal;
+        at("workspace").hidden = !personal;
+        at("local").setAttribute("aria-pressed", String(personal));
+        at("lab").setAttribute("aria-pressed", String(!personal));
+        if (personal) uncheck();
+        else loadExample(observed.length > 1 ? 1 : 0);
+      }
+      function loadExample(i) {
+        if (local) return;
+        example = i;
+        slots = {};
+        hide();
+        for (const [j, b] of Array.from(at("cases").children).entries())
+          b.setAttribute("aria-pressed", String(i === j));
+        try {
+          for (const kind of SOURCES)
+            slots[kind] = prepare(kind, examples[i][kind]);
+          render("OW-Q");
+        } catch {
+          hide("이 예시를 읽을 수 없습니다. 다른 자료를 선택하세요.", true);
+        }
+      }
+      function submit() {
+        if (!local) return;
+        accepted = false;
+        if (SOURCES.some((k) => status[k] === "reading"))
+          return hide("파일을 다 읽은 뒤 다시 확인하세요.", true);
+        if (SOURCES.some((k) => status[k] === "invalid"))
+          return hide("읽지 못한 자료를 바꾸거나 지워 주세요.", true);
+        if (!SOURCES.some((k) => slots[k]))
+          return hide("적어도 한 칸에 자료를 넣어 주세요.", true);
+        const sku = at("sku").value;
+        if (!CODE.test(sku)) {
+          hide(
+            "옵션 SKU는 영문자나 숫자로 시작해 64자까지 적으세요. 점, 밑줄, 붙임표도 가능합니다.",
+            true,
+          );
+          at("sku").focus();
+          return;
+        }
+        if (!at("attest").checked) {
+          hide(
+            "같은 원화 매장과 옵션에서 같은 시점에 읽었는지 확인해 주세요.",
+            true,
+          );
+          at("attest").focus();
+          return;
+        }
+        let ok = true;
+        for (const kind of SOURCES)
+          if (slots[kind]) {
+            const valid = !!slots[kind].get(sku);
+            if (!valid) ok = false;
+            slotState(
+              kind,
+              "valid",
+              valid ? "SKU 일치" : "일치하는 유효한 옵션이 하나여야 합니다.",
+            );
+            at(kind + "Slot").dataset.mode = valid ? "valid" : "invalid";
+          }
+        if (!ok)
+          return hide(
+            "SKU를 찾지 못했거나 중복 또는 형식 오류가 있습니다. 대소문자와 옵션을 확인하세요.",
+            true,
+          );
+        accepted = true;
+        render(sku);
+      }
+      function evidence(kind, row) {
+        const box = el("article", undefined, "evidence");
+        box.dataset.state = row?.state ?? "missing";
+        box.id = kind + "Card";
+        const heading = el("div", undefined, "summary");
+        heading.append(
+          el("h3", TITLES[kind]),
+          el("small", kind === "seller" ? "선점 차감 후" : "공개 상한"),
+        );
+        box.append(heading);
+        const signal = el("div", undefined, "signal");
+        for (let n = 1; n <= qty; n++) {
+          const square = el(
+            "i",
+            undefined,
+            row?.max == null ? "maybe" : row.max >= n ? "yes" : "no",
+          );
+          square.setAttribute("aria-hidden", "true");
+          signal.append(square);
+        }
+        const amount =
+          row?.max == null
+            ? row
+              ? "판정 보류"
+              : "미입력"
+            : num(row.max) +
+              "개" +
+              (kind === "seller" && row.max === 2 ? " 이상" : "");
+        signal.append(el("strong", amount, row?.state ?? "missing"));
+        box.append(signal);
+        if (!row) box.append(el("p", "이 자료는 비교에서 제외했습니다."));
+        else {
+          box.append(
+            el(
+              "p",
+              row.state === "unknown"
+                ? "수량 판단에 필요한 조건을 확인하지 못했습니다."
+                : qty + "개 요청 · " + LABELS[row.state],
+            ),
+          );
+          box.append(
+            el(
+              "p",
+              (row.unit === null ? "단가 미확인" : "단가 " + won(row.unit)) +
+                (row.id !== null ? " · 옵션 ID " + String(row.id) : ""),
+            ),
+          );
+        }
+        at("sources").append(box);
+      }
+      function summaryRow(
+        qtyLabel,
+        publicState,
+        sellerState,
+        result,
+        active = false,
+      ) {
+        const row = el("div", undefined, "row" + (active ? " active" : ""));
+        row.setAttribute("role", "row");
+        for (const [i, state] of [
+          qtyLabel,
+          publicState,
+          sellerState,
+          result,
+        ].entries()) {
+          const cell = el(
+            "span",
+            i && LABELS[state] ? LABELS[state] : state,
+            i && LABELS[state] ? state : "",
+          );
+          cell.setAttribute(
+            "role",
+            qtyLabel === "요청" ? "columnheader" : i ? "cell" : "rowheader",
+          );
+          row.append(cell);
+        }
+        at("matrix").append(row);
+      }
+      function render(sku) {
+        hide();
+        const out = assess(slots, sku, qty);
+        const { html, api, seller, verdict } = out;
+        const count = SOURCES.filter((k) => out[k]).length;
+        const ids = html && api && html.id !== api.id;
+        const different =
+          new Set(SOURCES.map((k) => out[k]?.unit).filter((n) => n != null))
+            .size > 1;
+        const unknown = SOURCES.some((k) => out[k]?.state === "unknown");
+        const title = {
+          review: "판단을 보류하고 자료를 다시 확인하세요",
+          conflict: "같은 상품인데 수량 판단이 다릅니다",
+          possible:
+            count === 1
+              ? "이 자료에서는 요청 수량을 충족합니다"
+              : "입력한 자료에서 모두 요청 수량을 충족합니다",
+          short:
+            count === 1
+              ? "이 자료에서는 필요한 수량이 부족합니다"
+              : "입력한 자료에서 모두 필요한 수량이 부족합니다",
+        };
+        const reasons = [];
+        if (ids) reasons.push("HTML과 API의 옵션 ID가 다릅니다.");
+        if (different) reasons.push("원화 단가가 서로 다릅니다.");
+        if (unknown) reasons.push("수량을 판단할 수 없는 자료가 있습니다.");
+        if (verdict === "conflict") {
+          if (html && api && html.state !== api.state)
+            reasons.push("두 공개 자료만으로도 주문 한도가 엇갈립니다.");
+          else
+            reasons.push(
+              seller?.state === "short"
+                ? "공개 상한은 충분하지만 선점분을 빼면 요청 수량을 채우지 못합니다."
+                : "판매자 근거와 공개 주문 한도가 서로 다릅니다.",
+            );
+        }
+        if (!reasons.length) {
+          if (!seller)
+            reasons.push(
+              "공개 상한만으로는 다른 사람이 선점한 수량을 확인할 수 없습니다.",
+            );
+          else if (!html && !api)
+            reasons.push(
+              "판매자 근거만 읽었습니다. 공개 화면이나 API의 표시는 확인하지 못했습니다.",
+            );
+          else
+            reasons.push(
+              "공개 자료와 선점을 반영한 판매자 근거가 같은 판단을 내립니다.",
+            );
+        }
+        at("result").dataset.verdict = verdict;
+        at("tag").textContent =
+          (local ? "내 자료" : observed.length ? "시험 매장" : "가상 예시") +
+          " · " +
+          qty +
+          "개 요청 · 자료 " +
+          count +
+          "개";
+        at("verdict").textContent = title[verdict];
+        at("reason").textContent = reasons.join(" ");
+        const section = at("cart");
+        if (!local && observed.length) {
+          const amount = examples[example].cart[qty - 1];
+          section.append(
+            el("span", "별도로 확인한 비회원 장바구니"),
+            el(
+              "b",
+              amount === null ? "담기 실패" : "담기 성공 · " + won(amount),
+            ),
+            el(
+              "p",
+              "격리 매장의 시험 결과입니다. 위 비교에는 사용하지 않았습니다.",
+            ),
+          );
+        } else {
+          section.append(
+            el("span", "비회원 장바구니"),
+            el("b", "확인하지 않음"),
+            el(
+              "p",
+              "재고 자료만 비교합니다. 실제 주문 가능 여부와 최종 결제액은 별도 확인이 필요합니다.",
+            ),
+          );
+        }
+        for (const kind of SOURCES) evidence(kind, out[kind]);
+        at("unit").textContent = "배송비 제외 · 같은 옵션 기준";
+        summaryRow("요청", "공개만", "판매자만", "전체 판단");
+        for (const n of [1, 2]) {
+          const pub =
+            html || api
+              ? assess({ html: slots.html, api: slots.api }, sku, n).verdict
+              : "—";
+          const all = assess(slots, sku, n);
+          summaryRow(
+            n + "개",
+            pub,
+            all.seller?.state ?? "—",
+            all.verdict,
+            qty === n,
+          );
+        }
+        at("qualifier").textContent =
+          "표의 수량 충족은 입력한 상한이나 수량 구간을 기준으로 합니다. 장바구니 성공 또는 알림 허용을 뜻하지 않습니다.";
+        at("across").hidden = local || !observed.length;
+        if (!local && observed.length) {
+          const failed = observed.filter((x) => x.cart[qty - 1] === null);
+          const tests = failed.map((x) =>
+            compare("OW-Q", qty, x.html, x.api, x.seller),
+          );
+          const counts = SOURCES.map(
+            (k) =>
+              tests.filter((report) => report[k].state === "possible").length,
+          );
+          at("mismatches").textContent =
+            qty +
+            "개를 담는 시험 " +
+            observed.length +
+            "회 중 " +
+            failed.length +
+            "회 실패했습니다. 이 실패를 수량 충족으로 잘못 판단한 횟수는 상품 HTML " +
+            counts[0] +
+            "회, Store API " +
+            counts[1] +
+            "회, 판매자 근거 " +
+            counts[2] +
+            "회입니다.";
+        }
+        const advice =
+          verdict === "review"
+            ? "판정 보류가 나온 항목과 단가, 옵션 ID를 확인하세요. 자료를 같은 시점에 다시 얻기 전에는 비서의 주문 가능 안내를 멈추세요."
+            : verdict === "conflict"
+              ? "주문 가능 알림을 보류하세요. 같은 옵션의 선점분과 주문 제한을 확인하고, 새 비회원 장바구니에서 요청 수량으로 다시 검산하세요."
+              : verdict === "short"
+                ? "지금은 해당 수량의 알림을 보류하세요. 수량 복귀 알림에 동의한 고객에게만 다시 주문할 수 있을 때 재확인하세요."
+                : !seller
+                  ? "공개 주문 상한에 선점이 반영되는지 판매자 근거와 비교하세요. 공개 자료만으로 주문 가능하다고 알리지 마세요."
+                  : "관심 수량과 알림 동의를 확인한 뒤, 발송 직전에 새 비회원 장바구니에서 배송비를 포함한 총액과 구매 가능 여부를 다시 확인하세요.";
+        at("advice").textContent = advice;
+        at("report").hidden = false;
+      }
+
+      for (const kind of SOURCES) bind(kind);
+      for (const [id, n] of [
+        ["one", 1],
+        ["two", 2],
+      ])
+        at(id).onclick = () => {
+          qty = n;
+          quantities();
+          if (local) {
+            if (accepted) render(at("sku").value);
+          } else loadExample(example);
+        };
+      for (const [i, row] of examples.entries()) {
+        const button = el("button");
+        button.append(el("small", String(i + 1).padStart(2, "0")), row.label);
+        button.onclick = () => loadExample(i);
+        at("cases").append(button);
+      }
+      at("lab").textContent = observed.length ? "시험 매장" : "가상 예시";
+      at("origin").textContent = observed.length
+        ? "격리된 WooCommerce 시험 매장의 같은 옵션입니다. 상황을 고른 뒤 필요한 수량을 바꿔 보세요. 별도 카트 결과는 비교에 쓰지 않습니다."
+        : "가상 상품 예시입니다. 1개와 2개를 번갈아 선택해 보세요. 실제 장바구니는 확인하지 않았습니다.";
+      at("settings").onsubmit = (e) => {
+        e.preventDefault();
+        submit();
+      };
+      at("sku").oninput = () => {
+        for (const k of SOURCES)
+          if (slots[k]) slotState(k, "valid", "읽음 · SKU 확인 전");
+        uncheck("SKU가 바뀌었습니다. 옵션과 시점을 다시 확인하세요.");
+      };
+      at("attest").onchange = () => {
+        if (!at("attest").checked) uncheck();
+      };
+      at("local").onclick = () => {
+        if (!local) setMode(true);
+      };
+      at("start").onclick = () => {
+        if (!local) setMode(true);
+        at("local").focus({ preventScroll: true });
+        at("compare").scrollIntoView({ block: "start" });
+      };
+      at("lab").onclick = () => {
+        if (local) setMode(false);
+      };
+      at("clear").onclick = () => {
+        purge();
+        uncheck("자료를 모두 비웠습니다.");
+      };
+      window.addEventListener("pagehide", purge);
+      window.addEventListener("pageshow", (event) => {
+        if (event.persisted) setMode(false);
+      });
+      for (const event of ["dragover", "drop"])
+        document.addEventListener(event, (e) => e.preventDefault());
+      const kit =
+        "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";
+      at("kit").disabled = !kit;
+      at("kit").onclick = () => {
+        if (!kit) return;
+        const blob = new Blob(
+          [Uint8Array.from(atob(kit), (c) => c.charCodeAt(0))],
+          { type: "application/zip" },
+        );
+        const url = URL.createObjectURL(blob),
+          link = el("a");
+        link.href = url;
+        link.download = "OfferWatch-ShelfBell.zip";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 15000);
+      };
+      at("unitbell").hidden = !["http:", "https:"].includes(location.protocol);
+      setMode(false);
+    </script>
+  </body>
+</html>

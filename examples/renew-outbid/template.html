@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>장바구니를 한 번만 확인한다면 · OfferWatch</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f1;color:#163831;font:16px/1.56 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+header,main,footer{width:min(1040px,93%);margin:auto}
+header,footer,.choices,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #c6d3cc;padding:16px 0}
+header strong{font-size:21px;letter-spacing:-.6px;margin-right:auto}
+footer{padding:22px 0 40px}
+small,p,footer{color:#445f58}
+small,footer{font-size:14px}
+h1,h2,h3,p,pre,dl,dd{margin:0}
+h1{font-size:clamp(29px,4vw,46px);letter-spacing:-.055em;line-height:1.22;margin:34px 0 12px}
+h2{font-size:clamp(21px,2.6vw,27px);letter-spacing:-.045em}
+h3{font-size:17px}
+button,select,input{font:inherit;color:inherit;border-radius:9px;min-width:0;max-width:100%;background:white;border:1px solid #96aca3;min-height:44px;padding:8px 12px}
+button,select,summary{cursor:pointer}
+button,summary{font-weight:650}
+button:hover,button[aria-pressed=true],#kit{background:#12594d;border-color:#12594d;color:white}
+:focus-visible{outline:3px solid #ae4a07;outline-offset:3px}
+.choices{margin:20px 0 0;gap:8px}
+.line{justify-content:space-between}
+section{background:white;border:1px solid #d4e0d9;padding:24px;border-radius:18px;margin-top:20px}
+section>p,details p{margin:6px 0 15px}
+.field{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
+label{display:block;font-size:15px;font-weight:650}
+input,select{display:block;width:100%;margin-top:4px;font-weight:450}
+input{text-align:right}
+.prices{display:grid;grid-template-columns:82px repeat(5,minmax(0,1fr));gap:14px;align-items:center;margin:16px 0 8px}
+.shop{display:grid;grid-template-columns:subgrid;grid-column:1/-1;align-items:end}
+.shop strong{align-self:end;margin-bottom:10px}
+.shop label{display:block;min-width:0}
+.shop:nth-child(2) label span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.shop:nth-child(2) input{margin:0}
+.grader{background:#f2f5f8;border-color:#a5b4c1}
+#err,#problem{font-weight:650;color:#992607}
+#err:not(:empty),#problem:not(:empty){margin-top:14px}
+#answer,#check{color:white;background:#144d43;border-radius:12px;padding:18px;margin:18px 0 8px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+#answer b,#check b{display:block;font-size:clamp(18px,2.1vw,22px);letter-spacing:-.035em}
+#answer p,#check p{color:#e3f3ed;margin-top:4px}
+#answer[data-status=miss],#answer[data-status=extra],#check:not([data-status=sample]){background:#773f12}
+#answer:is([data-status=miss],[data-status=extra]) p,#check:not([data-status=sample]) p{color:#fff4e7}
+#answer:is([data-status=error],[data-status=quiet]),#check[data-status=error]{background:#485b59}
+dl div{display:flex;justify-content:space-between;gap:18px;align-items:baseline}
+dt{font-size:14px}
+dd{font-weight:730}
+.row{display:grid;grid-template-columns:1.4fr .5fr repeat(2,1fr) 1.3fr;gap:8px;align-items:center;padding:11px 10px;border-bottom:1px solid #dee7e4}
+.row span:not(:first-child){text-align:right}
+.row span:nth-child(2){text-align:center;font-weight:700}
+.head{color:#49645d;font-size:14px}
+[data-path=try]{background:#ecf6f0;border-radius:8px;font-weight:680}
+.row:is([data-status=miss],[data-status=extra]) span:last-child{color:#8d3d04;font-weight:680}
+.row[data-status=hit] span:last-child{color:#0e6351;font-weight:680}
+#rows{margin-bottom:12px}
+summary{padding:8px 0}
+details{margin-top:12px}
+#lab{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:12px;margin:12px 0}
+#lab article{padding:14px;background:#f1f6f4;border-radius:10px}
+#lab p{margin:4px 0 0;font-size:14px}
+#preview{border-radius:10px;color:#d9f6eb;background:#173c36;font:14px/1.65 ui-monospace,monospace;white-space:pre-wrap;word-break:break-all;padding:16px;max-height:23em;overflow:auto}
+#preview:empty{display:none}
+@media(max-width:850px){
+.prices{grid-template-columns:1fr 1fr;align-items:start}
+.shop{display:block;grid-column:auto}
+.shop label{display:block;margin:8px 0}
+.shop:nth-child(2) label span{position:static;clip-path:none;width:auto;height:auto}
+.shop:nth-child(2) input{margin-top:4px}
+.row{font-size:14px;gap:6px;padding:10px 4px}
+}
+@media(max-width:660px){
+header small{display:none}section{padding:16px}
+h1{margin-top:24px}
+.choices button{flex:1 1 42%}
+#answer,#check{grid-template-columns:1fr;padding:14px}
+#answer dl{border-top:1px solid #ffffff55;padding-top:8px}
+.head{display:none}
+.row:not(.head){display:flex;flex-wrap:wrap;justify-content:space-between;padding:12px 8px;gap:4px}
+.row span:first-child{font-weight:700}
+.row span:nth-child(2)::after{content:" 매장"}
+.row span:nth-child(3),.row span:nth-child(4){flex:0 1 100%;display:flex;justify-content:space-between;gap:8px}
+.row span:nth-child(3)::before{content:"예상 합계";font-weight:400}
+.row span:nth-child(4)::before{content:"실제 합계";font-weight:400}
+.row span:last-child{width:100%}
+}
+@media(max-width:380px){.field{grid-template-columns:1fr}.prices{gap:8px}.shop label{font-size:14px}input{padding:8px 5px}}
+</style>
+</head>
+<body>
+<header><strong>OfferWatch</strong><small>배송비 비교 실습 · 기기 안에서만 계산</small><button id="kit" hidden>실습 ZIP 받기</button></header>
+<main>
+<h1>장바구니를 한 번만 확인한다면</h1>
+<p>두 매장 중 어느 곳이든 등록 때보다 싸면 알려 달라고 했습니다. 매장 한 곳이 배송비를 공개하면 비서의 선택이 어떻게 바뀔까요?</p>
+<div class="choices" role="group" aria-label="가격 예시로 입력값 바꾸기">
+<button id="reset">A만 배송비 공개</button><button id="stale">오래된 배송비</button><button id="overpay">더 싼 매장 놓침</button><button id="tie">등록가와 동률</button><button id="tiny">4,000원이 4원으로</button>
+</div>
+<section>
+<div class="line"><h2>어느 매장을 확인할까요?</h2><small>상품 1개 · 우편번호 04524 · 원 단위</small></div>
+<div class="prices">
+<div class="shop" role="group" aria-label="A 매장"><strong>A 매장</strong>
+<label><span>등록 상품가</span><input id="openA" inputmode="numeric" value="96000"></label>
+<label><span>등록 배송비</span><input id="feeA" inputmode="numeric" value="4000"></label>
+<label><span>현재 상품가</span><input id="itemA" inputmode="numeric" value="96000"></label>
+<label><span>공개 배송비</span><input id="publishedA" inputmode="numeric" placeholder="미공개" value="3000"></label>
+<label><span>실제 배송비</span><input id="actualA" inputmode="numeric" value="3000" class="grader"></label>
+</div>
+<div class="shop" role="group" aria-label="B 매장"><strong>B 매장</strong>
+<label><span>등록 상품가</span><input id="openB" inputmode="numeric" value="96500"></label>
+<label><span>등록 배송비</span><input id="feeB" inputmode="numeric" value="4500"></label>
+<label><span>현재 상품가</span><input id="itemB" inputmode="numeric" value="95000"></label>
+<label><span>공개 배송비</span><input id="publishedB" inputmode="numeric" placeholder="미공개"></label>
+<label><span>실제 배송비</span><input id="actualB" inputmode="numeric" value="5000" class="grader"></label>
+</div>
+</div>
+<small>공개 배송비를 비우면 미공개, 0을 쓰면 무료입니다. 실제 배송비는 선택 결과를 채점하거나 양쪽이 정확히 공개한 경우를 계산할 때 씁니다.</small>
+<div id="err" role="alert"></div>
+<div id="answer" role="status" aria-atomic="true">
+<div><b id="verdict"></b><p id="reason"></p></div>
+<dl><div><dt>등록 때 최저 합계</dt><dd id="goal"></dd></div><div><dt>현재 최저 합계</dt><dd id="best"></dd></div></dl>
+</div>
+<div class="row head"><span>선택 기준</span><span>매장</span><span>예상 합계</span><span>실제 합계</span><span>사후 판정</span></div>
+<div id="rows"></div>
+<small>‘공개가 우선’은 한 매장만 배송비를 공개했을 때 그 합계가 등록 기준보다 낮으면 그곳을, 아니면 다른 곳을 확인합니다. 둘 다 공개하거나 둘 다 미공개라면 예상 합계가 낮은 쪽을 고릅니다. 예상액이 같으면 등록 때 더 쌌던 매장을 우선합니다.</small>
+<details id="measures"><summary>격리 매장에서 실제로 화면에 표시된 결과 보기</summary>
+<p>위 입력과 별개의 실험입니다. 등록 기준은 10만 원입니다. 확인한 매장과 합계가 정확하게 1초 이상 표시되고 마감 전에 사라져야 적중으로 셌습니다.</p>
+<div id="lab"></div>
+<small>A는 등록 때 더 저렴했던 매장, B는 다른 매장입니다. 기본 비교는 두 매장의 역할을 바꿔 반복했습니다. 추가 비교는 별도 회차로, 두 실험의 건수를 합치지 마세요. 고객 반응이나 구매는 측정하지 않았습니다.</small>
+</details>
+</section>
+<section>
+<h2>매장에 설정한 4,000원이 왜 4원으로 보일까요?</h2>
+<p>로컬 변환 시험에서 쉼표 앞 숫자만 남은 듯한 결과가 나왔습니다. 매장 설정과 두 지역 장바구니의 배송비를 변환 중간값과 대조해 보세요. 외부에 전달된 금액은 확인하지 않았습니다.</p>
+<label>격리 매장 예시<select id="sample"></select></label>
+<div class="field">
+<label>적용 범위<select id="scope"><option value="national">전국 정액</option><option value="postcodes">우편번호별 요금</option></select></label>
+<label>변환 중간값 (amountMicros)<input id="micros" inputmode="numeric"></label>
+<label>04524 설정 배송비 (원)<input id="setA" inputmode="numeric"></label>
+<label>63122 설정 배송비 (원)<input id="setB" inputmode="numeric"></label>
+<label>04524 장바구니 배송비 (원)<input id="cartA" inputmode="numeric"></label>
+<label>63122 장바구니 배송비 (원)<input id="cartB" inputmode="numeric"></label>
+</div>
+<small>1원은 1,000,000 micros입니다. 쉼표 없이 정수로 적으세요. 두 지역의 결과만으로 전국 요금을 보장할 수 없습니다.</small>
+<div id="problem" role="alert"></div>
+<div id="check" role="status" aria-atomic="true"><div><b id="review"></b><p id="explain"></p></div><div>중간값을 원으로 환산<b id="amount"></b></div></div>
+<details id="proposal"><summary>설정과 장바구니를 대조한 배송비 JSON 예시</summary>
+<p id="hint"></p>
+<pre id="preview"></pre>
+</details>
+</section>
+</main>
+<footer>입력한 값으로 과거의 선택을 비교합니다. 매장 연결, 설정 변경, 알림 발송, 주문은 하지 않습니다. 실제 알림 전에는 동의와 상품, 지역, 기한, 결제 합계를 확인하세요.</footer>
+@@SCRIPTS@@
+</body>
+</html>

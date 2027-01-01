@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>비어 있는 가격표 복원하기 · OfferWatch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #143a33;
+        --teal: #076552;
+        --mint: #daf2e8;
+        --soft: #60736c;
+        --paper: #f5f6f0;
+        --line: #d8e2db;
+        --rust: #91440b;
+        --peach: #ffefd9;
+        --white: #fff;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      main,
+      header,
+      footer {
+        max-width: 980px;
+        margin: auto;
+        padding: 0 24px;
+      }
+      header,
+      .row,
+      .brand,
+      .action,
+      .swatches,
+      .control {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header,
+      .row,
+      .action {
+        justify-content: space-between;
+      }
+      header {
+        padding-top: 24px;
+      }
+      .brand {
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+      }
+      .brand svg {
+        height: 32px;
+        width: 32px;
+      }
+      small,
+      footer,
+      .muted,
+      .swatches {
+        font-size: 13px;
+        color: #485f58;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.35;
+        letter-spacing: -0.045em;
+      }
+      h1 {
+        font-size: clamp(29px, 4.6vw, 44px);
+        margin: 33px 0 8px;
+      }
+      h2 {
+        font-size: 21px;
+      }
+      h3 {
+        font-size: 16px;
+      }
+      .intro {
+        color: #435d54;
+        margin-bottom: 22px;
+        max-width: 700px;
+      }
+      .panel,
+      .policy {
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 19px;
+        padding: 22px;
+      }
+      .row,
+      .action,
+      .swatches {
+        flex-wrap: wrap;
+      }
+      .swatches {
+        gap: 15px;
+      }
+      .swatches span {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .swatches i {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        background: #edf1ee;
+      }
+      .swatches i.regular {
+        background: #8ed7bc;
+      }
+      .swatches i.issue {
+        background: #ffbe74;
+      }
+      table {
+        border-spacing: 5px;
+        table-layout: fixed;
+        width: 100%;
+        margin: 10px 0;
+        font-size: 15px;
+      }
+      td,
+      th {
+        padding: 8px 1px;
+        border-radius: 8px;
+        text-align: center;
+      }
+      th {
+        font-weight: 700;
+        font-size: 14px;
+      }
+      thead th {
+        font-size: 13px;
+        padding: 3px 0;
+      }
+      th:first-child {
+        text-align: left;
+        width: 14%;
+      }
+      th small {
+        font-size: 11px;
+        font-weight: 500;
+        margin-left: 5px;
+      }
+      td {
+        color: #38534b;
+        background: #f1f4f1;
+      }
+      td.regular {
+        color: #07523f;
+        background: var(--mint);
+        font-weight: 750;
+      }
+      td.issue {
+        color: var(--rust);
+        background: var(--peach);
+        font-weight: 750;
+      }
+      td.repaired {
+        box-shadow: inset 0 0 0 2px var(--teal);
+      }
+      td:last-child {
+        background: var(--ink);
+        color: white;
+        font-weight: 700;
+      }
+      td.past {
+        background: transparent;
+        color: #65756e;
+        box-shadow: none;
+      }
+      th.past {
+        color: #65756e;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .restore {
+        padding: 14px 16px;
+        border-radius: 13px;
+        border: 1px solid var(--line);
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        cursor: pointer;
+        line-height: 1.45;
+      }
+      .restore small {
+        display: block;
+        margin-top: 3px;
+      }
+      .restore:has(input:checked) {
+        background: #f0faf4;
+        border-color: #68af94;
+      }
+      .restore:hover {
+        border-color: var(--teal);
+      }
+      input {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--teal);
+        flex-shrink: 0;
+        margin: 0;
+      }
+      .control {
+        font-weight: 650;
+        font-size: 14px;
+      }
+      select,
+      button {
+        font: inherit;
+        border-radius: 10px;
+        border: 1px solid #9bad9e;
+        padding: 9px 14px;
+        color: var(--ink);
+        background: white;
+        cursor: pointer;
+        min-height: 44px;
+      }
+      select:hover {
+        border-color: var(--teal);
+      }
+      button {
+        font-weight: 700;
+        color: white;
+        background: var(--teal);
+        border: 0;
+        padding: 12px 17px;
+        white-space: nowrap;
+      }
+      button:hover {
+        background: #064e41;
+      }
+      :focus-visible {
+        outline: 3px solid #2670ae;
+        outline-offset: 4px;
+      }
+      section {
+        margin-top: 20px;
+      }
+      #agent .row {
+        margin-bottom: 12px;
+      }
+      .policy {
+        padding: 17px 20px;
+      }
+      .policy strong {
+        font-size: clamp(21px, 3vw, 27px);
+        letter-spacing: -0.04em;
+        display: block;
+        margin: 6px 0;
+        color: var(--teal);
+      }
+      #diagnosis {
+        margin: 10px 0 0;
+        font-size: 14px;
+      }
+      #diagnosis b {
+        color: var(--rust);
+      }
+      .explain {
+        font-size: 14px;
+        color: #435d54;
+        margin: 4px 0 0;
+      }
+      .action {
+        border-top: 1px solid #c8d5cf;
+        padding-top: 18px;
+        margin-bottom: 14px;
+      }
+      .action div {
+        flex: 1;
+        min-width: min(250px, 100%);
+      }
+      details {
+        font-size: 14px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 700;
+        color: var(--teal);
+        padding: 5px 0;
+      }
+      pre {
+        font:
+          13px/1.7 ui-monospace,
+          monospace;
+        color: white;
+        background: var(--ink);
+        padding: 14px;
+        border-radius: 10px;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      footer {
+        padding-top: 24px;
+        padding-bottom: 40px;
+      }
+      @media (max-width: 680px) {
+        main,
+        header,
+        footer {
+          padding-left: 15px;
+          padding-right: 15px;
+        }
+        header {
+          padding-top: 16px;
+        }
+        h1 {
+          margin-top: 22px;
+        }
+        h2 {
+          font-size: 18px;
+        }
+        .panel,
+        .policy {
+          padding: 14px;
+        }
+        .pair {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 8px;
+        }
+        .restore {
+          padding: 12px;
+        }
+        table {
+          border-spacing: 3px;
+          font-size: clamp(10px, 2.95vw, 14px);
+          margin: 8px 0;
+        }
+        th,
+        thead th {
+          font-size: clamp(10px, 2.95vw, 13px);
+        }
+        th small {
+          display: block;
+          margin: 0;
+          font-size: 10px;
+        }
+        td,
+        th {
+          padding: 7px 0;
+        }
+        th:first-child {
+          width: 13%;
+        }
+        .swatches {
+          font-size: 12px;
+        }
+        .control {
+          flex-wrap: wrap;
+        }
+        button {
+          width: 100%;
+        }
+        .action {
+          align-items: stretch;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="10" fill="#076552" />
+          <path
+            d="M6 20h5l3-10 4 13 3-8h5"
+            fill="none"
+            stroke="#edfff7"
+            stroke-width="2.5"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <circle cx="26" cy="15" r="2.5" fill="#ffd799" /></svg
+        >OfferWatch
+      </div>
+      <small>오프라인 실습 · 예시 매장</small>
+    </header>
+    <main>
+      <h1>가격표가 비어도 재할인을 알 수 있을까?</h1>
+      <p class="intro">
+        “정상가로 돌아갔다가 다시 할인하면 알려 줘.” 비서가 자리를 비운 사이
+        가격표 두 곳에 문제가 생겼어요. 판매자의 보관본을 적용하고 확인할 상품이
+        어떻게 달라지는지 살펴보세요.
+      </p>
+      <section class="panel" aria-labelledby="timeline">
+        <div class="row">
+          <h2 id="timeline">판매자의 시간별 가격표</h2>
+          <div class="swatches">
+            <span><i></i>할인가</span><span><i class="regular"></i>정상가</span
+            ><span><i class="issue"></i>확인 불가</span>
+          </div>
+        </div>
+        <p class="muted">
+          2026년 1월 1일 · 한국 시각 · 원 단위 · 13시에 비서 복귀
+        </p>
+        <table aria-label="상품별 가격과 관측 상태">
+          <thead>
+            <tr>
+              <th scope="col">상품</th>
+              <th scope="col">09시</th>
+              <th scope="col">10시</th>
+              <th scope="col">11시</th>
+              <th scope="col">12시</th>
+              <th scope="col">13시</th>
+            </tr>
+          </thead>
+          <tbody id="grid"></tbody>
+        </table>
+        <div class="pair">
+          <label class="restore"
+            ><input type="checkbox" id="cup" /><span
+              ><b>10시 보관본 적용</b
+              ><small>컵(CUP)의 누락된 행을 복원해요.</small></span
+            ></label
+          >
+          <label class="restore"
+            ><input type="checkbox" id="pen" /><span
+              ><b>11시 보관본 적용</b
+              ><small>펜(PEN)의 정상가와 할인 표시가 충돌해요.</small></span
+            ></label
+          >
+        </div>
+      </section>
+      <section id="agent" aria-labelledby="decision">
+        <div class="row">
+          <h2 id="decision">비서가 다시 확인할 상품</h2>
+          <label class="control"
+            >관심 등록 시각<select id="since">
+              <option value="1767227400000">09:30</option>
+              <option value="1767231000000">10:30</option>
+              <option value="1767234600000">11:30</option>
+              <option value="1767238200000">12:30</option>
+            </select></label
+          >
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          <div class="pair">
+            <article class="policy">
+              <h3>공백이 있으면 보류</h3>
+              <strong id="strict"></strong>
+              <p class="muted">
+                등록 뒤 모든 기록이 온전하고 정상가를 거친 상품만 골라요.
+              </p>
+            </article>
+            <article class="policy">
+              <h3>공백 뒤 정상가도 인정</h3>
+              <strong id="witness"></strong>
+              <p class="muted">
+                마지막 공백 뒤에 더 높은 정상가를 확인하면 후보로 골라요.
+              </p>
+            </article>
+          </div>
+          <p id="diagnosis">
+            <b>등록 뒤 공백이 남은 상품</b> · <span id="uncertain"></span>
+          </p>
+          <p class="explain" id="reason"></p>
+        </div>
+      </section>
+      <section>
+        <div class="action">
+          <div>
+            <h2>선택한 가격표로 재현하기</h2>
+            <p class="explain">
+              공개 관측과 원본 지문만 저장해요. 관심 등록 시각은 비서에 남아요.
+            </p>
+          </div>
+          <button type="button" id="download">가격표 JSON 받기 ↓</button>
+        </div>
+        <details>
+          <summary>Python으로 같은 결과 확인하기</summary>
+          <p>
+            저장소 루트에 받은 파일을 놓고 실행하세요. 첫 명령은 공개 가격표를
+            만들고, 다음 두 명령은 선택한 등록 시각으로 각각 판정합니다.
+          </p>
+          <pre id="commands"></pre>
+          <p>
+            파일에는 선택한 판과 예시 원본의 SHA-256 지문 목록이 들어 있어요.
+            실습의 보관본은 고정된 예시예요. 운영 시에는 판매자가 신뢰하는 별도
+            원본과 지문을 확인해야 해요.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      모든 관측은 가상입니다. 이 페이지는 외부 연결, 알림 발송, 주문을 하지
+      않습니다. 후보는 장바구니 검산 전 단계입니다.
+    </footer>
+    <script>
+      "use strict";
+      const node = (id) => document.getElementById(id);
+      const first = 1767225600000;
+      const hour = 3600000;
+      const review = first + 4 * hour;
+      const products = [
+        ["BAG", "가방", 60000],
+        ["BOX", "상자", 20000],
+        ["CUP", "컵", 16000],
+        ["PEN", "펜", 10000],
+      ];
+      const originals = [[], ["CUP"], ["BAG", "PEN"], ["PEN"], []].map(
+        (normal, index) => {
+          const at = first + index * hour;
+          return [
+            at,
+            at + 100,
+            products.map(([sku, , amount]) => {
+              const sale = !normal.includes(sku);
+              return [sku, amount, sale ? (amount * 3) / 4 : amount, sale];
+            }),
+          ];
+        },
+      );
+      const hashes = [
+        "1d0fdce98720439ca5d95ffb870320e79f337d72a6e5c81c07abb7975a545bf8",
+        "a978d583a3c85b920ede6192aeb1f69d084c1669aea1bab3a2e72dc45f0377f1",
+        "468ab53124a20f310cc6693d38c0e8a5bb4ce19c63a7a1fa25d1c57d87b0216d",
+        "3815813b07e12b3add943a35066edad27aeead0bc4c76fce01d24efc05d985a6",
+        "34474bc4e0256c9b08ba8fbb0cb60c74cad7fd0530d038b8eb9a6740e897125c",
+      ];
+      const manifest = [
+        first,
+        products.map(([sku]) => sku),
+        originals.map(([start, end], i) => [start, end, hashes[i]]),
+      ];
+      function selectedFrames(cup, pen) {
+        const frames = originals.map(([start, end, rows]) => [
+          start,
+          end,
+          rows.map((row) => row.slice()),
+        ]);
+        if (!cup) frames[1][2] = frames[1][2].filter(([sku]) => sku !== "CUP");
+        if (!pen) frames[2][2].find(([sku]) => sku === "PEN")[3] = true;
+        return frames;
+      }
+      function classify(frames, since) {
+        const result = { strict: [], witness: [], uncertain: [] };
+        const rows = products.map(([sku, name]) => {
+          let gap = 0;
+          let normal = null;
+          let price = 0;
+          const cells = frames.map(([start, end, entries], i) => {
+            const entry = entries.find((item) => item[0] === sku);
+            let state, label;
+            if (!entry || entry[3] !== entry[2] < entry[1]) {
+              gap = end;
+              normal = null;
+              state = "issue";
+              label = entry ? "충돌" : "누락";
+            } else {
+              price = entry[2];
+              state = entry[3] ? "sale" : "regular";
+              label = price.toLocaleString("ko-KR");
+              if (!entry[3]) normal = [start, price];
+            }
+            const repaired =
+              state !== "issue" &&
+              ((i === 1 && sku === "CUP") || (i === 2 && sku === "PEN"));
+            return { state, label, repaired, past: end <= since };
+          });
+          const uncertain = gap > since;
+          if (uncertain) result.uncertain.push(sku);
+          if (
+            normal &&
+            normal[0] > since &&
+            normal[1] > price &&
+            cells.at(-1).state === "sale"
+          ) {
+            result.witness.push(sku);
+            if (!uncertain) result.strict.push(sku);
+          }
+          return { sku, name, cells };
+        });
+        return { rows, result };
+      }
+      function render() {
+        const since = Number(node("since").value);
+        const frames = selectedFrames(node("cup").checked, node("pen").checked);
+        const { rows, result } = classify(frames, since);
+        const body = node("grid");
+        body.replaceChildren();
+        for (const { sku, name, cells } of rows) {
+          const tr = body.insertRow();
+          const title = document.createElement("th");
+          title.scope = "row";
+          title.textContent = name;
+          const code = document.createElement("small");
+          code.textContent = sku;
+          title.append(code);
+          tr.append(title);
+          for (const { state, label, repaired, past } of cells) {
+            const td = tr.insertCell();
+            td.className = [
+              state,
+              repaired ? "repaired" : "",
+              past ? "past" : "",
+            ].join(" ");
+            td.textContent = label;
+            const kind = { sale: "할인가", regular: "정상가", issue: "공백" }[
+              state
+            ];
+            td.setAttribute(
+              "aria-label",
+              [
+                past ? "등록 전" : "등록 후",
+                kind,
+                label,
+                repaired ? "복원됨" : "",
+              ].join(" "),
+            );
+          }
+        }
+        for (const [key, items] of Object.entries(result))
+          node(key).textContent = items.join(" · ") || "없음";
+        const tip = [];
+        if (result.uncertain.includes("CUP"))
+          tip.push("컵은 10시 기록이 없어 정상가를 확인할 수 없어요.");
+        if (result.uncertain.includes("PEN"))
+          tip.push("펜은 11시 기록이 충돌하지만 12시에 정상가를 확인했어요.");
+        if (!tip.length)
+          tip.push("등록 뒤 기록이 온전해 두 방식의 후보가 같아요.");
+        tip.push("흐린 칸은 등록 전이라 판정에서 제외해요.");
+        node("reason").textContent = tip.join(" ");
+        const cli = "python3 -B -m tools.offerwatch_renew_repair ";
+        node("commands").textContent = [
+          cli + "publish < OfferWatch-repair.json > public-prices.json",
+          ...["strict", "witness"].map(
+            (mode) =>
+              cli + mode + " " + since + " " + review + " < public-prices.json",
+          ),
+        ].join("\n");
+      }
+      for (const id of ["cup", "pen", "since"])
+        node(id).addEventListener("change", render);
+      node("download").addEventListener("click", () => {
+        const frames = selectedFrames(node("cup").checked, node("pen").checked);
+        const blob = new Blob([JSON.stringify([manifest, frames])], {
+          type: "application/json",
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.download = "OfferWatch-repair.json";
+        link.href = url;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      });
+      render();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1482 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>잠깐 오른 가격과 새 할인 구별하기 · OfferWatch</title>
+    <style>
+      :root {
+        --ink: #142d40;
+        --muted: #496176;
+        --blue: #2148a7;
+        --pale: #edf4ff;
+        --edge: #d3dfeb;
+        --navy: #112f4b;
+        --green: #006758;
+        --mint: #d5f5e9;
+        --sand: #fff0d2;
+        --brown: #834711;
+        --bg: #f2f6fa;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        background: var(--bg);
+        margin: 0;
+        color: var(--ink);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      header,
+      main,
+      footer {
+        width: min(1152px, 93%);
+        margin: auto;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.3;
+        letter-spacing: -0.04em;
+      }
+      h1 {
+        font-size: clamp(27px, 3.1vw, 40px);
+        margin-bottom: 6px;
+      }
+      h2 {
+        font-size: 20px;
+      }
+      h3 {
+        font-size: 16px;
+      }
+      button,
+      input,
+      .open,
+      summary {
+        font: inherit;
+        min-height: 44px;
+        color: inherit;
+        max-width: 100%;
+      }
+      button,
+      .open,
+      input {
+        background: white;
+        border: 1px solid #adbed1;
+        border-radius: 10px;
+        padding: 8px 14px;
+      }
+      button,
+      summary,
+      .open {
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 15px;
+      }
+      button:hover {
+        color: var(--blue);
+        border-color: var(--blue);
+        background: var(--pale);
+      }
+      button:disabled {
+        background: var(--bg);
+        color: #596978;
+        border-color: var(--edge);
+        cursor: default;
+      }
+      :focus-visible,
+      .open:focus-within {
+        outline: 3px solid #1765db;
+        outline-offset: 3px;
+      }
+      header,
+      .title,
+      .row,
+      .actions,
+      .lock,
+      .brand,
+      .heading,
+      .note,
+      .nav,
+      .examples,
+      .hero,
+      .item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header,
+      .row,
+      .heading,
+      .title,
+      .nav,
+      .item {
+        justify-content: space-between;
+      }
+      .row,
+      .heading,
+      .title,
+      .actions,
+      .nav,
+      .examples {
+        flex-wrap: wrap;
+      }
+      header {
+        height: 62px;
+        border-bottom: 1px solid var(--edge);
+      }
+      .brand {
+        font-size: 22px;
+        letter-spacing: -0.05em;
+      }
+      .logo {
+        background: var(--blue);
+        height: 33px;
+        width: 33px;
+        padding: 6px;
+        border-radius: 10px;
+      }
+      .lock {
+        font-size: 14px;
+        gap: 5px;
+      }
+      .lock,
+      .muted,
+      .title p,
+      footer {
+        color: var(--muted);
+      }
+      .title {
+        margin: 24px 0 18px;
+        gap: 14px;
+      }
+      .open {
+        display: flex;
+        align-items: center;
+        background: var(--blue);
+        color: white;
+        border-color: var(--blue);
+        position: relative;
+      }
+      .open:hover {
+        background: #173580;
+      }
+      .open input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        width: 100%;
+        cursor: pointer;
+      }
+      .panel {
+        background: white;
+        border: 1px solid var(--edge);
+        border-radius: 16px;
+        padding: 20px;
+      }
+      .options {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 14px;
+      }
+      .options label {
+        font-weight: 650;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .options input {
+        display: block;
+        width: 45%;
+        font-weight: 700;
+        font-size: 17px;
+        text-align: right;
+        padding: 8px 10px;
+      }
+      .options input[aria-invalid="true"] {
+        border-color: #a12729;
+        background: #fff2eb;
+      }
+      .examples {
+        margin-top: 15px;
+        padding-top: 13px;
+        border-top: 1px solid var(--edge);
+        gap: 6px;
+      }
+      .examples button {
+        border: 1px solid #dae3ef;
+        background: #f6f9fd;
+        padding: 7px 13px;
+        font-size: 14px;
+        border-radius: 24px;
+      }
+      .examples button[aria-pressed="true"] {
+        border-color: var(--blue);
+        color: var(--blue);
+        background: #e9f1ff;
+        box-shadow: 0 0 0 1px var(--blue) inset;
+      }
+      .examples .muted {
+        font-size: 14px;
+        margin-right: 5px;
+      }
+      #origin {
+        margin-left: auto;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      #problem {
+        margin: 14px 0;
+        background: #ffede8;
+        color: #902821;
+        border-radius: 12px;
+        padding: 15px;
+      }
+      .duo {
+        display: grid;
+        grid-template-columns: 1.72fr 1fr;
+        gap: 16px;
+        margin-top: 16px;
+      }
+      #chartPanel {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 9px;
+      }
+      .hero {
+        padding: 18px 20px;
+        color: white;
+        background: var(--navy);
+        border-radius: 15px 15px 0 0;
+        justify-content: space-between;
+      }
+      .hero span {
+        color: #d7e6f8;
+        font-size: 14px;
+      }
+      #verdict {
+        font-size: 23px;
+        letter-spacing: -0.04em;
+        line-height: 1.3;
+      }
+      #heroStatus {
+        border-radius: 19px;
+        background: var(--sand);
+        color: var(--brown);
+        padding: 7px 14px;
+        font-size: 15px;
+      }
+      #heroStatus.ok,
+      .tag.ok {
+        background: var(--mint);
+        color: var(--green);
+      }
+      #results {
+        padding: 0;
+        overflow: hidden;
+      }
+      .item {
+        margin: 0 18px;
+        padding: 11px 0;
+        gap: 6px;
+      }
+      .item + .item {
+        border-top: 1px solid #e3eaf2;
+      }
+      .item p,
+      .muted,
+      footer,
+      .guide {
+        font-size: 14px;
+      }
+      .item p {
+        color: var(--muted);
+      }
+      .tag {
+        background: var(--bg);
+        color: #40566a;
+        border-radius: 7px;
+        padding: 4px 9px;
+        font-weight: 700;
+        font-size: 14px;
+        flex: none;
+      }
+      .tag.warn {
+        background: var(--sand);
+        color: var(--brown);
+      }
+      .segment {
+        color: var(--green);
+        font-weight: 750;
+      }
+      .note {
+        align-items: start;
+        padding: 13px 15px;
+        background: #eff5ff;
+        border-radius: 10px;
+        font-size: 15px;
+        line-height: 1.6;
+      }
+      .note::before {
+        content: "i";
+        line-height: 19px;
+        flex: none;
+        border-radius: 100%;
+        width: 19px;
+        height: 19px;
+        color: white;
+        background: var(--blue);
+        margin-top: 3px;
+        text-align: center;
+        font-size: 14px;
+        font-weight: 800;
+      }
+      #chart {
+        display: block;
+        width: 100%;
+        height: 186px;
+      }
+      #registrationRange {
+        width: calc(100% - 62px);
+        padding: 0;
+        border: 0;
+        margin: 0 0 0 62px;
+        accent-color: var(--blue);
+        height: 32px;
+        min-height: 32px;
+      }
+      .drag {
+        color: var(--blue);
+        font-size: 14px;
+        display: block;
+      }
+      .chartArea {
+        padding-top: 2px;
+      }
+      #metrics {
+        margin: 16px 0 0;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 16px;
+      }
+      #counts {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 7px;
+      }
+      #counts b {
+        color: var(--blue);
+        font-size: 18px;
+      }
+      #metrics p {
+        font-size: 15px;
+      }
+      #summary {
+        align-self: center;
+      }
+      #history {
+        margin-top: 16px;
+      }
+      #history .heading {
+        margin-bottom: 12px;
+      }
+      table {
+        width: 100%;
+        text-align: right;
+        border-collapse: collapse;
+        font-size: 15px;
+      }
+      th,
+      td {
+        padding: 10px 9px;
+        border-bottom: 1px solid var(--edge);
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      th {
+        color: var(--muted);
+        background: #f0f5fa;
+        font-size: 14px;
+      }
+      tr.winner {
+        background: #eefaf6;
+        color: var(--green);
+        font-weight: 650;
+      }
+      tr.unavailable {
+        color: #617181;
+        background: #f7f9fb;
+      }
+      .nav {
+        margin: 14px 0 0;
+      }
+      .nav .actions {
+        gap: 7px;
+      }
+      #pages {
+        font-size: 15px;
+      }
+      .guide {
+        margin-top: 16px;
+        line-height: 1.7;
+      }
+      summary {
+        font-size: 16px;
+        line-height: 44px;
+      }
+      .guide h3 {
+        margin: 14px 0 5px;
+      }
+      code {
+        font-size: 14px;
+        display: block;
+        background: #eef4fb;
+        padding: 12px;
+        margin: 10px 0;
+        border-radius: 8px;
+      }
+      footer {
+        padding: 20px 0 28px;
+      }
+      @media (max-width: 970px) {
+        .options label {
+          display: block;
+        }
+        .options input {
+          margin-top: 5px;
+          width: 100%;
+        }
+        .duo {
+          grid-template-columns: 1.45fr 1fr;
+        }
+        .item {
+          margin: 0 13px;
+        }
+        .hero {
+          padding: 14px;
+        }
+        #verdict {
+          font-size: 21px;
+        }
+      }
+      @media (max-width: 790px) {
+        .duo {
+          grid-template-columns: 1fr;
+        }
+        .panel {
+          padding: 15px;
+        }
+        #metrics {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+        #origin {
+          margin: 0;
+          width: 100%;
+        }
+        .item {
+          margin: 0 15px;
+        }
+        th,
+        td {
+          padding: 10px 5px;
+          font-size: 14px;
+        }
+        #counts b {
+          font-size: 16px;
+        }
+      }
+      @media (max-width: 610px) {
+        header {
+          height: 52px;
+        }
+        .brand {
+          font-size: 18px;
+          gap: 6px;
+        }
+        .logo {
+          width: 28px;
+          height: 28px;
+        }
+        .lock {
+          font-size: 12px;
+          gap: 4px;
+        }
+        .title {
+          margin: 16px 0 12px;
+        }
+        .title p {
+          font-size: 15px;
+        }
+        .actions,
+        .nav .actions {
+          gap: 6px;
+        }
+        button,
+        .open {
+          padding: 7px 10px;
+          font-size: 14px;
+        }
+        .panel {
+          padding: 12px;
+        }
+        .options {
+          gap: 7px;
+          grid-template-columns: 1fr 1fr;
+        }
+        .options label {
+          font-size: 14px;
+        }
+        .options input {
+          font-size: 16px;
+          padding: 6px 7px;
+        }
+        .options label:last-child {
+          grid-column: 1/-1;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+        .options label:last-child input {
+          width: calc(50% - 3px);
+          margin: 0;
+        }
+        .examples {
+          margin-top: 10px;
+          padding-top: 10px;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        .examples .muted,
+        #origin {
+          grid-column: 1/-1;
+        }
+        .examples button {
+          padding: 6px;
+          border-radius: 10px;
+        }
+        .duo,
+        #history,
+        #metrics,
+        .guide {
+          margin-top: 12px;
+          gap: 12px;
+        }
+        h2 {
+          font-size: 18px;
+        }
+        #chartPanel {
+          gap: 7px;
+        }
+        #chart {
+          height: 177px;
+        }
+        .note {
+          font-size: 14px;
+          padding: 10px;
+        }
+        #results .item {
+          padding: 9px 0;
+        }
+        .tag {
+          font-size: 13px;
+          padding: 4px 6px;
+        }
+        #heroStatus {
+          padding: 6px 10px;
+          font-size: 14px;
+        }
+        #history th,
+        #history td {
+          font-size: 13px;
+          padding: 9px 2px;
+        }
+        th:first-child,
+        td:first-child {
+          width: 24%;
+        }
+        td:nth-child(2) {
+          word-break: break-all;
+        }
+        td:nth-child(3) {
+          width: 24%;
+          word-break: break-all;
+        }
+        td:nth-child(4) {
+          width: 21%;
+        }
+        .nav {
+          gap: 7px;
+        }
+        .nav button {
+          font-size: 13px;
+        }
+        .guide summary {
+          line-height: 1.5;
+          display: list-item;
+          padding-top: 8px;
+        }
+      }
+      @media (max-width: 355px) {
+        header,
+        .actions {
+          gap: 4px;
+        }
+        #chartPanel {
+          padding: 10px;
+        }
+        .actions button,
+        .open {
+          padding: 6px 8px;
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong class="brand"
+        ><svg class="logo" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M2 8L8 14L13 5L21 13M2 19H21"
+            stroke="white"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >OfferWatch</strong
+      >
+      <span class="lock"
+        ><svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <rect x="4" y="9" width="16" height="12" rx="3" />
+          <path d="M7 9V6a5 5 0 0110 0v3" /></svg
+        >기기 안에서만 실행</span
+      >
+    </header>
+
+    <main>
+      <div class="title">
+        <div>
+          <h1>잠깐 올랐다 내려도 새 할인일까요?</h1>
+          <p>
+            관심 등록 후 같은 가격이 얼마나 오래 예산을 넘었는지 확인하세요.
+          </p>
+        </div>
+        <div class="actions">
+          <label class="open"
+            >CSV 열기<input
+              id="file"
+              type="file"
+              accept=".csv,text/csv"
+              aria-label="가격 구간 CSV 열기" /></label
+          ><button id="save">원본 받기 ↓</button
+          ><button id="reset">처음으로</button>
+        </div>
+      </div>
+      <section class="panel" aria-label="비서 설정">
+        <div class="options">
+          <label
+            >관심 등록 (ms)<input
+              id="reg"
+              inputmode="numeric"
+              autocomplete="off"
+              value="1200"
+          /></label>
+          <label
+            >최소 유지 (ms)<input
+              id="minimum"
+              inputmode="numeric"
+              autocomplete="off"
+              value="1200"
+          /></label>
+          <label
+            >예산 한도 (원)<input
+              id="cap"
+              inputmode="numeric"
+              autocomplete="off"
+              value="100000"
+          /></label>
+        </div>
+        <div class="examples">
+          <span class="muted">예시 바꿔 보기</span>
+          <button data-scene="short" aria-pressed="true">짧은 반등</button
+          ><button data-scene="long" aria-pressed="false">새 할인</button
+          ><button data-scene="late" aria-pressed="false">늦은 등록</button
+          ><button data-scene="gap" aria-pressed="false">품절과 공백</button>
+          <span id="origin"></span>
+        </div>
+      </section>
+      <div hidden role="alert" id="problem"></div>
+      <div id="dashboard" hidden>
+        <div class="duo">
+          <section class="panel" id="chartPanel">
+            <div class="heading">
+              <h2>판매자의 가격 기록</h2>
+              <span class="muted"
+                >현재 배송 포함 <strong>100,000원</strong></span
+              >
+            </div>
+            <div class="chartArea">
+              <svg
+                id="chart"
+                role="img"
+                aria-label="가격 구간과 관심 등록 시점"
+              ></svg>
+              <label class="drag"
+                ><span id="sliderText">관심 등록 시각 조정</span>
+                <input
+                  id="registrationRange"
+                  type="range"
+                  min="0"
+                  max="7000"
+                  step="1"
+                  value="1200"
+              /></label>
+            </div>
+            <div class="note" id="guide"><p id="reason"></p></div>
+          </section>
+          <section class="panel" id="results" aria-label="개인 비서의 비교">
+            <div class="hero" aria-live="polite">
+              <div>
+                <span>개인 비서 · 전체 기록 기준</span>
+                <h2 id="verdict"></h2>
+              </div>
+              <b id="heroStatus"></b>
+            </div>
+            <div class="item">
+              <div>
+                <h3>현재 가격만 확인</h3>
+                <p>지금 예산 안에 있나요?</p>
+              </div>
+              <span id="current" class="tag"></span>
+            </div>
+            <div class="item">
+              <div>
+                <h3>한순간이라도 초과</h3>
+                <p>등록 후 한 번이라도 비쌌나요?</p>
+              </div>
+              <span id="touch" class="tag"></span>
+            </div>
+            <div class="item">
+              <div>
+                <h3>전체 기록</h3>
+                <p id="fullDesc"></p>
+              </div>
+              <span id="full" class="tag"></span>
+            </div>
+            <div class="item">
+              <div>
+                <h3>판매자 요약</h3>
+                <p id="compactDesc"></p>
+              </div>
+              <span id="compact" class="tag"></span>
+            </div>
+          </section>
+        </div>
+        <section id="metrics" class="panel">
+          <div>
+            <div id="counts">
+              <h2>판매자가 공유할 구간</h2>
+              <b id="reduction"></b>
+            </div>
+            <p id="share"></p>
+          </div>
+          <button id="summary">요약 CSV 받기 ↓</button>
+        </section>
+        <section id="history" class="panel">
+          <div class="heading">
+            <h2>같은 가격이 이어진 시간</h2>
+            <span id="merged" class="muted"></span>
+          </div>
+          <table aria-label="시간순 가격 기록">
+            <thead>
+              <tr>
+                <th scope="col">구간 (ms)</th>
+                <th scope="col">총액 (원)</th>
+                <th scope="col">등록 후 (ms)</th>
+                <th scope="col">요약</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <div class="nav">
+            <span id="pages"></span>
+            <div class="actions">
+              <button id="locate">판정 구간</button
+              ><button id="prev">이전</button><button id="next">다음</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <details class="panel guide" id="details">
+        <summary>실험 조건과 CSV 작성법</summary>
+        <h3>등록 이후의 새 할인 확인</h3>
+        <p>
+          한 매장, 한 상품, 같은 배송 지역의 단품 한 개입니다. 과거 일주일
+          조건을 통과했다고 가정하고 현재 배송 포함 총액은 100,000원으로
+          고정합니다. 현재가가 예산 이내이고 등록 후 구매 가능한 한 가지 가격이
+          예산을 넘은 채 최소 유지 시간 이상 이어진 경우만 장바구니 재확인
+          후보입니다. 1초는 1,000ms입니다. 실제 값을 모르는 공백과 품절은 유지
+          시간을 끊습니다.
+        </p>
+        <h3>판매자의 요약 방법</h3>
+        <p>
+          구매 가능 여부와 가격이 같고 빈틈없이 이어지는 행을 먼저 합칩니다.
+          구매할 수 없거나 유지 시간이 짧은 구간을 뺍니다. 끝에서부터 보며 뒤에
+          남긴 모든 구간보다 비싼 구간만 남깁니다. 등록 시각에 최소 유지 시간을
+          더한 때까지 이어진 기록 중 예산 초과가 있는지 비서가 확인합니다. 등록
+          시각과 예산은 기기에 남고 최소 유지 기준은 판매자와 공유합니다.
+        </p>
+        <p>
+          요약은 선택한 최소 유지 시간에서만 판정을 보존합니다. 표의 ‘뒤에
+          있음’은 나중에 같거나 더 높은 가격이 있어 요약에서 생략했다는
+          뜻입니다. 요약 파일은 검토용이며 원본을 대체할 수 없습니다. 더 짧은
+          시간을 시험하려면 원본으로 다시 계산하세요.
+        </p>
+        <h3>과거 기록 CSV</h3>
+        <p>
+          시작 시각은 포함하고 종료 시각은 제외합니다. 첫 기준점 0부터
+          86,400,000ms 이내의 정수로 기록하세요. 시각은 오름차순으로 겹치지
+          않아야 합니다. 배송 포함 원화 금액은 1부터 999,999,999까지이며 구매
+          가능은 1, 불가는 0입니다.
+        </p>
+        <code
+          >start_ms,end_ms,total_krw,available<br />0,1200,118000,1<br />1200,2400,100000,1</code
+        >
+        <p>
+          UTF-8 형식의 1~10,000행, 최대 1 MiB까지 엽니다. 열 순서를 지키고 숫자
+          앞의 0, 따옴표, 쉼표 구분 외의 공백은 빼세요. 원본을 받으면 현재
+          불러온 과거 기록만 저장합니다.
+        </p>
+      </details>
+      <footer>
+        판매자 기록의 진위, 현재 재고와 장바구니 총액, 알림 동의와 마감은 별도
+        확인이 필요합니다. 이 실습은 알림을 발송하거나 주문하지 않습니다.
+      </footer>
+    </main>
+    <script id="model">
+      "use strict";
+      const HEADER = "start_ms,end_ms,total_krw,available",
+        LIMIT = 1048576,
+        MAX = 86400000,
+        AMOUNT = 999999999,
+        NOW = 100000;
+      const choices = {
+        short: [1200, 1200, 100000],
+        long: [1200, 1000, 100000],
+        late: [6400, 1000, 100000],
+        gap: [1200, 1000, 100000],
+      };
+      function sample(scene = "short") {
+        const intervals =
+          scene === "gap"
+            ? [
+                [0, 1200, 118000, 1],
+                [1200, 2000, 100000, 1],
+                [2000, 2700, 108000, 1],
+                [3300, 4000, 108000, 1],
+                [4000, 5600, 115000, 0],
+                [5600, 6000, 108000, 1],
+                [6000, 7000, 100000, 1],
+              ]
+            : [
+                [0, 1200, 118000, 1],
+                [1200, 2400, 100000, 1],
+                [2400, 3000, 112000, 1],
+                [3000, 3600, 125000, 1],
+                [3600, 4200, 100000, 1],
+                [4200, 5400, 115000, 0],
+                [5400, 6100, 108000, 1],
+                [6100, 6400, 108000, 1],
+                [6400, 7000, 100000, 1],
+              ];
+        return [HEADER, ...intervals.map((r) => r.join(","))].join("\n") + "\n";
+      }
+      function need(ok, message) {
+        if (!ok) throw new Error(message || "시간과 가격을 확인하세요.");
+      }
+      function integer(value, start, end) {
+        return Number.isInteger(value) && value >= start && value <= end;
+      }
+      function decimal(s) {
+        return /^(?:0|[1-9][0-9]{0,8})$/.test(s) ? Number(s) : NaN;
+      }
+      function parseCSV(raw) {
+        need(
+          typeof raw === "string" &&
+            raw.length <= LIMIT &&
+            new TextEncoder().encode(raw).length <= LIMIT,
+          "1 MiB 이하의 UTF-8 파일을 열어 주세요.",
+        );
+        const lines = raw
+          .replace(/^\ufeff/, "")
+          .replace(/\r\n/g, "\n")
+          .replace(/\n$/, "")
+          .split("\n", 10002);
+        need(
+          lines[0] === HEADER,
+          "머리글 4개와 열 순서를 확인하세요. 아래 CSV 작성법에 예시가 있습니다.",
+        );
+        need(
+          lines.length >= 2 && lines.length <= 10001,
+          "과거 가격 구간을 1~10,000행으로 준비하세요.",
+        );
+        const rows = [];
+        for (let i = 1; i < lines.length; i++) {
+          const fields = lines[i].split(",", 5);
+          const [a, b, p, v] = fields.map(decimal);
+          need(
+            fields.length === 4 &&
+              integer(a, 0, MAX) &&
+              integer(b, a + 1, MAX) &&
+              integer(p, 1, AMOUNT) &&
+              integer(v, 0, 1),
+            i + 1 + "행의 시작, 종료, 총액, 구매 가능 여부를 확인하세요.",
+          );
+          const prev = rows.at(-1);
+          need(
+            !prev || prev[1] <= a,
+            i + 1 + "행이 이전 구간과 겹치거나 순서가 다릅니다.",
+          );
+          if (prev && prev[1] === a && prev[2] === p && prev[3] === v)
+            prev[1] = b;
+          else rows.push([a, b, p, v]);
+        }
+        return { raw, rows, count: lines.length - 1 };
+      }
+      function compress(rows, minimum) {
+        const out = [];
+        let price = 0;
+        for (let i = rows.length - 1; i >= 0; i--) {
+          const [a, b, p, v] = rows[i];
+          if (v && b - a >= minimum && p > price) {
+            out.push(rows[i]);
+            price = p;
+          }
+        }
+        return out.reverse();
+      }
+      const after = (row, registration) =>
+        Math.max(0, row[1] - Math.max(row[0], registration));
+      function compare(rows, registration, minimum, cap) {
+        need(
+          integer(registration, 0, MAX) &&
+            integer(minimum, 1, MAX) &&
+            integer(cap, 1, AMOUNT),
+        );
+        const current = NOW <= cap;
+        const high = (r) => r[3] === 1 && r[2] > cap;
+        const touch =
+          current && rows.some((r) => high(r) && after(r, registration) > 0);
+        const full =
+          current &&
+          rows.some((r) => high(r) && after(r, registration) >= minimum);
+        const kept = compress(rows, minimum);
+        const compact =
+          current &&
+          kept.some((r) => r[1] >= registration + minimum && r[2] > cap);
+        need(
+          full === compact,
+          "전체 기록과 요약의 판정이 달라 계산을 멈췄습니다.",
+        );
+        return { current, touch, full, compact, kept };
+      }
+      function exercise(raw, registration, minimum, cap) {
+        return compare(parseCSV(raw).rows, registration, minimum, cap);
+      }
+      function sharedCSV(kept, minimum) {
+        return (
+          [
+            "minimum_ms," + HEADER,
+            ...kept.map((r) => [minimum, ...r].join(",")),
+          ].join("\n") + "\n"
+        );
+      }
+    </script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const number = (n) => n.toLocaleString("ko-KR");
+      const ms = (n) => number(n) + "ms";
+      const won = (n) => number(n) + "원";
+      const set = (id, s) => {
+        $(id).textContent = s;
+      };
+      const PAGE = 8;
+      let parsed = null,
+        result = null,
+        settings = null,
+        active = "",
+        offset = 0,
+        spotlight = -1,
+        ticket = 0;
+
+      function formatReason() {
+        const { registration, minimum, cap } = settings;
+        let focus = null;
+        for (let i = 0; i < parsed.rows.length; i++) {
+          const row = parsed.rows[i];
+          if (!row[3] || row[2] <= cap || after(row, registration) === 0)
+            continue;
+          if (!focus || after(row, registration) > focus.span)
+            focus = { i, price: row[2], span: after(row, registration) };
+        }
+        spotlight = focus ? focus.i : -1;
+        if (!result.current)
+          return (
+            "현재 총액 100,000원이 예산 " +
+            won(cap) +
+            "을 넘습니다. 네 방법 모두 제외합니다."
+          );
+        if (!focus)
+          return "관심 등록 후 예산을 넘은 구매 가능 구간이 없습니다. 지금 저렴하다는 것만으로 새로 할인됐는지 알 수 없습니다.";
+        const lead =
+          "등록 후 가장 오래 이어진 초과 가격은 " +
+          won(focus.price) +
+          "입니다. " +
+          ms(focus.span) +
+          " 동안 유지됐습니다. ";
+        if (result.full)
+          return (
+            lead +
+            "최소 " +
+            ms(minimum) +
+            " 기준을 충족해 장바구니에서 다시 확인할 후보입니다."
+          );
+        const note =
+          active === "gap"
+            ? "빈 시간과 품절은 초과 시간을 끊습니다."
+            : active === "short"
+              ? "서로 다른 두 가격이 600ms씩 이어져도 합칠 수 없습니다. ‘새 할인’에서 기준을 낮춰 보세요."
+              : "서로 다른 가격의 시간을 합산하지 않습니다.";
+        return (
+          lead + "기준까지 " + ms(minimum - focus.span) + " 부족합니다. " + note
+        );
+      }
+
+      function draw() {
+        if (!parsed || !settings || $("dashboard").hidden) return;
+        const el = $("chart"),
+          w = el.clientWidth,
+          h = el.clientHeight;
+        if (!w || !h) return;
+        el.setAttribute("viewBox", "0 0 " + w + " " + h);
+        const { registration, cap } = settings;
+        const end = Math.max(parsed.rows.at(-1)[1], registration);
+        const x0 = 69,
+          width = w - x0 - 4,
+          y0 = 35,
+          step = (h - 69) / 3;
+        const x = (t) => x0 + (width * t) / end;
+        const ns = "http://www.w3.org/2000/svg";
+        let fragment = document.createDocumentFragment();
+        function add(tag, attrs, title) {
+          const e = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs))
+            e.setAttribute(k, String(v));
+          if (title) e.textContent = title;
+          fragment.append(e);
+          return e;
+        }
+        function label(
+          px,
+          py,
+          value,
+          anchor = "start",
+          fill = "#425d75",
+          weight = 500,
+        ) {
+          add(
+            "text",
+            {
+              x: px,
+              y: py,
+              fill,
+              "font-size": 12,
+              "font-weight": weight,
+              "text-anchor": anchor,
+            },
+            value,
+          );
+        }
+        const bg = "#edf2f7";
+        const tones = ["#117565", "#517694", "#72647d"];
+        const titles = ["한도 초과", "한도 이내", "구매 불가"];
+        for (let i = 0; i < 3; i++) {
+          label(
+            0,
+            y0 + i * step + step / 2 + 4,
+            titles[i],
+            "start",
+            i === 0 ? "#006758" : "#435e74",
+            650,
+          );
+          add("rect", {
+            x: x0,
+            y: y0 + i * step,
+            width,
+            height: step - 2,
+            rx: 4,
+            fill: bg,
+          });
+        }
+        const shapes = ["", "", ""];
+        const labels = [];
+        for (let i = 0; i < parsed.rows.length; i++) {
+          const [a, b, p, v] = parsed.rows[i];
+          const lane = !v ? 2 : p > cap ? 0 : 1;
+          const l = x(a),
+            r = x(b),
+            y = y0 + lane * step + 3;
+          const len = Math.max(0.2, r - l - Math.min(1.8, (r - l) * 0.09));
+          shapes[lane] +=
+            "M" +
+            l.toFixed(2) +
+            " " +
+            y.toFixed(2) +
+            "h" +
+            len.toFixed(2) +
+            "v" +
+            (step - 8).toFixed(2) +
+            "h-" +
+            len.toFixed(2) +
+            "Z";
+          if (
+            len > number(p).length * 8 + 10 &&
+            Math.abs((l + r) / 2 - x(registration)) > number(p).length * 4 + 2
+          )
+            labels.push([(l + r) / 2, y + step / 2, number(p)]);
+        }
+        shapes.forEach((d, i) => {
+          if (d) add("path", { d, fill: tones[i] });
+        });
+
+        const pos = x(registration);
+        if (pos > x0)
+          add("rect", {
+            x: x0,
+            y: y0,
+            width: pos - x0,
+            height: step * 3,
+            fill: "#f4f7fc",
+            "fill-opacity": 0.53,
+          });
+        for (const [x, y, s] of labels)
+          label(x, y, s, "middle", x < pos ? "#10243b" : "white", 670);
+        add("path", {
+          d: "M" + pos + " 25V" + (h - 29),
+          stroke: "#2148a7",
+          "stroke-width": 2,
+          "stroke-dasharray": "5 3",
+        });
+        add("circle", { cx: pos, cy: 26, r: 4, fill: "#2148a7" });
+        label(
+          Math.max(60, Math.min(w - 60, pos)),
+          15,
+          "등록 " + ms(registration),
+          "middle",
+          "#2148a7",
+          750,
+        );
+        label(x0, h - 9, "0ms");
+        if (width > 232)
+          label(x(end / 2), h - 9, ms(Math.floor(end / 2)), "middle");
+        label(w - 4, h - 9, ms(end), "end");
+        el.replaceChildren(fragment);
+        el.setAttribute(
+          "aria-label",
+          "0부터 " +
+            ms(end) +
+            "까지. 관심 등록 " +
+            ms(registration) +
+            ". " +
+            $("reason").textContent,
+        );
+        $("registrationRange").max = String(end);
+        $("registrationRange").value = String(registration);
+        $("registrationRange").setAttribute("aria-valuetext", ms(registration));
+        set("sliderText", "관심 등록 시점 옮기기 · " + ms(registration));
+      }
+
+      function table() {
+        const { registration, minimum, cap } = settings;
+        const { rows } = parsed;
+        const keep = new Set(result.kept);
+        const part = document.createDocumentFragment();
+        const end = Math.min(rows.length, offset + PAGE);
+        for (let i = offset; i < end; i++) {
+          const row = rows[i];
+          const [a, b, p, v] = row;
+          const time = after(row, registration);
+          const line = document.createElement("tr");
+          if (!v) line.className = "unavailable";
+          if (result.current && v && p > cap && time >= minimum)
+            line.className = "winner";
+          const mark = keep.has(row)
+            ? "포함"
+            : !v
+              ? "구매 불가"
+              : b - a < minimum
+                ? "짧음"
+                : "뒤에 있음";
+          for (const value of [
+            number(a) + " – " + number(b),
+            number(p),
+            v ? number(time) : "—",
+            mark,
+          ]) {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            line.append(cell);
+          }
+          if (i === spotlight) {
+            line.id = "highlight";
+            line.tabIndex = -1;
+          }
+          part.append(line);
+        }
+        $("rows").replaceChildren(part);
+        set(
+          "pages",
+          number(offset + 1) +
+            "–" +
+            number(end) +
+            " / " +
+            number(rows.length) +
+            "개",
+        );
+        $("prev").disabled = offset === 0;
+        $("next").disabled = end === rows.length;
+        $("locate").disabled = spotlight === -1;
+      }
+      function status(k) {
+        const ok = result[k];
+        const extra = ok && !result.full;
+        const name = extra ? "과잉 후보" : ok ? "후보" : "제외";
+        set(k, name);
+        $(k).className = "tag" + (extra ? " warn" : ok ? " ok" : "");
+      }
+      function fail(message) {
+        result = settings = null;
+        $("dashboard").hidden = true;
+        $("problem").hidden = false;
+        $("summary").disabled = true;
+        set("problem", message);
+      }
+      function clear() {
+        result = settings = null;
+        $("dashboard").hidden = true;
+        $("problem").hidden = true;
+        $("summary").disabled = true;
+      }
+      function render() {
+        if (!parsed) return;
+        const { rows } = parsed;
+        let errors = [];
+        const numbers = ["reg", "minimum", "cap"].map((k, i) => {
+          const n = decimal($(k).value);
+          const good = integer(n, i === 0 ? 0 : 1, i === 2 ? AMOUNT : MAX);
+          $(k).setAttribute("aria-invalid", String(!good));
+          if (!good)
+            errors.push(
+              [
+                "관심 등록은 0~86,400,000ms",
+                "최소 유지는 1~86,400,000ms",
+                "예산은 1~999,999,999원",
+              ][i],
+            );
+          return n;
+        });
+        if (errors.length)
+          return fail(
+            errors.join(", ") +
+              " 범위에서 정수로 입력하세요. 구분 기호와 맨 앞의 불필요한 0은 빼세요.",
+          );
+        const [registration, minimum, cap] = numbers;
+        settings = { registration, minimum, cap };
+        try {
+          result = compare(rows, ...numbers);
+        } catch (error) {
+          return fail(error.message);
+        }
+        $("problem").hidden = true;
+        $("dashboard").hidden = false;
+        const reason = formatReason();
+        set("reason", reason);
+        set("verdict", result.full ? "새 할인 후보" : "새 할인 근거 부족");
+        if (!result.current) set("verdict", "예산 초과");
+        set("heroStatus", result.full ? "카트 확인" : "제외");
+        $("heroStatus").className = result.full ? "ok" : "";
+        for (const key of ["current", "touch", "full", "compact"]) status(key);
+        set("fullDesc", "같은 가격으로 " + ms(minimum) + " 이상");
+        set("compactDesc", "전체 기록과 같은 판정");
+        set(
+          "merged",
+          "원본 " +
+            number(parsed.count) +
+            "행 · 합친 뒤 " +
+            number(rows.length) +
+            "구간",
+        );
+        set(
+          "reduction",
+          number(rows.length) + "개 → " + number(result.kept.length) + "개",
+        );
+        set(
+          "share",
+          "최소 " +
+            ms(minimum) +
+            " 기준으로 짧은 구간과 구매 불가 구간을 뺍니다. 이후에 같거나 더 높은 가격이 있으면 앞 구간도 생략합니다. 예산이나 등록 시각을 바꿔도 공유할 구간은 같습니다.",
+        );
+        $("summary").disabled = !result.kept.length;
+        draw();
+        table();
+      }
+      function scene(name) {
+        ticket++;
+        active = name;
+        parsed = parseCSV(sample(name));
+
+        const numbers = choices[name];
+        ["reg", "minimum", "cap"].forEach(
+          (k, i) => ($(k).value = String(numbers[i])),
+        );
+        offset = 0;
+        $("save").disabled = false;
+        $("file").value = "";
+        set("origin", "단품 · 주간 조건 충족 가정 · 1초 = 1,000ms");
+        for (const button of document.querySelectorAll("[data-scene]"))
+          button.setAttribute(
+            "aria-pressed",
+            String(button.dataset.scene === name),
+          );
+        render();
+      }
+      function update() {
+        active = "";
+        for (const button of document.querySelectorAll("[data-scene]"))
+          button.setAttribute("aria-pressed", "false");
+        offset = 0;
+        render();
+      }
+      function save(raw, name) {
+        const url = URL.createObjectURL(
+          new Blob([raw], { type: "text/csv;charset=utf-8" }),
+        );
+        const a = document.createElement("a");
+        a.setAttribute("href", url);
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      }
+      $("save").onclick = () => {
+        if (parsed) save(parsed.raw, "intraday.csv");
+      };
+      $("summary").onclick = () => {
+        if (result?.kept.length)
+          save(
+            sharedCSV(result.kept, settings.minimum),
+            "summary-" + settings.minimum + "ms.csv",
+          );
+      };
+      $("registrationRange").oninput = (e) => {
+        $("reg").value = e.target.value;
+        update();
+      };
+      $("locate").onclick = () => {
+        if (spotlight >= 0) {
+          offset = PAGE * Math.floor(spotlight / PAGE);
+          table();
+          $("highlight").focus();
+        }
+      };
+      $("prev").onclick = () => {
+        offset = Math.max(0, offset - PAGE);
+        table();
+      };
+      $("next").onclick = () => {
+        if (offset + PAGE < parsed.rows.length) {
+          offset += PAGE;
+          table();
+        }
+      };
+      for (const k of ["reg", "minimum", "cap"]) $(k).oninput = update;
+      for (const b of document.querySelectorAll("[data-scene]"))
+        b.onclick = () => scene(b.dataset.scene);
+      $("reset").onclick = () => scene("short");
+      $("file").onchange = async (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+        event.target.value = "";
+        const id = ++ticket;
+        parsed = null;
+        active = "";
+        clear();
+        for (const button of document.querySelectorAll("[data-scene]"))
+          button.setAttribute("aria-pressed", "false");
+        set("origin", "파일 확인 중");
+        $("save").disabled = true;
+        try {
+          need(file.size <= LIMIT, "1 MiB 이하의 UTF-8 파일을 열어 주세요.");
+          const bytes = await file.arrayBuffer();
+          if (id !== ticket) return;
+          const raw = new TextDecoder("utf-8", {
+            fatal: true,
+            ignoreBOM: true,
+          }).decode(bytes);
+          parsed = parseCSV(raw);
+          set(
+            "origin",
+            "내 파일 · " + number(parsed.count) + "행 · 주간 조건 충족 가정",
+          );
+          $("save").disabled = false;
+          update();
+        } catch (error) {
+          if (id !== ticket) return;
+          set("origin", "파일 오류");
+          fail(
+            error instanceof TypeError
+              ? "UTF-8 형식의 CSV 파일을 선택하세요."
+              : error.message,
+          );
+        }
+      };
+      new ResizeObserver(draw).observe($("chart"));
+      scene("short");
+    </script>
+  </body>
+</html>

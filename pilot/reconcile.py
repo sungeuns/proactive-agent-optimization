@@ -17,7 +17,7 @@ from .import_logs import (
     require,
     timestamp,
 )
-from .paired import GRADE, ROOT, compare
+from .paired import CONTRASTS, GRADE, ROOT, add_contrast_argument, compare
 from .plan import ARMS, plan, unique_object
 
 
@@ -100,7 +100,8 @@ def read_assigned(stream, cases):
     return rows, summary, {row["run_id"]: (row, item) for row, item in windows}
 
 
-def reconcile(frozen, gates, stream):
+def reconcile(frozen, gates, stream, contrast="BC"):
+    require(contrast in CONTRASTS, 0, "expected BC or AB")
     cases = verify_plan(frozen, gates)
     rows, summary, observed = read_assigned(stream, cases)
     enabled = {key for key, c in cases.items() if c["enabled"]}
@@ -143,7 +144,7 @@ def reconcile(frozen, gates, stream):
     # Include blocks with no observations in the denominator directly from the plan.
     pairs = defaultdict(dict)
     for key, c in cases.items():
-        if c["intent"] == "watch" and c["arm"] in ("B", "C"):
+        if c["intent"] == "watch" and c["arm"] in contrast:
             pairs[(c["platform"], c["pair_id"])][c["arm"]] = key
     missing_both = missing_one = unavailable = 0
     by_slot = defaultdict(set)
@@ -179,8 +180,10 @@ def reconcile(frozen, gates, stream):
     results = {}
     if not blocked:
         for slot, keys in sorted(by_slot.items()):
-            results[slot] = compare(ledger(r for r in rows if r["run_id"] in keys))
-    return {
+            results[slot] = compare(
+                ledger(r for r in rows if r["run_id"] in keys), contrast
+            )
+    report = {
         "coverage": coverage,
         "all_supported_windows": summary,
         "safety": safety,
@@ -192,10 +195,18 @@ def reconcile(frozen, gates, stream):
         ),
         "comparisons": results,
     }
+    if contrast == "AB":
+        report["contrast"] = contrast
+        for result in results.values():
+            counts = result["eligible_pair_read_counts"]
+            if counts["unknown"] or counts["unequal"]:
+                report["review_required"] = True
+    return report
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    add_contrast_argument(parser)
     for key in ("plan", "gates", "ledger"):
         parser.add_argument(key, type=Path)
     args = parser.parse_args()
@@ -205,7 +216,7 @@ def main():
             for p in (args.plan, args.gates)
         ]
         with args.ledger.open(encoding="utf-8-sig", newline="") as stream:
-            result = reconcile(frozen, gates, stream)
+            result = reconcile(frozen, gates, stream, args.contrast)
     except InvalidLedger as exc:
         print(exc, file=sys.stderr)
         return 2

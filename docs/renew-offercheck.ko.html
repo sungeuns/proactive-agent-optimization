@@ -1,0 +1,929 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';base-uri 'none';form-action 'none';connect-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';object-src 'none'"
+    />
+    <title>두 개 가격 검토 · OfferCheck · OfferWatch</title>
+    <style>
+      :root {
+        font:
+          16px/1.55 system-ui,
+          -apple-system,
+          "Apple SD Gothic Neo",
+          "Noto Sans KR",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        color: #142a39;
+        background: #f4f6f8;
+        letter-spacing: -0.025em;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        --ink: #142a39;
+        --dark: #133945;
+        --mint: #a8f3cd;
+        --teal: #006752;
+        --dim: #506578;
+        --edge: #d8e1e8;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p,
+      dl,
+      dd {
+        margin: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      header,
+      main,
+      footer {
+        width: min(1080px, 93%);
+        margin: auto;
+      }
+      header,
+      .brand,
+      .between,
+      .presets,
+      .notice,
+      .pair,
+      .actions,
+      dt {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      header,
+      .between,
+      .actions {
+        justify-content: space-between;
+      }
+      header {
+        border-bottom: 1px solid var(--edge);
+        padding: 16px 0;
+      }
+      .brand {
+        font-size: 20px;
+        letter-spacing: -0.04em;
+      }
+      .brand span {
+        background: var(--dark);
+        color: var(--mint);
+        font-size: 16px;
+        border-radius: 9px;
+        padding: 3px 9px;
+      }
+      header small,
+      .tag {
+        color: var(--teal);
+        font-size: 14px;
+        font-weight: 680;
+      }
+      main {
+        padding: 28px 0 18px;
+      }
+      h1 {
+        font-size: clamp(28px, 4vw, 42px);
+        line-height: 1.2;
+        letter-spacing: -0.055em;
+      }
+      .intro {
+        margin: 9px 0 20px;
+        color: var(--dim);
+      }
+      h2 {
+        font-size: 21px;
+        letter-spacing: -0.04em;
+      }
+      h3 {
+        font-size: 16px;
+      }
+      button,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+        letter-spacing: inherit;
+        border: 1px solid #bfcfd8;
+        border-radius: 10px;
+        background: white;
+        padding: 9px 12px;
+      }
+      button,
+      summary,
+      a {
+        font-weight: 680;
+        cursor: pointer;
+      }
+      button {
+        font-size: 15px;
+      }
+      button[aria-pressed="true"],
+      #save {
+        background: var(--dark);
+        color: white;
+        border-color: var(--dark);
+      }
+      button:disabled,
+      #save:disabled {
+        background: #e1e7ec;
+        color: #506173;
+        border-color: #e1e7ec;
+        cursor: not-allowed;
+      }
+      button:not(:disabled):hover {
+        box-shadow: 0 0 0 2px var(--teal);
+      }
+      :focus-visible {
+        outline: 3px solid #3985f4;
+        outline-offset: 3px;
+      }
+      .presets {
+        margin: 0 0 15px;
+        gap: 7px;
+      }
+      .presets button {
+        border-radius: 30px;
+        padding: 8px 16px;
+      }
+      .presets span {
+        color: var(--dim);
+        font-size: 14px;
+        font-weight: 700;
+        margin-right: 4px;
+      }
+      .columns {
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+        gap: 15px;
+        align-items: start;
+      }
+      .panel,
+      details {
+        background: white;
+        border: 1px solid var(--edge);
+        padding: 22px;
+        border-radius: 19px;
+      }
+      .inputs {
+        display: grid;
+        gap: 15px;
+      }
+      .money {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      label {
+        font-size: 15px;
+        font-weight: 680;
+      }
+      input:not([type="checkbox"]),
+      textarea {
+        display: block;
+        width: 100%;
+        font-size: 16px;
+        margin-top: 5px;
+        font-weight: 500;
+      }
+      input[aria-invalid="true"],
+      textarea[aria-invalid="true"] {
+        border-color: #b04015;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 49px;
+        line-height: 1.55;
+        letter-spacing: 0;
+      }
+      p.help,
+      footer,
+      .small,
+      .note {
+        color: var(--dim);
+        font-size: 14px;
+      }
+      p.help {
+        margin-top: 6px;
+      }
+      .lang {
+        font-weight: 670;
+        color: var(--teal);
+        font-size: 14px;
+      }
+      .warn {
+        color: #9d3d13;
+      }
+      aside {
+        display: grid;
+        gap: 14px;
+      }
+      .receipt {
+        background: var(--dark);
+        border: 0;
+        color: #fff;
+        padding: 21px 24px;
+      }
+      .receipt .tag {
+        color: var(--mint);
+        font-size: 15px;
+      }
+      .receipt[data-state]:not([data-state="review"]) .tag {
+        color: #ffcf99;
+      }
+      .receipt p {
+        margin-top: 8px;
+        font-size: 15px;
+        color: #e3f1f5;
+      }
+      .receipt h2 {
+        margin: 5px 0;
+        font-size: clamp(21px, 2.8vw, 27px);
+        line-height: 1.35;
+      }
+      .receipt dl {
+        display: grid;
+        gap: 6px;
+        margin: 12px 0 0;
+      }
+      .receipt dl > div {
+        display: flex;
+        gap: 8px;
+        justify-content: space-between;
+        align-items: baseline;
+      }
+      dt {
+        color: #d7e7e8;
+        font-size: 15px;
+      }
+      dd {
+        font-weight: 750;
+        text-align: right;
+      }
+      .final {
+        border-top: 1px dashed #698188;
+        padding-top: 9px;
+        margin-top: 4px;
+      }
+      .final dd {
+        color: var(--mint);
+        font-size: 22px;
+      }
+      #benefit {
+        background: #24505b;
+        border-radius: 11px;
+        padding: 12px;
+      }
+      #release {
+        display: grid;
+        gap: 11px;
+      }
+      pre {
+        margin: 0;
+        padding: 13px;
+        background: #f0f4f7;
+        color: #29404e;
+        border-radius: 10px;
+        white-space: pre-wrap;
+        font:
+          14px/1.5 ui-monospace,
+          monospace;
+        letter-spacing: 0;
+        overflow-wrap: anywhere;
+      }
+      #consent {
+        display: flex;
+        gap: 9px;
+        align-items: flex-start;
+        cursor: pointer;
+      }
+      input[type="checkbox"] {
+        margin: 2px 0;
+        width: 20px;
+        height: 20px;
+        flex: none;
+        accent-color: var(--teal);
+        padding: 0;
+      }
+      a {
+        color: var(--teal);
+        font-size: 15px;
+        text-underline-offset: 4px;
+      }
+      #status {
+        font-size: 14px;
+        font-weight: 650;
+        color: var(--teal);
+      }
+      details {
+        padding: 15px 20px;
+        margin-top: 15px;
+      }
+      details p {
+        font-size: 15px;
+        margin-top: 10px;
+      }
+      code {
+        font:
+          14px/1.6 ui-monospace,
+          monospace;
+        color: #29536c;
+        letter-spacing: 0;
+      }
+      footer {
+        border-top: 1px solid var(--edge);
+        padding: 14px 0 25px;
+      }
+      @media (max-width: 920px) {
+        .panel {
+          padding: 16px;
+        }
+        .columns {
+          grid-template-columns: 1fr 1fr;
+        }
+        .money {
+          gap: 6px;
+        }
+        input:not([type="checkbox"]) {
+          padding: 8px 6px;
+        }
+        .actions {
+          gap: 9px;
+        }
+      }
+      @media (max-width: 740px) {
+        .columns {
+          grid-template-columns: 1fr;
+        }
+        .panel {
+          padding: 18px;
+        }
+        main {
+          padding-top: 20px;
+        }
+        .presets {
+          gap: 5px;
+        }
+        .presets span {
+          width: 100%;
+        }
+        .presets button {
+          flex: 1;
+          padding: 9px 5px;
+          border-radius: 11px;
+          font-size: 14px;
+        }
+        .inputs {
+          gap: 13px;
+        }
+        .intro {
+          margin: 8px 0 14px;
+        }
+        .actions {
+          gap: 14px;
+        }
+      }
+      @media (max-width: 420px) {
+        .panel {
+          padding: 15px 13px;
+        }
+        .brand {
+          font-size: 18px;
+          gap: 7px;
+        }
+        header {
+          padding: 12px 0;
+        }
+        header small {
+          font-size: 13px;
+        }
+        h2 {
+          font-size: 19px;
+        }
+        label {
+          font-size: 14px;
+        }
+        .money {
+          gap: 5px;
+        }
+        .presets button {
+          font-size: 13px;
+        }
+        .actions {
+          flex-direction: column;
+          align-items: stretch;
+          text-align: center;
+        }
+        pre {
+          font-size: 12px;
+          padding: 9px;
+        }
+        #save {
+          width: 100%;
+        }
+        details {
+          padding: 14px;
+        }
+      }
+      @media (max-width: 355px) {
+        .presets button {
+          font-size: 12px;
+        }
+        .money label {
+          font-size: 13px;
+        }
+        .panel {
+          padding: 14px 10px;
+        }
+        .tag {
+          font-size: 13px;
+        }
+        header small {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <span aria-hidden="true">✓</span><b>OfferCheck</b>
+      </div>
+      <small>이 기기에서만 검토</small>
+    </header>
+    <main>
+      <h1>두 개 가격, 세 언어가 같을까요?</h1>
+      <p class="intro">
+        홍콩 매장의 영어·번체·간체 문구를 대조합니다. 판매자가 확인한 두 개
+        합계를 개인 비서의 일별 가격 분석에 써 보세요.
+      </p>
+      <noscript>계산하려면 자바스크립트를 켜세요.</noscript>
+      <div class="presets" id="presets"><span>가상 예제</span></div>
+      <div class="columns">
+        <section class="panel inputs" aria-label="가격과 문구">
+          <div>
+            <div class="between">
+              <h2>가격 입력</h2>
+              <span class="tag">홍콩 센트</span>
+            </div>
+            <p class="help">
+              HK$9.50은 950으로 입력합니다. A는 2개, 행사가 없는 B는 1개입니다.
+              배송비는 0으로 가정합니다.
+            </p>
+          </div>
+          <div class="money">
+            <label
+              >A 단가<input id="unit" inputmode="numeric" autocomplete="off"
+            /></label>
+            <label
+              >B 단가<input id="other" inputmode="numeric" autocomplete="off"
+            /></label>
+            <label
+              >개인 예산<input id="cap" inputmode="numeric" autocomplete="off"
+            /></label>
+          </div>
+          <p class="warn" id="amountError" role="alert" hidden></p>
+          <div>
+            <h3>A 상품의 같은 행사 문구</h3>
+            <p class="help">
+              문구에는 달러 금액을 그대로 둡니다. 공백이나 줄바꿈을 덧붙이지
+              마세요. 공개 문구만 한 줄씩 넣어 주세요.
+            </p>
+          </div>
+          <div>
+            <div class="between">
+              <label for="en">영어 · EN</label
+              ><span class="lang" id="enState"></span>
+            </div>
+            <textarea
+              id="en"
+              lang="en"
+              rows="1"
+              autocomplete="off"
+              spellcheck="false"
+              autocapitalize="off"
+            ></textarea>
+          </div>
+          <div>
+            <div class="between">
+              <label for="hant">번체 · 繁體</label
+              ><span class="lang" id="hantState"></span>
+            </div>
+            <textarea
+              id="hant"
+              lang="zh-Hant"
+              rows="1"
+              autocomplete="off"
+              spellcheck="false"
+              autocapitalize="off"
+            ></textarea>
+          </div>
+          <div>
+            <div class="between">
+              <label for="hans">간체 · 简体</label
+              ><span class="lang" id="hansState"></span>
+            </div>
+            <textarea
+              id="hans"
+              lang="zh-Hans"
+              rows="1"
+              autocomplete="off"
+              spellcheck="false"
+              autocapitalize="off"
+            ></textarea>
+          </div>
+          <p class="small">
+            ‘임의 2개’ 문구가 같은 상품 2개에도 적용되는지 확인하세요. 회원·혼합
+            구매·기간 조건과 재고는 따로 점검해야 합니다.
+          </p>
+        </section>
+        <aside>
+          <section
+            class="panel receipt"
+            id="receipt"
+            role="status"
+            aria-atomic="true"
+          >
+            <span class="tag" id="state"></span>
+            <h2 id="heading"></h2>
+            <div id="figures">
+              <dl>
+                <div>
+                  <dt>단가만 적용 · A 두 개 + B</dt>
+                  <dd id="plain"></dd>
+                </div>
+                <div>
+                  <dt>A 두 개 행사 합계</dt>
+                  <dd id="two"></dd>
+                </div>
+                <div class="final">
+                  <dt>행사 적용 · A 두 개 + B</dt>
+                  <dd id="total"></dd>
+                </div>
+              </dl>
+              <p id="benefit"></p>
+            </div>
+            <p id="reason"></p>
+          </section>
+          <section class="panel" id="release">
+            <div>
+              <div class="between">
+                <h2>DailyWatch용 5열 CSV</h2>
+                <span class="tag">가상점포 Demo</span>
+              </div>
+              <p class="help">
+                12월 1일은 같은 단가의 무할인 기준일, 2일은 입력한 행사일로 만든
+                연습 자료입니다. 실제 매장 이력을 대신할 수 없습니다.
+              </p>
+            </div>
+            <pre id="csv" aria-label="CSV 미리 보기"></pre>
+            <p class="note">
+              비서에 전달할 자료는 날짜·매장·상품·단가와 A 두 개 합계입니다.
+              개인 예산과 원문은 파일에서 뺍니다.
+            </p>
+            <label id="consent"
+              ><input
+                id="accept"
+                type="checkbox"
+                autocomplete="off"
+                disabled
+              />두 상품 가격과 적용 조건 확인</label
+            >
+            <div class="actions">
+              <button id="save" disabled>CSV 내려받기</button
+              ><a href="renew-dailywatch.ko.html">DailyWatch 열기 →</a>
+            </div>
+            <p id="status" role="status"></p>
+            <p class="note">
+              DailyWatch에서 파일을 열고 같은 개인 예산과 배송비 0을 입력하세요.
+              확인 간격을 1일로 설정하면 두 날짜를 비교할 수 있습니다.
+            </p>
+          </section>
+        </aside>
+      </div>
+      <details id="guide">
+        <summary>지원 문구와 보류 기준</summary>
+        <p>
+          아래 N에는 양수인 홍콩 달러 금액을 넣습니다. 정수부는 최대 8자리,
+          소수부는 한두 자리까지입니다. 언어별 문구는 256바이트 이내이며 앞뒤
+          공백도 허용하지 않습니다.
+        </p>
+        <div id="rules"></div>
+        <p>
+          세 언어가 모두 같은 의미와 금액을 가리켜야 합니다. 두 개 합계와
+          절약액은 구분합니다. 절약액은 단가의 두 배에서 한 번 뺍니다. 두 개
+          합계가 단가 이하이거나 단가의 두 배를 넘으면 사용을 보류합니다.
+        </p>
+      </details>
+    </main>
+    <footer>
+      OfferWatch · OfferCheck &nbsp; 이 도구는 매장에 연결하거나 입력을 저장하지
+      않습니다. 알림·구매·자동 전송은 없습니다.
+    </footer>
+    <script id="model">
+      "use strict";
+      const LANGS = ["en", "hant", "hans"];
+      const FORMS = {
+        en: [
+          "Buy 2 item(s) for $N",
+          "Buy 2 at $N",
+          "2 For $N",
+          "2 for $N",
+          "Buy 2 to save $N",
+        ],
+        hant: ["$N任揀2件", "買2件$N", "買2件只需$N", "買2件慳$N"],
+        hans: ["$N任拣2件", "买2件$N", "买2件只需$N", "买2件悭$N"],
+      };
+      const PRESETS = [
+        ["고정액", "Buy 2 item(s) for $16.50", "$16.5任揀2件", "$16.5任拣2件"],
+        ["절약액", "Buy 2 to save $3.00", "買2件慳$3", "买2件悭$3.0"],
+        ["불일치", "Buy 2 at $16.50", "買2件只需$16.50", "买2件只需$16.80"],
+        ["보류", "Buy 2 at $16.50 / members only", "買2件$16.5", "买2件$16.5"],
+      ];
+      function positive(n, limit = 1000000000) {
+        return Number.isInteger(n) && n >= 1 && n <= limit;
+      }
+      function amount(s, limit) {
+        if (!/^[1-9][0-9]{0,9}$/.test(s)) return null;
+        const n = Number(s);
+        return positive(n, limit) ? n : null;
+      }
+      function readOffer(lang, text) {
+        // All exact templates and numeric suffixes are shorter than 256 UTF-8 bytes.
+        if (typeof text !== "string" || !text || text.length > 256) return null;
+        const forms = FORMS[lang];
+        for (const template of forms) {
+          const [first, last] = template.split("N");
+          if (!text.startsWith(first) || !text.endsWith(last)) continue;
+          const raw = text.slice(first.length, text.length - last.length);
+          const m = /^(0|[1-9][0-9]{0,7})(?:\.([0-9]{1,2}))?$/.exec(raw);
+          if (!m) continue;
+          const cents =
+            Number(m[1]) * 100 + Number((m[2] || "").padEnd(2, "0"));
+          if (cents > 0)
+            return {
+              kind: template === forms.at(-1) ? "save" : "fixed",
+              cents,
+            };
+        }
+        return null;
+      }
+      function evaluate(unit, en, hant, hans) {
+        const offers = [
+          readOffer("en", en),
+          readOffer("hant", hant),
+          readOffer("hans", hans),
+        ];
+        if (!positive(unit) || offers.some((x) => !x))
+          return { state: "hold", total: null };
+        const { kind, cents } = offers[0];
+        if (offers.some((x) => x.kind !== kind || x.cents !== cents))
+          return { state: "conflict", total: null };
+        const total = kind === "save" ? 2 * unit - cents : cents;
+        return total > unit && total <= 2 * unit
+          ? { state: "review", total }
+          : { state: "range", total: null };
+      }
+      function exportCsv(unit, other, total) {
+        if (
+          !positive(unit) ||
+          !positive(other) ||
+          !positive(total, 2 * unit) ||
+          total <= unit
+        )
+          return null;
+        return (
+          [
+            "day,shop,sku,price_minor,two_minor",
+            "2026-12-01,Demo,A," + unit + "," + 2 * unit,
+            "2026-12-01,Demo,B," + other + ",",
+            "2026-12-02,Demo,A," + unit + "," + total,
+            "2026-12-02,Demo,B," + other + ",",
+          ].join("\n") + "\n"
+        );
+      }
+    </script>
+    <script>
+      "use strict";
+      const get = (id) => document.getElementById(id),
+        set = (id, v) => (get(id).textContent = v);
+      function dollars(n) {
+        return (
+          "HK$" +
+          Math.floor(n / 100).toLocaleString("en-US") +
+          "." +
+          String(n % 100).padStart(2, "0")
+        );
+      }
+      const labels = { en: "영어", hant: "번체", hans: "간체" };
+      for (const key of LANGS) {
+        const row = document.createElement("p"),
+          forms = FORMS[key];
+        row.append(labels[key] + " 합계 ");
+        const code = document.createElement("code");
+        code.textContent = forms.slice(0, -1).join(" · ");
+        row.append(code, document.createElement("br"), labels[key] + " 절약 ");
+        const last = document.createElement("code");
+        last.textContent = forms.at(-1);
+        row.append(last);
+        get("rules").append(row);
+      }
+      const messages = {
+        hold: [
+          "입력 보류",
+          "세 표현을 모두 확인해 주세요",
+          "문구가 비었거나 형식이 다르면 추측하지 않습니다. 아래 지원 문구를 확인하세요.",
+        ],
+        range: [
+          "금액 범위 확인",
+          "합계가 검토 범위를 벗어납니다",
+          "두 개 가격은 한 개 가격보다 크고 두 배 이하여야 합니다. 단가와 할인 조건을 다시 확인하세요.",
+        ],
+        conflict: [
+          "불일치",
+          "언어별 금액이나 의미가 다릅니다",
+          "절약액과 두 개 합계는 다른 조건입니다. 매장 원문과 실제 적용액을 확인한 뒤 수정하세요.",
+        ],
+      };
+      const controls = ["unit", "other", "cap", ...LANGS];
+      function current() {
+        const raw = controls.map((key) => get(key).value);
+        const [a, b, c, ...texts] = raw;
+        const unit = amount(a),
+          other = amount(b),
+          cap = amount(c, 4000000000);
+        const result = evaluate(unit, ...texts);
+        return {
+          snapshot: JSON.stringify(raw),
+          texts,
+          unit,
+          other,
+          cap,
+          result,
+          csv: cap ? exportCsv(unit, other, result.total) : null,
+        };
+      }
+      let displayed = null;
+      function approval() {
+        const ready = !get("accept").disabled && get("accept").checked;
+        get("save").disabled = !ready;
+        set(
+          "status",
+          ready
+            ? "검토 확인됨 · 다운로드만 허용됩니다."
+            : get("accept").disabled
+              ? "보류 중 · 파일을 만들 수 없습니다."
+              : "확인 전에는 초안입니다. 비서에 전달하지 마세요.",
+        );
+      }
+      function update() {
+        const { snapshot, texts, unit, other, cap, result, csv } = current();
+        displayed = snapshot;
+        get("accept").checked = false;
+        get("accept").disabled = !csv;
+        get("figures").hidden = !csv;
+        get("amountError").hidden = !!(unit && other && cap);
+        set(
+          "amountError",
+          "두 단가는 1~1,000,000,000, 예산은 1~4,000,000,000 센트 사이 정수입니다. 앞자리 0과 쉼표는 빼세요.",
+        );
+        for (const [k, v] of [
+          ["unit", unit],
+          ["other", other],
+          ["cap", cap],
+        ])
+          get(k).setAttribute("aria-invalid", String(!v));
+        LANGS.forEach((key, i) => {
+          const r = readOffer(key, texts[i]);
+          set(
+            key + "State",
+            r
+              ? (r.kind === "save" ? "절약 " : "두 개 ") + dollars(r.cents)
+              : texts[i]
+                ? "미지원"
+                : "문구 필요",
+          );
+          get(key + "State").classList.toggle("warn", !r);
+          get(key).setAttribute("aria-invalid", String(!r));
+        });
+        const state = unit && other && cap ? result.state : "hold";
+        get("receipt").dataset.state = state;
+        if (csv) {
+          const plain = 2 * unit + other,
+            total = result.total + other;
+          set("state", "세 문구 일치 · 판매자 확인 전");
+          set(
+            "heading",
+            total > cap
+              ? "행사가도 예산 초과"
+              : plain > cap
+                ? "묶음 할인으로 예산 이내"
+                : "두 가격 모두 예산 이내",
+          );
+          set("plain", dollars(plain));
+          set("two", dollars(result.total));
+          set("total", dollars(total));
+          set(
+            "benefit",
+            "단가 합계보다 " +
+              dollars(plain - total) +
+              " 절약 · 예산 " +
+              dollars(cap) +
+              "에서 " +
+              dollars(Math.abs(total - cap)) +
+              (total > cap ? " 초과" : " 남음"),
+          );
+          set(
+            "reason",
+            "같은 A를 두 개 담았을 때 이 합계가 실제로 적용되는지 확인해 주세요.",
+          );
+        } else {
+          const [tag, title, note] = get("amountError").hidden
+            ? messages[state]
+            : [
+                "입력 보류",
+                "가격과 예산을 확인하세요",
+                "홍콩 센트 단위로 정수를 입력해 주세요.",
+              ];
+          set("state", tag);
+          set("heading", title);
+          set("reason", note);
+          for (const id of ["benefit", "plain", "two", "total"]) set(id, "");
+        }
+        set("csv", csv || "검토 가능한 합계가 있어야 초안이 표시됩니다.");
+        approval();
+      }
+      function select(n) {
+        get("unit").value = "950";
+        get("other").value = "2390";
+        get("cap").value = "4075";
+        LANGS.forEach((key, i) => (get(key).value = PRESETS[n][i + 1]));
+        mark(n);
+        update();
+      }
+      function mark(n) {
+        Array.from(get("presets").querySelectorAll("button")).forEach((b, i) =>
+          b.setAttribute("aria-pressed", String(i === n)),
+        );
+      }
+      PRESETS.forEach(([name], i) => {
+        const button = document.createElement("button");
+        button.textContent = name;
+        button.onclick = () => select(i);
+        get("presets").append(button);
+      });
+      for (const key of controls)
+        get(key).oninput = () => {
+          mark(-1);
+          update();
+        };
+      get("accept").onchange = () => {
+        if (current().snapshot !== displayed) {
+          update();
+          return;
+        }
+        if (!get("accept").disabled)
+          set(
+            "state",
+            get("accept").checked
+              ? "세 문구 일치 · 판매자 확인됨"
+              : "세 문구 일치 · 판매자 확인 전",
+          );
+        approval();
+      };
+      get("save").onclick = () => {
+        const { snapshot, csv } = current();
+        if (
+          !csv ||
+          snapshot !== displayed ||
+          !get("accept").checked ||
+          get("accept").disabled
+        ) {
+          update();
+          return;
+        }
+        const href = URL.createObjectURL(
+          new Blob([csv], { type: "text/csv;charset=utf-8" }),
+        );
+        const link = document.createElement("a");
+        link.href = href;
+        link.download = "OfferCheck-Demo.csv";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(href), 1500);
+      };
+      window.addEventListener("pageshow", update);
+      select(0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,2296 @@
+{
+  "python": "3.14.6",
+  "zlib": "1.3.2",
+  "fixture": "f33dd524d96fa91058ce389d0c173b80fc4443c265875972791060327c9ad98b",
+  "launch": "462f45a907b08ea9b341cf5abd1cc3f7e57e1a25c89b1c2da465e72e697c7817",
+  "legacy": "3a030e27c82e9530f11d58edf270de2bbfc037afe21d882810766ab63ad31fa4",
+  "measured_sources": {
+    "launch.js": "// Local pilot only. No I/O, DOM, or seller-supplied code.\n\"use strict\";\nconst Launch = (() => {\n  const limit=4*1024*1024, maximum=2000, horizon=30*86400;\n  const own=(x,k)=>Object.prototype.hasOwnProperty.call(x,k);\n  const object=x=>x!==null && typeof x===\"object\" && !Array.isArray(x);\n  const check=(x,why=\"format\")=>{if(!x) throw new Error(why)};\n  const ascii=(x,re)=>typeof x===\"string\" && re.test(x);\n  const sku=x=>ascii(x,/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,47}$/) && x!==\"0\";\n  const gtin=x=>ascii(x,/^(?:\\d{8}|\\d{12,14})$/) && !/^0+$/.test(x)\n    && [...x].reverse().reduce((sum,n,i)=>sum+Number(n)*(i%2?3:1),0)%10===0;\n  const root=x=>ascii(x,/^https:\\/\\/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/) && x.length<=250;\n  const bounded=s=>{check(typeof s===\"string\" && new TextEncoder().encode(s).length<=limit,\"size\");return s.replace(/^\\uFEFF/,\"\")};\n  const count=rows=>{check(Array.isArray(rows)&&rows.length>=1&&rows.length<=maximum&&rows.every(object),\"rows\");return rows};\n  // Detect repeated keys including escaped equivalents before any field is interpreted.\n  function json(text){\n    const s=bounded(text);\n    let i=0;\n    const ws=()=>{while(/[ \\t\\r\\n]/.test(s.charAt(i)))i++};\n    const take=c=>{ws();if(s[i]===c){i++;return true}return false};\n    function str(){\n      ws();const start=i;check(s[i++]==='\"');\n      while(i<s.length){\n        const c=s[i++];\n        if(c==='\"')return JSON.parse(s.slice(start,i));\n        if(c===\"\\\\\")i++;\n      }\n      check(false);\n    }\n    const literal=/(?:null|true|false|-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[Ee][+-]?\\d+)?)/y;\n    function read(level){\n      check(level<=32);ws();\n      if(take(\"{\")){\n        const o=Object.create(null);\n        if(!take(\"}\")){\n          do{\n            const k=str();check(!own(o,k),\"duplicate\");\n            check(take(\":\"));o[k]=read(level+1);\n          }while(take(\",\"));\n          check(take(\"}\"));\n        }\n        return o;\n      }\n      if(take(\"[\")){\n        const v=[];\n        if(!take(\"]\")){\n          do{check(v.length<10000,\"rows\");v.push(read(level+1))}while(take(\",\"));\n          check(take(\"]\"));\n        }\n        return v;\n      }\n      if(s[i]==='\"')return str();\n      literal.lastIndex=i;\n      const m=literal.exec(s);check(m);\n      i=literal.lastIndex;\n      const x=JSON.parse(m[0]);\n      if(typeof x===\"number\"){\n        check(Number.isFinite(x));\n        // Never round a non-canonical numeric identity into a valid one.\n        if(Number.isInteger(x)&&(!Number.isSafeInteger(x)||String(x)!==m[0]))return undefined;\n      }\n      return x;\n    }\n    const data=read(0);ws();check(i===s.length);return data;\n  }\n  function table(text,delimiter){\n    const s=bounded(text);const rows=[];let fields=[],value=\"\",state=0;\n    check(delimiter===\",\"||delimiter===\"\\t\");\n    for(let i=0;i<=s.length;i++){\n      const c=s[i];\n      if(state===1){\n        check(c!==undefined);\n        if(c==='\"'){\n          if(s[i+1]==='\"'){value+='\"';i++}else state=2;\n        }else value+=c;\n      }else if(c===delimiter||c===\"\\r\"||c===\"\\n\"||c===undefined){\n        if(c===undefined&&!fields.length&&!value&&state===0)break;\n        check(fields.length<256);\n        fields.push(value);value=\"\";state=0;\n        if(c!==delimiter){\n          if(c===\"\\r\"){check(s[i+1]===\"\\n\");i++}\n          rows.push(fields);fields=[];check(rows.length<=maximum+1,\"rows\");\n        }\n      }else if(c==='\"'){check(state===0&&!value);state=1}\n      else{check(state!==2);value+=c}\n    }\n    const header=rows.shift();\n    check(header&&new Set(header).size===header.length&&header.every(k=>k&&k.trim()===k),\"duplicate\");\n    check(header.includes(\"id\")&&header.includes(\"sale_price_effective_date\"),\"header\");\n    return rows.map(fields=>{\n      check(fields.length===header.length,\"columns\");\n      const r=Object.fromEntries(header.map((k,i)=>[k,fields[i]]));\n      const span=r.sale_price_effective_date.split(\"/\");\n      const attrs={link:r.link,price:r.price,salePrice:r.sale_price,availability:r.availability,\n        salePriceEffectiveDate:span.length===2?{startTime:span[0],endTime:span[1]}:null};\n      if(r.disclosure_date)attrs.disclosureDate=r.disclosure_date;\n      if(r.gtin)attrs.gtins=[r.gtin];\n      if(r.item_group_id)attrs.itemGroupId=r.item_group_id;\n      return {offerId:r.id,feedLabel:r.feed_label,contentLanguage:r.content_language,productAttributes:attrs};\n    });\n  }\n  function merchant(s,kind){\n    if(kind===\"csv\"||kind===\"tsv\")return count(table(s,kind===\"csv\"?\",\":\"\\t\"));\n    check(kind===\"json\");\n    const data=json(s);\n    check(object(data)&&!own(data,\"nextPageToken\")&&!own(data,\"next_page_token\"),\"partial\");\n    return count(own(data,\"products\")?data.products:[data]);\n  }\n  function time(value){\n    check(typeof value===\"string\",\"time\");\n    const m=/^(20\\d\\d-\\d\\d-\\d\\d)T(\\d\\d:\\d\\d)(:\\d\\d)?(?:\\.0{1,9})?(Z|[+-]\\d\\d:?\\d\\d)$/.exec(value);\n    check(m && (m[3]||!value.includes(\".\")),\"time\");\n    const local=m[1]+\"T\"+m[2]+(m[3]||\":00\"), z=m[4].replace(\":\",\"\");\n    const stamp=Date.parse(local+\"Z\");\n    check(Number.isFinite(stamp)&&new Date(stamp).toISOString().slice(0,19)===local,\"time\");\n    if(z===\"Z\")return stamp/1000;\n    const minutes=Number(z.slice(3)), delta=Number(z.slice(1,3))*60+minutes;\n    check(z!==\"-0000\"&&minutes<60&&delta<=840,\"time\");\n    return stamp/1000-(z[0]===\"+\"?1:-1)*delta*60;\n  }\n  const gmt=v=>{check(ascii(v,/^20\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d$/),\"saved\");return time(v+\"Z\")};\n  const once=(rows,get)=>{\n    const map=new Map();\n    for(const row of rows){const k=get(row);map.set(k,map.has(k)?null:row)}\n    return map;\n  };\n  function money(value,table){\n    if(table){\n      check(ascii(value,/^[1-9]\\d{0,11}(?:\\.0{1,2})? KRW$/),\"price\");\n      return String(parseInt(value,10));\n    }\n    check(object(value)&&value.currencyCode===\"KRW\"&&ascii(value.amountMicros,/^[1-9]\\d{0,11}000000$/),\"price\");\n    return value.amountMicros.slice(0,-6);\n  }\n  function audit({source,kind=\"json\",saved=null,origin,language,label,now}){\n    check(Number.isSafeInteger(now)&&now>=946684800&&now<4102444800,\"time\");\n    const feed=merchant(source,kind), ids=once(feed,x=>x.offerId), urls=once(feed,x=>x.productAttributes?.link);\n    const shop=saved===null?null:count(json(saved));\n    const approved=[],reasons=[],clock=[];\n    let byId,bySku,byLink;\n    if(shop){\n      check(root(origin)&&ascii(label,/^[A-Z0-9_-]{1,20}$/)&&ascii(language,/^[a-z]{2,3}$/),\"scope\");\n      byId=once(shop,x=>x.id);\n      bySku=once(shop,x=>typeof x.sku===\"string\"?x.sku.toLowerCase():null);\n      byLink=once(shop,x=>x.permalink);\n    }\n    for(const [i,row] of feed.entries()){\n      const number=i+1;\n      try{\n        const key=row.offerId,x=row.productAttributes;\n        check(ascii(key,/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,49}$/)&&ids.get(key)===row,\"id\");\n        check(object(x)&&object(x.salePriceEffectiveDate),\"missing\");\n        const start=time(x.salePriceEffectiveDate.startTime),end=time(x.salePriceEffectiveDate.endTime);\n        check(start<end,\"order\");\n        check(start>now&&start<=now+horizon,\"range\");\n        check(!own(x,\"disclosureDate\")||time(x.disclosureDate)<=now,\"embargo\");\n        clock.push(number);\n        if(!shop)continue;\n        check(row.feedLabel===label&&row.contentLanguage===language,\"market\");\n        check(/^gla_[1-9]\\d{0,11}$/.test(key),\"mapping\");\n        const id=Number(key.slice(4)),p=byId.get(id);\n        check(p&&p.id===id,\"mapping\");\n        check(sku(p.sku)&&bySku.get(p.sku.toLowerCase())===p,\"sku\");\n        check(!own(x,\"itemGroupId\")&&!own(x,\"item_group_id\")&&!p.password&&!p.password_protected&&!p.is_password_protected,\"stock\");\n        check(p.type===\"simple\"&&p.status===\"publish\"&&p.parent_id===0&&p.catalog_visibility===\"visible\"&&p.stock_status===\"instock\"&&\n          (kind===\"json\"?x.availability===\"IN_STOCK\":x.availability===\"in_stock\"||x.availability===\"in stock\"),\"stock\");\n        const link=x.link;\n        check(typeof link===\"string\"&&link.startsWith(origin+\"/\")&&link===p.permalink&&urls.get(link)===row&&byLink.get(link)===p&&\n          !/[\\\\\\s#\\x00-\\x1f\\x7f]/.test(link)&&new URL(link).href===link,\"link\");\n        if(own(x,\"gtins\")||p.global_unique_id){\n          check(Array.isArray(x.gtins)&&x.gtins.length===1&&gtin(p.global_unique_id)&&x.gtins[0]===p.global_unique_id,\"gtin\");\n        }\n        check(start===gmt(p.date_on_sale_from_gmt)&&end===gmt(p.date_on_sale_to_gmt),\"saved\");\n        const unit=money(x.salePrice,kind!==\"json\"),reg=money(x.price,kind!==\"json\");\n        check(p.sale_price===unit&&p.regular_price===reg&&Number(unit)<Number(reg),\"price\");\n        approved.push({number,id,sku:p.sku,start});\n      }catch(e){reasons.push({number,code:e instanceof TypeError?\"format\":e.message})}\n    }\n    return {rows:feed.length,clock,approved,reasons,origin,now};\n  }\n  const utc=n=>new Date(n*1000).toISOString().slice(0,19)+\"Z\";\n  function exportRows(report,allow){\n    check(allow===true&&report.approved.length&&root(report.origin),\"approval\");\n    const {origin,now}=report;\n    const rows=[...report.approved].sort((x,y)=>x.start-y.start||x.id-y.id);\n    const checks=[];let html=\"<!doctype html><html lang=\\\"ko\\\"><meta charset=\\\"utf-8\\\"><title>상품 확인 일정</title>\\n\";\n    html+=\"<p>\"+origin+\" · 작성 \"+utc(now)+\"</p>\\n\";\n    for(const r of rows){\n      check(sku(r.sku)&&Number.isSafeInteger(r.id)&&r.id>0&&r.start>now&&r.start<=now+horizon);\n      if(checks.at(-1)?.[0]!==r.start)checks.push([r.start,[]]);\n      checks.at(-1)[1].push([r.id,r.sku]);\n      html+=\"<p>\"+r.id+\" · \"+r.sku+\" · 다음 확인 \"+utc(r.start)+\"</p>\\n\";\n    }\n    return {json:JSON.stringify({format:\"offerwatch-starts-1\",origin,created:now,checks})+\"\\n\",html:html+\"</html>\\n\"};\n  }\n  return Object.freeze({audit,exportRows,merchant,time,utc,limit,maximum});\n})();\nif(typeof module!==\"undefined\")module.exports=Launch;\n",
+    "launch_agent.py": "\"\"\"One local schedule, one independent watch. Test stores only.\"\"\"\n\nimport argparse\nimport http.client\nimport json\nimport re\nimport sys\nimport tempfile\nfrom datetime import datetime, timezone\nfrom pathlib import Path\nfrom unittest.mock import patch\n\nfrom tools import agenda as a\nfrom tools.agenda_demo import BASE, Local, offer, policy\nfrom tools.lead_reader import distinct, identities, integer, require\n\nLIMIT = 320 * 1024\nHEAD = (\n    '<!doctype html><html lang=\"ko\"><meta charset=\"utf-8\"><title>상품 확인 일정</title>'\n)\nSTAMP = r\"(20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)\"\n\n\ndef seconds(stamp):\n    return int(datetime.fromisoformat(stamp).timestamp())\n\n\ndef parse_html(text):\n    head, meta, *lines, tail, empty = text.split(\"\\n\")\n    require(head == HEAD and tail == \"</html>\" and empty == \"\")\n    tag = re.fullmatch(r\"<p>(https://[a-z0-9.-]+) · 작성 \" + STAMP + \"</p>\", meta)\n    require(tag)\n    checks = []\n    for line in lines:\n        row = re.fullmatch(\n            r\"<p>([1-9][0-9]{0,11}) · ([A-Za-z0-9_.-]+) · 다음 확인 \" + STAMP + \"</p>\",\n            line,\n        )\n        require(row)\n        when = seconds(row[3])\n        if not checks or checks[-1][0] != when:\n            checks.append([when, []])\n        checks[-1][1].append([int(row[1]), row[2]])\n    return {\n        \"format\": \"offerwatch-starts-1\",\n        \"origin\": tag[1],\n        \"created\": seconds(tag[2]),\n        \"checks\": checks,\n    }\n\n\ndef match(raw, grant, now):\n    \"\"\"No URL lookup or network. Validate all rows, including other products.\"\"\"\n    require(type(raw) is bytes and 0 < len(raw) <= LIMIT and integer(now))\n    a.rules(grant, now * 1000)\n    text = raw.decode()\n    doc = (\n        parse_html(text)\n        if text.startswith(HEAD)\n        else json.loads(text, object_pairs_hook=distinct)\n    )\n    require(type(doc) is dict and set(doc) == {\"format\", \"origin\", \"created\", \"checks\"})\n    require(doc[\"format\"] == \"offerwatch-starts-1\" and doc[\"origin\"] == grant[\"origin\"])\n    created = doc[\"created\"]\n    require(integer(created) and 0 <= now - created < 900)\n    require(type(doc[\"checks\"]) is list and 1 <= len(doc[\"checks\"]) <= 2000)\n    seen, codes = set(), set()\n    last, answer = created, None\n    for pair in doc[\"checks\"]:\n        require(type(pair) is list and len(pair) == 2)\n        start, rows = pair\n        require(integer(start) and last < start <= created + 30 * 86400)\n        require(type(rows) is list and 1 <= len(rows) <= 2000 - len(seen))\n        last, previous = start, 0\n        for row in rows:\n            identities([row], 2)\n            key, sku = row\n            require(key > previous and key not in seen and sku.lower() not in codes)\n            seen.add(key)\n            codes.add(sku.lower())\n            previous = key\n            if key == grant[\"item\"][0] or sku.lower() == grant[\"item\"][1].lower():\n                require(row == grant[\"item\"][:2])\n                if (\n                    now < start\n                    and (start + 1) * 1000 + a.MINIMUM <= grant[\"until\"] * 1000\n                ):\n                    answer = start\n    return answer\n\n\ndef product(fetch, grant):\n    \"\"\"WooCommerce serializes an empty extension map as an empty array.\"\"\"\n\n    def normalize(path):\n        raw, token = fetch(path)\n        value = a.memory.parse(raw)\n        if value[\"extensions\"] == []:\n            value[\"extensions\"] = {}\n        require(type(value[\"extensions\"]) is dict)\n        return a.c.compact(value), token\n\n    return a.public(normalize, grant)\n\n\ndef tick(home, raw=None, factory=a.c.HTTPS, read=product):\n    # Parse before claiming a read. A bad local file must not spend a request.\n    grant = a.state(home)[\"policy\"]\n    stamp = a.c.millis() // 1000\n    hint = match(raw, grant, stamp) if raw is not None else None\n\n    def public(fetch, p):\n        require(grant == p)\n        page = read(fetch, p)\n        return page | {\"check_at\": hint if not page[\"sale\"] else None}\n\n    return a.tick(home, factory, reader=public)\n\n\ndef demo():\n    start = BASE + 600\n    end = start + 300\n\n    def iso(t):\n        return datetime.fromtimestamp(t, timezone.utc).strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n\n    data = {\n        \"format\": \"offerwatch-starts-1\",\n        \"origin\": a.c.LAB,\n        \"created\": BASE,\n        \"checks\": [[start, [[11, \"LEAD-B\"]]]],\n    }\n    html = f\"{HEAD}\\n<p>{a.c.LAB} · 작성 {iso(BASE)}</p>\\n<p>11 · LEAD-B · 다음 확인 {iso(start)}</p>\\n</html>\\n\"\n    results = {}\n    for name, raw in (\n        (\"timer\", None),\n        (\"html\", html.encode()),\n        (\"json\", a.c.compact(data)),\n    ):\n        now = BASE\n\n        def quote(fetch, p, active):\n            active()\n            return (\n                [97500, 2500, 0, 100000],\n                {\n                    \"read\": now,\n                    \"start\": start,\n                    \"end\": end,\n                    \"product\": 11,\n                    \"sku\": \"LEAD-B\",\n                    \"unit\": 97500,\n                },\n                now * 1000,\n            )\n\n        with (\n            tempfile.TemporaryDirectory() as tmp,\n            patch.object(a.c, \"millis\", lambda: now * 1000),\n            patch.object(a, \"quote\", quote),\n        ):\n            home = Path(tmp).resolve() / \"watch\"\n            a.begin(home, policy() | {\"reads\": 2})\n            events = []\n            for packet in (raw, None, None):\n                r = tick(\n                    home,\n                    packet,\n                    lambda _: Local(offer(now, start, end) | {\"extensions\": {}}),\n                )\n                events.append(\n                    [now - BASE, r[\"state\"], r[\"reads\"], r[\"spent\"], len(r[\"alerts\"])]\n                )\n                now = r[\"next\"] // 1000 if r[\"next\"] else now + 1\n            results[name] = events\n            a.stop(home)\n    return {\n        \"simulation\": True,\n        \"columns\": [\"seconds\", \"state\", \"reads\", \"carts\", \"alerts\"],\n        \"events\": results,\n    }\n\n\ndef main():\n    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)\n    sub = parser.add_subparsers(dest=\"op\", required=True)\n    sub.add_parser(\"demo\")\n    for name in (\"plan\", \"begin\", \"tick\", \"pending\", \"stop\"):\n        cmd = sub.add_parser(name, allow_abbrev=False)\n        if name != \"plan\":\n            cmd.add_argument(\"folder\", type=Path)\n        if name in (\"tick\", \"plan\"):\n            cmd.add_argument(\"--schedule\", type=Path, required=name == \"plan\")\n        if name == \"begin\":\n            cmd.add_argument(\"--guest-cart\", action=\"store_true\", required=True)\n            cmd.add_argument(\"--recheck\", action=\"store_true\", required=True)\n        if name == \"tick\":\n            cmd.add_argument(\n                \"--lab\", nargs=4, metavar=(\"PUBLIC\", \"CA\", \"PRIVATE\", \"CERT\")\n            )\n    opt = parser.parse_args()\n    try:\n        raw = None\n        if getattr(opt, \"schedule\", None):\n            with opt.schedule.open(\"rb\") as f:\n                raw = f.read(LIMIT + 1)\n        if opt.op in (\"plan\", \"begin\"):\n            packet = sys.stdin.buffer.read(8193)\n            require(len(packet) <= 8192)\n            grant = a.memory.parse(packet)\n        if hasattr(opt, \"folder\"):\n            home = opt.folder.absolute()\n        if opt.op == \"demo\":\n            out = demo()\n        elif opt.op == \"plan\":\n            out = {\"start\": match(raw, grant, a.c.millis() // 1000), \"alerts\": []}\n        elif opt.op == \"begin\":\n            out = a.begin(home, grant)\n        elif opt.op == \"pending\":\n            out = {\"next\": a.pending(home)}\n        elif opt.op == \"stop\":\n            out = a.stop(home)\n        elif opt.lab:\n            require(a.state(home)[\"policy\"][\"origin\"] == a.c.LAB)\n            routes = iter((int(opt.lab[i]), opt.lab[i + 1]) for i in (0, 2))\n            out = tick(home, raw, lambda origin: a.c.HTTPS(origin, next(routes)))\n        else:\n            r = tick(home, raw)\n            out = {\n                k: r[k] for k in (\"state\", \"reads\", \"spent\", \"alerts\", \"hide\", \"next\")\n            }\n        print(a.c.compact(out).decode())\n    except (\n        ValueError,\n        KeyError,\n        TypeError,\n        IndexError,\n        AttributeError,\n        RecursionError,\n        OverflowError,\n        OSError,\n        http.client.HTTPException,\n    ):\n        parser.exit(2, \"No verified result. Check the local schedule and grant.\\n\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  "cells": [
+    {
+      "node": "v24.19.0",
+      "n": 1,
+      "pattern": "shared",
+      "sizes": {
+        "json": [
+          135,
+          134
+        ],
+        "html": [
+          223,
+          199
+        ],
+        "compact_html": [
+          193,
+          195
+        ],
+        "flat_json": [
+          129,
+          132
+        ]
+      },
+      "source_bytes": 500,
+      "admin_bytes": 352,
+      "binding_bytes": 189,
+      "preparation_ns": [
+        110964,
+        36358,
+        9094
+      ],
+      "timers_ns": {
+        "indexed": [
+          134736,
+          120851,
+          117214,
+          124759,
+          113816,
+          117721,
+          111991,
+          119566,
+          109480,
+          114894,
+          113653
+        ],
+        "light": [
+          17901,
+          15945,
+          17040,
+          16150,
+          14994,
+          16909,
+          15630,
+          15078,
+          16410,
+          15423,
+          14861
+        ],
+        "js": [
+          53760,
+          57400,
+          56515,
+          143113,
+          53647,
+          55028,
+          49244,
+          45655,
+          45106,
+          63737,
+          44992
+        ],
+        "cold_js": [
+          33247197,
+          39680894,
+          32126964
+        ],
+        "repeat": [
+          90732,
+          88168,
+          96218,
+          87476,
+          84918,
+          83715,
+          92601,
+          83480,
+          82858,
+          83786,
+          83470
+        ],
+        "cold_cli": [
+          50903337
+        ],
+        "read_html": [
+          52009,
+          48053,
+          49114,
+          45127,
+          40961,
+          39966,
+          40339,
+          39804,
+          38960,
+          38879,
+          38233
+        ],
+        "read_json": [
+          51305,
+          40818,
+          39091,
+          39594,
+          36901,
+          36793,
+          35460,
+          37378,
+          37129,
+          36450,
+          34755
+        ]
+      },
+      "js_passes": 40,
+      "json_sha256": "7ea1832539bcbb263b49390b6cd18c87cf841e648ab1c2dc759e82fefa8f30cd",
+      "html_sha256": "c4f6dfa1d9bdd2baefc0be8c24ea255b989c48f4aefaed79df69685dc5794b1f",
+      "summary": {
+        "median_ms": {
+          "indexed": 0.11721,
+          "light": 0.01595,
+          "js": 0.05376,
+          "cold_js": 33.2472,
+          "repeat": 0.08492,
+          "cold_cli": 50.90334,
+          "read_html": 0.04034,
+          "read_json": 0.03713
+        },
+        "ratios": {
+          "index_to_js": 2.1803,
+          "light_to_js": 0.2966,
+          "html_to_json": 1.6519,
+          "gzip_html_to_json": 1.4851,
+          "read_html_to_json": 1.0865,
+          "repeat_to_js": 1.5796,
+          "repeat_to_index": 0.7245,
+          "cold_to_cold": 1.5311
+        },
+        "common_ms_for_10x": {
+          "warm": null,
+          "indexed": null,
+          "startup": null
+        }
+      }
+    },
+    {
+      "node": "v24.19.0",
+      "n": 10,
+      "pattern": "shared",
+      "sizes": {
+        "json": [
+          288,
+          171
+        ],
+        "html": [
+          772,
+          258
+        ],
+        "compact_html": [
+          310,
+          241
+        ],
+        "flat_json": [
+          381,
+          171
+        ]
+      },
+      "source_bytes": 4874,
+      "admin_bytes": 3511,
+      "binding_bytes": 1890,
+      "preparation_ns": [
+        207327,
+        90343,
+        41977
+      ],
+      "timers_ns": {
+        "indexed": [
+          971673,
+          959230,
+          974718,
+          956693,
+          979882,
+          960058,
+          1003711,
+          1023339,
+          958237,
+          966211,
+          963459
+        ],
+        "light": [
+          74879,
+          71057,
+          74764,
+          72389,
+          71192,
+          72480,
+          72613,
+          72857,
+          77236,
+          72936,
+          71253
+        ],
+        "js": [
+          391457,
+          413726,
+          406159,
+          396845,
+          404277,
+          361262,
+          369528,
+          385239,
+          387077,
+          356397,
+          341927
+        ],
+        "cold_js": [
+          34167831,
+          35270534,
+          38748304
+        ],
+        "repeat": [
+          1253733,
+          1233001,
+          1258394,
+          1248300,
+          1246400,
+          1229863,
+          1466428,
+          1295157,
+          1242309,
+          1258160,
+          1255038
+        ],
+        "cold_cli": [
+          505925312
+        ],
+        "read_html": [
+          82399,
+          79860,
+          77225,
+          77772,
+          75605,
+          76638,
+          78851,
+          76206,
+          75240,
+          75263,
+          75336
+        ],
+        "read_json": [
+          62879,
+          59032,
+          55536,
+          57338,
+          53575,
+          56947,
+          59601,
+          57297,
+          55173,
+          57323,
+          54249
+        ]
+      },
+      "js_passes": 10,
+      "json_sha256": "9066cb5a6cb2db1ccccbcd5dd72ec92ff705f3f96843d0a000d4188ce22483ed",
+      "html_sha256": "e0dbba520e82f8ec45fc3ea02176c61a72d41c13a4a26cb7831f286071c9ca82",
+      "summary": {
+        "median_ms": {
+          "indexed": 0.96621,
+          "light": 0.07261,
+          "js": 0.38708,
+          "cold_js": 35.27053,
+          "repeat": 1.25373,
+          "cold_cli": 505.92531,
+          "read_html": 0.07664,
+          "read_json": 0.0573
+        },
+        "ratios": {
+          "index_to_js": 2.4962,
+          "light_to_js": 0.1876,
+          "html_to_json": 2.6806,
+          "gzip_html_to_json": 1.5088,
+          "read_html_to_json": 1.3376,
+          "repeat_to_js": 3.239,
+          "repeat_to_index": 1.2976,
+          "cold_to_cold": 14.3441
+        },
+        "common_ms_for_10x": {
+          "warm": null,
+          "indexed": null,
+          "startup": 17.02444
+        }
+      }
+    },
+    {
+      "node": "v24.19.0",
+      "n": 100,
+      "pattern": "shared",
+      "sizes": {
+        "json": [
+          1828,
+          526
+        ],
+        "html": [
+          6272,
+          707
+        ],
+        "compact_html": [
+          1490,
+          540
+        ],
+        "flat_json": [
+          2911,
+          556
+        ]
+      },
+      "source_bytes": 48624,
+      "admin_bytes": 35111,
+      "binding_bytes": 18910,
+      "preparation_ns": [
+        658369,
+        577351,
+        360009
+      ],
+      "timers_ns": {
+        "indexed": [
+          10247897,
+          10760708,
+          9948961,
+          10219751,
+          10136064,
+          9874604,
+          10616577,
+          10413405,
+          9593333,
+          9506608,
+          9393118
+        ],
+        "light": [
+          638544,
+          615998,
+          650756,
+          639838,
+          622383,
+          601508,
+          609650,
+          589562,
+          607224,
+          602590,
+          633948
+        ],
+        "js": [
+          3623556,
+          4189222,
+          3686832,
+          3319356,
+          3294221,
+          3203845,
+          3325514,
+          3277415,
+          3324517,
+          3304063,
+          3143083
+        ],
+        "cold_js": [
+          41040729,
+          46841361,
+          43250995
+        ],
+        "repeat": [
+          62355125,
+          62509658,
+          68512101,
+          60974196,
+          59467605
+        ],
+        "cold_cli": [
+          5488895704
+        ],
+        "read_html": [
+          405566,
+          407073,
+          403519,
+          404763,
+          406222,
+          402947,
+          403410,
+          404933,
+          398896,
+          400725,
+          401028
+        ],
+        "read_json": [
+          231493,
+          231023,
+          222503,
+          229810,
+          225323,
+          224326,
+          222527,
+          223503,
+          228145,
+          230799,
+          224665
+        ]
+      },
+      "js_passes": 2,
+      "json_sha256": "c98896f0ee95985b238930be7fe720164f4f7cac46ba0fcdd8379200ca3641e9",
+      "html_sha256": "4be9ada3ee03a4612b8598be83b452370250f117a4a320cd218602503c94c7b5",
+      "summary": {
+        "median_ms": {
+          "indexed": 10.13606,
+          "light": 0.616,
+          "js": 3.31936,
+          "cold_js": 43.251,
+          "repeat": 62.35513,
+          "cold_cli": 5488.8957,
+          "read_html": 0.40352,
+          "read_json": 0.22532
+        },
+        "ratios": {
+          "index_to_js": 3.0536,
+          "light_to_js": 0.1856,
+          "html_to_json": 3.4311,
+          "gzip_html_to_json": 1.3441,
+          "read_html_to_json": 1.7908,
+          "repeat_to_js": 18.7853,
+          "repeat_to_index": 6.1518,
+          "cold_to_cold": 126.908
+        },
+        "common_ms_for_10x": {
+          "warm": 3.24017,
+          "indexed": null,
+          "startup": 561.82064
+        }
+      }
+    },
+    {
+      "node": "v24.19.0",
+      "n": 1000,
+      "pattern": "shared",
+      "sizes": {
+        "json": [
+          18038,
+          4409
+        ],
+        "html": [
+          62082,
+          5385
+        ],
+        "compact_html": [
+          14100,
+          3639
+        ],
+        "flat_json": [
+          29021,
+          4698
+        ]
+      },
+      "source_bytes": 486934,
+      "admin_bytes": 351921,
+      "binding_bytes": 189920,
+      "preparation_ns": [
+        5272904,
+        6003366,
+        3716033
+      ],
+      "timers_ns": {
+        "indexed": [
+          121376084,
+          124600295,
+          125353697,
+          127048004,
+          128977049,
+          110895782,
+          106580063,
+          106514449,
+          103762439,
+          105678370,
+          105627094
+        ],
+        "light": [
+          6371098,
+          6487707,
+          9530579,
+          6597896,
+          11303915,
+          6638591,
+          6370652,
+          6903743,
+          6029089,
+          5837787,
+          6767520
+        ],
+        "js": [
+          40413187,
+          38364217,
+          40808235,
+          42697943,
+          45194819,
+          38021514,
+          36938628,
+          39003013,
+          38300359,
+          40528305,
+          42118981
+        ],
+        "cold_js": [
+          101914468,
+          106807529,
+          108295271
+        ],
+        "read_html": [
+          3524834,
+          3515715,
+          3560083,
+          3520857,
+          3501293,
+          3565177,
+          3503178,
+          3345877,
+          3428457,
+          3433800,
+          3587709
+        ],
+        "read_json": [
+          1830173,
+          1843900,
+          1815480,
+          1835847,
+          1834050,
+          1819657,
+          1819879,
+          1786044,
+          1733970,
+          1839673,
+          1841762
+        ]
+      },
+      "js_passes": 1,
+      "json_sha256": "6204230ffc353b9d6f94d2405965baa4fcf88f1ceeee52694749a74488381406",
+      "html_sha256": "13a9844fd11dc1733e7f579a30830ea0655da02468fd806274e4c7dd806ad02c",
+      "summary": {
+        "median_ms": {
+          "indexed": 110.89578,
+          "light": 6.5979,
+          "js": 40.41319,
+          "cold_js": 106.80753,
+          "read_html": 3.51572,
+          "read_json": 1.83017
+        },
+        "ratios": {
+          "index_to_js": 2.744,
+          "light_to_js": 0.1633,
+          "html_to_json": 3.4417,
+          "gzip_html_to_json": 1.2214,
+          "read_html_to_json": 1.921
+        },
+        "common_ms_for_10x": {
+          "indexed": null
+        }
+      }
+    },
+    {
+      "node": "v24.19.0",
+      "n": 1,
+      "pattern": "staggered",
+      "sizes": {
+        "json": [
+          135,
+          134
+        ],
+        "html": [
+          223,
+          199
+        ],
+        "compact_html": [
+          193,
+          195
+        ],
+        "flat_json": [
+          129,
+          132
+        ]
+      },
+      "source_bytes": 500,
+      "admin_bytes": 352,
+      "binding_bytes": 189,
+      "preparation_ns": [
+        140548,
+        31670,
+        9127
+      ],
+      "timers_ns": {
+        "indexed": [
+          118751,
+          115382,
+          111510,
+          118834,
+          108552,
+          107713,
+          109153,
+          117507,
+          109047,
+          109574,
+          109766
+        ],
+        "light": [
+          16876,
+          15107,
+          16530,
+          16111,
+          14946,
+          16625,
+          15726,
+          15033,
+          16601,
+          15534,
+          15179
+        ],
+        "js": [
+          54972,
+          53580,
+          51768,
+          53687,
+          50084,
+          62706,
+          47691,
+          46097,
+          45714,
+          57957,
+          45751
+        ],
+        "cold_js": [
+          35149373,
+          32215398,
+          31623591
+        ],
+        "repeat": [
+          87439,
+          86592,
+          84393,
+          84827,
+          83852,
+          83338,
+          82278,
+          82679,
+          81832,
+          82224,
+          83162
+        ],
+        "cold_cli": [
+          49782469
+        ],
+        "read_html": [
+          45318,
+          51058,
+          38498,
+          38968,
+          38201,
+          38560,
+          37328,
+          37728,
+          36220,
+          37326,
+          36233
+        ],
+        "read_json": [
+          42497,
+          73092,
+          36344,
+          36250,
+          34522,
+          35845,
+          34063,
+          35311,
+          33775,
+          35952,
+          34093
+        ]
+      },
+      "js_passes": 40,
+      "json_sha256": "7ea1832539bcbb263b49390b6cd18c87cf841e648ab1c2dc759e82fefa8f30cd",
+      "html_sha256": "c4f6dfa1d9bdd2baefc0be8c24ea255b989c48f4aefaed79df69685dc5794b1f",
+      "summary": {
+        "median_ms": {
+          "indexed": 0.10977,
+          "light": 0.01573,
+          "js": 0.05177,
+          "cold_js": 32.2154,
+          "repeat": 0.08334,
+          "cold_cli": 49.78247,
+          "read_html": 0.0382,
+          "read_json": 0.03585
+        },
+        "ratios": {
+          "index_to_js": 2.1203,
+          "light_to_js": 0.3038,
+          "html_to_json": 1.6519,
+          "gzip_html_to_json": 1.4851,
+          "read_html_to_json": 1.0657,
+          "repeat_to_js": 1.6098,
+          "repeat_to_index": 0.7592,
+          "cold_to_cold": 1.5453
+        },
+        "common_ms_for_10x": {
+          "warm": null,
+          "indexed": null,
+          "startup": null
+        }
+      }
+    },
+    {
+      "node": "v24.19.0",
+      "n": 10,
+      "pattern": "staggered",
+      "sizes": {
+        "json": [
+          423,
+          199
+        ],
+        "html": [
+          772,
+          281
+        ],
+        "compact_html": [
+          472,
+          265
+        ],
+        "flat_json": [
+          381,
+          192
+        ]
+      },
+      "source_bytes": 4874,
+      "admin_bytes": 3511,
+      "binding_bytes": 1890,
+      "preparation_ns": [
+        147499,
+        77615,
+        39417
+      ],
+      "timers_ns": {
+        "indexed": [
+          1004216,
+          1340028,
+          1019680,
+          1044402,
+          998696,
+          1008855,
+          1014222,
+          990647,
+          996109,
+          977124,
+          981475
+        ],
+        "light": [
+          84795,
+          73910,
+          77475,
+          76468,
+          75812,
+          75908,
+          75574,
+          74803,
+          81104,
+          75026,
+          75005
+        ],
+        "js": [
+          434987,
+          395026,
+          406785,
+          379856,
+          416751,
+          360915,
+          351122,
+          405169,
+          413041,
+          356660,
+          363912
+        ],
+        "cold_js": [
+          31351856,
+          31029087,
+          34511130
+        ],
+        "repeat": [
+          1297170,
+          1353467,
+          1366312,
+          1324436,
+          1291594,
+          1270173,
+          1302354,
+          1294962,
+          1381240,
+          1296377,
+          1286411
+        ],
+        "cold_cli": [
+          512077829
+        ],
+        "read_html": [
+          80767,
+          79298,
+          76717,
+          78137,
+          126949,
+          76699,
+          75966,
+          74716,
+          74159,
+          75278,
+          74117
+        ],
+        "read_json": [
+          64964,
+          63246,
+          59076,
+          59200,
+          56586,
+          59997,
+          57399,
+          58839,
+          57957,
+          59639,
+          56794
+        ]
+      },
+      "js_passes": 10,
+      "json_sha256": "78a049fe891b5d2a2db56a6446479d1bd7209f863e46ced5ba1c4fd921fc1e14",
+      "html_sha256": "228c3019bc2570790a1789f4b58ef5cebd8f2c69305c94d6c38c822ee49dee00",
+      "summary": {
+        "median_ms": {
+          "indexed": 1.00422,
+          "light": 0.07581,
+          "js": 0.39503,
+          "cold_js": 31.35186,
+          "repeat": 1.29717,
+          "cold_cli": 512.07783,
+          "read_html": 0.0767,
+          "read_json": 0.05908
+        },
+        "ratios": {
+          "index_to_js": 2.5422,
+          "light_to_js": 0.1919,
+          "html_to_json": 1.8251,
+          "gzip_html_to_json": 1.4121,
+          "read_html_to_json": 1.2983,
+          "repeat_to_js": 3.2838,
+          "repeat_to_index": 1.2917,
+          "cold_to_cold": 16.3333
+        },
+        "common_ms_for_10x": {
+          "warm": null,
+          "indexed": null,
+          "startup": 22.06214
+        }
+      }
+    },
+    {
+      "node": "v24.19.0",
+      "n": 100,
+      "pattern": "staggered",
+      "sizes": {
+        "json": [
+          3313,
+          778
+        ],
+        "html": [
+          6272,
+          924
+        ],
+        "compact_html": [
+          3272,
+          847
+        ],
+        "flat_json": [
+          2911,
+          764
+        ]
+      },
+      "source_bytes": 48624,
+      "admin_bytes": 35111,
+      "binding_bytes": 18910,
+      "preparation_ns": [
+        651442,
+        582544,
+        345408
+      ],
+      "timers_ns": {
+        "indexed": [
+          10333680,
+          10618683,
+          10767356,
+          10626252,
+          10773648,
+          10499173,
+          10527956,
+          10766427,
+          10425286,
+          10523524,
+          10583737
+        ],
+        "light": [
+          657739,
+          705875,
+          657125,
+          678030,
+          737101,
+          682028,
+          653051,
+          650386,
+          684299,
+          675711,
+          667084
+        ],
+        "js": [
+          3776256,
+          4047456,
+          3671193,
+          3621694,
+          3249523,
+          3227200,
+          3273935,
+          3158211,
+          3272860,
+          3312976,
+          3192017
+        ],
+        "cold_js": [
+          42541720,
+          40937945,
+          39158809
+        ],
+        "repeat": [
+          66170272,
+          66446907,
+          65815865,
+          68369312,
+          67518629
+        ],
+        "cold_cli": [
+          5245248071
+        ],
+        "read_html": [
+          436222,
+          457543,
+          448042,
+          450328,
+          431337,
+          459149,
+          446618,
+          443215,
+          434057,
+          437888,
+          502761
+        ],
+        "read_json": [
+          275934,
+          287182,
+          290605,
+          301611,
+          278666,
+          287033,
+          283019,
+          299005,
+          277916,
+          277674,
+          282384
+        ]
+      },
+      "js_passes": 2,
+      "json_sha256": "fbeca1e542cd109dfc8c75837205cf27b44575ef4cbfa440693f872b0da55f20",
+      "html_sha256": "1b37125b40a4532197a123c03866374dd8ecc1be21f79f576ca5abf5d5e1dc1f",
+      "summary": {
+        "median_ms": {
+          "indexed": 10.58374,
+          "light": 0.67571,
+          "js": 3.27393,
+          "cold_js": 40.93794,
+          "repeat": 66.44691,
+          "cold_cli": 5245.24807,
+          "read_html": 0.44662,
+          "read_json": 0.28302
+        },
+        "ratios": {
+          "index_to_js": 3.2327,
+          "light_to_js": 0.2064,
+          "html_to_json": 1.8931,
+          "gzip_html_to_json": 1.1877,
+          "read_html_to_json": 1.578,
+          "repeat_to_js": 20.2957,
+          "repeat_to_index": 6.2782,
+          "cold_to_cold": 128.1268
+        },
+        "common_ms_for_10x": {
+          "warm": 3.74528,
+          "indexed": null,
+          "startup": 537.31874
+        }
+      }
+    },
+    {
+      "node": "v24.19.0",
+      "n": 1000,
+      "pattern": "staggered",
+      "sizes": {
+        "json": [
+          33023,
+          7189
+        ],
+        "html": [
+          62082,
+          7785
+        ],
+        "compact_html": [
+          32082,
+          7225
+        ],
+        "flat_json": [
+          29021,
+          7131
+        ]
+      },
+      "source_bytes": 486934,
+      "admin_bytes": 351921,
+      "binding_bytes": 189920,
+      "preparation_ns": [
+        5574192,
+        6543679,
+        3922016
+      ],
+      "timers_ns": {
+        "indexed": [
+          108037623,
+          109284779,
+          107583152,
+          108877712,
+          112601539,
+          113472465,
+          109012491,
+          109171067,
+          111739603,
+          113204039,
+          112041961
+        ],
+        "light": [
+          6445637,
+          6185008,
+          6307779,
+          6155860,
+          7194882,
+          6934239,
+          6664020,
+          6380537,
+          6951780,
+          6496046,
+          6985127
+        ],
+        "js": [
+          35032032,
+          33697248,
+          37878603,
+          37673577,
+          40645451,
+          34569674,
+          35107364,
+          34677448,
+          34408674,
+          37845292,
+          39718379
+        ],
+        "cold_js": [
+          94540538,
+          94530080,
+          98582653
+        ],
+        "read_html": [
+          4102045,
+          4139738,
+          4134355,
+          4159134,
+          4299988,
+          4152941,
+          4136745,
+          4167207,
+          4110583,
+          4170931,
+          4099719
+        ],
+        "read_json": [
+          2607283,
+          2640207,
+          2568984,
+          2597488,
+          2607671,
+          2596328,
+          2584637,
+          2578648,
+          2593503,
+          2675502,
+          2576481
+        ]
+      },
+      "js_passes": 1,
+      "json_sha256": "642330c89a60d408e8666df690d522308842c656098112fdb3a71856c73d04eb",
+      "html_sha256": "5d5c11e557574dc5476c016b875ff1e78db5faac7a1c1fe22632cb0b3f093ecd",
+      "summary": {
+        "median_ms": {
+          "indexed": 109.28478,
+          "light": 6.49605,
+          "js": 35.10736,
+          "cold_js": 94.54054,
+          "read_html": 4.13974,
+          "read_json": 2.59633
+        },
+        "ratios": {
+          "index_to_js": 3.1129,
+          "light_to_js": 0.185,
+          "html_to_json": 1.88,
+          "gzip_html_to_json": 1.0829,
+          "read_html_to_json": 1.5945
+        },
+        "common_ms_for_10x": {
+          "indexed": null
+        }
+      }
+    }
+  ],
+  "agent": "d72063f6692ba5203a070698c9e9d1a3e0143ca8d8f87cc09ac7df379481d083",
+  "prior": {
+    "python": "3.14.6",
+    "zlib": "1.3.2",
+    "fixture": "f33dd524d96fa91058ce389d0c173b80fc4443c265875972791060327c9ad98b",
+    "launch": "1fa35187941698cb636123205f955ad574e40dada6825a07a420513c975d3ed4",
+    "legacy": "3a030e27c82e9530f11d58edf270de2bbfc037afe21d882810766ab63ad31fa4",
+    "cells": [
+      {
+        "node": "v24.19.0",
+        "n": 1,
+        "pattern": "shared",
+        "sizes": {
+          "json": [
+            135,
+            134
+          ],
+          "html": [
+            223,
+            199
+          ],
+          "compact_html": [
+            193,
+            195
+          ],
+          "flat_json": [
+            129,
+            132
+          ]
+        },
+        "source_bytes": 500,
+        "admin_bytes": 352,
+        "binding_bytes": 189,
+        "preparation_ns": [
+          121451,
+          33353,
+          8759
+        ],
+        "timers_ns": {
+          "indexed": [
+            130040,
+            116961,
+            112285,
+            112067,
+            113769,
+            110005,
+            113446,
+            118292,
+            109470,
+            112988,
+            106320
+          ],
+          "light": [
+            18023,
+            19125,
+            16562,
+            15739,
+            15144,
+            16895,
+            15830,
+            15033,
+            16368,
+            15643,
+            14645
+          ],
+          "js": [
+            52654,
+            54792,
+            53466,
+            54196,
+            54380,
+            54509,
+            46716,
+            45650,
+            45209,
+            56059,
+            43328
+          ],
+          "cold_js": [
+            29747980,
+            31178684,
+            31800823
+          ],
+          "repeat": [
+            90977,
+            91157,
+            84417,
+            84218,
+            83238,
+            83450,
+            81975,
+            82931,
+            82236,
+            90406,
+            83000
+          ],
+          "cold_cli": [
+            50484168
+          ],
+          "read_html": [
+            45654,
+            42125,
+            36516,
+            37767,
+            36401,
+            35191,
+            42301,
+            37733,
+            37799,
+            36205,
+            35610
+          ],
+          "read_json": [
+            45540,
+            37185,
+            34687,
+            35164,
+            32649,
+            34319,
+            33384,
+            71445,
+            34720,
+            34363,
+            32653
+          ]
+        },
+        "js_passes": 40,
+        "json_sha256": "7ea1832539bcbb263b49390b6cd18c87cf841e648ab1c2dc759e82fefa8f30cd",
+        "html_sha256": "c4f6dfa1d9bdd2baefc0be8c24ea255b989c48f4aefaed79df69685dc5794b1f",
+        "summary": {
+          "median_ms": {
+            "indexed": 0.11299,
+            "light": 0.01583,
+            "js": 0.05347,
+            "cold_js": 31.17868,
+            "repeat": 0.08345,
+            "cold_cli": 50.48417,
+            "read_html": 0.03773,
+            "read_json": 0.03469
+          },
+          "ratios": {
+            "index_to_js": 2.1133,
+            "light_to_js": 0.2961,
+            "html_to_json": 1.6519,
+            "gzip_html_to_json": 1.4851,
+            "read_html_to_json": 1.0878,
+            "repeat_to_js": 1.5608,
+            "repeat_to_index": 0.7386,
+            "cold_to_cold": 1.6192
+          },
+          "common_ms_for_10x": {
+            "warm": null,
+            "indexed": null,
+            "startup": null
+          }
+        }
+      },
+      {
+        "node": "v24.19.0",
+        "n": 10,
+        "pattern": "shared",
+        "sizes": {
+          "json": [
+            288,
+            171
+          ],
+          "html": [
+            772,
+            258
+          ],
+          "compact_html": [
+            310,
+            241
+          ],
+          "flat_json": [
+            381,
+            171
+          ]
+        },
+        "source_bytes": 4874,
+        "admin_bytes": 3511,
+        "binding_bytes": 1890,
+        "preparation_ns": [
+          143069,
+          74912,
+          38927
+        ],
+        "timers_ns": {
+          "indexed": [
+            980892,
+            966888,
+            979080,
+            973690,
+            946804,
+            950597,
+            956070,
+            1117833,
+            951268,
+            971270,
+            941472
+          ],
+          "light": [
+            77416,
+            73708,
+            73479,
+            72589,
+            71347,
+            72147,
+            71896,
+            79955,
+            71751,
+            71754,
+            69859
+          ],
+          "js": [
+            385101,
+            383862,
+            393155,
+            384425,
+            373048,
+            343610,
+            358928,
+            376422,
+            373771,
+            337722,
+            325355
+          ],
+          "cold_js": [
+            32849915,
+            33780483,
+            34864387
+          ],
+          "repeat": [
+            1250656,
+            1240831,
+            1220350,
+            1249160,
+            1237067,
+            1217973,
+            1243988,
+            1242627,
+            1239851,
+            1225892,
+            1260633
+          ],
+          "cold_cli": [
+            496391362
+          ],
+          "read_html": [
+            75861,
+            80946,
+            72578,
+            71582,
+            70865,
+            70948,
+            71124,
+            69990,
+            69845,
+            112309,
+            69768
+          ],
+          "read_json": [
+            58473,
+            56352,
+            52896,
+            52619,
+            51213,
+            53882,
+            51219,
+            51816,
+            52725,
+            52543,
+            50713
+          ]
+        },
+        "js_passes": 10,
+        "json_sha256": "9066cb5a6cb2db1ccccbcd5dd72ec92ff705f3f96843d0a000d4188ce22483ed",
+        "html_sha256": "e0dbba520e82f8ec45fc3ea02176c61a72d41c13a4a26cb7831f286071c9ca82",
+        "summary": {
+          "median_ms": {
+            "indexed": 0.96689,
+            "light": 0.07215,
+            "js": 0.37377,
+            "cold_js": 33.78048,
+            "repeat": 1.24083,
+            "cold_cli": 496.39136,
+            "read_html": 0.07112,
+            "read_json": 0.05262
+          },
+          "ratios": {
+            "index_to_js": 2.5868,
+            "light_to_js": 0.193,
+            "html_to_json": 2.6806,
+            "gzip_html_to_json": 1.5088,
+            "read_html_to_json": 1.3517,
+            "repeat_to_js": 3.3198,
+            "repeat_to_index": 1.2833,
+            "cold_to_cold": 14.6946
+          },
+          "common_ms_for_10x": {
+            "warm": null,
+            "indexed": null,
+            "startup": 17.62073
+          }
+        }
+      },
+      {
+        "node": "v24.19.0",
+        "n": 100,
+        "pattern": "shared",
+        "sizes": {
+          "json": [
+            1828,
+            526
+          ],
+          "html": [
+            6272,
+            707
+          ],
+          "compact_html": [
+            1490,
+            540
+          ],
+          "flat_json": [
+            2911,
+            556
+          ]
+        },
+        "source_bytes": 48624,
+        "admin_bytes": 35111,
+        "binding_bytes": 18910,
+        "preparation_ns": [
+          816679,
+          539826,
+          456210
+        ],
+        "timers_ns": {
+          "indexed": [
+            9842730,
+            9968570,
+            10042178,
+            9993397,
+            10171735,
+            9943113,
+            9910226,
+            10203968,
+            9995293,
+            10059038,
+            10065398
+          ],
+          "light": [
+            622942,
+            657794,
+            638979,
+            645947,
+            656108,
+            659952,
+            615599,
+            610443,
+            622140,
+            631441,
+            632676
+          ],
+          "js": [
+            3608435,
+            4059679,
+            3678603,
+            3565622,
+            3249460,
+            3226408,
+            3248540,
+            3147724,
+            3327558,
+            3392252,
+            3176054
+          ],
+          "cold_js": [
+            41733318,
+            41296833,
+            44985927
+          ],
+          "repeat": [
+            61718578,
+            61849850,
+            63234810,
+            62738443,
+            62952125
+          ],
+          "cold_cli": [
+            4969383026
+          ],
+          "read_html": [
+            371665,
+            374281,
+            377242,
+            370249,
+            373416,
+            371898,
+            367570,
+            372355,
+            363668,
+            363896,
+            370604
+          ],
+          "read_json": [
+            207229,
+            211263,
+            206388,
+            208099,
+            205789,
+            213550,
+            208161,
+            211431,
+            204822,
+            216633,
+            209268
+          ]
+        },
+        "js_passes": 2,
+        "json_sha256": "c98896f0ee95985b238930be7fe720164f4f7cac46ba0fcdd8379200ca3641e9",
+        "html_sha256": "4be9ada3ee03a4612b8598be83b452370250f117a4a320cd218602503c94c7b5",
+        "summary": {
+          "median_ms": {
+            "indexed": 9.99529,
+            "light": 0.63268,
+            "js": 3.32756,
+            "cold_js": 41.73332,
+            "repeat": 62.73844,
+            "cold_cli": 4969.38303,
+            "read_html": 0.37167,
+            "read_json": 0.20816
+          },
+          "ratios": {
+            "index_to_js": 3.0038,
+            "light_to_js": 0.1901,
+            "html_to_json": 3.4311,
+            "gzip_html_to_json": 1.3441,
+            "read_html_to_json": 1.7855,
+            "repeat_to_js": 18.8542,
+            "repeat_to_index": 6.2768,
+            "cold_to_cold": 119.0747
+          },
+          "common_ms_for_10x": {
+            "warm": 3.27365,
+            "indexed": null,
+            "startup": 505.78332
+          }
+        }
+      },
+      {
+        "node": "v24.19.0",
+        "n": 1000,
+        "pattern": "shared",
+        "sizes": {
+          "json": [
+            18038,
+            4409
+          ],
+          "html": [
+            62082,
+            5385
+          ],
+          "compact_html": [
+            14100,
+            3639
+          ],
+          "flat_json": [
+            29021,
+            4698
+          ]
+        },
+        "source_bytes": 486934,
+        "admin_bytes": 351921,
+        "binding_bytes": 189920,
+        "preparation_ns": [
+          6733591,
+          6549656,
+          6463779
+        ],
+        "timers_ns": {
+          "indexed": [
+            105722589,
+            109750711,
+            107772995,
+            107835982,
+            115604783,
+            108413126,
+            110990692,
+            106121887,
+            105190586,
+            107532860,
+            108993841
+          ],
+          "light": [
+            6153554,
+            6461630,
+            6301328,
+            6184157,
+            6441836,
+            6477753,
+            6344547,
+            6368351,
+            6341248,
+            6224580,
+            6450487
+          ],
+          "js": [
+            34319678,
+            34526209,
+            35472909,
+            37765841,
+            39375959,
+            31477820,
+            33296465,
+            31412575,
+            31464118,
+            31248280,
+            32048213
+          ],
+          "cold_js": [
+            99997892,
+            92629570,
+            93020592
+          ],
+          "read_html": [
+            3288851,
+            3323122,
+            3368842,
+            3540564,
+            3555150,
+            3593500,
+            3470487,
+            3338133,
+            3292700,
+            3362732,
+            3358252
+          ],
+          "read_json": [
+            1677202,
+            1695233,
+            1751586,
+            1752669,
+            1748112,
+            1828834,
+            1815931,
+            1725811,
+            1692643,
+            1792352,
+            1692951
+          ]
+        },
+        "js_passes": 1,
+        "json_sha256": "6204230ffc353b9d6f94d2405965baa4fcf88f1ceeee52694749a74488381406",
+        "html_sha256": "13a9844fd11dc1733e7f579a30830ea0655da02468fd806274e4c7dd806ad02c",
+        "summary": {
+          "median_ms": {
+            "indexed": 107.83598,
+            "light": 6.34455,
+            "js": 33.29646,
+            "cold_js": 93.02059,
+            "read_html": 3.36273,
+            "read_json": 1.74811
+          },
+          "ratios": {
+            "index_to_js": 3.2387,
+            "light_to_js": 0.1905,
+            "html_to_json": 3.4417,
+            "gzip_html_to_json": 1.2214,
+            "read_html_to_json": 1.9236
+          },
+          "common_ms_for_10x": {
+            "indexed": null
+          }
+        }
+      },
+      {
+        "node": "v24.19.0",
+        "n": 1,
+        "pattern": "staggered",
+        "sizes": {
+          "json": [
+            135,
+            134
+          ],
+          "html": [
+            223,
+            199
+          ],
+          "compact_html": [
+            193,
+            195
+          ],
+          "flat_json": [
+            129,
+            132
+          ]
+        },
+        "source_bytes": 500,
+        "admin_bytes": 352,
+        "binding_bytes": 189,
+        "preparation_ns": [
+          105807,
+          24833,
+          7053
+        ],
+        "timers_ns": {
+          "indexed": [
+            120115,
+            115001,
+            117660,
+            111796,
+            109182,
+            105553,
+            108438,
+            108542,
+            104386,
+            106265,
+            105967
+          ],
+          "light": [
+            16727,
+            15306,
+            16519,
+            15581,
+            15002,
+            15808,
+            14989,
+            14423,
+            16069,
+            14745,
+            14360
+          ],
+          "js": [
+            52984,
+            55955,
+            52386,
+            56852,
+            52194,
+            53876,
+            46104,
+            45035,
+            44997,
+            56207,
+            43539
+          ],
+          "cold_js": [
+            30763670,
+            31927482,
+            41551458
+          ],
+          "repeat": [
+            89142,
+            87811,
+            83979,
+            84443,
+            83891,
+            80480,
+            81766,
+            86219,
+            78012,
+            80627,
+            80057
+          ],
+          "cold_cli": [
+            49755086
+          ],
+          "read_html": [
+            42800,
+            39817,
+            38271,
+            50929,
+            74427,
+            50766,
+            35580,
+            36257,
+            36950,
+            37064,
+            39231
+          ],
+          "read_json": [
+            42365,
+            37405,
+            36030,
+            35717,
+            33693,
+            34978,
+            32899,
+            33890,
+            39310,
+            36439,
+            51792
+          ]
+        },
+        "js_passes": 40,
+        "json_sha256": "7ea1832539bcbb263b49390b6cd18c87cf841e648ab1c2dc759e82fefa8f30cd",
+        "html_sha256": "c4f6dfa1d9bdd2baefc0be8c24ea255b989c48f4aefaed79df69685dc5794b1f",
+        "summary": {
+          "median_ms": {
+            "indexed": 0.10854,
+            "light": 0.01531,
+            "js": 0.05239,
+            "cold_js": 31.92748,
+            "repeat": 0.08389,
+            "cold_cli": 49.75509,
+            "read_html": 0.03923,
+            "read_json": 0.03603
+          },
+          "ratios": {
+            "index_to_js": 2.072,
+            "light_to_js": 0.2922,
+            "html_to_json": 1.6519,
+            "gzip_html_to_json": 1.4851,
+            "read_html_to_json": 1.0888,
+            "repeat_to_js": 1.6014,
+            "repeat_to_index": 0.7729,
+            "cold_to_cold": 1.5584
+          },
+          "common_ms_for_10x": {
+            "warm": null,
+            "indexed": null,
+            "startup": null
+          }
+        }
+      },
+      {
+        "node": "v24.19.0",
+        "n": 10,
+        "pattern": "staggered",
+        "sizes": {
+          "json": [
+            423,
+            199
+          ],
+          "html": [
+            772,
+            281
+          ],
+          "compact_html": [
+            472,
+            265
+          ],
+          "flat_json": [
+            381,
+            192
+          ]
+        },
+        "source_bytes": 4874,
+        "admin_bytes": 3511,
+        "binding_bytes": 1890,
+        "preparation_ns": [
+          144366,
+          77975,
+          39879
+        ],
+        "timers_ns": {
+          "indexed": [
+            1269115,
+            1175163,
+            1133779,
+            1146313,
+            1155790,
+            1314384,
+            1182572,
+            1171208,
+            1200248,
+            1186378,
+            1209639
+          ],
+          "light": [
+            84114,
+            82944,
+            84512,
+            84176,
+            82484,
+            106303,
+            84576,
+            85705,
+            86019,
+            93461,
+            84445
+          ],
+          "js": [
+            430645,
+            433368,
+            446455,
+            389669,
+            395706,
+            369697,
+            356731,
+            487949,
+            395234,
+            343680,
+            351074
+          ],
+          "cold_js": [
+            33571223,
+            30045448,
+            38578572
+          ],
+          "repeat": [
+            1476720,
+            1446643,
+            1435692,
+            1483727,
+            1460253,
+            1448524,
+            1907007,
+            1492401,
+            1516552,
+            1511948,
+            1539328
+          ],
+          "cold_cli": [
+            551928010
+          ],
+          "read_html": [
+            78631,
+            77420,
+            74440,
+            75022,
+            75378,
+            73958,
+            127570,
+            73207,
+            74530,
+            76208,
+            73967
+          ],
+          "read_json": [
+            103182,
+            61103,
+            57663,
+            58537,
+            55477,
+            58625,
+            56642,
+            58196,
+            58614,
+            59707,
+            56677
+          ]
+        },
+        "js_passes": 10,
+        "json_sha256": "78a049fe891b5d2a2db56a6446479d1bd7209f863e46ced5ba1c4fd921fc1e14",
+        "html_sha256": "228c3019bc2570790a1789f4b58ef5cebd8f2c69305c94d6c38c822ee49dee00",
+        "summary": {
+          "median_ms": {
+            "indexed": 1.18257,
+            "light": 0.08451,
+            "js": 0.39523,
+            "cold_js": 33.57122,
+            "repeat": 1.48373,
+            "cold_cli": 551.92801,
+            "read_html": 0.07502,
+            "read_json": 0.05854
+          },
+          "ratios": {
+            "index_to_js": 2.9921,
+            "light_to_js": 0.2138,
+            "html_to_json": 1.8251,
+            "gzip_html_to_json": 1.4121,
+            "read_html_to_json": 1.2816,
+            "repeat_to_js": 3.754,
+            "repeat_to_index": 1.2547,
+            "cold_to_cold": 16.4405
+          },
+          "common_ms_for_10x": {
+            "warm": null,
+            "indexed": null,
+            "startup": 24.02398
+          }
+        }
+      },
+      {
+        "node": "v24.19.0",
+        "n": 100,
+        "pattern": "staggered",
+        "sizes": {
+          "json": [
+            3313,
+            778
+          ],
+          "html": [
+            6272,
+            924
+          ],
+          "compact_html": [
+            3272,
+            847
+          ],
+          "flat_json": [
+            2911,
+            764
+          ]
+        },
+        "source_bytes": 48624,
+        "admin_bytes": 35111,
+        "binding_bytes": 18910,
+        "preparation_ns": [
+          676004,
+          676466,
+          386130
+        ],
+        "timers_ns": {
+          "indexed": [
+            9215225,
+            8954835,
+            9441115,
+            9133030,
+            9757296,
+            9091891,
+            9057414,
+            9855269,
+            8890351,
+            9024032,
+            9513708
+          ],
+          "light": [
+            577689,
+            576952,
+            586359,
+            576514,
+            574085,
+            579341,
+            569157,
+            559783,
+            570879,
+            571829,
+            564153
+          ],
+          "js": [
+            3742811,
+            4223380,
+            3723056,
+            3384597,
+            3306510,
+            3337844,
+            3450448,
+            3357476,
+            3446520,
+            3406692,
+            3357230
+          ],
+          "cold_js": [
+            48978367,
+            43400580,
+            47459739
+          ],
+          "repeat": [
+            56026230,
+            56101986,
+            55932270,
+            56128884,
+            55120820
+          ],
+          "cold_cli": [
+            5064233015
+          ],
+          "read_html": [
+            418317,
+            420903,
+            419071,
+            417314,
+            416523,
+            414423,
+            414852,
+            421185,
+            419737,
+            417424,
+            417628
+          ],
+          "read_json": [
+            274083,
+            262633,
+            260115,
+            264151,
+            266757,
+            267410,
+            260037,
+            266529,
+            263059,
+            265564,
+            267189
+          ]
+        },
+        "js_passes": 2,
+        "json_sha256": "fbeca1e542cd109dfc8c75837205cf27b44575ef4cbfa440693f872b0da55f20",
+        "html_sha256": "1b37125b40a4532197a123c03866374dd8ecc1be21f79f576ca5abf5d5e1dc1f",
+        "summary": {
+          "median_ms": {
+            "indexed": 9.13303,
+            "light": 0.57408,
+            "js": 3.40669,
+            "cold_js": 47.45974,
+            "repeat": 56.02623,
+            "cold_cli": 5064.23301,
+            "read_html": 0.41763,
+            "read_json": 0.26556
+          },
+          "ratios": {
+            "index_to_js": 2.6809,
+            "light_to_js": 0.1685,
+            "html_to_json": 1.8931,
+            "gzip_html_to_json": 1.1877,
+            "read_html_to_json": 1.5726,
+            "repeat_to_js": 16.4459,
+            "repeat_to_index": 6.1345,
+            "cold_to_cold": 106.7059
+          },
+          "common_ms_for_10x": {
+            "warm": 2.43992,
+            "indexed": null,
+            "startup": 509.95951
+          }
+        }
+      },
+      {
+        "node": "v24.19.0",
+        "n": 1000,
+        "pattern": "staggered",
+        "sizes": {
+          "json": [
+            33023,
+            7189
+          ],
+          "html": [
+            62082,
+            7785
+          ],
+          "compact_html": [
+            32082,
+            7225
+          ],
+          "flat_json": [
+            29021,
+            7131
+          ]
+        },
+        "source_bytes": 486934,
+        "admin_bytes": 351921,
+        "binding_bytes": 189920,
+        "preparation_ns": [
+          6413229,
+          5545059,
+          3254129
+        ],
+        "timers_ns": {
+          "indexed": [
+            105867589,
+            107909824,
+            105726933,
+            106357379,
+            106556204,
+            105811277,
+            106140605,
+            105730557,
+            104912659,
+            105363465,
+            111369038
+          ],
+          "light": [
+            6063820,
+            7669012,
+            6124461,
+            5972627,
+            6315161,
+            6223197,
+            6365476,
+            6053244,
+            6241537,
+            6472020,
+            6283494
+          ],
+          "js": [
+            34831241,
+            33658644,
+            36957671,
+            38807939,
+            40659950,
+            33794767,
+            34506321,
+            32621715,
+            34681481,
+            38214936,
+            40682121
+          ],
+          "cold_js": [
+            93691071,
+            96259844,
+            91855112
+          ],
+          "read_html": [
+            3977703,
+            3969391,
+            3993951,
+            3936307,
+            4002195,
+            4083957,
+            3962387,
+            3980763,
+            4041126,
+            4062142,
+            4064256
+          ],
+          "read_json": [
+            2582786,
+            2500396,
+            2512655,
+            2508427,
+            2480936,
+            2466746,
+            2433152,
+            2465816,
+            2467661,
+            2509937,
+            2563307
+          ]
+        },
+        "js_passes": 1,
+        "json_sha256": "642330c89a60d408e8666df690d522308842c656098112fdb3a71856c73d04eb",
+        "html_sha256": "5d5c11e557574dc5476c016b875ff1e78db5faac7a1c1fe22632cb0b3f093ecd",
+        "summary": {
+          "median_ms": {
+            "indexed": 105.86759,
+            "light": 6.24154,
+            "js": 34.83124,
+            "cold_js": 93.69107,
+            "read_html": 3.99395,
+            "read_json": 2.5004
+          },
+          "ratios": {
+            "index_to_js": 3.0394,
+            "light_to_js": 0.1792,
+            "html_to_json": 1.88,
+            "gzip_html_to_json": 1.0829,
+            "read_html_to_json": 1.5973
+          },
+          "common_ms_for_10x": {
+            "indexed": null
+          }
+        }
+      }
+    ],
+    "agent": "d72063f6692ba5203a070698c9e9d1a3e0143ca8d8f87cc09ac7df379481d083",
+    "measured_sources": {
+      "launch.js": "// Local pilot only. No I/O, DOM, or seller-supplied code.\n\"use strict\";\nconst Launch = (() => {\n  const limit=4*1024*1024, maximum=2000, horizon=30*86400;\n  const own=(x,k)=>Object.prototype.hasOwnProperty.call(x,k);\n  const object=x=>x!==null && typeof x===\"object\" && !Array.isArray(x);\n  const check=(x,why=\"format\")=>{if(!x) throw new Error(why)};\n  const ascii=(x,re)=>typeof x===\"string\" && re.test(x);\n  const sku=x=>ascii(x,/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,47}$/) && x!==\"0\";\n  const root=x=>ascii(x,/^https:\\/\\/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/) && x.length<=250;\n  const bounded=s=>{check(typeof s===\"string\" && new TextEncoder().encode(s).length<=limit,\"size\");return s.replace(/^\\uFEFF/,\"\")};\n  const count=rows=>{check(Array.isArray(rows)&&rows.length>=1&&rows.length<=maximum&&rows.every(object),\"rows\");return rows};\n  // Detect repeated keys including escaped equivalents before any field is interpreted.\n  function json(text){\n    const s=bounded(text);\n    let i=0;\n    const ws=()=>{while(/[ \\t\\r\\n]/.test(s.charAt(i)))i++};\n    const take=c=>{ws();if(s[i]===c){i++;return true}return false};\n    function str(){\n      ws();const start=i;check(s[i++]==='\"');\n      while(i<s.length){\n        const c=s[i++];\n        if(c==='\"')return JSON.parse(s.slice(start,i));\n        if(c===\"\\\\\")i++;\n      }\n      check(false);\n    }\n    const literal=/(?:null|true|false|-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[Ee][+-]?\\d+)?)/y;\n    function read(level){\n      check(level<=32);ws();\n      if(take(\"{\")){\n        const o=Object.create(null);\n        if(!take(\"}\")){\n          do{\n            const k=str();check(!own(o,k),\"duplicate\");\n            check(take(\":\"));o[k]=read(level+1);\n          }while(take(\",\"));\n          check(take(\"}\"));\n        }\n        return o;\n      }\n      if(take(\"[\")){\n        const v=[];\n        if(!take(\"]\")){\n          do{check(v.length<10000,\"rows\");v.push(read(level+1))}while(take(\",\"));\n          check(take(\"]\"));\n        }\n        return v;\n      }\n      if(s[i]==='\"')return str();\n      literal.lastIndex=i;\n      const m=literal.exec(s);check(m);\n      i=literal.lastIndex;\n      const x=JSON.parse(m[0]);\n      if(typeof x===\"number\"){\n        check(Number.isFinite(x));\n        // Never round a non-canonical numeric identity into a valid one.\n        if(Number.isInteger(x)&&(!Number.isSafeInteger(x)||String(x)!==m[0]))return undefined;\n      }\n      return x;\n    }\n    const data=read(0);ws();check(i===s.length);return data;\n  }\n  function table(text,delimiter){\n    const s=bounded(text);const rows=[];let fields=[],value=\"\",state=0;\n    check(delimiter===\",\"||delimiter===\"\\t\");\n    for(let i=0;i<=s.length;i++){\n      const c=s[i];\n      if(state===1){\n        check(c!==undefined);\n        if(c==='\"'){\n          if(s[i+1]==='\"'){value+='\"';i++}else state=2;\n        }else value+=c;\n      }else if(c===delimiter||c===\"\\r\"||c===\"\\n\"||c===undefined){\n        if(c===undefined&&!fields.length&&!value&&state===0)break;\n        check(fields.length<256);\n        fields.push(value);value=\"\";state=0;\n        if(c!==delimiter){\n          if(c===\"\\r\"){check(s[i+1]===\"\\n\");i++}\n          rows.push(fields);fields=[];check(rows.length<=maximum+1,\"rows\");\n        }\n      }else if(c==='\"'){check(state===0&&!value);state=1}\n      else{check(state!==2);value+=c}\n    }\n    const header=rows.shift();\n    check(header&&new Set(header).size===header.length&&header.every(k=>k&&k.trim()===k),\"duplicate\");\n    check(header.includes(\"id\")&&header.includes(\"sale_price_effective_date\"),\"header\");\n    return rows.map(fields=>{\n      check(fields.length===header.length,\"columns\");\n      const r=Object.fromEntries(header.map((k,i)=>[k,fields[i]]));\n      const span=r.sale_price_effective_date.split(\"/\");\n      const attrs={link:r.link,price:r.price,salePrice:r.sale_price,availability:r.availability,\n        salePriceEffectiveDate:span.length===2?{startTime:span[0],endTime:span[1]}:null};\n      if(r.disclosure_date)attrs.disclosureDate=r.disclosure_date;\n      if(r.gtin)attrs.gtins=[r.gtin];\n      return {offerId:r.id,feedLabel:r.feed_label,contentLanguage:r.content_language,productAttributes:attrs};\n    });\n  }\n  function merchant(s,kind){\n    if(kind===\"csv\"||kind===\"tsv\")return count(table(s,kind===\"csv\"?\",\":\"\\t\"));\n    check(kind===\"json\");\n    const data=json(s);\n    check(object(data)&&!own(data,\"nextPageToken\"),\"partial\");\n    return count(own(data,\"products\")?data.products:[data]);\n  }\n  function time(value){\n    check(typeof value===\"string\",\"time\");\n    const m=/^(20\\d\\d-\\d\\d-\\d\\d)T(\\d\\d:\\d\\d)(:\\d\\d)?(?:\\.0{1,9})?(Z|[+-]\\d\\d:?\\d\\d)$/.exec(value);\n    check(m && (m[3]||!value.includes(\".\")),\"time\");\n    const local=m[1]+\"T\"+m[2]+(m[3]||\":00\"), z=m[4].replace(\":\",\"\");\n    const stamp=Date.parse(local+\"Z\");\n    check(Number.isFinite(stamp)&&new Date(stamp).toISOString().slice(0,19)===local,\"time\");\n    if(z===\"Z\")return stamp/1000;\n    const minutes=Number(z.slice(3)), delta=Number(z.slice(1,3))*60+minutes;\n    check(z!==\"-0000\"&&minutes<60&&delta<=840,\"time\");\n    return stamp/1000-(z[0]===\"+\"?1:-1)*delta*60;\n  }\n  const gmt=v=>{check(ascii(v,/^20\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d$/),\"saved\");return time(v+\"Z\")};\n  const once=(rows,get)=>{\n    const map=new Map();\n    for(const row of rows){const k=get(row);map.set(k,map.has(k)?null:row)}\n    return map;\n  };\n  function money(value,table){\n    if(table){\n      check(ascii(value,/^[1-9]\\d{0,11}(?:\\.0{1,2})? KRW$/),\"price\");\n      return String(parseInt(value,10));\n    }\n    check(object(value)&&value.currencyCode===\"KRW\"&&ascii(value.amountMicros,/^[1-9]\\d{0,11}000000$/),\"price\");\n    return value.amountMicros.slice(0,-6);\n  }\n  function audit({source,kind=\"json\",saved=null,origin,language,label,now}){\n    check(Number.isSafeInteger(now)&&now>=946684800&&now<4102444800,\"time\");\n    const feed=merchant(source,kind), ids=once(feed,x=>x.offerId), urls=once(feed,x=>x.productAttributes?.link);\n    const shop=saved===null?null:count(json(saved));\n    const approved=[],reasons=[],clock=[];\n    let byId,bySku,byLink;\n    if(shop){\n      check(root(origin)&&ascii(label,/^[A-Z0-9_-]{1,20}$/)&&ascii(language,/^[a-z]{2,3}$/),\"scope\");\n      byId=once(shop,x=>x.id);\n      bySku=once(shop,x=>typeof x.sku===\"string\"?x.sku.toLowerCase():null);\n      byLink=once(shop,x=>x.permalink);\n    }\n    for(const [i,row] of feed.entries()){\n      const number=i+1;\n      try{\n        const key=row.offerId,x=row.productAttributes;\n        check(ascii(key,/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,49}$/)&&ids.get(key)===row,\"id\");\n        check(object(x)&&object(x.salePriceEffectiveDate),\"missing\");\n        const start=time(x.salePriceEffectiveDate.startTime),end=time(x.salePriceEffectiveDate.endTime);\n        check(start<end,\"order\");\n        check(start>now&&start<=now+horizon,\"range\");\n        check(!own(x,\"disclosureDate\")||time(x.disclosureDate)<=now,\"embargo\");\n        clock.push(number);\n        if(!shop)continue;\n        check(row.feedLabel===label&&row.contentLanguage===language,\"market\");\n        check(/^gla_[1-9]\\d{0,11}$/.test(key),\"mapping\");\n        const id=Number(key.slice(4)),p=byId.get(id);\n        check(p&&p.id===id,\"mapping\");\n        check(sku(p.sku)&&bySku.get(p.sku.toLowerCase())===p,\"sku\");\n        check(p.type===\"simple\"&&p.status===\"publish\"&&p.parent_id===0&&p.catalog_visibility===\"visible\"&&p.stock_status===\"instock\"&&\n          (kind===\"json\"?x.availability===\"IN_STOCK\":x.availability===\"in_stock\"||x.availability===\"in stock\"),\"stock\");\n        const link=x.link;\n        check(typeof link===\"string\"&&link.startsWith(origin+\"/\")&&link===p.permalink&&urls.get(link)===row&&byLink.get(link)===p&&\n          !/[\\\\\\s#\\x00-\\x1f\\x7f]/.test(link)&&new URL(link).href===link,\"link\");\n        if(own(x,\"gtins\")||p.global_unique_id){\n          check(Array.isArray(x.gtins)&&x.gtins.length===1&&ascii(p.global_unique_id,/^\\d{8,14}$/)&&x.gtins[0]===p.global_unique_id,\"gtin\");\n        }\n        check(start===gmt(p.date_on_sale_from_gmt)&&end===gmt(p.date_on_sale_to_gmt),\"saved\");\n        const unit=money(x.salePrice,kind!==\"json\"),reg=money(x.price,kind!==\"json\");\n        check(p.sale_price===unit&&p.regular_price===reg&&Number(unit)<Number(reg),\"price\");\n        approved.push({number,id,sku:p.sku,start});\n      }catch(e){reasons.push({number,code:e instanceof TypeError?\"format\":e.message})}\n    }\n    return {rows:feed.length,clock,approved,reasons,origin,now};\n  }\n  const utc=n=>new Date(n*1000).toISOString().slice(0,19)+\"Z\";\n  function exportRows(report,allow){\n    check(allow===true&&report.approved.length&&root(report.origin),\"approval\");\n    const {origin,now}=report;\n    const rows=[...report.approved].sort((x,y)=>x.start-y.start||x.id-y.id);\n    const checks=[];let html=\"<!doctype html><html lang=\\\"ko\\\"><meta charset=\\\"utf-8\\\"><title>상품 확인 일정</title>\\n\";\n    html+=\"<p>\"+origin+\" · 작성 \"+utc(now)+\"</p>\\n\";\n    for(const r of rows){\n      check(sku(r.sku)&&Number.isSafeInteger(r.id)&&r.id>0&&r.start>now&&r.start<=now+horizon);\n      if(checks.at(-1)?.[0]!==r.start)checks.push([r.start,[]]);\n      checks.at(-1)[1].push([r.id,r.sku]);\n      html+=\"<p>\"+r.id+\" · \"+r.sku+\" · 다음 확인 \"+utc(r.start)+\"</p>\\n\";\n    }\n    return {json:JSON.stringify({format:\"offerwatch-starts-1\",origin,created:now,checks})+\"\\n\",html:html+\"</html>\\n\"};\n  }\n  return Object.freeze({audit,exportRows,merchant,time,utc,limit,maximum});\n})();\nif(typeof module!==\"undefined\")module.exports=Launch;\n",
+      "launch_agent.py": "\"\"\"One local schedule, one independent watch. Test stores only.\"\"\"\n\nimport argparse\nimport http.client\nimport json\nimport re\nimport sys\nimport tempfile\nfrom datetime import datetime, timezone\nfrom pathlib import Path\nfrom unittest.mock import patch\n\nfrom tools import agenda as a\nfrom tools.agenda_demo import BASE, Local, offer, policy\nfrom tools.lead_reader import distinct, identities, integer, require\n\nLIMIT = 320 * 1024\nHEAD = (\n    '<!doctype html><html lang=\"ko\"><meta charset=\"utf-8\"><title>상품 확인 일정</title>'\n)\nSTAMP = r\"(20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)\"\n\n\ndef seconds(stamp):\n    return int(datetime.fromisoformat(stamp).timestamp())\n\n\ndef parse_html(text):\n    head, meta, *lines, tail, empty = text.split(\"\\n\")\n    require(head == HEAD and tail == \"</html>\" and empty == \"\")\n    tag = re.fullmatch(r\"<p>(https://[a-z0-9.-]+) · 작성 \" + STAMP + \"</p>\", meta)\n    require(tag)\n    checks = []\n    for line in lines:\n        row = re.fullmatch(\n            r\"<p>([1-9][0-9]{0,11}) · ([A-Za-z0-9_.-]+) · 다음 확인 \" + STAMP + \"</p>\",\n            line,\n        )\n        require(row)\n        when = seconds(row[3])\n        if not checks or checks[-1][0] != when:\n            checks.append([when, []])\n        checks[-1][1].append([int(row[1]), row[2]])\n    return {\n        \"format\": \"offerwatch-starts-1\",\n        \"origin\": tag[1],\n        \"created\": seconds(tag[2]),\n        \"checks\": checks,\n    }\n\n\ndef match(raw, grant, now):\n    \"\"\"No URL lookup or network. Validate all rows, including other products.\"\"\"\n    require(type(raw) is bytes and 0 < len(raw) <= LIMIT and integer(now))\n    a.rules(grant, now * 1000)\n    text = raw.decode()\n    doc = (\n        parse_html(text)\n        if text.startswith(HEAD)\n        else json.loads(text, object_pairs_hook=distinct)\n    )\n    require(type(doc) is dict and set(doc) == {\"format\", \"origin\", \"created\", \"checks\"})\n    require(doc[\"format\"] == \"offerwatch-starts-1\" and doc[\"origin\"] == grant[\"origin\"])\n    created = doc[\"created\"]\n    require(integer(created) and 0 <= now - created < 900)\n    require(type(doc[\"checks\"]) is list and 1 <= len(doc[\"checks\"]) <= 2000)\n    seen, codes = set(), set()\n    last, answer = created, None\n    for pair in doc[\"checks\"]:\n        require(type(pair) is list and len(pair) == 2)\n        start, rows = pair\n        require(integer(start) and last < start <= created + 30 * 86400)\n        require(type(rows) is list and 1 <= len(rows) <= 2000 - len(seen))\n        last, previous = start, 0\n        for row in rows:\n            identities([row], 2)\n            key, sku = row\n            require(key > previous and key not in seen and sku.lower() not in codes)\n            seen.add(key)\n            codes.add(sku.lower())\n            previous = key\n            if key == grant[\"item\"][0] or sku.lower() == grant[\"item\"][1].lower():\n                require(row == grant[\"item\"][:2])\n                if (\n                    now < start\n                    and (start + 1) * 1000 + a.MINIMUM <= grant[\"until\"] * 1000\n                ):\n                    answer = start\n    return answer\n\n\ndef product(fetch, grant):\n    \"\"\"WooCommerce serializes an empty extension map as an empty array.\"\"\"\n\n    def normalize(path):\n        raw, token = fetch(path)\n        value = a.memory.parse(raw)\n        if value[\"extensions\"] == []:\n            value[\"extensions\"] = {}\n        require(type(value[\"extensions\"]) is dict)\n        return a.c.compact(value), token\n\n    return a.public(normalize, grant)\n\n\ndef tick(home, raw=None, factory=a.c.HTTPS, read=product):\n    # Parse before claiming a read. A bad local file must not spend a request.\n    grant = a.state(home)[\"policy\"]\n    stamp = a.c.millis() // 1000\n    hint = match(raw, grant, stamp) if raw is not None else None\n\n    def public(fetch, p):\n        require(grant == p)\n        page = read(fetch, p)\n        return page | {\"check_at\": hint if not page[\"sale\"] else None}\n\n    return a.tick(home, factory, reader=public)\n\n\ndef demo():\n    start = BASE + 600\n    end = start + 300\n\n    def iso(t):\n        return datetime.fromtimestamp(t, timezone.utc).strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n\n    data = {\n        \"format\": \"offerwatch-starts-1\",\n        \"origin\": a.c.LAB,\n        \"created\": BASE,\n        \"checks\": [[start, [[11, \"LEAD-B\"]]]],\n    }\n    html = f\"{HEAD}\\n<p>{a.c.LAB} · 작성 {iso(BASE)}</p>\\n<p>11 · LEAD-B · 다음 확인 {iso(start)}</p>\\n</html>\\n\"\n    results = {}\n    for name, raw in (\n        (\"timer\", None),\n        (\"html\", html.encode()),\n        (\"json\", a.c.compact(data)),\n    ):\n        now = BASE\n\n        def quote(fetch, p, active):\n            active()\n            return (\n                [97500, 2500, 0, 100000],\n                {\n                    \"read\": now,\n                    \"start\": start,\n                    \"end\": end,\n                    \"product\": 11,\n                    \"sku\": \"LEAD-B\",\n                    \"unit\": 97500,\n                },\n                now * 1000,\n            )\n\n        with (\n            tempfile.TemporaryDirectory() as tmp,\n            patch.object(a.c, \"millis\", lambda: now * 1000),\n            patch.object(a, \"quote\", quote),\n        ):\n            home = Path(tmp).resolve() / \"watch\"\n            a.begin(home, policy() | {\"reads\": 2})\n            events = []\n            for packet in (raw, None, None):\n                r = tick(\n                    home,\n                    packet,\n                    lambda _: Local(offer(now, start, end) | {\"extensions\": {}}),\n                )\n                events.append(\n                    [now - BASE, r[\"state\"], r[\"reads\"], r[\"spent\"], len(r[\"alerts\"])]\n                )\n                now = r[\"next\"] // 1000 if r[\"next\"] else now + 1\n            results[name] = events\n            a.stop(home)\n    return {\n        \"simulation\": True,\n        \"columns\": [\"seconds\", \"state\", \"reads\", \"carts\", \"alerts\"],\n        \"events\": results,\n    }\n\n\ndef main():\n    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)\n    sub = parser.add_subparsers(dest=\"op\", required=True)\n    sub.add_parser(\"demo\")\n    for name in (\"plan\", \"begin\", \"tick\", \"pending\", \"stop\"):\n        cmd = sub.add_parser(name, allow_abbrev=False)\n        if name != \"plan\":\n            cmd.add_argument(\"folder\", type=Path)\n        if name in (\"tick\", \"plan\"):\n            cmd.add_argument(\"--schedule\", type=Path, required=name == \"plan\")\n        if name == \"begin\":\n            cmd.add_argument(\"--guest-cart\", action=\"store_true\", required=True)\n            cmd.add_argument(\"--recheck\", action=\"store_true\", required=True)\n        if name == \"tick\":\n            cmd.add_argument(\n                \"--lab\", nargs=4, metavar=(\"PUBLIC\", \"CA\", \"PRIVATE\", \"CERT\")\n            )\n    opt = parser.parse_args()\n    try:\n        raw = None\n        if getattr(opt, \"schedule\", None):\n            with opt.schedule.open(\"rb\") as f:\n                raw = f.read(LIMIT + 1)\n        if opt.op in (\"plan\", \"begin\"):\n            packet = sys.stdin.buffer.read(8193)\n            require(len(packet) <= 8192)\n            grant = a.memory.parse(packet)\n        if hasattr(opt, \"folder\"):\n            home = opt.folder.absolute()\n        if opt.op == \"demo\":\n            out = demo()\n        elif opt.op == \"plan\":\n            out = {\"start\": match(raw, grant, a.c.millis() // 1000), \"alerts\": []}\n        elif opt.op == \"begin\":\n            out = a.begin(home, grant)\n        elif opt.op == \"pending\":\n            out = {\"next\": a.pending(home)}\n        elif opt.op == \"stop\":\n            out = a.stop(home)\n        elif opt.lab:\n            require(a.state(home)[\"policy\"][\"origin\"] == a.c.LAB)\n            routes = iter((int(opt.lab[i]), opt.lab[i + 1]) for i in (0, 2))\n            out = tick(home, raw, lambda origin: a.c.HTTPS(origin, next(routes)))\n        else:\n            r = tick(home, raw)\n            out = {\n                k: r[k] for k in (\"state\", \"reads\", \"spent\", \"alerts\", \"hide\", \"next\")\n            }\n        print(a.c.compact(out).decode())\n    except (\n        ValueError,\n        KeyError,\n        TypeError,\n        IndexError,\n        AttributeError,\n        RecursionError,\n        OverflowError,\n        OSError,\n        http.client.HTTPException,\n    ):\n        parser.exit(2, \"No verified result. Check the local schedule and grant.\\n\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+    }
+  }
+}

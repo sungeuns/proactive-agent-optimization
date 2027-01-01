@@ -56,6 +56,52 @@ def watch(rows, arm):
 
 
 class ReconcileTests(unittest.TestCase):
+    def test_markup_pair_uses_assigned_arms_and_checks_all_routes(self):
+        study, gates, rows = fixture()
+        receive(watch(rows, "B"))
+        watch(rows, "A")["read_count"] = "2"
+        watch(rows, "B")["read_count"] = "2"
+        report = reconcile(study, gates, ledger(rows), "AB")
+        self.assertEqual(report["contrast"], "AB")
+        self.assertEqual(report["watch_pairs"]["both_reported"], 1)
+        self.assertFalse(report["review_required"])
+        self.assertEqual(
+            report["comparisons"]["P01"]["before_expiry"]["B_minus_A_pp"], 100
+        )
+        primary = reconcile(study, gates, ledger(rows))["comparisons"]["P01"]
+        self.assertEqual(primary["before_expiry"]["C_minus_B_pp"], 0)
+        other = next(r for r in rows if r["arm"] == "C" and r["intent"] == "interest")
+        receive(other)
+        stopped = reconcile(study, gates, ledger(rows), "AB")
+        self.assertTrue(stopped["stop_and_investigate"])
+        self.assertFalse(stopped["comparisons"])
+
+    def test_markup_read_count_mismatch_requires_review_without_dropping_pairs(self):
+        study, gates, rows = fixture()
+        watch(rows, "B")["read_count"] = "2"
+        for count, field in (("", "unknown"), ("3", "unequal")):
+            watch(rows, "A")["read_count"] = count
+            result = reconcile(study, gates, ledger(rows), "AB")
+            self.assertTrue(result["review_required"])
+            self.assertFalse(result["stop_and_investigate"])
+            pair = result["comparisons"]["P01"]
+            self.assertEqual(pair["eligible_pair_read_counts"][field], 1)
+            self.assertEqual(pair["before_expiry"]["complete_pairs"], 1)
+
+    def test_markup_flow_tracks_joint_eligibility_and_missing_assignment(self):
+        study, gates, rows = fixture()
+        trimmed = [r for r in rows if r["arm"] == "C" or r["intent"] != "watch"]
+        missing = reconcile(study, gates, ledger(trimmed), "AB")
+        self.assertEqual(missing["watch_pairs"]["both_missing"], 1)
+        self.assertFalse(missing["comparisons"])
+        gates["slots"]["P01"]["arms"]["A"]["support_confirmed"] = False
+        study = plan("pilot", 42, gates)
+        remaining = [r for r in rows if r["arm"] != "A"]
+        disabled = reconcile(study, gates, ledger(remaining), "AB")
+        self.assertEqual(disabled["watch_pairs"]["not_jointly_enabled"], 1)
+        self.assertFalse(disabled["comparisons"])
+        self.assertFalse(reconcile(study, gates, ledger(remaining))["review_required"])
+
     def test_two_stages_independent_platform_effects(self):
         for stage, n, slots, pairs in (("pilot", 9, 1, 1), ("expanded", 375, 5, 25)):
             study, gates, rows = fixture(stage)

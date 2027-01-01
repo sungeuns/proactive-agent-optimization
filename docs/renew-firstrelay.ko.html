@@ -1,0 +1,1692 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>꺼 둔 비서의 알림 복원 실습 · OfferWatch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      :root {
+        color-scheme: light;
+        --ink: #172c29;
+        --muted: #536860;
+        --accent: #105c4d;
+        --pine: #0d453a;
+        --bg: #f5f6f2;
+        --line: #d9e0dc;
+        --soft: #e5f5ed;
+        --warn: #88430c;
+        --red: #91301e;
+        --radius: 20px;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        color: var(--ink);
+        letter-spacing: -0.014em;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      p,
+      ul,
+      h1,
+      h2,
+      h3,
+      dl,
+      dd {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.3;
+        letter-spacing: -0.045em;
+      }
+      h1 {
+        font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+      }
+      h2 {
+        font-size: 1.27rem;
+      }
+      h3 {
+        font-size: 1rem;
+      }
+      code {
+        font: inherit;
+      }
+      main,
+      .top {
+        width: min(1120px, 92%);
+        margin-inline: auto;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        background: white;
+      }
+      .line,
+      .row,
+      .brand,
+      .tag,
+      .action {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .line,
+      .row {
+        flex-wrap: wrap;
+      }
+      .line {
+        justify-content: space-between;
+      }
+      .top {
+        min-height: 68px;
+        padding-block: 10px;
+      }
+      .brand {
+        font-weight: 780;
+        letter-spacing: -0.045em;
+        font-size: 1.2rem;
+      }
+      svg {
+        flex: none;
+        display: block;
+      }
+      .tag {
+        font-size: 0.88rem;
+        color: var(--accent);
+        font-weight: 660;
+        gap: 6px;
+      }
+      .hero {
+        margin: 32px auto 18px;
+        gap: 16px;
+      }
+      .hero p {
+        max-width: 740px;
+        margin-top: 8px;
+        color: var(--muted);
+      }
+      small,
+      .small,
+      dt {
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+        color: inherit;
+        letter-spacing: inherit;
+      }
+      button,
+      summary,
+      label:has(input[type="checkbox"]),
+      select,
+      input[type="checkbox"] {
+        cursor: pointer;
+      }
+      button,
+      select,
+      input:not([type="checkbox"]),
+      textarea {
+        padding: 10px 13px;
+        background: white;
+        border: 1px solid #b7c7c0;
+        border-radius: 11px;
+        min-height: 46px;
+      }
+      input,
+      textarea,
+      select {
+        width: 100%;
+      }
+      select {
+        padding-right: 5px;
+      }
+      textarea {
+        display: block;
+        resize: vertical;
+        word-break: normal;
+      }
+      button {
+        color: var(--accent);
+        font-weight: 690;
+        line-height: 1.35;
+      }
+      button:hover,
+      summary:hover {
+        background: #eff6f0;
+      }
+      button:disabled {
+        opacity: 0.53;
+        cursor: default;
+      }
+      .solid {
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent);
+      }
+      .solid:hover {
+        background: #073d33;
+      }
+      :focus-visible {
+        outline: 3px solid #3262cc;
+        outline-offset: 3px;
+      }
+      [aria-invalid="true"] {
+        border-color: var(--red) !important;
+      }
+      [role="alert"]:not(:empty) {
+        color: var(--red);
+        font-weight: 620;
+      }
+      input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--accent);
+        flex: none;
+        margin: 0;
+      }
+      #meta {
+        font-size: 0.9rem;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+      #meta strong {
+        color: var(--ink);
+      }
+      .panel {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: 0 3px 8px #21383203;
+        padding: 24px;
+      }
+      #upload {
+        margin-bottom: 18px;
+        display: grid;
+        gap: 15px;
+      }
+      #upload label,
+      .field {
+        font-weight: 650;
+        font-size: 0.96rem;
+      }
+      #upload label {
+        display: grid;
+        gap: 6px;
+      }
+      #upload textarea,
+      #upload input {
+        font-weight: 400;
+      }
+      #file {
+        display: block;
+        padding: 5px 8px;
+      }
+      #file::file-selector-button {
+        background: var(--soft);
+        color: var(--pine);
+        border: none;
+        padding: 10px;
+        border-radius: 7px;
+        margin-right: 10px;
+        font: inherit;
+        font-weight: 680;
+        cursor: pointer;
+      }
+      #upload.drag {
+        box-shadow: 0 0 0 3px var(--accent);
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(300px, 35%) 1fr;
+        gap: 16px;
+        grid-template-areas: "controls result" "controls history";
+      }
+      .controls {
+        grid-area: controls;
+        align-self: stretch;
+      }
+      .controls h2 {
+        margin-bottom: 4px;
+      }
+      .field {
+        display: grid;
+        gap: 5px;
+        margin-top: 13px;
+      }
+      .field select,
+      .field input {
+        font-size: 1rem;
+        font-weight: 480;
+      }
+      .twins {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .unit {
+        position: relative;
+      }
+      .unit span {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-weight: 520;
+        color: var(--muted);
+      }
+      .unit input {
+        padding-right: 43px;
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 45px;
+        margin-top: 4px;
+      }
+      .commands {
+        margin-top: 12px;
+        display: grid;
+        gap: 9px;
+        grid-template-columns: 1fr 1fr;
+      }
+      .commands button {
+        padding-inline: 7px;
+      }
+      .controls .foot {
+        border-top: 1px solid var(--line);
+        padding-top: 12px;
+        margin-top: 14px;
+      }
+      #result {
+        grid-area: result;
+        padding: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        border-color: #cfdbd4;
+      }
+      #decision {
+        background: var(--pine);
+        color: white;
+        padding: 22px 26px;
+        flex: 1;
+      }
+      #result[data-kind="quiet"] #decision {
+        background: #2b4645;
+      }
+      #result[data-kind="stop"] #decision {
+        background: #634122;
+      }
+      #decision .tag {
+        color: #c9f4dd;
+      }
+      #result[data-kind="stop"] #decision .tag {
+        color: #ffe6cf;
+      }
+      #decision h2 {
+        font-size: clamp(1.55rem, 2.7vw, 2.15rem);
+        margin-top: 16px;
+      }
+      #decision p {
+        font-size: 0.97rem;
+        margin-top: 5px;
+        color: #f3fbf8;
+      }
+      #time {
+        font-size: 0.87rem;
+        font-weight: 630;
+        color: #fff;
+      }
+      #price {
+        margin-top: 10px;
+        font-size: 1.02rem;
+        font-weight: 650;
+      }
+      #contrast {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        padding: 16px 24px;
+        gap: 16px;
+      }
+      #contrast div + div {
+        border-left: 1px solid var(--line);
+        padding-left: 20px;
+      }
+      #contrast dd {
+        font-weight: 720;
+        letter-spacing: -0.036em;
+        font-size: 1.09rem;
+        margin-top: 3px;
+      }
+      #kept {
+        color: var(--accent);
+      }
+      .history {
+        grid-area: history;
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+      }
+      .history .small {
+        margin-top: 3px;
+      }
+      #trail {
+        margin: 4px 0;
+        display: grid;
+        gap: 7px;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        list-style: none;
+        padding: 0;
+        max-height: 300px;
+        overflow: auto;
+      }
+      #trail li {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #f7f9f7;
+        padding: 12px;
+        line-height: 1.45;
+        gap: 2px;
+        font-size: 0.86rem;
+      }
+      #trail strong {
+        font-size: 1.05rem;
+        font-weight: 730;
+        letter-spacing: -0.04em;
+        margin-block: 4px;
+      }
+      #trail .past {
+        background: #fff4dc;
+        color: #7b420f;
+        border-color: #f2d6a9;
+      }
+      #trail .now {
+        background: var(--soft);
+        border-color: #b8dccb;
+        color: var(--pine);
+      }
+      #trail .pending {
+        background: #f6f6f6;
+        color: #51605e;
+        border-style: dashed;
+      }
+      #trail .missing {
+        background: #fff0e8;
+        color: var(--red);
+        border-style: dashed;
+      }
+      .history button {
+        flex: 1 0 auto;
+        max-width: 100%;
+        font-size: 0.94rem;
+        padding: 8px 11px;
+      }
+      .history .line {
+        gap: 7px;
+      }
+      .history #recover {
+        background: var(--soft);
+        border-color: #b4d9ca;
+      }
+      .history #recover:hover {
+        background: #cae8db;
+      }
+      #groupView {
+        display: grid;
+        gap: 12px;
+        margin-top: 16px;
+      }
+      #groupView label {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        font-size: 0.94rem;
+        font-weight: 620;
+      }
+      #prefix {
+        flex: 1 0 10rem;
+        max-width: 100%;
+        font-weight: 480;
+      }
+      #matches {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      #matches button {
+        text-align: left;
+        flex: 1 0 11rem;
+        max-width: 100%;
+        display: grid;
+        gap: 7px;
+        font-size: 0.95rem;
+        border-color: var(--line);
+      }
+      #matches button[aria-pressed="true"] {
+        background: var(--soft);
+        border-color: var(--accent);
+      }
+      #matches span {
+        color: var(--muted);
+        font-size: 0.86rem;
+        font-weight: 510;
+      }
+      #record {
+        margin-top: 16px;
+      }
+      #record summary {
+        min-height: 44px;
+        font-weight: 720;
+        color: var(--accent);
+        font-size: 1.06rem;
+        padding: 9px 2px;
+        border-radius: 5px;
+      }
+      #record.panel {
+        padding: 12px 23px;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin: 13px 0 8px;
+      }
+      .metrics dd {
+        font-size: 1.35rem;
+        font-weight: 720;
+      }
+      #record p {
+        max-width: 810px;
+        margin-bottom: 10px;
+      }
+      #closeUpload {
+        padding-inline: 16px;
+      }
+      footer {
+        padding: 17px 0 42px;
+      }
+      @media (max-width: 920px) {
+        .panel {
+          padding: 18px;
+        }
+        .layout {
+          gap: 12px;
+        }
+        #decision {
+          padding: 19px;
+        }
+        #contrast {
+          padding: 14px 18px;
+          gap: 10px;
+        }
+        #contrast div + div {
+          padding-left: 12px;
+        }
+        .hero {
+          margin-block: 22px 16px;
+        }
+      }
+      @media (max-width: 760px) {
+        main,
+        .top {
+          max-width: 600px;
+        }
+        .layout {
+          grid-template-columns: 1fr;
+          grid-template-areas: "result" "controls" "history";
+        }
+        .top {
+          min-height: 58px;
+        }
+        .hero p {
+          font-size: 0.95rem;
+        }
+        .hero {
+          gap: 12px;
+        }
+        .hero button {
+          flex: 1;
+          justify-content: center;
+        }
+        .controls .foot {
+          margin-top: 12px;
+        }
+        .tag {
+          font-size: 0.83rem;
+        }
+        .brand {
+          font-size: 1.1rem;
+        }
+        #trail {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        #decision h2 {
+          margin-top: 10px;
+        }
+        #record.panel {
+          padding: 12px 18px;
+        }
+      }
+      @media (max-width: 420px) {
+        .tag svg {
+          display: none;
+        }
+        .brand {
+          gap: 6px;
+        }
+        .panel {
+          padding: 15px;
+        }
+        #decision {
+          padding: 16px;
+        }
+        #contrast {
+          padding: 13px 14px;
+        }
+        #contrast dd {
+          font-size: 1rem;
+        }
+        #contrast dt {
+          font-size: 0.84rem;
+        }
+        .metrics {
+          grid-template-columns: 1fr;
+        }
+        .metrics div {
+          display: flex;
+          justify-content: space-between;
+          align-items: baseline;
+        }
+        #trail li {
+          padding: 9px;
+        }
+        .commands {
+          grid-template-columns: 1fr;
+        }
+        .twins {
+          gap: 7px;
+        }
+        .top .tag {
+          font-size: 0.8rem;
+        }
+      }
+      @media (max-width: 350px) {
+        .top .brand svg {
+          display: none;
+        }
+        .twins {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="top line">
+        <div class="brand">
+          <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+            <rect width="36" height="36" rx="11" fill="#105c4d" />
+            <path
+              d="M8 20h5l4-10 4 16 3-9h4"
+              fill="none"
+              stroke="#e0faac"
+              stroke-width="2.7"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            /></svg
+          >OfferWatch
+        </div>
+        <div class="tag">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            width="17"
+            height="17"
+          >
+            <rect x="5" y="10" width="14" height="11" rx="2" />
+            <path d="M8 10V7a4 4 0 018 0v3m-4 2v5" /></svg
+          >기기 안에서만 실습
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="hero line">
+        <div>
+          <h1>비서를 꺼 둔 사이에</h1>
+          <p>
+            처음과 끝 가격이 같아도, 매장 기록을 읽으면 중간에 놓친 변화를 찾을
+            수 있어요.
+          </p>
+        </div>
+        <button
+          id="open"
+          class="action"
+          aria-controls="upload"
+          aria-expanded="false"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M3 15v5h18v-5M12 15V3m-5 5 5-5 5 5" /></svg
+          >매장 기록 열기
+        </button>
+      </div>
+      <noscript>이 실습에는 자바스크립트가 필요합니다.</noscript>
+      <section id="upload" hidden class="panel" aria-labelledby="uploadTitle">
+        <div class="line">
+          <h2 id="uploadTitle">매장의 공개 기록으로 바꾸기</h2>
+          <button id="closeUpload">닫기</button>
+        </div>
+        <p>
+          FirstRelay에서 내보낸 전체 기록 한 파일을 고르거나 이 영역에 끌어
+          놓으세요. 첫 판부터 이어진 <code>offerwatch-relay/1</code> JSON을
+          사용합니다. 개인 DB나 카트는 넣지 마세요.
+        </p>
+        <label
+          >파일 선택<input
+            id="file"
+            type="file"
+            accept=".json,application/json"
+        /></label>
+        <label
+          >또는 JSON 붙여넣기<textarea
+            rows="3"
+            id="paste"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+          ></textarea>
+        </label>
+        <div class="row">
+          <button id="load" class="solid">붙여넣은 기록 열기</button
+          ><button id="sample">예시로 돌아가기</button>
+        </div>
+        <p class="small">
+          최대 16 MiB · 128판 · 1,000개 상품. 잘못된 파일은 거절하고 기존 실습을
+          유지합니다. 새 기록을 열면 관심 조건이 초기화됩니다.
+        </p>
+        <div role="alert" id="importError"></div>
+      </section>
+      <div id="meta" class="line">
+        <strong id="source"></strong><span id="dates"></span>
+      </div>
+      <div class="layout">
+        <section class="panel controls" aria-labelledby="settings">
+          <h2 id="settings">내 관심 조건</h2>
+          <p class="small">조건을 바꾸면 모의 결과가 바로 달라집니다.</p>
+          <label class="field">관심 상품<select id="sku"></select></label>
+          <label class="field"
+            >배송비 포함 한도
+            <div class="unit">
+              <input
+                type="text"
+                inputmode="numeric"
+                id="limit"
+                maxlength="14"
+                autocomplete="off"
+                value="100000"
+              /><span>원</span>
+            </div></label
+          >
+          <label class="field"
+            >알림 받을 때<select id="intent">
+              <option value="either">재할인 또는 재입고</option>
+              <option value="discount">재할인만</option>
+              <option value="restock">재입고만</option>
+            </select></label
+          >
+          <div class="twins">
+            <label class="field"
+              >관심 등록<select id="register"></select
+            ></label>
+            <label class="field">비서 복귀<select id="return"></select></label>
+          </div>
+          <div class="twins">
+            <label class="field"
+              >복귀 후 지연
+              <div class="unit">
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  id="delay"
+                  maxlength="14"
+                  autocomplete="off"
+                  value="0"
+                /><span>초</span>
+              </div></label
+            >
+            <label class="field">전송 누락<select id="gap"></select></label>
+          </div>
+          <label class="check"
+            ><input id="cancel" type="checkbox" />복귀 전에 관심 철회</label
+          >
+          <p id="problem" role="alert"></p>
+          <div class="commands">
+            <button id="jump" class="solid">모의 결과 보기</button
+            ><button id="reset">조건 초기화</button>
+          </div>
+          <p class="foot small" id="tip"></p>
+        </section>
+        <section
+          id="result"
+          class="panel"
+          aria-label="비서의 판단"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <div id="decision">
+            <div class="line">
+              <span class="tag" id="status"></span><span id="time"></span>
+            </div>
+            <h2 id="headline" tabindex="-1"></h2>
+            <p id="why"></p>
+            <div id="price"></div>
+          </div>
+          <dl id="contrast">
+            <div>
+              <dt>처음과 끝만 확인</dt>
+              <dd id="ends"></dd>
+            </div>
+            <div>
+              <dt>변경 기록까지 확인</dt>
+              <dd id="kept"></dd>
+            </div>
+          </dl>
+        </section>
+        <section class="panel history" aria-labelledby="history">
+          <div>
+            <h2 id="history">상품 하나의 변화</h2>
+            <p class="small" id="subject"></p>
+          </div>
+          <ol
+            id="trail"
+            tabindex="0"
+            aria-label="등록부터 복귀까지 배송비 포함 합계"
+          ></ol>
+          <div class="line">
+            <button id="advance">다음 판 보기</button
+            ><button id="recover">빠진 기록 복구</button
+            ><button id="expire">마감 때 보기</button>
+          </div>
+          <p id="detail" class="small"></p>
+        </section>
+      </div>
+      <section class="panel" id="groupView" aria-labelledby="groupHeading">
+        <div class="line">
+          <h2 id="groupHeading">새 상품도 같은 조건으로 찾기</h2>
+          <label
+            >상품 코드 앞부분<input
+              type="text"
+              id="prefix"
+              maxlength="48"
+              autocapitalize="none"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="빈칸이면 전체"
+          /></label>
+        </div>
+        <p class="small">
+          상품 코드를 미리 정해 뒀다고 가정합니다. 위의 한도와 시점을 적용한
+          후보를 누르면 해당 상품의 기록을 볼 수 있어요.
+        </p>
+        <strong id="groupStatus" role="status"></strong>
+        <div id="matches"></div>
+      </section>
+      <details class="panel" id="record" open>
+        <summary>판매자는 어떤 기록을 공개했나요?</summary>
+        <dl class="metrics">
+          <div>
+            <dt>매번 전체를 쓴다면</dt>
+            <dd id="full"></dd>
+          </div>
+          <div>
+            <dt>첫 판과 이후 변경만</dt>
+            <dd id="diff"></dd>
+          </div>
+          <div>
+            <dt>도중에 추가된 상품</dt>
+            <dd id="added"></dd>
+          </div>
+        </dl>
+        <p id="scope" class="small"></p>
+        <p class="small">
+          한 판은 매장이 상품을 확인하고 남긴 기록 한 묶음입니다. 가격과 재고가
+          그대로여도 배송비가 달라지면 새 합계를 계산합니다. 상품 행 수는
+          전송량이나 실제 요청 횟수와 다릅니다.
+        </p>
+      </details>
+      <footer class="small">
+        실제 알림이나 주문은 발생하지 않습니다. 화면은 파일 속 시계를
+        사용합니다. 실제 표시 전에는 현재 카트의 상품, 합계, 재고와 동의를 다시
+        확인해야 합니다. 입력은 이 탭에서만 사용하며 새로고침하면 예시로
+        돌아갑니다.
+      </footer>
+    </main>
+    <script id="model">
+      "use strict";
+      const SIZE = 16 * 1024 * 1024;
+      const TIME = 4102444800;
+      const INTENTS = ["either", "discount", "restock"];
+      function sample() {
+        return {
+          format: "offerwatch-relay/1",
+          shop: "trial",
+          series: "winter",
+          until: 1900000120,
+          from: 0,
+          to: 4,
+          frames: [
+            [
+              1,
+              1900000000,
+              5000,
+              [
+                [100, "ITEM-0", 95000],
+                [101, "ITEM-1", 95000],
+                [102, "ITEM-2", 95000],
+                [103, "ITEM-3", 95000],
+                [104, "ITEM-4", 95000],
+                [105, "ITEM-5", 95000],
+                [106, "ITEM-6", 95000],
+                [107, "ITEM-7", 95000],
+              ],
+            ],
+            [
+              2,
+              1900000010,
+              5000,
+              [
+                [100, "ITEM-0", 95001],
+                [101, "ITEM-1", 0],
+                [102, "ITEM-2", null],
+                [103, "ITEM-3", 0],
+                [105, "ITEM-5", 95001],
+                [106, "ITEM-6", 95001],
+                [108, "ITEM-8", 95001],
+              ],
+            ],
+            [
+              3,
+              1900000020,
+              5000,
+              [
+                [100, "ITEM-0", 95000],
+                [101, "ITEM-1", 95000],
+                [103, "ITEM-3", 95001],
+                [106, "ITEM-6", 95000],
+                [107, "ITEM-7", 0],
+                [108, "ITEM-8", 0],
+              ],
+            ],
+            [
+              4,
+              1900000030,
+              5000,
+              [
+                [102, "ITEM-2", 95000],
+                [103, "ITEM-3", 95000],
+                [106, "ITEM-6", 0],
+                [107, "ITEM-7", null],
+                [108, "ITEM-8", 95000],
+              ],
+            ],
+          ],
+        };
+      }
+      function number(n, lo, hi) {
+        return Number.isSafeInteger(n) && n >= lo && n <= hi;
+      }
+      function code(s) {
+        return typeof s === "string" && /^[A-Za-z0-9_-]{1,48}$/.test(s);
+      }
+      function whole(s, min, max) {
+        return typeof s === "string" &&
+          /^(0|[1-9][0-9]{0,9})$/.test(s) &&
+          number(Number(s), min, max)
+          ? Number(s)
+          : null;
+      }
+      function requireData(
+        condition,
+        msg = "공개 기록의 형식 또는 값이 맞지 않습니다.",
+      ) {
+        if (!condition) throw Error(msg);
+      }
+      // The only object in the wire format is the root. Reject duplicate fields,
+      // extra object levels, fractional and exponent encodings before parsing.
+      function parse(text) {
+        requireData(
+          typeof text === "string" && text.length > 0 && text.length <= SIZE,
+          "파일 크기를 확인하세요.",
+        );
+        text = text.replace(/^\uFEFF/, "").trim();
+        requireData(text.startsWith("{") && text.endsWith("}"));
+        const keys = new Set();
+        let depth = 0;
+        for (let i = 1; i < text.length - 1; i++) {
+          const c = text[i];
+          if (c === '"') {
+            const start = i;
+            for (i++; i < text.length && text[i] !== '"'; i++)
+              if (text[i] === "\\") i++;
+            requireData(i < text.length);
+            let j = i + 1;
+            while (j < text.length && /\s/.test(text[j])) j++;
+            if (text[j] === ":") {
+              requireData(depth === 0 && keys.size < 7);
+              let key;
+              try {
+                key = JSON.parse(text.slice(start, i + 1));
+              } catch {
+                throw Error("JSON 필드 이름을 확인하세요.");
+              }
+              requireData(!keys.has(key), "중복된 필드가 있습니다.");
+              keys.add(key);
+            }
+          } else if (c === "[") {
+            requireData(++depth <= 4);
+          } else if (c === "]") {
+            requireData(--depth >= 0);
+          } else {
+            requireData(!/[{}eE.+-]/.test(c));
+          }
+        }
+        let doc;
+        try {
+          doc = JSON.parse(text);
+        } catch {
+          throw Error("JSON 문법을 확인하세요.");
+        }
+        return validate(doc);
+      }
+      function validate(doc) {
+        requireData(
+          doc &&
+            typeof doc === "object" &&
+            !Array.isArray(doc) &&
+            Object.keys(doc).length === 7 &&
+            doc.format === "offerwatch-relay/1" &&
+            code(doc.shop) &&
+            code(doc.series),
+        );
+        requireData(doc.from === 0, "첫 판부터 포함된 전체 기록을 선택하세요.");
+        requireData(
+          number(doc.until, 1, TIME) &&
+            number(doc.to, 1, 128) &&
+            Array.isArray(doc.frames) &&
+            doc.frames.length === doc.to,
+          "판 수와 마감을 확인하세요.",
+        );
+        const catalog = new Map(),
+          byId = new Map();
+        let lastAt = 0,
+          full = 0,
+          edits = 0,
+          added = 0;
+        for (const [j, frame] of doc.frames.entries()) {
+          requireData(Array.isArray(frame) && frame.length === 4);
+          const [seq, at, fee, rows] = frame;
+          requireData(
+            seq === j + 1 && number(at, Math.max(lastAt, 1), doc.until - 1),
+            "판이 빠졌거나 시각 순서가 잘못됐습니다.",
+          );
+          lastAt = at;
+          requireData(
+            number(fee, 0, 999999999) &&
+              Array.isArray(rows) &&
+              rows.length <= 1000 &&
+              (j > 0 || rows.length > 0),
+          );
+          let prevId = 0;
+          for (const row of rows) {
+            requireData(Array.isArray(row) && row.length === 3);
+            const [id, sku, p] = row;
+            requireData(
+              number(id, prevId + 1, 2147483647) &&
+                code(sku) &&
+                (p === null || number(p, 0, 999999999)),
+            );
+            prevId = id;
+            const known = catalog.get(sku);
+            if (!known) {
+              requireData(
+                p !== null && !byId.has(id) && catalog.size < 1000,
+                "처음 본 상품의 코드, 번호 또는 상태를 확인하세요.",
+              );
+              byId.set(id, sku);
+              if (j) added++;
+              catalog.set(sku, {
+                id,
+                sku,
+                start: seq,
+                edits: new Map([[seq, p]]),
+                value: p,
+              });
+            } else {
+              requireData(
+                known.id === id && known.value !== p,
+                "상품 번호가 바뀌었거나 같은 상태가 반복됩니다.",
+              );
+              known.edits.set(seq, p);
+              known.value = p;
+            }
+          }
+          edits += rows.length;
+          full += catalog.size;
+        }
+        requireData(catalog.size > 0, "아직 확인된 상품이 없습니다.");
+        return { doc, catalog, full, edits, added };
+      }
+      function sequence(board, sku) {
+        const item = board.catalog.get(sku);
+        requireData(item);
+        let value;
+        return board.doc.frames.map(([seq, at, fee]) => {
+          if (item.edits.has(seq)) value = item.edits.get(seq);
+          const state =
+            value === undefined
+              ? "new"
+              : value === null
+                ? "unknown"
+                : value === 0
+                  ? "out"
+                  : "in";
+          return {
+            seq,
+            at,
+            fee,
+            state,
+            total: state === "in" ? value + fee : null,
+          };
+        });
+      }
+      function reason(high, out, intent) {
+        const discount = high && intent !== "restock",
+          restock = out && intent !== "discount";
+        return discount
+          ? restock
+            ? "both"
+            : "discount"
+          : restock
+            ? "restock"
+            : null;
+      }
+      function inspect(
+        trail,
+        until,
+        {
+          limit,
+          delay,
+          intent,
+          register = 1,
+          back = trail.length,
+          gap = 0,
+          cancel = false,
+        },
+      ) {
+        requireData(
+          number(limit, 1, 1999999999) &&
+            number(delay, 0, TIME) &&
+            INTENTS.includes(intent) &&
+            number(register, 1, back) &&
+            number(back, 1, trail.length) &&
+            number(gap, 0, back),
+        );
+        const current = trail[back - 1],
+          left = until - current.at - delay;
+        const view = { current, left, state: "wait", reason: null, ends: null };
+        const interval = trail.slice(register - 1, back);
+        const first = interval.findIndex((v) => v.state === "in");
+        const ready =
+          current.state === "in" && current.total <= limit && left > 0;
+        // The endpoint comparison cannot discover an item until the ending read.
+        const baseline = interval[0];
+        if (cancel) return { ...view, state: "cancelled" };
+        if (ready && baseline.state === "in" && baseline.total > limit)
+          view.ends = reason(true, false, intent);
+        if (gap) return { ...view, state: "gap" };
+        if (first >= 0) view.anchor = interval[first].seq;
+        if (left <= 0) return { ...view, state: "expired" };
+        if (current.state !== "in") return { ...view, state: current.state };
+        if (current.total > limit) return { ...view, state: "over" };
+        if (first < 0 || first === interval.length - 1) return view;
+        const evidence = interval.slice(first, -1);
+        view.high = evidence.find(
+          (v) => v.state === "in" && v.total > limit,
+        )?.seq;
+        view.out = evidence.find((v) => v.state === "out")?.seq;
+        view.reason = reason(view.high, view.out, intent);
+        view.state = view.reason
+          ? "candidate"
+          : view.high || view.out
+            ? "other"
+            : "quiet";
+        return view;
+      }
+    </script>
+    <script>
+      "use strict";
+      const get = (id) => document.getElementById(id);
+      const put = (id, t) => {
+        get(id).textContent = t;
+      };
+      const won = (n) => n.toLocaleString("ko-KR") + "원";
+      const count = (n) => n.toLocaleString("ko-KR");
+      const when = (t) =>
+        new Date((t + 9 * 3600) * 1000)
+          .toISOString()
+          .slice(0, 19)
+          .replace("T", " ");
+      const names = [
+        "드립포트",
+        "우드 라디오",
+        "데스크 램프",
+        "블루투스 스피커",
+        "커피 그라인더",
+        "데이백",
+        "캠핑 테이블",
+        "휴대용 프로젝터",
+        "신상품 이어폰",
+      ];
+      const label = {
+        discount: "재할인",
+        restock: "재입고",
+        both: "재입고와 재할인",
+      };
+      const resultTitle = {
+        new: "아직 등장하지 않았어요",
+        unknown: "판매 상태를 확인할 수 없어요",
+        out: "지금은 품절이에요",
+        wait: "첫 판매가를 기억했어요",
+        expired: "행사가 끝났어요",
+        over: "배송비를 더하면 한도를 넘어요",
+        other: "선택한 조건과 달라요",
+        quiet: "새로 알릴 변화가 없어요",
+        gap: "빠진 기록이 있어요",
+        cancelled: "관심 등록을 철회했어요",
+        invalid: "입력한 조건을 확인해 주세요",
+      };
+      const description = {
+        new: "미리 정한 조건에 맞는 상품이 처음 판매될 때부터 가격을 비교합니다.",
+        unknown:
+          "목록에서 사라진 상품을 품절로 간주하면 잘못된 재입고 알림이 생길 수 있어요.",
+        out: "다시 판매할 때 한도 안에 들어오는지 확인합니다.",
+        wait: "다음 관측부터 이전 가격과 판매 상태를 비교합니다.",
+        expired: "마감과 같은 시각이거나 더 늦게 돌아오면 알려 주지 않아요.",
+        other: "'재할인 또는 재입고'를 고르면 두 조건을 모두 확인합니다.",
+        quiet: "한도를 넘었던 판매가나 등록 후 명시적인 품절 기록이 없어요.",
+        cancelled:
+          "더 이상 알림 후보를 만들지 않아요. 아래 기록은 비교를 위한 공개 자료입니다.",
+        invalid: "조건을 고치면 같은 기록으로 다시 계산합니다.",
+      };
+      let board,
+        example,
+        serial = 0;
+      function setOptions(id, entries, value) {
+        const el = get(id);
+        el.replaceChildren(
+          ...entries.map(([v, t]) => new Option(t, String(v))),
+        );
+        el.value = String(value);
+      }
+      function product(sku) {
+        return example ? names[Number(sku.slice(5))] + " · " + sku : sku;
+      }
+      function editions() {
+        const option = (n) => [n, n + "판"];
+        const range = board.doc.frames.map(([seq]) => option(seq));
+        setOptions("register", range, 1);
+        setOptions("return", range, board.doc.to);
+        setOptions("gap", [[0, "없음"], ...range], 0);
+      }
+      function updateOptions() {
+        const register = Number(get("register").value);
+        const back = get("return");
+        if (Number(back.value) < register) back.value = String(register);
+        for (const opt of back.options)
+          opt.disabled = Number(opt.value) < register;
+        const gap = get("gap");
+        if (Number(gap.value) > Number(back.value)) gap.value = "0";
+        for (const opt of gap.options)
+          opt.disabled = Number(opt.value) > Number(back.value);
+      }
+      function defaults() {
+        get("sku").value = example
+          ? "ITEM-3"
+          : board.catalog.keys().next().value;
+        get("intent").value = "either";
+        get("limit").value = "100000";
+        get("delay").value = "0";
+        get("cancel").checked = false;
+        get("prefix").value = example ? "ITEM-" : "";
+        editions();
+        render();
+      }
+      function install(b, mode) {
+        board = b;
+        example = mode;
+        const keys = [...board.catalog.keys()];
+        setOptions(
+          "sku",
+          keys.map((s) => [s, product(s)]),
+          keys[0],
+        );
+        const { shop, series, to, until } = board.doc;
+        put(
+          "source",
+          (example ? "예시" : "내 파일") +
+            " · " +
+            shop +
+            " / " +
+            series +
+            " · " +
+            count(keys.length) +
+            "개 상품",
+        );
+        put("dates", to + "판 · 마감 " + when(until) + " 한국 시각");
+        put("full", count(board.full) + "행");
+        put("diff", count(board.edits) + "행");
+        put("added", count(board.added) + "개");
+        put(
+          "scope",
+          "등록과 복귀 시점에 관계없이 전체 " +
+            to +
+            "판을 셌습니다. 매 판 그때까지 발견된 모든 상품을 한 번씩 쓰는 경우와 비교하면 " +
+            count(board.full - board.edits) +
+            "행이 줄어듭니다. 모든 비서가 같은 파일을 읽고, 각자 기기에서 조건을 적용합니다.",
+        );
+        put(
+          "tip",
+          example
+            ? "신상품 이어폰을 고르면 2판에 처음 등장한 상품을 따라갈 수 있어요. 데스크 램프는 목록 누락과 품절의 차이를 보여 줍니다."
+            : "선택한 상품이 등록 시점에 없으면 미리 정한 관심 조건에 따라 처음 판매되는 순간부터 비교합니다.",
+        );
+        defaults();
+      }
+      function explain(v, s) {
+        if (v.state === "candidate") {
+          const parts = [];
+          if (v.reason !== "discount") parts.push(v.out + "판에 품절");
+          if (v.reason !== "restock") parts.push(v.high + "판에 한도 초과");
+          return parts.join(" · ") + ". 지금은 배송비를 더해도 한도 안이에요.";
+        }
+        if (v.state === "over")
+          return (
+            "현재 합계가 한도보다 " +
+            won(v.current.total - s.limit) +
+            " 비싸서 알림을 보류합니다."
+          );
+        if (v.state === "gap")
+          return (
+            s.gap +
+            "판이 오지 않아 변경 기록을 이어 붙일 수 없어요. 아래에서 빠진 기록을 복구해 보세요."
+          );
+        return description[v.state];
+      }
+      function timeline(trail, v, s) {
+        const ol = get("trail");
+        ol.replaceChildren();
+        const from = s.gap ? Math.min(s.gap, s.register) : s.register;
+        for (const row of trail.slice(from - 1, s.back)) {
+          const card = document.createElement("li");
+          let kind = "",
+            caption = "",
+            value = "",
+            seq = row.seq;
+          if (s.gap && seq >= s.gap) {
+            const missing = seq === s.gap;
+            kind = missing ? "missing" : "pending";
+            value = missing ? "기록 누락" : "복원 대기";
+            caption = missing ? "다시 받아야 함" : "앞 판 필요";
+          } else if (row.state === "new") {
+            kind = "pending";
+            value = "등장 전";
+            caption = "상품 대기";
+          } else if (row.state === "unknown") {
+            kind = "pending";
+            value = "상태 미상";
+            caption = "품절 근거 없음";
+          } else if (row.state === "out") {
+            kind = v.anchor && seq >= v.anchor ? "past" : "pending";
+            value = "품절";
+            caption = kind === "past" ? "판매 불가" : "기준가 대기";
+          } else {
+            value = won(row.total);
+            const high = s.limit !== null && row.total > s.limit;
+            if (high) kind = "past";
+            else if (seq === s.back) kind = "now";
+            caption =
+              (v.anchor === seq ? "첫 판매가 · " : "") +
+              (s.limit === null ? "관측" : high ? "한도 초과" : "한도 이내");
+          }
+          const head = document.createElement("span");
+          head.textContent =
+            seq +
+            "판" +
+            (seq === s.register ? " · 등록" : "") +
+            (seq === s.back ? " · 복귀" : "");
+          const price = document.createElement("strong");
+          price.textContent = value;
+          const note = document.createElement("span");
+          note.textContent = caption;
+          card.className = kind;
+          card.append(head, price, note);
+          ol.append(card);
+        }
+        ol.scrollTop = ol.scrollHeight;
+        put(
+          "detail",
+          s.gap
+            ? "전송 누락은 기록 일부가 도착하지 않은 상황을 가정합니다. 복구하면 같은 파일에서 빠진 판을 다시 읽습니다."
+            : (v.anchor
+                ? "비교 기준은 " + v.anchor + "판의 판매가입니다. "
+                : "") +
+                "한도를 넘은 뒤 다시 한도 안에 들어오면 재할인으로 봅니다. 판매가 불분명한 기간은 품절에 포함하지 않습니다.",
+        );
+      }
+      function candidates(settings, invalid) {
+        const prefix = get("prefix").value;
+        const root = get("matches");
+        root.replaceChildren();
+        const bad = prefix !== "" && !code(prefix);
+        get("prefix").setAttribute("aria-invalid", String(bad));
+        if (bad || invalid || settings.gap || settings.cancel) {
+          put(
+            "groupStatus",
+            bad
+              ? "영문, 숫자, 밑줄과 붙임표만 사용하세요."
+              : invalid
+                ? "위의 한도와 지연을 확인하세요."
+                : settings.cancel
+                  ? "관심을 철회했습니다."
+                  : "기록을 복구한 뒤 다시 확인하세요.",
+          );
+          return;
+        }
+        let known = 0,
+          fresh = 0,
+          found = 0;
+        for (const [k, item] of board.catalog) {
+          if (item.start > settings.back || !k.startsWith(prefix)) continue;
+          known++;
+          const view = inspect(sequence(board, k), board.doc.until, settings);
+          if (!view.reason) continue;
+          const isNew = item.start > settings.register;
+          if (isNew) fresh++;
+          found++;
+          if (found > 12) continue;
+          const action = document.createElement("button"),
+            info = document.createElement("span");
+          action.textContent = product(k);
+          action.setAttribute("aria-pressed", String(get("sku").value === k));
+          info.textContent =
+            (isNew ? item.start + "판 첫 등장 · " : "") + label[view.reason];
+          action.append(info);
+          action.onclick = () => {
+            get("sku").value = k;
+            render();
+            focusResult();
+          };
+          root.append(action);
+        }
+        put(
+          "groupStatus",
+          count(known) +
+            "개 비교 · 후보 " +
+            count(found) +
+            "개 · 등록 후 등장한 후보 " +
+            count(fresh) +
+            "개" +
+            (found > 12 ? " (먼저 찾은 12개 표시)" : ""),
+        );
+      }
+      function render() {
+        updateOptions();
+        const sku = get("sku").value;
+        const s = {
+          limit: whole(get("limit").value, 1, 1999999999),
+          delay: whole(get("delay").value, 0, TIME),
+          intent: get("intent").value,
+          back: Number(get("return").value),
+          register: Number(get("register").value),
+          gap: Number(get("gap").value),
+          cancel: get("cancel").checked,
+        };
+        const trail = sequence(board, sku),
+          current = trail[s.back - 1];
+        const error =
+          s.limit === null
+            ? "한도는 1~1,999,999,999원 사이의 숫자만 입력하세요."
+            : s.delay === null
+              ? "복귀 후 지연은 0~4,102,444,800 사이의 정수 초로 입력하세요."
+              : "";
+        put("problem", error);
+        for (const key of ["limit", "delay"])
+          get(key).setAttribute("aria-invalid", String(s[key] === null));
+        const v = error
+          ? { state: "invalid", current }
+          : inspect(trail, board.doc.until, s);
+        const status = v.reason
+          ? "show"
+          : ["expired", "invalid", "gap", "cancelled"].includes(v.state)
+            ? "stop"
+            : "quiet";
+        get("result").dataset.kind = status;
+        get("result").dataset.state = v.state;
+        put("status", v.reason ? "모의 알림 후보" : "알림 보류 · 실습");
+        put(
+          "time",
+          v.left === undefined
+            ? ""
+            : v.left === 0
+              ? "마감 시각"
+              : v.left > 0
+                ? "마감 " + count(v.left) + "초 전"
+                : "마감 " + count(-v.left) + "초 후",
+        );
+        put(
+          "headline",
+          v.reason
+            ? label[v.reason] +
+                (v.reason === "restock" ? "를" : "을") +
+                " 확인했어요"
+            : resultTitle[v.state],
+        );
+        put("why", explain(v, s));
+        const showPrice = !s.gap && current.state === "in" && !error;
+        put(
+          "price",
+          product(sku) +
+            (showPrice
+              ? " · " +
+                won(current.total) +
+                " (배송비 " +
+                won(current.fee) +
+                " 포함)"
+              : ""),
+        );
+        put("ends", label[v.ends] || "후보 없음");
+        put(
+          "kept",
+          v.state === "gap" ? "복구 필요" : label[v.reason] || "후보 없음",
+        );
+        put(
+          "subject",
+          product(sku) +
+            " · " +
+            s.back +
+            "판 기준 " +
+            when(current.at) +
+            " 한국 시각",
+        );
+        get("advance").disabled = s.register === trail.length;
+        put(
+          "advance",
+          s.back === trail.length ? "등록 판 보기" : "다음 판 보기",
+        );
+        put(
+          "recover",
+          s.gap
+            ? "빠진 기록 복구"
+            : Math.min(s.register + 1, s.back) + "판 빼 보기",
+        );
+        put("expire", v.left <= 0 ? "지연 없애기" : "마감 때 보기");
+        timeline(trail, v, s);
+        candidates(s, Boolean(error));
+      }
+      function focusResult() {
+        get("headline").focus();
+      }
+      function toggleImport(show) {
+        ++serial;
+        get("upload").hidden = !show;
+        get("open").setAttribute("aria-expanded", String(show));
+        get("file").value = "";
+        get("paste").value = "";
+        put("importError", "");
+        get(show ? "file" : "open").focus();
+      }
+      function done(b, isSample = false) {
+        toggleImport(false);
+        install(b, isSample);
+        focusResult();
+      }
+      function importText(raw) {
+        try {
+          done(parse(raw));
+        } catch (e) {
+          put("importError", e.message);
+        }
+      }
+      async function fileInput(files) {
+        const job = ++serial;
+        put("importError", "");
+        if (files.length !== 1 || !files[0].size || files[0].size > SIZE) {
+          put("importError", "16 MiB 이하의 JSON 파일 한 개를 선택하세요.");
+          return;
+        }
+        let raw;
+        try {
+          raw = new TextDecoder("utf-8", { fatal: true }).decode(
+            await files[0].arrayBuffer(),
+          );
+        } catch {
+          if (job === serial)
+            put("importError", "UTF-8 JSON 파일을 확인하세요.");
+          return;
+        }
+        if (job === serial) importText(raw);
+      }
+      get("open").onclick = () => toggleImport(get("upload").hidden);
+      get("closeUpload").onclick = () => toggleImport(false);
+      get("file").onchange = (event) => {
+        fileInput([...event.target.files]);
+        event.target.value = "";
+      };
+      get("load").onclick = () => {
+        ++serial;
+        importText(get("paste").value);
+      };
+      get("sample").onclick = () => done(validate(sample()), true);
+      get("upload").onkeydown = (e) => {
+        if (e.key === "Escape") toggleImport(false);
+      };
+      document.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        if (get("upload").contains(e.target))
+          get("upload").classList.add("drag");
+      });
+      get("upload").ondragleave = () => get("upload").classList.remove("drag");
+      document.addEventListener("drop", (e) => {
+        e.preventDefault();
+        get("upload").classList.remove("drag");
+        if (get("upload").contains(e.target))
+          fileInput([...e.dataTransfer.files]);
+      });
+      for (const id of [
+        "limit",
+        "delay",
+        "intent",
+        "register",
+        "sku",
+        "return",
+        "gap",
+        "cancel",
+        "prefix",
+      ])
+        get(id).oninput = render;
+      get("advance").onclick = () => {
+        const n = Number(get("return").value);
+        get("return").value =
+          n === board.doc.to ? get("register").value : String(n + 1);
+        render();
+      };
+      get("expire").onclick = () => {
+        const last =
+          board.doc.until -
+          board.doc.frames[Number(get("return").value) - 1][1];
+        get("delay").value =
+          Number(get("delay").value) >= last ? "0" : String(last);
+        render();
+        focusResult();
+      };
+      get("recover").onclick = () => {
+        get("gap").value =
+          get("gap").value === "0"
+            ? String(
+                Math.min(
+                  Number(get("register").value) + 1,
+                  Number(get("return").value),
+                ),
+              )
+            : "0";
+        render();
+        focusResult();
+      };
+      get("reset").onclick = defaults;
+      get("jump").onclick = () => {
+        const bad = document.querySelector('[aria-invalid="true"]');
+        if (bad) bad.focus();
+        else focusResult();
+      };
+      install(validate(sample()), true);
+    </script>
+  </body>
+</html>

@@ -1,105 +1,65 @@
 # Proactive Agent Optimization
 
-**Can a store help a personal agent deliver one requested alert while protecting the shopper's right to silence?**
+[한국어](README.ko.md) · [Interactive demo](docs/index.html) · [Research index](RESEARCH.md)
 
-[한국어 전략과 실행 순서](README.ko.md) · [Offer Watch profile](PROFILE.md) · [Experiment results](research/experiments.md) · [Pilot](pilot/plan.md) · [Roadmap](ROADMAP.md)
+**OfferWatch** tests how shops can help a personal agent deliver a requested alert before a sale expires. In 12 three-second WooCommerce trials, periodic checks caught 2 offers with HTML and 3 with JSON. Waiting for a store change and checking again caught 12 with either format for the same number of requests. We measured a lab screen. Human attention remains untested.
 
-> Let me know once if the queen mattress drops to ₩700,000 delivered this week. Don’t buy it.
+## Try the price alert
 
-The store changes its catalog and sends a signed reference to the new revision. The agent wakes, reads the current offer from its configured source and checks the exact variant, delivered total, currency, stock, permission and expiry. The store never needs the shopper's price ceiling. A repeat delivery cannot create a second inbox entry for the same watch.
+- **Sellers** can [find repeat discounts in the sample or a store CSV](docs/renew-roundtrip.ko.html#shop). Add an agent log to check when the alert appeared.
+- **Agent developers** can [replay the alert and get the ZIP](docs/renew-roundtrip.ko.html). Follow the [local run guide](pilot/renew-roundtrip.ko.md) to check the result.
 
-**Status · 0.4.1 research preview.** This repository contains a working loopback publisher and receiver, a proposed cross-protocol decision profile and a reproducible benchmark. The measurements use synthetic offers and local inboxes. No vendor account, buyer's device or real purchase was measured. The HTTP lab binds to loopback only. Keep it there.
+<details><summary>Sellers · Try other product files</summary>
 
-## Connect two agents
+Open [the offline replay](docs/lantern-latch.ko.html) in a browser and select **재진입 뒤 인상 예시**. No account is needed. While the agent was offline the total went from ₩99,000 to ₩100,001, then ₩98,000, then ₩100,000. With a ₩100,000 budget, the last two prices hide the start of a new deal. A short history reveals the change so the agent can check whether the deal is still valid.
 
-[Four price changes, one alert](research/webhook-a2a.md). A Python shop sends signed changes to the MCP Events SDK. The receiving host forwards each reference over A2A HTTP. The personal agent reads a current offer and keeps the shopper's ceiling local. A second test forces a failed cancellation and checks the store's retry queue after recovery. [Inspect the recorded decisions](docs/bindings.html#sdk).
-
-Run `sh tools/check-sdks.sh --install` with Python 3.10+, Node.js 24, npm and a POSIX shell. The first run downloads locked packages. Rerun with `sh tools/check-sdks.sh`. The host roles are local and use synthetic data. See [the 15 A2A cases](research/a2a.md) for relay admission and timing tests.
-
-## Test your store
-
-[Open the merchant audit](docs/audit.html) to check one authorized alert against original and corrected quotes at the same moment. Bring synthetic price limits and independent checkout totals. All comparisons run locally. A mismatch report lists row numbers and fixes. The [command line](research/audit.md) also supports a strict gate for automated checks.
-
-~~~sh
-node tools/audit.cjs --sample | node tools/audit.cjs -
-node tools/audit.cjs --require-clean examples/audit-clean.json
-~~~
-
-- [Reader agreement](research/audit-bridge.md). HTTP GET and MCP agreed across 24 observations. The independent checkout ledger still exposed four incorrect alert proposals.
-- [After the store tab closes](research/browser-watch.md). Ten Chromium cases made a real WebMCP proposal and closed the store. A separate local agent used signed callbacks. Five inbox commits led to two visible notifications after final checks. No external device was contacted.
-- [Seat openings](research/seats.md). The 8,192 map and price combinations and 29 timelines exposed two stale-state failures. See the [corresponding price fix](research/handoff-fixes.md) and the [25 additional cross-language cases](research/conformance-delta.md).
-
-## Agent and shopping experiments
-
-| Question | Evidence | Decision |
-| --- | --- | --- |
-| [Can the model set an alert?](research/agent-experiments.md) | 416 local classifications of 136 distinct bilingual messages. Eight OpenClaw turns with real inference across two model sizes. [Inspect the proposals](docs/intent.html). | Require confirmed structured permissions and expose cancellation independently. Derive prices from a verified quote. |
-| [Can a failed callback be recovered?](research/reliability.md) | Fixed retries for incomplete quotes and cancellation during registration. 960 histories matched the prescribed behavior. The receiver still missed 36 of 108 first-sale windows. | [One authorized reconnect read](research/reconnect.md) can rescue a live sale. It has a cost and cannot revive an expired deal. |
-| [Which policy wins?](research/field.md) | 216,000 synthetic histories and 43,200 new follow-up histories. Adaptive recovery caught 52.60% vs 46.04% for bounded recovery in the main holdout. [Explore 13 scenarios](docs/bench.html). | Check the read budget and callback attempts separately. A fresh quote can still change before display. |
-| [What should a merchant change?](research/merchant-changes.md) | At the same four-read cap, disclosing charges gained 747 valid watches on the follow-up set with no losses or increase in invalid receipts. | Expose the payable total first. Measure corrections before speeding up publication. |
-
-The model, HTTP and synthetic replay results have different denominators. No shopper was messaged. [Korean decision memo](research/validation.ko.md)
-
-## Try it in three minutes
-
-Open [the interactive lab](docs/index.html) locally. Withdraw permission while a signal is queued. Then try **Compare strategies** with a 60-minute delay. Use [Agent bindings](docs/bindings.html) to see which message goes to a second agent and which information stays local. The pages work from disk in English and Korean and have no analytics or remote dependencies.
-
-From the repository root with Python 3.10+ and Node.js 20+, run these commands. No package install or cloud key is needed.
-
-~~~sh
-python3 -B -m pao.demo
-python3 -B -m pao.conformance
-python3 -B verify.py
-~~~
-
-The first command uses two actual local HTTP servers, SQLite and a background delivery worker. One active user receives the ₩700,000 quote. The revoked watch stays silent. Expect zero idle offer reads in the 100 ms observation window and one verification read after the change. Setup, including initial and reconciliation reads, is separate. Two verified callbacks include a challenge for each subscription. Only one change is dispatched. The last command runs the test suites and rebuilds the reports in isolation. [Optional Chromium checks](research/bindings.md) exercise the browser tools.
-
-To preview the Pages site over HTTP, serve just its public directory.
-
-~~~sh
-python3 -m http.server 8080 --bind 127.0.0.1 --directory docs
-~~~
-
-For a virtual week with 36 active grants run `python3 -B -m experiments.week`. Both services restart while 24 callbacks are pending. Six watches are withdrawn before dispatch. Expect 18 single receipts across two discounts and a restock. All revoked, unchanged and exact-expiry cases remain silent. This test advances a virtual clock and drains the queue manually.
-
-## What the experiments changed
-
-| Decision | Result in the lab | Practical consequence |
-| --- | --- | --- |
-| [When to spend two reads](research/experiments.md) | Across 43,200 matched opportunities, a signal plus a scheduled check caught 19,152 before expiry. Two scheduled reads caught 15,360. For delivery under 15 minutes, scheduled led 12,480 to 12,432. | Choose a deadline and measure reliability before choosing a trigger. |
-| [When the signal arrives promptly](research/experiments.md#exact-budget-comparison) | In 16,200 cases with fresh delivery and two reads used by every strategy, reacting to the signal caught 9,600 and the hybrid caught 8,040. | A reliable subscription can work without recurring page scans. This subset selects for delivery success. |
-| [Whether markup is enough](research/storefront.md) | 90 local page trials used 144 GETs. Cross-checking JSON-LD reduced invalid receipts from 6 to 4 and valid hits from 9 to 7 out of 15. | Read an authoritative quote. Stale metadata can suppress good deals. |
-| [When to stay silent](research/experiments.md#failure-controls-and-the-limit-of-rechecking) | The guarded policy still alerted for one cancelled sale when both the hint and page were stale. | Check for a genuinely independent revision, including corrections and cancellations. |
-
-All counts are conditional on the declared clocks, delivery assumptions, costs and permissions. The two-read budget is a cap. Lost events leave unused reads. Webhooks also have a cost. The [first edition of OfferWatch Bench](BENCHMARK.md) includes parsing, polling phase and matched timing controls. The website's six-hour timing model and the newer two-read study answer different questions.
-
-## Implement one part
-
-| If you build… | Start here |
+| What you have | Where to start (한국어) |
 | --- | --- |
-| A storefront | Add a versioned [current offer](examples/openapi.json) including shipping, expose a read tool and publish changes from the same transaction as the catalog update. [Operator steps](pilot/README.ko.md) |
-| A personal agent | Keep the watch and its expiry locally. Check the grant again at final delivery. [Python lab](pao/http.py) · [Node decision example](examples/decision.cjs) |
-| A protocol adapter | [MCP Events, WebMCP, Poppy, A2A, CloudEvents and more](research/standards.md) · [Implemented subset](PROFILE.md#5-transport-bindings-and-local-limits) |
-| An evaluation harness | [18 decision vectors](examples/vectors.json) · [Manual assignments](pilot/plan.md) · [Ledger import](pilot/import.md) · [Assignment checks](pilot/reconcile.md) · [Matched outcomes](pilot/paired.md) |
-| A product integration | Read [the product evidence](research/agents.md) for OpenAI dots, Claude Duet, Meta Muse, Instinct and Pickle. Check permission, availability and actual receipt evidence separately. |
+| Multiple Google product feeds in KRW | [Check delivered prices](docs/lantern-latch-feed.ko.html) · [Method and limitations](research/lantern-latch-feed.ko.md) |
+| Planned sales and past promotions | [Check dates](docs/launch.ko.html) · [Connect a store feed](docs/renew-connect.ko.html) · [Run local MCP](pilot/renew-connect.ko.md) · [Sale periods and timely alerts](research/catch-renew-connect.ko.md) · [Test whether campaign IDs help](docs/catch-ledger.ko.html) · [Check several products in two visits](docs/catch-window.ko.html) · [Store and agent setup](pilot/catch-window.ko.md) · [Include unannounced sales](docs/catch-window.ko.html#partial) |
+| Naver Commerce product list JSON or Shopify product CSVs | [Find repeat discounts in your saved files](docs/catch-proof.ko.html) |
+| Multiple watches on one device | [When to check a second discount](docs/renew-bank.ko.html) · [Persistent local adapter](pilot/renew-bank.ko.md)<br>[Does a closed-tab alert appear in time?](docs/renew-doorbell.ko.html) · [Offline extension](pilot/renew-doorbell.ko.md)<br>[Which discounts deserve another check?](docs/renew-encore.ko.html) · [Reuse store and agent records](pilot/renew-encore.ko.md)<br>[From an alert to the cart](docs/renew-honour.ko.html) · [Check existing coupons](pilot/renew-honour.ko.md)<br>[Explore delivery and store workload](docs/renew-crossing.ko.html) · [Try two CSV files](pilot/renew-crossing.ko.md)<br>[Race a real cart check against expiry](docs/renew-finishline.ko.html) · [Pilot](pilot/renew-finishline.ko.md)<br>[When to wake the agent](docs/renew-roster.ko.html) · [Local MCP kit](pilot/renew-roster.ko.md) · [OpenClaw measurements](research/catch-renew-roster-wake.ko.md) · [Six-store lab study](research/catch-renew-reopen-retry.ko.md) |
+| Price, quantity and cart history | [Flash sales and a counterexample](research/catch-renew-flash.ko.md) · [Connect one product](pilot/renew-launch.ko.md)<br>[Catch sudden sales and restocks](docs/renew-switchboard.ko.html) · [Connect WooCommerce and an agent](pilot/renew-switchboard.ko.md) · [Recover missed changes](research/catch-renew-switchboard.ko.md)<br>[Publish just the next sale time](docs/renew-bulletin.ko.html) · [Connect a private agent and MCP](pilot/renew-bulletin.ko.md) · [HTML and sale lists](research/catch-renew-bulletin.ko.md)<br>[Watch a sale without a cart](docs/renew-watchlist.ko.html) · [Set up the agent and store](pilot/renew-watchlist.ko.md) · [Timing and delivery](research/catch-renew-watchlist.ko.md)<br>[Inspect a cart alert](docs/renew-cartlink.ko.html) · [Test the extension and WooCommerce](pilot/renew-cartlink.ko.md) · [Rescheduled sales and screen timing](research/catch-renew-cartlink.ko.md)<br>[Replay corrected alerts](docs/renew-firstrecall.ko.html) · [Follow private updates](pilot/renew-firstrecall.ko.md) · [Retractions and interrupted updates](research/catch-renew-firstrecall.ko.md)<br>[Compare simultaneous requests](docs/renew-firstgrant.ko.html) · [Test a campaign](pilot/renew-firstgrant.ko.md) · [Limited stock and support](research/catch-renew-firstgrant.ko.md)<br>[Estimate shipping support](docs/renew-firstcover.ko.html) · [Connect a shipping offer](pilot/renew-firstcover.ko.md) · [Check the cart after an alert](research/catch-renew-firstcover.ko.md)<br>[Watch a whole basket](docs/renew-firstbasket.ko.html) · [Connect a basket](pilot/renew-firstbasket.ko.md) · [Shipping and final checks](research/catch-renew-firstbasket.ko.md)<br>[Find missed offers](docs/renew-firstrelay.ko.html) · [Connect a change feed](pilot/renew-firstrelay.ko.md) · [New products and timely displays](research/catch-renew-firstrelay.ko.md)<br>[Check WooCommerce alerts](docs/renew-firstdesk.ko.html) · [Start without a plugin](pilot/renew-firstdesk.ko.md) · [Test native stores and restarts](research/catch-renew-firstdesk.ko.md)<br>[Restock or new discount?](docs/renew-firststock.ko.html) · [Connect a stock feed via MCP](pilot/renew-firststock.ko.md) · [Check why an alert fired](research/catch-renew-firststock.ko.md)<br>[Watch multiple products](docs/renew-firstfleet.ko.html) · [Try your catalog](pilot/renew-firstfleet.ko.md) · [145 days of changes and cart trials](research/catch-renew-firstfleet.ko.md)<br>[Recover a lost price alert](docs/renew-firstecho.ko.html) · [Connect a seller and a watch](pilot/renew-firstecho.ko.md) · [Catch the first sale before it ends](research/catch-renew-firstecho.ko.md)<br>[Recover a missed discount](docs/renew-firstwindow.ko.html) · [Test a CSV and connect via MCP](pilot/renew-firstwindow.ko.md) · [When to wake a shopping agent](research/catch-renew-firstwindow.ko.md)<br>[Publish shipping and coupon dates](docs/renew-firstplan.ko.html) · [Agent setup](pilot/renew-firstplan.ko.md) · [Test announcements against real deadlines](research/catch-renew-firstplan.ko.md)<br>[Estimate reach from a CSV](docs/renew-firstlook.ko.html) · [Compare workloads and schedule rechecks](pilot/renew-firstlook.ko.md)<br>[All price and cart exercises](RESEARCH.md#cart-exercises) |
+| Paired notification CSV | [Review 24 lab pairs](docs/renew-audit.ko.html) · [Import your observations](pilot/renew-audit.ko.md)<br>[After the tab closes](docs/renew-notice.ko.html) · [Timing and price history](docs/renew-factor.ko.html) |
+| Timestamped price changes | Try the [delay comparison](docs/renew-prompt.ko.html) and [transfer calculator](docs/renew-cost.ko.html) with 4 and 16 watches. [Inspect an alert after a restart](docs/renew-alarm.ko.html) or [plan a trial](pilot/renew-alarm.ko.md). These demos are in Korean.<br>[Restore a missing price](docs/renew-repair.ko.html) to see how the agent recovers a discount. [Offline kit](pilot/renew-repair.ko.md)<br>[Try a rolling three-hour high with your own CSV](docs/catch-cross.ko.html) · [Example](pilot/catch-cross.ko.md)<br>[When should the agent check again?](docs/renew-calendar.ko.html) Compare two checks with a complete price history. Export current offers with the last observed regular price, then [read the list locally](pilot/renew-calendar.ko.md) using a private registration time. [Two holdouts](research/catch-renew-calendar.ko.md) · [Retail replay](research/catch-renew-serbia-packet.ko.md)<br>[Compare isolated displays](docs/renew-display.ko.html) · [Restart an offline agent](pilot/renew-delivery.ko.md)<br>[Compare six ways to pick four products](docs/renew-lookup.ko.html) · [Local MCP guide](pilot/renew-lookup.ko.md)<br>[Detect revised prices after a restart](docs/renew-reconnect.ko.html) · [Run the local MCP demo](pilot/renew-reconnect.ko.md) · [Publish one update at a time](research/catch-renew-step.ko.md)<br>[Sample store page](examples/renew-relay/shop.ko.html) · [Build your own page](pilot/renew-page.ko.md) |
+| WooCommerce product CSV or saved page | [Compare deadlines and get the ZIP](docs/renew-clock.ko.html) · [Batch-check local pages](pilot/renew-clock.ko.md)<br>[Choose an alert rule and get the ZIP](docs/renew-choice.ko.html) · [Seller converter](pilot/renew-choice-woo.ko.md) · [Local watches and carts](pilot/renew-choice.ko.md)<br>[Make an approved list from one export or compare three](docs/renew-shelfstart.ko.html) · [Pilot](pilot/renew-shelfstart.ko.md)<br>[Build a price list using your shipping terms](docs/lead.ko.html#source)<br>[What changed after the basket check?](docs/catch-window.ko.html#closing) Compare a price update with one that includes the precise expiry. Download CheckEnd to inspect a saved WooCommerce product page offline. [Host and merchant guide](pilot/catch-batch.ko.md) · [Results and limits](research/catch-batch.ko.md)<br>[Compare 1–100 products per list](docs/catch-window.ko.html#notice) · [Merchant setup](pilot/catch-notice.ko.md)<br>[Check a shipping threshold change](docs/catch-window.ko.html#fare) · [Guest quote guide](pilot/catch-fare.ko.md)<br>[Find sales that started after a cache fill](docs/catch-window.ko.html#echo) · [Origin check guide](pilot/catch-echo.ko.md)<br>[Recover missed alerts in ten checks](docs/catch-window.ko.html#seen) · [Device history and registration dates](pilot/catch-seen.ko.md)<br>[Check a price history for returning discounts](docs/catch-window.ko.html#renew) · [Public observations](pilot/catch-renew.ko.md) |
+| A price list that may lag behind checkout | [Test a revision check](docs/catch-beacon.ko.html) · [Local setup](pilot/catch-beacon.ko.md) |
 
-Run a second language implementation against the same cases. The JavaScript example operates on fixture state. The Python implementation exercises the wire and inbox. Both were developed in this repository. We still seek independent reproductions.
+[Compare 2–32 saved product files (한국어)](docs/catch-proof.ko.html) to see which limits hide a repeat discount without collecting shopper budgets. [Try 16 matched historical comparisons](docs/catch-proof.ko.html#history). The replay sends no messages and places no orders.
 
-~~~sh
-mkdir -p artifacts
-node examples/decision.cjs > artifacts/node-counts.json
-python3 -B -m pao.conformance --compare artifacts/node-counts.json
-~~~
+</details>
+<details><summary>Agent developers · Integrations and offline examples</summary>
 
-## What worked with other implementations?
+- [Keep the next price check](docs/renew-fallback.ko.html) · [Compare shared price checks](docs/renew-cohort.ko.html) · [Seller and agent demo](pilot/renew-relay.ko.md) · [Overdue jobs](research/catch-renew-overdue.ko.md) · [Durable seller updates](pilot/renew-atomic.ko.md) · [OpenClaw trial](research/catch-renew-openclaw.ko.md) · [Shared checks for 1–100 agents](docs/catch-window.ko.html#pool) · [Host guide](pilot/catch-pool.ko.md) · [Recover missed changes](docs/catch-delta.ko.html) · [Run a persistent watch](pilot/catch-delta.ko.md) · [Check a campaign calendar](docs/catch-origin.ko.html) · [Connect a local MCP client](pilot/catch-origin.ko.md) · [Test campaign IDs](docs/catch-field.ko.html)
+- [Test a repeated discount on the same product](docs/catch-bridge.ko.html) using a [portable Python example](pilot/catch-bridge.ko.md). [Cafe24 response converter](pilot/catch-bridge-cafe.ko.md) · [WooCommerce measurements](research/catch-bridge-woo.ko.md) · [What reached the screen](research/catch-bridge.ko.md)
+- [Which offer deserves today's check?](docs/catch-clock.ko.html) Try a store CSV and choose whether a new sale at the previous price counts. [Local integration](pilot/catch-clock.ko.md) · [102 retail lists](research/catch-clock.ko.md) · [Display-time checks](research/catch-clock-screen.ko.md)
+- [Try two identical prices an hour apart](docs/catch-share.ko.html) and see when a second alert is justified. The [offline kit](pilot/catch-share.ko.md) keeps limits and review history on the device. [Repeated checks](research/catch-share-repeat.ko.md) · [HTTPS traffic and CPU](research/catch-share.ko.md)
+- [Download a paired HTML and JSON example and its JavaScript reader](docs/catch-cross.ko.html#packet). The merchant publishes the current total and the highest total over the last three hours. The agent checks its own limit. [Queensland replay](research/catch-cross.ko.md) · [Polling costs](research/catch-cross-poll.ko.md) · [Known future prices](research/catch-cross-tariff.ko.md)
+- [Compare two agents’ displays (한국어)](docs/catch-span.ko.html). Switch between the two limits, then download the device reader and a matched input. [Python walkthrough](pilot/catch-span.ko.md) · [Matched HTML and JSON results](research/catch-span.ko.md)
+- [Replay three price histories at identical request times](docs/catch-proof.ko.html#clock). Even the previous price can leave an old deal looking new. [Node.js example with a device-local limit](research/catch-proof.ko.md) · [Connect a store and an agent](pilot/catch-signal-start.ko.md)
 
-- A [Go consumer](optional/go/README.md) built from the written profile agreed on the original 18 counts. Go, Node and Python also matched all 21 [unlabeled cases](PROFILE.md#additional-suite-with-hidden-answers), including the actual revision of each qualifying receipt. One retracted sale would otherwise pass with the wrong price version.
-- The [official MCP client](research/mcp-client.md) discovered and read a current quote over loopback. The [SDK push example](research/stream.md) used one connected stream, zero event polls and two reads. A withdrawn discount stayed silent. Only the later ₩680,000 offer reached the inbox.
-- The [official Standard Webhooks and CloudEvents JavaScript SDKs](research/interop.md) exposed a timestamp spelling mismatch. After the adapter fix, either arrival order gave one inbox entry.
-- An [installed OpenClaw Gateway](research/openclaw.md) ran an agent hook for one verified price change. The repeated request returned the same completed run. A local stub supplied the model response. Outbound messaging was disabled.
+Download `OfferWatch-Latch.zip` from the [feed exercise](docs/lantern-latch-feed.ko.html). The demo requires Linux and Python 3.11+. Run it from the download folder or the unpacked preview. No extra packages or API keys are required.
+```sh
+python3 -I -B OfferWatch-Latch.zip demo
+```
+From a source checkout, build the same kit and run it from the repository root.
+```sh
+python3 -B -m optional.lantern_latch_kit --write
+python3 -I -B artifacts/OfferWatch-Latch.zip demo
+```
+[Seller and agent walkthrough](pilot/lantern-latch.ko.md) · [Offer Watch profile](PROFILE.md) · [Local integration tests](CONTRIBUTING.md)
 
-## Why this project exists
+**Keep watching across restarts.** Select a product in the feed exercise and expand ‘재시작해도 이 상품 계속 확인하기’. The ZIP’s `follow` command keeps your budget and outstanding work on the device. A seller can extend a dated history with one overlapping export and new files. [Restart trials and instructions (한국어)](research/lantern-latch-return.ko.md)
 
-Price alerts, scheduled monitoring, agent discovery and event delivery all predate this work. The term [Personal Agent Optimization](https://promptingcompany.com/blog/personal-agents) is also in use. Spell out **Proactive Agent Optimization** when citing this project. Its research question is whether changing the merchant's publication method improves *verified, requested receipts* under a comparable budget, including the cases where silence is correct. The profile gives different transports one decision test and one way to describe missing evidence.
+</details>
+<details><summary>What the experiments changed</summary>
 
-Read the [design record](docs/designs/watch.md), [change history](CHANGELOG.md) and [contribution guide](CONTRIBUTING.md). The preview has no license grant yet. External reuse and public distribution await the owner's license decision.
+- Before [scheduling several products together](research/catch-window.ko.md), check what the store announces in advance. The [October 4 bulletin](research/catch-window-history.ko.md) listed matching start dates and unit prices for 114 of 531 new offer combinations observed in the following week. In [52 visits per strategy](research/catch-gap.ko.md), limiting gaps to two days raised first-observation hits from 161 to 339 while total discoveries fell from 524 to 503. [Setup guide](pilot/catch-gap.ko.md)<br>In a [replay of 30 WooCommerce cart revisions](research/catch-beacon.ko.md), an agent using a price list one revision behind caught 8 of 68 new sales and 8 of 74 further reductions on time. Checking the latest revision before filtering caught all 68 sales and 74 reductions, matching direct reads. When the revision number also lagged, each count stayed at 8. Customer benefits and a 10× improvement remain unverified.
+- [Matched reads of the same historical prices](research/catch-proof-clock.ko.md) dated price crossings more accurately when each price included its effective time. An unseen increase could still hide a repeat discount. [Three-hour review decisions](research/catch-proof-age.ko.md) · [Limits of saved exports](research/catch-proof-retail.ko.md)
+- [Regular-price evidence](research/catch-renew-relay.ko.md) raised confirmed displays from 6 to 11 of 12 eligible lab cases. [Two Australian retailers](research/catch-renew-external.ko.md) show how a delayed signal can lose to periodic checks.<br>During a feed outage in [isolated WooCommerce tests](research/catch-detour.ko.md), 14 of 28 eligible alerts appeared on time with a fallback current price. This rose to 24 with the previous price included. Human adoption remains untested.
+- [When three offers competed for one display](docs/renew-dispatch.ko.html), sharing deadlines before selection raised timely displays from 12/18 to 18/18. [Check a product feed](docs/renew-dispatch.ko.html#shop) or [run the local kit](pilot/renew-dispatch.ko.md). [Compare first check times](docs/renew-phase.ko.html). [Explore demand from 2,000 local watchers](docs/renew-floor.ko.html). · [Compare two stores and alert once](docs/renew-rival.ko.html) · [Check one cart and compare shipping](docs/renew-outbid.ko.html) · [When discounts cancel free shipping](docs/renew-twins.ko.html) · [Shared guest estimates](docs/renew-relaycart.ko.html)
+</details>
+
+Earlier section links now live in the [full research index](RESEARCH.md). For an older bookmark, keep its fragment and replace `README.md` with `RESEARCH.md`.
+
+Public research preview. No project-wide reuse license has been granted. Source dataset terms apply separately.

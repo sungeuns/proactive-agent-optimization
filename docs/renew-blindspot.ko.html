@@ -1,0 +1,1104 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>매장이 놓친 신호를 찾는 카트 · OfferWatch</title>
+    <style>
+      :root {
+        --ink: #143645;
+        --muted: #496570;
+        --deep: #006756;
+        --green: #087e66;
+        --pale: #ddf4e9;
+        --paper: #f6f6f0;
+        --line: #cfdddb;
+        --violet: #7050a0;
+        --amber: #924408;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 1060px;
+        margin: auto;
+        padding: 21px 24px 32px;
+      }
+      header,
+      .spread {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      header {
+        color: var(--deep);
+        font-weight: 750;
+        font-size: 13px;
+        letter-spacing: 0.055em;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 10px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(27px, 4.45vw, 44px);
+        line-height: 1.24;
+        letter-spacing: -0.055em;
+        margin: 18px 0 6px;
+      }
+      h2 {
+        font-size: 20px;
+        letter-spacing: -0.035em;
+        line-height: 1.38;
+      }
+      h3 {
+        font-size: 16px;
+        letter-spacing: -0.025em;
+      }
+      p,
+      footer,
+      small {
+        color: var(--muted);
+      }
+      strong {
+        color: var(--ink);
+      }
+      section {
+        background: white;
+        padding: 19px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        margin-top: 16px;
+      }
+      section p,
+      footer,
+      small,
+      summary {
+        font-size: 14px;
+      }
+      label {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: var(--ink);
+        accent-color: var(--deep);
+        cursor: pointer;
+      }
+      button,
+      select {
+        padding: 8px 11px;
+        border: 1px solid var(--line);
+        background: white;
+        border-radius: 9px;
+        min-height: 42px;
+      }
+      select {
+        display: block;
+        width: 100%;
+        font-size: 15px;
+        font-weight: 500;
+        margin-top: 4px;
+      }
+      select:disabled {
+        background: #eef2f1;
+        opacity: 0.7;
+        cursor: default;
+      }
+      button:hover {
+        border-color: var(--deep);
+      }
+      :focus-visible {
+        outline: 3px solid #368ad0;
+        outline-offset: 2px;
+      }
+      .controls,
+      .pairs,
+      .values,
+      .sku {
+        display: grid;
+        gap: 10px;
+      }
+      .controls {
+        grid-template-columns: 1.2fr 1fr 1fr;
+      }
+      .controls > *,
+      .pairs > *,
+      .row > * {
+        min-width: 0;
+      }
+      #scope {
+        margin-top: 9px;
+      }
+      .pairs {
+        grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr);
+        gap: 15px;
+      }
+      .pairs section {
+        align-self: start;
+      }
+      #reset,
+      #more {
+        font-size: 14px;
+        min-height: 37px;
+        background: #f7f9f8;
+      }
+      .lead {
+        background: var(--ink);
+        margin-top: 13px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        color: white;
+      }
+      .lead p,
+      .lead strong {
+        color: #d9f5eb;
+      }
+      #best {
+        font-weight: 770;
+        font-size: 19px;
+        letter-spacing: -0.02em;
+      }
+      #costRule {
+        margin: 4px 0 0;
+      }
+      #sliderLine {
+        margin-top: 13px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1.08fr 0.8fr 1.27fr;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        border: 1px solid transparent;
+        padding: 9px 10px;
+        text-align: left;
+        border-radius: 8px;
+        font-size: 14px;
+      }
+      button.row {
+        margin: 2px 0;
+      }
+      button.row[aria-pressed="true"] {
+        background: var(--pale);
+        border-color: var(--green);
+      }
+      .row b {
+        font-weight: 700;
+      }
+      .right {
+        text-align: right;
+      }
+      .row.head {
+        font-size: 13px;
+        color: var(--muted);
+        padding-bottom: 5px;
+      }
+      .stack {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        justify-content: flex-end;
+      }
+      .stack b {
+        font-weight: 650;
+        width: 53px;
+      }
+      .rail {
+        height: 10px;
+        display: flex;
+        border-radius: 3px;
+        background: #e9eeee;
+        overflow: hidden;
+        flex: 1;
+      }
+      .rail i,
+      .key {
+        background: var(--green);
+      }
+      .rail i + i,
+      .key.log {
+        background: var(--violet);
+      }
+      .key {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        margin: 0 4px 0 5px;
+      }
+      #legend {
+        margin-top: 10px;
+      }
+      #note {
+        margin-top: 6px;
+      }
+      .highlight {
+        color: var(--deep);
+      }
+      .warn {
+        color: var(--amber);
+      }
+      .values {
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+        margin: 13px 0;
+      }
+      .values div {
+        padding: 10px;
+        background: #f1f5f4;
+        color: var(--muted);
+        font-size: 14px;
+        border-radius: 10px;
+      }
+      .values div:first-child {
+        background: var(--pale);
+        color: var(--deep);
+      }
+      .values b {
+        font-size: 22px;
+        line-height: 1.24;
+        display: block;
+        color: var(--ink);
+      }
+      .values div:first-child b {
+        color: var(--deep);
+      }
+      #description,
+      #risk,
+      #costs {
+        margin-top: 9px;
+      }
+      #risk {
+        border-top: 1px solid var(--line);
+        padding-top: 10px;
+      }
+      #example {
+        padding-top: 14px;
+        margin-top: 13px;
+        border-top: 1px solid var(--line);
+      }
+      .sku {
+        display: grid;
+        gap: 10px;
+      }
+      .controls {
+        grid-template-columns: 1.2fr 1fr 1fr;
+      }
+      .controls > *,
+      .pairs > *,
+      .row > * {
+        min-width: 0;
+      }
+      #scope {
+        margin-top: 9px;
+      }
+      .pairs {
+        grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr);
+        gap: 15px;
+      }
+      .pairs section {
+        align-self: start;
+      }
+      #reset,
+      #more {
+        font-size: 14px;
+        min-height: 37px;
+        background: #f7f9f8;
+      }
+      .lead {
+        background: var(--ink);
+        margin-top: 13px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        color: white;
+      }
+      .lead p,
+      .lead strong {
+        color: #d9f5eb;
+      }
+      #best {
+        font-weight: 770;
+        font-size: 19px;
+        letter-spacing: -0.02em;
+      }
+      #costRule {
+        margin: 4px 0 0;
+      }
+      #sliderLine {
+        margin-top: 13px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1.08fr 0.8fr 1.27fr;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        border: 1px solid transparent;
+        padding: 9px 10px;
+        text-align: left;
+        border-radius: 8px;
+        font-size: 14px;
+      }
+      button.row {
+        margin: 2px 0;
+      }
+      button.row[aria-pressed="true"] {
+        background: var(--pale);
+        border-color: var(--green);
+      }
+      .row b {
+        font-weight: 700;
+      }
+      .right {
+        text-align: right;
+      }
+      .row.head {
+        font-size: 13px;
+        color: var(--muted);
+        padding-bottom: 5px;
+      }
+      .stack {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        justify-content: flex-end;
+      }
+      .stack b {
+        font-weight: 650;
+        width: 53px;
+      }
+      .rail {
+        height: 10px;
+        display: flex;
+        border-radius: 3px;
+        background: #e9eeee;
+        overflow: hidden;
+        flex: 1;
+      }
+      .rail i,
+      .key {
+        background: var(--green);
+      }
+      .rail i + i,
+      .key.log {
+        background: var(--violet);
+      }
+      .key {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        margin: 0 4px 0 5px;
+      }
+      #legend {
+        margin-top: 10px;
+      }
+      #note {
+        margin-top: 6px;
+      }
+      .highlight {
+        color: var(--deep);
+      }
+      .warn {
+        color: var(--amber);
+      }
+      .values {
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+        margin: 13px 0;
+      }
+      .values div {
+        padding: 10px;
+        background: #f1f5f4;
+        color: var(--muted);
+        font-size: 14px;
+        border-radius: 10px;
+      }
+      .values div:first-child {
+        background: var(--pale);
+        color: var(--deep);
+      }
+      .values b {
+        font-size: 22px;
+        line-height: 1.24;
+        display: block;
+        color: var(--ink);
+      }
+      .values div:first-child b {
+        color: var(--deep);
+      }
+      #description,
+      #risk,
+      #costs {
+        margin-top: 9px;
+      }
+      #risk {
+        border-top: 1px solid var(--line);
+        padding-top: 10px;
+      }
+      #example {
+        padding-top: 14px;
+        margin-top: 13px;
+        border-top: 1px solid var(--line);
+      }
+      #phase {
+        width: auto;
+        display: inline-block;
+        margin: 0 0 0 4px;
+        padding: 6px;
+        font-size: 14px;
+        min-height: 34px;
+      }
+      .sku {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+        margin: 10px 0;
+      }
+      .sku div {
+        background: #eef5f1;
+        color: var(--deep);
+        font-size: 13px;
+        border-radius: 7px;
+        padding: 6px 2px;
+        text-align: center;
+      }
+      .sku b {
+        display: block;
+        font-size: 15px;
+      }
+      .sku .late,
+      .sku .miss,
+      .sku .blocked {
+        color: var(--amber);
+        background: #fff0dc;
+      }
+      .sku .closed {
+        color: var(--muted);
+        background: #eff2f3;
+      }
+      details {
+        margin: 16px 0 10px;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--deep);
+        font-weight: 700;
+      }
+      details p,
+      footer {
+        font-size: 14px;
+        margin-top: 8px;
+      }
+      @media (max-width: 880px) {
+        .pairs {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+        .values {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        #sku {
+          grid-template-columns: repeat(8, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 640px) {
+        main {
+          padding: 14px;
+        }
+        section {
+          padding: 14px;
+          margin-top: 12px;
+          border-radius: 14px;
+        }
+        body {
+          font-size: 15px;
+        }
+        .controls {
+          grid-template-columns: 1fr 1fr;
+        }
+        .controls label:first-child {
+          grid-column: 1/-1;
+        }
+        .values {
+          grid-template-columns: 1fr 1fr;
+        }
+        #sku {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        .row {
+          grid-template-columns: 1.15fr 0.85fr 0.85fr;
+          gap: 6px;
+          padding: 9px 5px;
+          font-size: 13px;
+        }
+        .stack {
+          flex-direction: column-reverse;
+          gap: 4px;
+          align-items: stretch;
+        }
+        .stack b {
+          width: auto;
+        }
+        .rail {
+          flex: none;
+          height: 6px;
+        }
+        .lead {
+          padding: 12px;
+        }
+        #best {
+          font-size: 17px;
+        }
+        h2 {
+          font-size: 18px;
+        }
+        .spread {
+          gap: 5px;
+        }
+        .row.head {
+          font-size: 12px;
+        }
+      }
+      @media (max-width: 365px) {
+        main {
+          padding: 10px;
+        }
+        section {
+          padding: 11px;
+        }
+        .controls {
+          grid-template-columns: 1fr;
+        }
+        .row {
+          gap: 4px;
+          padding: 7px 3px;
+        }
+        .values b {
+          font-size: 19px;
+        }
+      }
+      .controls {
+        grid-template-columns: 1.4fr 1fr 0.85fr;
+      }
+      .row {
+        grid-template-columns: 1.08fr 1.13fr 0.51fr;
+      }
+      .row.head {
+        font-size: 13px;
+      }
+      #clock {
+        width: 100%;
+        min-height: 28px;
+        margin: 2px 0;
+      }
+      #example {
+        border: none;
+        margin-top: 15px;
+        padding-top: 18px;
+      }
+      #example[hidden] {
+        display: none;
+      }
+      #example p,
+      #traceNote {
+        margin: 6px 0;
+      }
+      #sku {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        margin-bottom: 10px;
+      }
+      #sku div {
+        padding: 10px 3px;
+      }
+      #sku b {
+        font-size: 17px;
+      }
+      #stamp {
+        font-weight: 800;
+        color: var(--deep);
+      }
+      #outcome {
+        margin-top: 10px;
+        font-size: 15px;
+      }
+      #traceNote {
+        color: var(--ink);
+      }
+      #detail {
+        border-top: 1px solid var(--line);
+        padding-top: 12px;
+        margin-top: 14px;
+      }
+      #detail b {
+        color: var(--deep);
+      }
+      #public {
+        margin-top: 7px;
+      }
+      #step {
+        min-width: 0;
+        min-height: 34px;
+        font-size: 14px;
+      }
+      @media (max-width: 690px) {
+        .controls {
+          grid-template-columns: 1fr 1fr;
+        }
+        .controls label:first-child {
+          grid-column: 1/-1;
+        }
+        #sku {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 470px) {
+        .row {
+          grid-template-columns: 1.4fr 0.8fr 0.74fr;
+        }
+        .row.head {
+          font-size: 12px;
+        }
+        .values b {
+          font-size: 19px;
+        }
+        .controls select {
+          font-size: 14px;
+        }
+      }
+      @media (max-width: 365px) {
+        .controls {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span>OFFERWATCH &nbsp; / &nbsp; 탐색 실험실</span
+        ><span>오프라인 · 비회원 배송 2개 지역</span>
+      </header>
+      <h1>카트 두 자리로 놓친 신호 찾기</h1>
+      <p>
+        매장은 모두 연동됐다고 했지만 실제로는 일부 재고 해제와 배송비 인하를
+        알리지 않았습니다. 남은 확인 기회를 어디에 쓰면 더 많이 발견할까요?
+      </p>
+      <section>
+        <div class="controls">
+          <label
+            >신호가 빠지는 상품<select id="source">
+              <option value="primary">첫 매장 · 같은 상품</option>
+              <option value="replica">검증 매장 · 같은 상품</option>
+              <option value="changed">검증 매장 · 후반 교체</option>
+              <option value="drop">검증 매장 · 후반 중단 *</option>
+            </select></label
+          >
+          <label
+            >지역·판당 카트 한도<select id="cap">
+              <option value="1">한 개</option>
+              <option value="2" selected>두 개</option>
+              <option value="4">네 개</option>
+            </select></label
+          >
+          <label
+            >비교 기준<select id="metric">
+              <option value="hits">기간 내 발견</option>
+              <option value="first">첫 판 발견</option>
+              <option value="stock">재고 기회</option>
+              <option value="fare">배송 기회</option>
+              <option value="early">전반 4회차</option>
+              <option value="later">후반 4회차</option>
+            </select></label
+          >
+        </div>
+        <p id="scope"></p>
+        <div class="lead" aria-live="polite">
+          <div id="best"></div>
+          <p id="costRule"></p>
+        </div>
+      </section>
+      <div class="pairs">
+        <section>
+          <div class="spread">
+            <h2>같은 기회, 다른 탐색 순서</h2>
+            <button type="button" id="reset">초기화</button>
+          </div>
+          <p id="legend">
+            행을 누르면 검산 내역이 바뀝니다. 한도는 같아도 실제 시도 수는
+            다릅니다.
+          </p>
+          <div class="row head">
+            <span>카트 선택 방식</span><span class="right" id="denom"></span
+            ><span class="right">시도 수</span>
+          </div>
+          <div id="rows"></div>
+          <button id="more" aria-expanded="false" aria-controls="rows"></button>
+          <p id="note">
+            * 결과를 본 뒤 추가한 분석입니다. † 완전한 신호와 한도 없는 검산은
+            참고용입니다.
+          </p>
+        </section>
+        <section aria-live="polite">
+          <h2 id="current"></h2>
+          <p id="description"></p>
+          <div class="values">
+            <div>기간 내 발견<b id="hits"></b></div>
+            <div>놓친 기회<b id="lost"></b></div>
+            <div>재고 해제<b id="stock"></b></div>
+            <div>배송비 인하<b id="fare"></b></div>
+          </div>
+          <p id="costs"></p>
+          <p id="risk"></p>
+          <div id="detail">
+            <h3>같은 한도에서 순환 방식과 비교</h3>
+            <p id="outcome"></p>
+            <p id="public"></p>
+          </div>
+        </section>
+      </div>
+      <section id="example">
+        <div class="spread">
+          <h2>이 판에서는 어느 상품을 봤을까?</h2>
+          <button type="button" id="step">5회차로 이동</button>
+        </div>
+        <p id="traceNote"></p>
+        <div class="spread">
+          <label for="clock">회차별 검토 시점</label
+          ><output for="clock" id="stamp"></output>
+        </div>
+        <input id="clock" type="range" min="0" max="71" step="1" value="5" />
+        <div id="sku" class="sku"></div>
+        <p id="events"></p>
+        <p>
+          한 가지 재생 예입니다. KR 비회원, 첫 순서 A, 최초 누락 A·B·E·F입니다.
+          초록은 이번 판에 카트로 확인한 기회, 주황은 아직 확인하지 않은
+          기회입니다. 지금 넘겨도 다음 판까지 열려 있을 수 있습니다.
+        </p>
+      </section>
+      <details>
+        <summary>판정 기준과 판매자 데이터 비용</summary>
+        <p>
+          상품 8개, 2개 지역, 8회차에 총 128개 관심 조건이 있습니다. 32개에는
+          기회가 없습니다. A∼D는 재고 보류가 풀리면, E∼H는 해당 지역 배송비가
+          8천 원에서 4천 원으로 내리면 95,000원 단품 총액이 10만 원 이내가
+          됩니다.
+        </p>
+        <p>
+          두 임시 WooCommerce 매장에서 Store API 상품 정보와 실제 게스트 카트
+          2,560건을 측정했습니다. 카트는 각 상품을 한 개씩 비운 뒤 담았습니다.
+          판은 순서이며 초 단위가 아닙니다. 신호와 비서의 선택은 이 관측에
+          대입한 가정입니다.
+        </p>
+        <p>
+          기본 상품 API의 단가·재고 표시·구매 가능 값은 같았습니다. 별도 재고
+          대조에는 최초 상태 포함 상품 640건, 배송 대조에는 지역별 요금
+          1,280건을 더 읽습니다. 여러 비서가 공유할 수 있다는 가정입니다. 카트
+          수를 총비용이나 네트워크 요청 수로 해석할 수 없습니다.
+        </p>
+        <p>
+          판매자 기록의 지연, 중복, 쿠폰, 세금, 주소별 예외는 재생하지
+          않았습니다. 이름이나 주소는 결과에 포함하지 않습니다. 상품을 선택한
+          후에만 카트 응답을 사용합니다. 독립 매장에서도 사용자 수신 여부는
+          검증하지 않았습니다.
+        </p>
+      </details>
+      <footer>
+        WooCommerce 11.4.1 · 통제된 합성 매장. 실제 고객, 주문 제출, 결제,
+        발송이 없습니다.
+      </footer>
+    </main>
+    <!-- prettier-ignore -->
+    <script id="records" type="application/json">{"runs":1728,"results":{"primary":{"1":{"trust":{"hits":80256,"stock":40884,"fare":39372,"first":68982,"early":39648,"later":40608,"tries":82944,"other":0,"probes":0,"rejects":588,"over":2100,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":0,"found_again":0},"round":{"hits":54648,"stock":28512,"fare":26136,"first":20304,"early":25704,"later":28944,"tries":248832,"other":248832,"probes":248832,"rejects":96336,"over":97848,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":27324,"found_again":0},"fill":{"hits":98754,"stock":51306,"fare":47448,"first":73680,"early":46758,"later":51996,"tries":248832,"other":165888,"probes":165888,"rejects":72672,"over":77406,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":19134,"found_again":0},"probe":{"hits":98754,"stock":51306,"fare":47448,"first":73680,"early":46758,"later":51996,"tries":248832,"other":165888,"probes":165888,"rejects":72672,"over":77406,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":19134,"found_again":0},"learn":{"hits":104616,"stock":55044,"fare":49572,"first":79422,"early":48348,"later":56268,"tries":248832,"other":165888,"probes":69384,"rejects":75636,"over":68580,"promoted":7224,"false_promoted":0,"obsolete":0,"hidden_hits":24822,"found_again":17598},"learnfill":{"hits":104616,"stock":55044,"fare":49572,"first":79422,"early":48348,"later":56268,"tries":248832,"other":165888,"probes":69384,"rejects":75636,"over":68580,"promoted":7224,"false_promoted":0,"obsolete":0,"hidden_hits":24822,"found_again":17598},"stock":{"hits":128196,"stock":79200,"fare":48996,"first":95292,"early":60120,"later":68076,"tries":248832,"other":128160,"probes":65664,"rejects":0,"over":120636,"promoted":11808,"false_promoted":0,"obsolete":0,"hidden_hits":54468,"found_again":43020},"stockfill":{"hits":125136,"stock":79488,"fare":45648,"first":92592,"early":60012,"later":65124,"tries":248832,"other":127872,"probes":127872,"rejects":0,"over":123696,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":51696,"found_again":0},"rates":{"hits":140832,"stock":73440,"fare":67392,"first":103032,"early":66528,"later":74304,"tries":140832,"other":0,"probes":0,"rejects":0,"over":0,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":70416,"found_again":0},"complete":{"hits":135648,"stock":72144,"fare":63504,"first":106488,"early":63072,"later":72576,"tries":165888,"other":0,"probes":0,"rejects":10800,"over":19440,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":0,"found_again":0},"unlimited":{"hits":165888,"stock":82944,"fare":82944,"first":165888,"early":82944,"later":82944,"tries":1086912,"other":1086912,"probes":1086912,"rejects":480384,"over":440640,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":82944,"found_again":0},"recent":{"hits":107424,"stock":55380,"fare":52044,"first":77094,"early":50574,"later":56850,"tries":248514,"other":165570,"probes":165570,"rejects":69138,"over":71952,"promoted":12300,"false_promoted":0,"obsolete":0,"hidden_hits":27816,"found_again":15516},"recentstock":{"hits":131472,"stock":79488,"fare":51984,"first":93384,"early":62712,"later":68760,"tries":238140,"other":117180,"probes":117180,"rejects":0,"over":106668,"promoted":13680,"false_promoted":0,"obsolete":0,"hidden_hits":57384,"found_again":44064}},"2":{"trust":{"hits":82944,"stock":41472,"fare":41472,"first":81888,"early":41472,"later":41472,"tries":82944,"other":0,"probes":0,"rejects":0,"over":0,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":0,"found_again":0},"round":{"hits":114048,"stock":60912,"fare":53136,"first":39528,"early":51408,"later":62640,"tries":497664,"other":497664,"probes":497664,"rejects":191376,"over":192240,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":57024,"found_again":0},"fill":{"hits":137736,"stock":71676,"fare":66060,"first":100722,"early":66108,"later":71628,"tries":497664,"other":414720,"probes":414720,"rejects":180708,"over":179220,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":54864,"found_again":0},"probe":{"hits":117030,"stock":58950,"fare":58080,"first":93354,"early":58170,"later":58860,"tries":319200,"other":236256,"probes":236256,"rejects":102096,"over":100074,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":34200,"found_again":0},"learn":{"hits":134874,"stock":69240,"fare":65634,"first":112962,"early":62178,"later":72696,"tries":433578,"other":350634,"probes":125574,"rejects":154482,"over":144222,"promoted":12006,"false_promoted":0,"obsolete":0,"hidden_hits":52098,"found_again":40092},"learnfill":{"hits":141714,"stock":72966,"fare":68748,"first":115560,"early":67284,"later":74430,"tries":497664,"other":414720,"probes":159450,"rejects":183678,"over":172272,"promoted":12498,"false_promoted":0,"obsolete":0,"hidden_hits":58992,"found_again":46494},"stock":{"hits":160416,"stock":82944,"fare":77472,"first":145764,"early":79128,"later":81288,"tries":395352,"other":270936,"probes":115236,"rejects":0,"over":234936,"promoted":13824,"false_promoted":0,"obsolete":0,"hidden_hits":77760,"found_again":63936},"stockfill":{"hits":157392,"stock":82944,"fare":74448,"first":140148,"early":76536,"later":80856,"tries":428832,"other":304416,"probes":304416,"rejects":0,"over":271440,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":74736,"found_again":0},"rates":{"hits":165888,"stock":82944,"fare":82944,"first":155520,"early":82944,"later":82944,"tries":165888,"other":0,"probes":0,"rejects":0,"over":0,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":82944,"found_again":0},"complete":{"hits":165888,"stock":82944,"fare":82944,"first":155520,"early":82944,"later":82944,"tries":165888,"other":0,"probes":0,"rejects":0,"over":0,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":0,"found_again":0},"unlimited":{"hits":165888,"stock":82944,"fare":82944,"first":165888,"early":82944,"later":82944,"tries":1086912,"other":1086912,"probes":1086912,"rejects":480384,"over":440640,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":82944,"found_again":0},"recent":{"hits":148806,"stock":76134,"fare":72672,"first":114114,"early":71166,"later":77640,"tries":443838,"other":360894,"probes":360894,"rejects":145758,"over":149274,"promoted":13824,"false_promoted":0,"obsolete":0,"hidden_hits":66006,"found_again":52182},"recentstock":{"hits":160884,"stock":82944,"fare":77940,"first":146808,"early":79452,"later":81432,"tries":353268,"other":228852,"probes":228852,"rejects":0,"over":192384,"promoted":13824,"false_promoted":0,"obsolete":0,"hidden_hits":77940,"found_again":64116}},"4":{"trust":{"hits":82944,"stock":41472,"fare":41472,"first":82944,"early":41472,"later":41472,"tries":82944,"other":0,"probes":0,"rejects":0,"over":0,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":0,"found_again":0},"round":{"hits":160272,"stock":82944,"fare":77328,"first":113832,"early":80784,"later":79488,"tries":814104,"other":814104,"probes":814104,"rejects":325728,"over":328104,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":80136,"found_again":0},"fill":{"hits":161970,"stock":82002,"fare":79968,"first":136770,"early":80832,"later":81138,"tries":807990,"other":725046,"probes":725046,"rejects":332664,"over":313356,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":79026,"found_again":0},"probe":{"hits":119616,"stock":60528,"fare":59088,"first":95190,"early":59436,"later":60180,"tries":331728,"other":248784,"probes":248784,"rejects":107016,"over":105096,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":36672,"found_again":0},"learn":{"hits":151776,"stock":76362,"fare":75414,"first":140766,"early":70506,"later":81270,"tries":635424,"other":552480,"probes":184608,"rejects":256290,"over":227358,"promoted":13626,"false_promoted":0,"obsolete":0,"hidden_hits":68832,"found_again":55206},"learnfill":{"hits":163074,"stock":81288,"fare":81786,"first":155442,"early":80808,"later":82266,"tries":803916,"other":720972,"probes":289164,"rejects":336570,"over":304272,"promoted":13824,"false_promoted":0,"obsolete":0,"hidden_hits":80130,"found_again":66306},"stock":{"hits":163800,"stock":82944,"fare":80856,"first":160020,"early":80856,"later":82944,"tries":501156,"other":376740,"probes":176904,"rejects":0,"over":337356,"promoted":13824,"false_promoted":0,"obsolete":0,"hidden_hits":80856,"found_again":67032},"stockfill":{"hits":165024,"stock":82944,"fare":82080,"first":162360,"early":82944,"later":82080,"tries":588996,"other":464580,"probes":464580,"rejects":0,"over":423972,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":82080,"found_again":0},"rates":{"hits":165888,"stock":82944,"fare":82944,"first":165888,"early":82944,"later":82944,"tries":165888,"other":0,"probes":0,"rejects":0,"over":0,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":82944,"found_again":0},"complete":{"hits":165888,"stock":82944,"fare":82944,"first":165888,"early":82944,"later":82944,"tries":165888,"other":0,"probes":0,"rejects":0,"over":0,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":0,"found_again":0},"unlimited":{"hits":165888,"stock":82944,"fare":82944,"first":165888,"early":82944,"later":82944,"tries":1086912,"other":1086912,"probes":1086912,"rejects":480384,"over":440640,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":82944,"found_again":0},"recent":{"hits":164346,"stock":82740,"fare":81606,"first":153234,"early":82152,"later":82194,"tries":641508,"other":558564,"probes":558564,"rejects":240258,"over":236904,"promoted":13824,"false_promoted":0,"obsolete":0,"hidden_hits":81402,"found_again":67578},"recentstock":{"hits":165888,"stock":82944,"fare":82944,"first":165204,"early":82944,"later":82944,"tries":439884,"other":315468,"probes":315468,"rejects":0,"over":273996,"promoted":13824,"false_promoted":0,"obsolete":0,"hidden_hits":82944,"found_again":69120}}},"replica":{"1":{"trust":{"hits":79386,"stock":40248,"fare":39138,"first":68952,"early":39690,"later":39696,"tries":82944,"other":0,"probes":0,"rejects":1224,"over":2334,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":0,"found_again":0},"round":{"hits":56808,"stock":27648,"fare":29160,"first":19008,"early":29592,"later":27216,"tries":248832,"other":248832,"probes":248832,"rejects":96984,"over":95040,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":28404,"found_again":0},"fill":{"hits":100044,"stock":50766,"fare":49278,"first":74334,"early":51720,"later":48324,"tries":248832,"other":165888,"probes":165888,"rejects":73776,"over":75012,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":20982,"found_again":0},"probe":{"hits":100044,"stock":50766,"fare":49278,"first":74334,"early":51720,"later":48324,"tries":248832,"other":165888,"probes":165888,"rejects":73776,"over":75012,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":20982,"found_again":0},"learn":{"hits":105978,"stock":57324,"fare":48654,"first":80466,"early":52320,"later":53658,"tries":248832,"other":165888,"probes":61176,"rejects":82674,"over":60180,"promoted":8130,"false_promoted":0,"obsolete":0,"hidden_hits":27012,"found_again":18882},"learnfill":{"hits":105978,"stock":57324,"fare":48654,"first":80466,"early":52320,"later":53658,"tries":248832,"other":165888,"probes":61176,"rejects":82674,"over":60180,"promoted":8130,"false_promoted":0,"obsolete":0,"hidden_hits":27012,"found_again":18882},"stock":{"hits":131796,"stock":82368,"fare":49428,"first":102096,"early":64728,"later":67068,"tries":248832,"other":124992,"probes":67644,"rejects":0,"over":117036,"promoted":11664,"false_promoted":0,"obsolete":0,"hidden_hits":56916,"found_again":45594},"stockfill":{"hits":129744,"stock":82692,"fare":47052,"first":100440,"early":64656,"later":65088,"tries":248832,"other":124668,"probes":124668,"rejects":0,"over":119088,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":54414,"found_again":0},"rates":{"hits":145368,"stock":74736,"fare":70632,"first":107568,"early":72792,"later":72576,"tries":145368,"other":0,"probes":0,"rejects":0,"over":0,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":72684,"found_again":0},"complete":{"hits":138240,"stock":73224,"fare":65016,"first":102384,"early":69120,"later":69120,"tries":165888,"other":0,"probes":0,"rejects":9720,"over":17928,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":0,"found_again":0},"unlimited":{"hits":165888,"stock":82944,"fare":82944,"first":165888,"early":82944,"later":82944,"tries":1078272,"other":1078272,"probes":1078272,"rejects":466560,"over":445824,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":82944,"found_again":0},"recent":{"hits":109086,"stock":55842,"fare":53244,"first":77040,"early":55926,"later":53160,"tries":247962,"other":165018,"probes":165018,"rejects":68904,"over":69972,"promoted":12888,"false_promoted":0,"obsolete":0,"hidden_hits":30210,"found_again":17322},"recentstock":{"hits":132480,"stock":81828,"fare":50652,"first":104184,"early":64800,"later":67680,"tries":239688,"other":116388,"probes":116388,"rejects":0,"over":107208,"promoted":13824,"false_promoted":0,"obsolete":0,"hidden_hits":58158,"found_again":44676}},"2":{"trust":{"hits":82800,"stock":41472,"fare":41328,"first":81744,"early":41328,"later":41472,"tries":82944,"other":0,"probes":0,"rejects":0,"over":144,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":0,"found_again":0},"round":{"hits":119016,"stock":60264,"fare":58752,"first":51192,"early":61776,"later":57240,"tries":497664,"other":497664,"probes":497664,"rejects":188784,"over":189864,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":59508,"found_again":0},"fill":{"hits":139500,"stock":69720,"fare":69780,"first":101580,"early":72018,"later":67482,"tries":497664,"other":414720,"probes":414720,"rejects":182286,"over":175878,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":56784,"found_again":0},"probe":{"hits":118212,"stock":59676,"fare":58536,"first":93096,"early":59820,"later":58392,"tries":319056,"other":236112,"probes":236112,"rejects":100710,"over":100134,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":35412,"found_again":0},"learn":{"hits":137556,"stock":71706,"fare":65850,"first":114750,"early":65316,"later":72240,"tries":439848,"other":356904,"probes":116304,"rejects":164208,"over":138084,"promoted":12510,"false_promoted":0,"obsolete":0,"hidden_hits":54846,"found_again":42336},"learnfill":{"hits":143700,"stock":74292,"fare":69408,"first":118002,"early":70332,"later":73368,"tries":497664,"other":414720,"probes":149778,"rejects":188046,"over":165918,"promoted":13086,"false_promoted":0,"obsolete":0,"hidden_hits":60966,"found_again":47880},"stock":{"hits":158724,"stock":82944,"fare":75780,"first":142524,"early":78336,"later":80388,"tries":406440,"other":282024,"probes":114804,"rejects":0,"over":247716,"promoted":13824,"false_promoted":0,"obsolete":0,"hidden_hits":76320,"found_again":62496},"stockfill":{"hits":159480,"stock":82944,"fare":76536,"first":136944,"early":80136,"later":79344,"tries":428832,"other":304416,"probes":304416,"rejects":0,"over":269352,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":76788,"found_again":0},"rates":{"hits":164160,"stock":82944,"fare":81216,"first":152064,"early":81216,"later":82944,"tries":164160,"other":0,"probes":0,"rejects":0,"over":0,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":82080,"found_again":0},"complete":{"hits":164160,"stock":82944,"fare":81216,"first":152064,"early":81216,"later":82944,"tries":165888,"other":0,"probes":0,"rejects":0,"over":1728,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":0,"found_again":0},"unlimited":{"hits":165888,"stock":82944,"fare":82944,"first":165888,"early":82944,"later":82944,"tries":1078272,"other":1078272,"probes":1078272,"rejects":466560,"over":445824,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":82944,"found_again":0},"recent":{"hits":149034,"stock":74490,"fare":74544,"first":114528,"early":74460,"later":74574,"tries":447012,"other":364068,"probes":364068,"rejects":153576,"over":144402,"promoted":13824,"false_promoted":0,"obsolete":0,"hidden_hits":66522,"found_again":52698},"recentstock":{"hits":159804,"stock":82944,"fare":76860,"first":143172,"early":79740,"later":80064,"tries":361764,"other":237348,"probes":237348,"rejects":0,"over":201960,"promoted":13824,"false_promoted":0,"obsolete":0,"hidden_hits":77724,"found_again":63900}},"4":{"trust":{"hits":82944,"stock":41472,"fare":41472,"first":82944,"early":41472,"later":41472,"tries":82944,"other":0,"probes":0,"rejects":0,"over":0,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":0,"found_again":0},"round":{"hits":154224,"stock":74952,"fare":79272,"first":115560,"early":77544,"later":76680,"tries":847584,"other":847584,"probes":847584,"rejects":361800,"over":331560,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":77112,"found_again":0},"fill":{"hits":159048,"stock":79128,"fare":79920,"first":139998,"early":80316,"later":78732,"tries":824262,"other":741318,"probes":741318,"rejects":339270,"over":325944,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":76104,"found_again":0},"probe":{"hits":121428,"stock":60834,"fare":60594,"first":95712,"early":61410,"later":60018,"tries":331728,"other":248784,"probes":248784,"rejects":106590,"over":103710,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":38484,"found_again":0},"learn":{"hits":151998,"stock":77916,"fare":74082,"first":141036,"early":70728,"later":81270,"tries":635856,"other":552912,"probes":183468,"rejects":247074,"over":236784,"promoted":13650,"false_promoted":0,"obsolete":0,"hidden_hits":69054,"found_again":55404},"learnfill":{"hits":163116,"stock":81834,"fare":81282,"first":155556,"early":80826,"later":82290,"tries":804978,"other":722034,"probes":293142,"rejects":325872,"over":315990,"promoted":13824,"false_promoted":0,"obsolete":0,"hidden_hits":80172,"found_again":66348},"stock":{"hits":163728,"stock":82944,"fare":80784,"first":159444,"early":80784,"later":82944,"tries":519984,"other":395568,"probes":174960,"rejects":0,"over":356256,"promoted":13824,"false_promoted":0,"obsolete":0,"hidden_hits":80784,"found_again":66960},"stockfill":{"hits":164268,"stock":82944,"fare":81324,"first":162288,"early":81540,"later":82728,"tries":593208,"other":468792,"probes":468792,"rejects":0,"over":428940,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":81324,"found_again":0},"rates":{"hits":165888,"stock":82944,"fare":82944,"first":165888,"early":82944,"later":82944,"tries":165888,"other":0,"probes":0,"rejects":0,"over":0,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":82944,"found_again":0},"complete":{"hits":165888,"stock":82944,"fare":82944,"first":165888,"early":82944,"later":82944,"tries":165888,"other":0,"probes":0,"rejects":0,"over":0,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":0,"found_again":0},"unlimited":{"hits":165888,"stock":82944,"fare":82944,"first":165888,"early":82944,"later":82944,"tries":1078272,"other":1078272,"probes":1078272,"rejects":466560,"over":445824,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":82944,"found_again":0},"recent":{"hits":162396,"stock":81192,"fare":81204,"first":153624,"early":80706,"later":81690,"tries":654504,"other":571560,"probes":571560,"rejects":254568,"over":237540,"promoted":13824,"false_promoted":0,"obsolete":0,"hidden_hits":79452,"found_again":65628},"recentstock":{"hits":164772,"stock":82944,"fare":81828,"first":164196,"early":81828,"later":82944,"tries":443052,"other":318636,"probes":318636,"rejects":0,"over":278280,"promoted":13824,"false_promoted":0,"obsolete":0,"hidden_hits":81828,"found_again":68004}}},"changed":{"1":{"trust":{"hits":78882,"stock":40356,"fare":38526,"first":68934,"early":39690,"later":39192,"tries":82944,"other":0,"probes":0,"rejects":1116,"over":2946,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":0,"found_again":0},"round":{"hits":56808,"stock":27648,"fare":29160,"first":19008,"early":29592,"later":27216,"tries":248832,"other":248832,"probes":248832,"rejects":96984,"over":95040,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":28404,"found_again":0},"fill":{"hits":102786,"stock":51216,"fare":51570,"first":74862,"early":51720,"later":51066,"tries":248832,"other":165888,"probes":165888,"rejects":73566,"over":72480,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":23628,"found_again":0},"probe":{"hits":102786,"stock":51216,"fare":51570,"first":74862,"early":51720,"later":51066,"tries":248832,"other":165888,"probes":165888,"rejects":73566,"over":72480,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":23628,"found_again":0},"learn":{"hits":95118,"stock":49596,"fare":45522,"first":74574,"early":52320,"later":42798,"tries":248832,"other":165888,"probes":69696,"rejects":89952,"over":63762,"promoted":9156,"false_promoted":0,"obsolete":6624,"hidden_hits":16638,"found_again":7482},"learnfill":{"hits":95118,"stock":49596,"fare":45522,"first":74574,"early":52320,"later":42798,"tries":248832,"other":165888,"probes":69696,"rejects":89952,"over":63762,"promoted":9156,"false_promoted":0,"obsolete":6624,"hidden_hits":16638,"found_again":7482},"stock":{"hits":127116,"stock":82620,"fare":44496,"first":100080,"early":64728,"later":62388,"tries":248832,"other":124740,"probes":75348,"rejects":0,"over":121716,"promoted":20016,"false_promoted":0,"obsolete":10908,"hidden_hits":52038,"found_again":32526},"stockfill":{"hits":129456,"stock":82692,"fare":46764,"first":100152,"early":64656,"later":64800,"tries":248832,"other":124668,"probes":124668,"rejects":0,"over":119376,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":54126,"found_again":0},"rates":{"hits":145368,"stock":74736,"fare":70632,"first":107568,"early":72792,"later":72576,"tries":145368,"other":0,"probes":0,"rejects":0,"over":0,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":72684,"found_again":0},"complete":{"hits":138240,"stock":73224,"fare":65016,"first":102384,"early":69120,"later":69120,"tries":165888,"other":0,"probes":0,"rejects":9720,"over":17928,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":0,"found_again":0},"unlimited":{"hits":165888,"stock":82944,"fare":82944,"first":165888,"early":82944,"later":82944,"tries":1078272,"other":1078272,"probes":1078272,"rejects":466560,"over":445824,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":82944,"found_again":0},"recent":{"hits":107772,"stock":56232,"fare":51540,"first":77190,"early":55926,"later":51846,"tries":246534,"other":163590,"probes":163590,"rejects":67908,"over":70854,"promoted":19488,"false_promoted":0,"obsolete":10560,"hidden_hits":29232,"found_again":9744},"recentstock":{"hits":132480,"stock":81828,"fare":50652,"first":104760,"early":64800,"later":67680,"tries":236232,"other":112932,"probes":112932,"rejects":0,"over":103752,"promoted":24984,"false_promoted":0,"obsolete":12312,"hidden_hits":58158,"found_again":33516}},"2":{"trust":{"hits":82620,"stock":41418,"fare":41202,"first":81744,"early":41328,"later":41292,"tries":82944,"other":0,"probes":0,"rejects":54,"over":270,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":0,"found_again":0},"round":{"hits":119016,"stock":60264,"fare":58752,"first":51192,"early":61776,"later":57240,"tries":497664,"other":497664,"probes":497664,"rejects":188784,"over":189864,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":59508,"found_again":0},"fill":{"hits":140040,"stock":69966,"fare":70074,"first":100584,"early":72018,"later":68022,"tries":497664,"other":414720,"probes":414720,"rejects":181854,"over":175770,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":57294,"found_again":0},"probe":{"hits":117708,"stock":58386,"fare":59322,"first":93726,"early":59820,"later":57888,"tries":319056,"other":236112,"probes":236112,"rejects":102324,"over":99024,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":34902,"found_again":0},"learn":{"hits":117054,"stock":60180,"fare":56874,"first":98214,"early":65316,"later":51738,"tries":439356,"other":356412,"probes":126150,"rejects":174414,"over":147888,"promoted":15672,"false_promoted":0,"obsolete":10560,"hidden_hits":34272,"found_again":18600},"learnfill":{"hits":122340,"stock":62382,"fare":59958,"first":101148,"early":70332,"later":52008,"tries":497664,"other":414720,"probes":159294,"rejects":199428,"over":175896,"promoted":16962,"false_promoted":0,"obsolete":11844,"hidden_hits":39570,"found_again":22608},"stock":{"hits":153504,"stock":82944,"fare":70560,"first":134208,"early":78336,"later":75168,"tries":417384,"other":292968,"probes":117252,"rejects":0,"over":263880,"promoted":25992,"false_promoted":0,"obsolete":13464,"hidden_hits":70920,"found_again":44928},"stockfill":{"hits":159264,"stock":82944,"fare":76320,"first":137628,"early":80136,"later":79128,"tries":429084,"other":304668,"probes":304668,"rejects":0,"over":269820,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":76896,"found_again":0},"rates":{"hits":164160,"stock":82944,"fare":81216,"first":152064,"early":81216,"later":82944,"tries":164160,"other":0,"probes":0,"rejects":0,"over":0,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":82080,"found_again":0},"complete":{"hits":164160,"stock":82944,"fare":81216,"first":152064,"early":81216,"later":82944,"tries":165888,"other":0,"probes":0,"rejects":0,"over":1728,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":0,"found_again":0},"unlimited":{"hits":165888,"stock":82944,"fare":82944,"first":165888,"early":82944,"later":82944,"tries":1078272,"other":1078272,"probes":1078272,"rejects":466560,"over":445824,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":82944,"found_again":0},"recent":{"hits":143520,"stock":71550,"fare":71970,"first":112560,"early":74460,"later":69060,"tries":443676,"other":360732,"probes":360732,"rejects":155196,"over":144960,"promoted":27540,"false_promoted":0,"obsolete":13776,"hidden_hits":60942,"found_again":33402},"recentstock":{"hits":157104,"stock":82944,"fare":74160,"first":141768,"early":79740,"later":77364,"tries":357480,"other":233064,"probes":233064,"rejects":0,"over":200376,"promoted":27648,"false_promoted":0,"obsolete":13824,"hidden_hits":74808,"found_again":47160}},"4":{"trust":{"hits":82944,"stock":41472,"fare":41472,"first":82944,"early":41472,"later":41472,"tries":82944,"other":0,"probes":0,"rejects":0,"over":0,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":0,"found_again":0},"round":{"hits":154224,"stock":74952,"fare":79272,"first":115560,"early":77544,"later":76680,"tries":847584,"other":847584,"probes":847584,"rejects":361800,"over":331560,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":77112,"found_again":0},"fill":{"hits":158910,"stock":79020,"fare":79890,"first":139650,"early":80316,"later":78594,"tries":824832,"other":741888,"probes":741888,"rejects":339732,"over":326190,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":75966,"found_again":0},"probe":{"hits":120798,"stock":59490,"fare":61308,"first":95880,"early":61410,"later":59388,"tries":331728,"other":248784,"probes":248784,"rejects":108468,"over":102462,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":37854,"found_again":0},"learn":{"hits":140718,"stock":71046,"fare":69672,"first":121314,"early":70728,"later":69990,"tries":660882,"other":577938,"probes":178362,"rejects":264666,"over":255498,"promoted":24678,"false_promoted":0,"obsolete":12510,"hidden_hits":57774,"found_again":33096},"learnfill":{"hits":152148,"stock":75618,"fare":76530,"first":135642,"early":80826,"later":71322,"tries":847932,"other":764988,"probes":296760,"rejects":352920,"over":342864,"promoted":26040,"false_promoted":0,"obsolete":13824,"hidden_hits":69204,"found_again":43164},"stock":{"hits":163152,"stock":82944,"fare":80208,"first":157320,"early":80784,"later":82368,"tries":534888,"other":410472,"probes":124272,"rejects":0,"over":371736,"promoted":27648,"false_promoted":0,"obsolete":13824,"hidden_hits":80208,"found_again":52560},"stockfill":{"hits":164268,"stock":82944,"fare":81324,"first":162288,"early":81540,"later":82728,"tries":593208,"other":468792,"probes":468792,"rejects":0,"over":428940,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":81324,"found_again":0},"rates":{"hits":165888,"stock":82944,"fare":82944,"first":165888,"early":82944,"later":82944,"tries":165888,"other":0,"probes":0,"rejects":0,"over":0,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":82944,"found_again":0},"complete":{"hits":165888,"stock":82944,"fare":82944,"first":165888,"early":82944,"later":82944,"tries":165888,"other":0,"probes":0,"rejects":0,"over":0,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":0,"found_again":0},"unlimited":{"hits":165888,"stock":82944,"fare":82944,"first":165888,"early":82944,"later":82944,"tries":1078272,"other":1078272,"probes":1078272,"rejects":466560,"over":445824,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":82944,"found_again":0},"recent":{"hits":155676,"stock":78348,"fare":77328,"first":147858,"early":80706,"later":74970,"tries":650508,"other":567564,"probes":567564,"rejects":253512,"over":241320,"promoted":27648,"false_promoted":0,"obsolete":13824,"hidden_hits":72732,"found_again":45084},"recentstock":{"hits":161316,"stock":82944,"fare":78372,"first":160740,"early":81828,"later":79488,"tries":440172,"other":315756,"probes":315756,"rejects":0,"over":278856,"promoted":27648,"false_promoted":0,"obsolete":13824,"hidden_hits":78372,"found_again":50724}}},"drop":{"1":{"trust":{"hits":39690,"stock":20424,"fare":19266,"first":33528,"early":39690,"later":0,"tries":41472,"other":0,"probes":0,"rejects":312,"over":1470,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":0,"found_again":0},"round":{"hits":56808,"stock":27648,"fare":29160,"first":19008,"early":29592,"later":27216,"tries":248832,"other":248832,"probes":248832,"rejects":96984,"over":95040,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":42012,"found_again":0},"fill":{"hits":75504,"stock":37860,"fare":37644,"first":46368,"early":51720,"later":23784,"tries":248832,"other":207360,"probes":207360,"rejects":86412,"over":86916,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":35952,"found_again":0},"probe":{"hits":75504,"stock":37860,"fare":37644,"first":46368,"early":51720,"later":23784,"tries":248832,"other":207360,"probes":207360,"rejects":86412,"over":86916,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":35952,"found_again":0},"learn":{"hits":74844,"stock":41466,"fare":33378,"first":51264,"early":52320,"later":22524,"tries":248832,"other":207360,"probes":69528,"rejects":102528,"over":71460,"promoted":10260,"false_promoted":0,"obsolete":0,"hidden_hits":35250,"found_again":24990},"learnfill":{"hits":74844,"stock":41466,"fare":33378,"first":51264,"early":52320,"later":22524,"tries":248832,"other":207360,"probes":69528,"rejects":102528,"over":71460,"promoted":10260,"false_promoted":0,"obsolete":0,"hidden_hits":35250,"found_again":24990},"stock":{"hits":121752,"stock":82620,"fare":39132,"first":96588,"early":64728,"later":57024,"tries":248832,"other":145476,"probes":73260,"rejects":0,"over":127080,"promoted":21816,"false_promoted":0,"obsolete":0,"hidden_hits":85050,"found_again":63576},"stockfill":{"hits":121932,"stock":82692,"fare":39240,"first":95544,"early":64656,"later":57276,"tries":248832,"other":145404,"probes":145404,"rejects":0,"over":126900,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":84906,"found_again":0},"rates":{"hits":145368,"stock":74736,"fare":70632,"first":107568,"early":72792,"later":72576,"tries":145368,"other":0,"probes":0,"rejects":0,"over":0,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":108972,"found_again":0},"complete":{"hits":138240,"stock":73224,"fare":65016,"first":102384,"early":69120,"later":69120,"tries":165888,"other":0,"probes":0,"rejects":9720,"over":17928,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":0,"found_again":0},"unlimited":{"hits":165888,"stock":82944,"fare":82944,"first":165888,"early":82944,"later":82944,"tries":1078272,"other":1078272,"probes":1078272,"rejects":466560,"over":445824,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":124416,"found_again":0},"recent":{"hits":84150,"stock":44148,"fare":40002,"first":47196,"early":55926,"later":28224,"tries":248178,"other":206706,"probes":206706,"rejects":80718,"over":83310,"promoted":22560,"false_promoted":0,"obsolete":0,"hidden_hits":44586,"found_again":22026},"recentstock":{"hits":119232,"stock":81828,"fare":37404,"first":93816,"early":64800,"later":54432,"tries":243144,"other":140580,"probes":140580,"rejects":0,"over":123912,"promoted":25344,"false_promoted":0,"obsolete":0,"hidden_hits":82638,"found_again":57636}},"2":{"trust":{"hits":41328,"stock":20736,"fare":20592,"first":40704,"early":41328,"later":0,"tries":41472,"other":0,"probes":0,"rejects":0,"over":144,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":0,"found_again":0},"round":{"hits":119016,"stock":60264,"fare":58752,"first":51192,"early":61776,"later":57240,"tries":497664,"other":497664,"probes":497664,"rejects":188784,"over":189864,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":88128,"found_again":0},"fill":{"hits":127482,"stock":62562,"fare":64920,"first":76368,"early":72018,"later":55464,"tries":497664,"other":456192,"probes":456192,"rejects":187746,"over":182436,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":86010,"found_again":0},"probe":{"hits":88140,"stock":45828,"fare":42312,"first":59652,"early":59820,"later":28320,"tries":283104,"other":241632,"probes":241632,"rejects":96264,"over":98700,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":46668,"found_again":0},"learn":{"hits":104628,"stock":53916,"fare":50712,"first":79122,"early":65316,"later":39312,"tries":441282,"other":399810,"probes":119376,"rejects":186240,"over":150414,"promoted":16056,"false_promoted":0,"obsolete":0,"hidden_hits":63156,"found_again":47100},"learnfill":{"hits":111408,"stock":56472,"fare":54936,"first":82122,"early":70332,"later":41076,"tries":497664,"other":456192,"probes":151146,"rejects":209616,"over":176640,"promoted":16608,"false_promoted":0,"obsolete":0,"hidden_hits":69936,"found_again":53328},"stock":{"hits":151704,"stock":82944,"fare":68760,"first":128772,"early":78336,"later":73368,"tries":419256,"other":315576,"probes":117648,"rejects":0,"over":267552,"promoted":26496,"false_promoted":0,"obsolete":0,"hidden_hits":110232,"found_again":83736},"stockfill":{"hits":155952,"stock":82944,"fare":73008,"first":127728,"early":80136,"later":75816,"tries":438120,"other":334440,"probes":334440,"rejects":0,"over":282168,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":114480,"found_again":0},"rates":{"hits":164160,"stock":82944,"fare":81216,"first":152064,"early":81216,"later":82944,"tries":164160,"other":0,"probes":0,"rejects":0,"over":0,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":123552,"found_again":0},"complete":{"hits":164160,"stock":82944,"fare":81216,"first":152064,"early":81216,"later":82944,"tries":165888,"other":0,"probes":0,"rejects":0,"over":1728,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":0,"found_again":0},"unlimited":{"hits":165888,"stock":82944,"fare":82944,"first":165888,"early":82944,"later":82944,"tries":1078272,"other":1078272,"probes":1078272,"rejects":466560,"over":445824,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":124416,"found_again":0},"recent":{"hits":131364,"stock":63108,"fare":68256,"first":83466,"early":74460,"later":56904,"tries":468558,"other":427086,"probes":427086,"rejects":178074,"over":159120,"promoted":27048,"false_promoted":0,"obsolete":0,"hidden_hits":90036,"found_again":62988},"recentstock":{"hits":155196,"stock":82944,"fare":72252,"first":131256,"early":79740,"later":75456,"tries":393084,"other":289404,"probes":289404,"rejects":0,"over":237888,"promoted":27648,"false_promoted":0,"obsolete":0,"hidden_hits":114012,"found_again":86364}},"4":{"trust":{"hits":41472,"stock":20736,"fare":20736,"first":41472,"early":41472,"later":0,"tries":41472,"other":0,"probes":0,"rejects":0,"over":0,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":0,"found_again":0},"round":{"hits":154224,"stock":74952,"fare":79272,"first":115560,"early":77544,"later":76680,"tries":847584,"other":847584,"probes":847584,"rejects":361800,"over":331560,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":115452,"found_again":0},"fill":{"hits":156570,"stock":75678,"fare":80892,"first":127290,"early":80316,"later":76254,"tries":835656,"other":794184,"probes":794184,"rejects":356910,"over":322176,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":115098,"found_again":0},"probe":{"hits":87480,"stock":44280,"fare":43200,"first":59952,"early":61410,"later":26070,"tries":290256,"other":248784,"probes":248784,"rejects":101742,"over":101034,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":46008,"found_again":0},"learn":{"hits":137610,"stock":68910,"fare":68700,"first":112488,"early":70728,"later":66882,"tries":666966,"other":625494,"probes":176514,"rejects":272892,"over":256464,"promoted":25716,"false_promoted":0,"obsolete":0,"hidden_hits":96138,"found_again":70422},"learnfill":{"hits":150654,"stock":74106,"fare":76548,"first":128832,"early":80826,"later":69828,"tries":853926,"other":812454,"probes":295896,"rejects":360324,"over":342948,"promoted":25932,"false_promoted":0,"obsolete":0,"hidden_hits":109182,"found_again":83250},"stock":{"hits":163152,"stock":82944,"fare":80208,"first":157104,"early":80784,"later":82368,"tries":535104,"other":431424,"probes":124272,"rejects":0,"over":371952,"promoted":27648,"false_promoted":0,"obsolete":0,"hidden_hits":121680,"found_again":94032},"stockfill":{"hits":164052,"stock":82944,"fare":81108,"first":161352,"early":81540,"later":82512,"tries":595224,"other":491544,"probes":491544,"rejects":0,"over":431172,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":122580,"found_again":0},"rates":{"hits":165888,"stock":82944,"fare":82944,"first":165888,"early":82944,"later":82944,"tries":165888,"other":0,"probes":0,"rejects":0,"over":0,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":124416,"found_again":0},"complete":{"hits":165888,"stock":82944,"fare":82944,"first":165888,"early":82944,"later":82944,"tries":165888,"other":0,"probes":0,"rejects":0,"over":0,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":0,"found_again":0},"unlimited":{"hits":165888,"stock":82944,"fare":82944,"first":165888,"early":82944,"later":82944,"tries":1078272,"other":1078272,"probes":1078272,"rejects":466560,"over":445824,"promoted":0,"false_promoted":0,"obsolete":0,"hidden_hits":124416,"found_again":0},"recent":{"hits":152226,"stock":75546,"fare":76680,"first":131154,"early":80706,"later":71520,"tries":730470,"other":688998,"probes":688998,"rejects":299958,"over":278286,"promoted":27648,"false_promoted":0,"obsolete":0,"hidden_hits":110754,"found_again":83106},"recentstock":{"hits":161316,"stock":82944,"fare":78372,"first":160308,"early":81828,"later":79488,"tries":506556,"other":402876,"probes":402876,"rejects":0,"over":345240,"promoted":27648,"false_promoted":0,"obsolete":0,"hidden_hits":119844,"found_again":92196}}}},"example":{"primary":{"trust":[[0,1,64,64,64,0,64],[0,2,8,8,8,0,8],[0,3,0,0,0,0,8],[0,4,128,128,128,0,136],[0,5,0,0,0,0,130],[0,6,4,4,4,0,22],[0,7,0,0,0,0,22],[0,8,0,0,0,0,2],[0,9,0,0,0,0,0],[1,1,0,0,0,0,0],[1,2,8,8,8,0,25],[1,3,128,128,128,0,152],[1,4,4,4,4,0,28],[1,5,0,0,0,0,36],[1,6,0,0,0,0,32],[1,7,0,0,0,0,0],[1,8,0,0,0,0,0],[1,9,0,0,0,0,0],[2,1,64,64,64,0,64],[2,2,8,8,8,0,122],[2,3,0,0,0,0,123],[2,4,0,0,0,0,113],[2,5,0,0,0,0,49],[2,6,0,0,0,0,0],[2,7,0,0,0,0,0],[2,8,0,0,0,0,0],[2,9,0,0,0,0,0],[3,1,0,0,0,0,0],[3,2,0,0,0,0,0],[3,3,4,4,4,0,4],[3,4,64,64,64,0,68],[3,5,0,0,0,0,98],[3,6,128,128,128,0,131],[3,7,0,0,0,0,2],[3,8,0,0,0,0,2],[3,9,0,0,0,0,0],[4,1,136,136,136,0,152],[4,2,64,64,64,0,200],[4,3,0,0,0,0,200],[4,4,0,0,0,0,72],[4,5,0,0,0,0,66],[4,6,4,4,4,0,6],[4,7,0,0,0,0,6],[4,8,0,0,0,0,4],[4,9,0,0,0,0,0],[5,1,0,0,0,0,0],[5,2,0,0,0,0,0],[5,3,128,128,128,0,129],[5,4,4,4,4,0,149],[5,5,0,0,0,0,53],[5,6,8,8,8,0,45],[5,7,0,0,0,0,12],[5,8,0,0,0,0,8],[5,9,0,0,0,0,0],[6,1,8,8,8,0,8],[6,2,0,0,0,0,24],[6,3,0,0,0,0,8],[6,4,0,0,0,0,40],[6,5,64,64,64,0,96],[6,6,0,0,0,0,67],[6,7,0,0,0,0,67],[6,8,0,0,0,0,2],[6,9,0,0,0,0,2],[7,1,0,0,0,0,32],[7,2,0,0,0,0,32],[7,3,4,4,4,0,37],[7,4,0,0,0,0,37],[7,5,64,64,64,0,70],[7,6,128,128,128,0,194],[7,7,0,0,0,0,192],[7,8,0,0,0,0,0],[7,9,0,0,0,0,0]],"round":[[0,1,0,3,0,0,64],[0,2,0,12,8,0,8],[0,3,0,48,0,0,8],[0,4,0,192,128,0,136],[0,5,0,3,2,0,130],[0,6,0,20,20,0,22],[0,7,0,96,0,0,22],[0,8,0,33,0,0,2],[0,9,0,65,0,0,0],[1,1,0,136,0,0,0],[1,2,0,6,0,0,25],[1,3,0,48,16,0,152],[1,4,0,65,0,0,28],[1,5,0,136,0,0,36],[1,6,0,6,0,0,32],[1,7,0,33,0,0,0],[1,8,0,72,0,0,0],[1,9,0,130,0,0,0],[2,1,0,20,0,0,64],[2,2,0,33,32,0,122],[2,3,0,72,72,0,123],[2,4,0,130,0,0,113],[2,5,0,20,16,0,49],[2,6,0,3,0,0,0],[2,7,0,132,0,0,0],[2,8,0,3,0,0,0],[2,9,0,132,0,0,0],[3,1,0,40,0,0,0],[3,2,0,80,0,0,0],[3,3,0,3,0,0,4],[3,4,0,132,4,0,68],[3,5,0,40,32,0,98],[3,6,0,80,0,0,131],[3,7,0,3,2,0,2],[3,8,0,136,0,0,2],[3,9,0,80,0,0,0],[4,1,0,36,0,0,152],[4,2,0,3,0,0,200],[4,3,0,136,136,0,200],[4,4,0,80,64,0,72],[4,5,0,36,0,0,66],[4,6,0,3,2,0,6],[4,7,0,20,4,0,6],[4,8,0,33,0,0,4],[4,9,0,17,0,0,0],[5,1,0,136,0,0,0],[5,2,0,66,0,0,0],[5,3,0,36,0,0,129],[5,4,0,17,17,0,149],[5,5,0,136,0,0,53],[5,6,0,66,0,0,45],[5,7,0,36,4,0,12],[5,8,0,136,8,0,8],[5,9,0,66,0,0,0],[6,1,0,17,0,0,8],[6,2,0,36,0,0,24],[6,3,0,136,8,0,8],[6,4,0,66,0,0,40],[6,5,0,17,0,0,96],[6,6,0,36,0,0,67],[6,7,0,130,2,0,67],[6,8,0,65,0,0,2],[6,9,0,20,0,0,2],[7,1,0,40,32,0,32],[7,2,0,130,0,0,32],[7,3,0,65,1,0,37],[7,4,0,20,4,0,37],[7,5,0,10,2,0,70],[7,6,0,192,192,0,194],[7,7,0,24,0,0,192],[7,8,0,24,0,0,0],[7,9,0,24,0,0,0]],"fill":[[0,1,64,65,64,0,64],[0,2,8,10,8,0,8],[0,3,0,20,0,0,8],[0,4,128,160,128,0,136],[0,5,0,3,2,0,130],[0,6,4,20,20,0,22],[0,7,0,33,0,0,22],[0,8,0,33,0,0,2],[0,9,0,33,0,0,0],[1,1,0,72,0,0,0],[1,2,8,136,8,0,25],[1,3,128,130,128,0,152],[1,4,4,20,20,0,28],[1,5,0,33,32,0,36],[1,6,0,66,0,0,32],[1,7,0,3,0,0,0],[1,8,0,65,0,0,0],[1,9,0,3,0,0,0],[2,1,64,72,64,0,64],[2,2,8,136,8,0,122],[2,3,0,20,16,0,123],[2,4,0,33,33,0,113],[2,5,0,130,0,0,49],[2,6,0,6,0,0,0],[2,7,0,130,0,0,0],[2,8,0,6,0,0,0],[2,9,0,130,0,0,0],[3,1,0,72,0,0,0],[3,2,0,17,0,0,0],[3,3,4,36,4,0,4],[3,4,64,66,64,0,68],[3,5,0,136,0,0,98],[3,6,128,129,129,0,131],[3,7,0,48,0,0,2],[3,8,0,10,2,0,2],[3,9,0,48,0,0,0],[4,1,136,136,136,0,152],[4,2,64,68,64,0,200],[4,3,0,3,0,0,200],[4,4,0,48,0,0,72],[4,5,0,5,0,0,66],[4,6,4,6,6,0,6],[4,7,0,48,0,0,6],[4,8,0,17,0,0,4],[4,9,0,33,0,0,0],[5,1,0,136,0,0,0],[5,2,0,66,0,0,0],[5,3,128,132,128,0,129],[5,4,4,20,20,0,149],[5,5,0,33,33,0,53],[5,6,8,10,8,0,45],[5,7,0,66,0,0,12],[5,8,0,66,0,0,8],[5,9,0,66,0,0,0],[6,1,8,136,8,0,8],[6,2,0,20,16,0,24],[6,3,0,33,0,0,8],[6,4,0,66,0,0,40],[6,5,64,192,64,0,96],[6,6,0,5,1,0,67],[6,7,0,34,2,0,67],[6,8,0,132,0,0,2],[6,9,0,36,0,0,2],[7,1,0,24,0,0,32],[7,2,0,65,0,0,32],[7,3,4,6,4,0,37],[7,4,0,160,32,0,37],[7,5,64,72,64,0,70],[7,6,128,144,128,0,194],[7,7,0,3,0,0,192],[7,8,0,24,0,0,0],[7,9,0,3,0,0,0]],"probe":[[0,1,64,65,64,0,64],[0,2,8,10,8,0,8],[0,3,0,4,0,0,8],[0,4,128,144,128,0,136],[0,5,0,32,0,0,130],[0,6,4,5,4,0,22],[0,7,0,2,2,0,22],[0,8,0,16,0,0,2],[0,9,0,32,0,0,0],[1,1,0,64,0,0,0],[1,2,8,136,8,0,25],[1,3,128,129,128,0,152],[1,4,4,6,4,0,28],[1,5,0,16,0,0,36],[1,6,0,32,32,0,32],[1,7,0,64,0,0,0],[1,8,0,1,0,0,0],[1,9,0,2,0,0,0],[2,1,64,72,64,0,64],[2,2,8,136,8,0,122],[2,3,0,4,0,0,123],[2,4,0,16,16,0,113],[2,5,0,32,32,0,49],[2,6,0,1,0,0,0],[2,7,0,2,0,0,0],[2,8,0,128,0,0,0],[2,9,0,4,0,0,0],[3,1,0,64,0,0,0],[3,2,0,8,0,0,0],[3,3,4,20,4,0,4],[3,4,64,96,64,0,68],[3,5,0,1,0,0,98],[3,6,128,130,130,0,131],[3,7,0,8,0,0,2],[3,8,0,16,0,0,2],[3,9,0,32,0,0,0],[4,1,136,136,136,0,152],[4,2,64,68,64,0,200],[4,3,0,1,0,0,200],[4,4,0,2,0,0,72],[4,5,0,16,0,0,66],[4,6,4,36,4,0,6],[4,7,0,1,0,0,6],[4,8,0,2,0,0,4],[4,9,0,16,0,0,0],[5,1,0,8,0,0,0],[5,2,0,128,0,0,0],[5,3,128,192,128,0,129],[5,4,4,36,4,0,149],[5,5,0,1,1,0,53],[5,6,8,10,8,0,45],[5,7,0,16,0,0,12],[5,8,0,64,0,0,8],[5,9,0,32,0,0,0],[6,1,8,136,8,0,8],[6,2,0,4,0,0,24],[6,3,0,1,0,0,8],[6,4,0,2,0,0,40],[6,5,64,80,64,0,96],[6,6,0,32,0,0,67],[6,7,0,128,0,0,67],[6,8,0,4,0,0,2],[6,9,0,1,0,0,2],[7,1,0,8,0,0,32],[7,2,0,2,0,0,32],[7,3,4,20,4,0,37],[7,4,0,64,0,0,37],[7,5,64,96,64,0,70],[7,6,128,129,128,0,194],[7,7,0,8,0,0,192],[7,8,0,2,0,0,0],[7,9,0,16,0,0,0]],"learn":[[0,1,64,65,64,0,64],[0,2,8,10,8,0,8],[0,3,0,4,0,0,8],[0,4,128,144,128,0,136],[0,5,0,32,0,0,130],[0,6,4,5,4,0,22],[0,7,0,2,2,2,22],[0,8,0,16,0,2,2],[0,9,0,32,0,2,0],[1,1,0,66,0,2,0],[1,2,8,10,8,2,25],[1,3,128,130,128,2,152],[1,4,4,6,4,2,28],[1,5,0,3,0,2,36],[1,6,0,18,0,2,32],[1,7,0,34,0,2,0],[1,8,0,66,0,2,0],[1,9,0,3,0,2,0],[2,1,64,66,64,2,64],[2,2,8,10,10,2,122],[2,3,0,128,0,2,123],[2,4,0,4,0,2,113],[2,5,0,16,16,18,49],[2,6,0,32,0,18,0],[2,7,0,1,0,18,0],[2,8,0,128,0,18,0],[2,9,0,4,0,18,0],[3,1,0,18,0,18,0],[3,2,0,18,0,18,0],[3,3,4,6,4,18,4],[3,4,64,80,64,18,68],[3,5,0,18,2,18,98],[3,6,128,144,128,18,131],[3,7,0,24,0,18,2],[3,8,0,48,0,18,2],[3,9,0,17,0,18,0],[4,1,136,136,136,18,152],[4,2,64,66,64,18,200],[4,3,0,18,0,18,200],[4,4,0,18,0,18,72],[4,5,0,18,2,18,66],[4,6,4,20,4,18,6],[4,7,0,48,0,18,6],[4,8,0,17,0,18,4],[4,9,0,48,0,18,0],[5,1,0,18,0,18,0],[5,2,0,18,0,18,0],[5,3,128,130,128,18,129],[5,4,4,20,20,18,149],[5,5,0,10,0,18,53],[5,6,8,10,8,18,45],[5,7,0,66,0,18,12],[5,8,0,3,0,18,8],[5,9,0,34,0,18,0],[6,1,8,24,8,18,8],[6,2,0,18,16,18,24],[6,3,0,130,0,18,8],[6,4,0,6,0,18,40],[6,5,64,66,64,18,96],[6,6,0,3,3,19,67],[6,7,0,32,0,19,67],[6,8,0,128,0,19,2],[6,9,0,4,0,19,2],[7,1,0,17,0,19,32],[7,2,0,3,0,19,32],[7,3,4,20,4,19,37],[7,4,0,3,1,19,37],[7,5,64,80,64,19,70],[7,6,128,130,130,19,194],[7,7,0,24,0,19,192],[7,8,0,48,0,19,0],[7,9,0,24,0,19,0]],"learnfill":[[0,1,64,65,64,0,64],[0,2,8,10,8,0,8],[0,3,0,20,0,0,8],[0,4,128,160,128,0,136],[0,5,0,3,2,2,130],[0,6,4,20,20,18,22],[0,7,0,33,0,18,22],[0,8,0,33,0,18,2],[0,9,0,33,0,18,0],[1,1,0,18,0,18,0],[1,2,8,10,8,18,25],[1,3,128,144,144,18,152],[1,4,4,6,4,18,28],[1,5,0,66,0,18,36],[1,6,0,3,0,18,32],[1,7,0,34,0,18,0],[1,8,0,66,0,18,0],[1,9,0,3,0,18,0],[2,1,64,80,64,18,64],[2,2,8,10,10,18,122],[2,3,0,144,16,18,123],[2,4,0,36,32,50,113],[2,5,0,129,1,51,49],[2,6,0,132,0,51,0],[2,7,0,132,0,51,0],[2,8,0,132,0,51,0],[2,9,0,132,0,51,0],[3,1,0,18,0,51,0],[3,2,0,33,0,51,0],[3,3,4,6,4,51,4],[3,4,64,80,64,51,68],[3,5,0,33,32,51,98],[3,6,128,130,130,51,131],[3,7,0,17,0,51,2],[3,8,0,17,0,51,2],[3,9,0,17,0,51,0],[4,1,136,136,136,51,152],[4,2,64,96,64,51,200],[4,3,0,3,0,51,200],[4,4,0,48,0,51,72],[4,5,0,3,2,51,66],[4,6,4,20,4,51,6],[4,7,0,33,0,51,6],[4,8,0,17,0,51,4],[4,9,0,33,0,51,0],[5,1,0,18,0,51,0],[5,2,0,33,0,51,0],[5,3,128,130,128,51,129],[5,4,4,20,20,51,149],[5,5,0,33,33,51,53],[5,6,8,10,8,51,45],[5,7,0,66,0,51,12],[5,8,0,66,0,51,8],[5,9,0,66,0,51,0],[6,1,8,24,8,51,8],[6,2,0,33,0,51,24],[6,3,0,18,0,51,8],[6,4,0,33,32,51,40],[6,5,64,66,64,51,96],[6,6,0,17,1,51,67],[6,7,0,18,2,51,67],[6,8,0,144,0,51,2],[6,9,0,20,0,51,2],[7,1,0,33,32,51,32],[7,2,0,18,0,51,32],[7,3,4,5,5,51,37],[7,4,0,18,0,51,37],[7,5,64,66,66,51,70],[7,6,128,144,128,51,194],[7,7,0,24,0,51,192],[7,8,0,24,0,51,0],[7,9,0,24,0,51,0]],"stock":[[0,1,64,80,64,0,64],[0,2,8,40,8,0,8],[0,3,0,128,0,0,8],[0,4,128,144,128,0,136],[0,5,0,34,2,2,130],[0,6,4,20,20,18,22],[0,7,0,32,0,18,22],[0,8,0,32,0,18,2],[0,9,0,32,0,18,0],[1,1,0,80,0,18,0],[1,2,8,9,9,19,25],[1,3,128,144,144,19,152],[1,4,4,36,4,19,28],[1,5,0,64,0,19,36],[1,6,0,32,32,51,32],[1,7,0,64,0,51,0],[1,8,0,64,0,51,0],[1,9,0,64,0,51,0],[2,1,64,80,64,51,64],[2,2,8,10,10,51,122],[2,3,0,33,33,51,123],[2,4,0,144,16,51,113],[2,5,0,128,0,51,49],[2,6,0,128,0,51,0],[2,7,0,128,0,51,0],[2,8,0,128,0,51,0],[2,9,0,128,0,51,0],[3,1,0,48,0,51,0],[3,2,0,48,0,51,0],[3,3,4,20,4,51,4],[3,4,64,96,64,51,68],[3,5,0,18,2,51,98],[3,6,128,129,129,51,131],[3,7,0,48,0,51,2],[3,8,0,48,0,51,2],[3,9,0,48,0,51,0],[4,1,136,136,136,51,152],[4,2,64,80,64,51,200],[4,3,0,48,0,51,200],[4,4,0,48,0,51,72],[4,5,0,18,2,51,66],[4,6,4,36,4,51,6],[4,7,0,48,0,51,6],[4,8,0,48,0,51,4],[4,9,0,48,0,51,0],[5,1,0,48,0,51,0],[5,2,0,48,0,51,0],[5,3,128,129,129,51,129],[5,4,4,20,20,51,149],[5,5,0,96,32,51,53],[5,6,8,72,8,51,45],[5,7,0,64,0,51,12],[5,8,0,64,0,51,8],[5,9,0,64,0,51,0],[6,1,8,24,8,51,8],[6,2,0,48,16,51,24],[6,3,0,160,0,51,8],[6,4,0,96,32,51,40],[6,5,64,192,64,51,96],[6,6,0,3,3,51,67],[6,7,0,128,0,51,67],[6,8,0,128,0,51,2],[6,9,0,128,0,51,2],[7,1,0,48,32,51,32],[7,2,0,80,0,51,32],[7,3,4,5,5,51,37],[7,4,0,144,0,51,37],[7,5,64,66,66,51,70],[7,6,128,144,128,51,194],[7,7,0,16,0,51,192],[7,8,0,16,0,51,0],[7,9,0,16,0,51,0]],"stockfill":[[0,1,64,80,64,0,64],[0,2,8,40,8,0,8],[0,3,0,144,0,0,8],[0,4,128,160,128,0,136],[0,5,0,18,2,0,130],[0,6,4,36,4,0,22],[0,7,0,48,16,0,22],[0,8,0,32,0,0,2],[0,9,0,32,0,0,0],[1,1,0,192,0,0,0],[1,2,8,9,9,0,25],[1,3,128,144,144,0,152],[1,4,4,36,4,0,28],[1,5,0,96,32,0,36],[1,6,0,64,0,0,32],[1,7,0,64,0,0,0],[1,8,0,64,0,0,0],[1,9,0,64,0,0,0],[2,1,64,80,64,0,64],[2,2,8,10,10,0,122],[2,3,0,129,1,0,123],[2,4,0,48,48,0,113],[2,5,0,128,0,0,49],[2,6,0,128,0,0,0],[2,7,0,128,0,0,0],[2,8,0,128,0,0,0],[2,9,0,128,0,0,0],[3,1,0,80,0,0,0],[3,2,0,160,0,0,0],[3,3,4,20,4,0,4],[3,4,64,96,64,0,68],[3,5,0,130,2,0,98],[3,6,128,129,129,0,131],[3,7,0,48,0,0,2],[3,8,0,48,0,0,2],[3,9,0,48,0,0,0],[4,1,136,136,136,0,152],[4,2,64,80,64,0,200],[4,3,0,48,0,0,200],[4,4,0,48,0,0,72],[4,5,0,18,2,0,66],[4,6,4,36,4,0,6],[4,7,0,48,0,0,6],[4,8,0,48,0,0,4],[4,9,0,48,0,0,0],[5,1,0,192,0,0,0],[5,2,0,48,0,0,0],[5,3,128,129,129,0,129],[5,4,4,68,4,0,149],[5,5,0,48,48,0,53],[5,6,8,72,8,0,45],[5,7,0,64,0,0,12],[5,8,0,64,0,0,8],[5,9,0,64,0,0,0],[6,1,8,136,8,0,8],[6,2,0,48,16,0,24],[6,3,0,192,0,0,8],[6,4,0,96,32,0,40],[6,5,64,192,64,0,96],[6,6,0,3,3,0,67],[6,7,0,128,0,0,67],[6,8,0,128,0,0,2],[6,9,0,128,0,0,2],[7,1,0,48,32,0,32],[7,2,0,192,0,0,32],[7,3,4,5,5,0,37],[7,4,0,80,0,0,37],[7,5,64,66,66,0,70],[7,6,128,144,128,0,194],[7,7,0,16,0,0,192],[7,8,0,16,0,0,0],[7,9,0,16,0,0,0]],"rates":[[0,1,64,64,64,0,64],[0,2,8,8,8,0,8],[0,3,0,0,0,0,8],[0,4,128,128,128,0,136],[0,5,0,2,2,0,130],[0,6,4,20,20,0,22],[0,7,0,0,0,0,22],[0,8,0,0,0,0,2],[0,9,0,0,0,0,0],[1,1,0,0,0,0,0],[1,2,8,9,9,0,25],[1,3,128,144,144,0,152],[1,4,4,4,4,0,28],[1,5,0,32,32,0,36],[1,6,0,0,0,0,32],[1,7,0,0,0,0,0],[1,8,0,0,0,0,0],[1,9,0,0,0,0,0],[2,1,64,64,64,0,64],[2,2,8,10,10,0,122],[2,3,0,17,17,0,123],[2,4,0,32,32,0,113],[2,5,0,0,0,0,49],[2,6,0,0,0,0,0],[2,7,0,0,0,0,0],[2,8,0,0,0,0,0],[2,9,0,0,0,0,0],[3,1,0,0,0,0,0],[3,2,0,0,0,0,0],[3,3,4,4,4,0,4],[3,4,64,64,64,0,68],[3,5,0,34,34,0,98],[3,6,128,129,129,0,131],[3,7,0,0,0,0,2],[3,8,0,0,0,0,2],[3,9,0,0,0,0,0],[4,1,136,24,24,0,152],[4,2,64,192,192,0,200],[4,3,0,0,0,0,200],[4,4,0,0,0,0,72],[4,5,0,2,2,0,66],[4,6,4,4,4,0,6],[4,7,0,0,0,0,6],[4,8,0,0,0,0,4],[4,9,0,0,0,0,0],[5,1,0,0,0,0,0],[5,2,0,0,0,0,0],[5,3,128,129,129,0,129],[5,4,4,20,20,0,149],[5,5,0,32,32,0,53],[5,6,8,8,8,0,45],[5,7,0,0,0,0,12],[5,8,0,0,0,0,8],[5,9,0,0,0,0,0],[6,1,8,8,8,0,8],[6,2,0,16,16,0,24],[6,3,0,0,0,0,8],[6,4,0,32,32,0,40],[6,5,64,64,64,0,96],[6,6,0,3,3,0,67],[6,7,0,0,0,0,67],[6,8,0,0,0,0,2],[6,9,0,0,0,0,2],[7,1,0,32,32,0,32],[7,2,0,0,0,0,32],[7,3,4,5,5,0,37],[7,4,0,0,0,0,37],[7,5,64,66,66,0,70],[7,6,128,128,128,0,194],[7,7,0,0,0,0,192],[7,8,0,0,0,0,0],[7,9,0,0,0,0,0]],"complete":[[0,1,64,64,64,0,64],[0,2,8,8,8,0,8],[0,3,0,0,0,0,8],[0,4,128,128,128,0,136],[0,5,2,2,2,0,130],[0,6,20,20,20,0,22],[0,7,0,0,0,0,22],[0,8,0,0,0,0,2],[0,9,0,0,0,0,0],[1,1,0,0,0,0,0],[1,2,25,9,9,0,25],[1,3,128,144,144,0,152],[1,4,4,4,4,0,28],[1,5,32,32,32,0,36],[1,6,0,0,0,0,32],[1,7,0,0,0,0,0],[1,8,0,0,0,0,0],[1,9,0,0,0,0,0],[2,1,64,64,64,0,64],[2,2,58,10,10,0,122],[2,3,1,17,17,0,123],[2,4,0,32,32,0,113],[2,5,0,0,0,0,49],[2,6,0,0,0,0,0],[2,7,0,0,0,0,0],[2,8,0,0,0,0,0],[2,9,0,0,0,0,0],[3,1,0,0,0,0,0],[3,2,0,0,0,0,0],[3,3,4,4,4,0,4],[3,4,64,64,64,0,68],[3,5,34,34,34,0,98],[3,6,129,129,129,0,131],[3,7,0,0,0,0,2],[3,8,0,0,0,0,2],[3,9,0,0,0,0,0],[4,1,152,24,24,0,152],[4,2,64,192,192,0,200],[4,3,0,0,0,0,200],[4,4,0,0,0,0,72],[4,5,2,2,2,0,66],[4,6,4,4,4,0,6],[4,7,0,0,0,0,6],[4,8,0,0,0,0,4],[4,9,0,0,0,0,0],[5,1,0,0,0,0,0],[5,2,0,0,0,0,0],[5,3,129,129,129,0,129],[5,4,20,20,20,0,149],[5,5,32,32,32,0,53],[5,6,8,8,8,0,45],[5,7,0,0,0,0,12],[5,8,0,0,0,0,8],[5,9,0,0,0,0,0],[6,1,8,8,8,0,8],[6,2,16,16,16,0,24],[6,3,0,0,0,0,8],[6,4,32,32,32,0,40],[6,5,64,64,64,0,96],[6,6,3,3,3,0,67],[6,7,0,0,0,0,67],[6,8,0,0,0,0,2],[6,9,0,0,0,0,2],[7,1,32,32,32,0,32],[7,2,0,0,0,0,32],[7,3,5,5,5,0,37],[7,4,0,0,0,0,37],[7,5,66,66,66,0,70],[7,6,128,128,128,0,194],[7,7,0,0,0,0,192],[7,8,0,0,0,0,0],[7,9,0,0,0,0,0]],"unlimited":[[0,1,0,255,64,0,64],[0,2,0,191,8,0,8],[0,3,0,183,0,0,8],[0,4,0,183,128,0,136],[0,5,0,55,2,0,130],[0,6,0,53,20,0,22],[0,7,0,33,0,0,22],[0,8,0,33,0,0,2],[0,9,0,33,0,0,0],[1,1,0,255,0,0,0],[1,2,0,255,25,0,25],[1,3,0,230,128,0,152],[1,4,0,102,4,0,28],[1,5,0,98,32,0,36],[1,6,0,66,0,0,32],[1,7,0,66,0,0,0],[1,8,0,66,0,0,0],[1,9,0,66,0,0,0],[2,1,0,255,64,0,64],[2,2,0,191,58,0,122],[2,3,0,133,1,0,123],[2,4,0,132,0,0,113],[2,5,0,132,0,0,49],[2,6,0,132,0,0,0],[2,7,0,132,0,0,0],[2,8,0,132,0,0,0],[2,9,0,132,0,0,0],[3,1,0,255,0,0,0],[3,2,0,255,0,0,0],[3,3,0,255,4,0,4],[3,4,0,251,64,0,68],[3,5,0,187,34,0,98],[3,6,0,153,129,0,131],[3,7,0,24,0,0,2],[3,8,0,24,0,0,2],[3,9,0,24,0,0,0],[4,1,0,255,152,0,152],[4,2,0,103,64,0,200],[4,3,0,39,0,0,200],[4,4,0,39,0,0,72],[4,5,0,39,2,0,66],[4,6,0,37,4,0,6],[4,7,0,33,0,0,6],[4,8,0,33,0,0,4],[4,9,0,33,0,0,0],[5,1,0,255,0,0,0],[5,2,0,255,0,0,0],[5,3,0,255,129,0,129],[5,4,0,126,20,0,149],[5,5,0,106,32,0,53],[5,6,0,74,8,0,45],[5,7,0,66,0,0,12],[5,8,0,66,0,0,8],[5,9,0,66,0,0,0],[6,1,0,255,8,0,8],[6,2,0,247,16,0,24],[6,3,0,231,0,0,8],[6,4,0,231,32,0,40],[6,5,0,199,64,0,96],[6,6,0,135,3,0,67],[6,7,0,132,0,0,67],[6,8,0,132,0,0,2],[6,9,0,132,0,0,2],[7,1,0,255,32,0,32],[7,2,0,223,0,0,32],[7,3,0,223,5,0,37],[7,4,0,218,0,0,37],[7,5,0,218,66,0,70],[7,6,0,152,128,0,194],[7,7,0,24,0,0,192],[7,8,0,24,0,0,0],[7,9,0,24,0,0,0]],"recent":[[0,1,64,65,64,0,64],[0,2,8,10,8,0,8],[0,3,0,20,0,0,8],[0,4,128,160,128,0,136],[0,5,0,3,2,2,130],[0,6,4,20,20,18,22],[0,7,0,33,0,18,22],[0,8,0,33,0,18,2],[0,9,0,33,0,18,0],[1,1,0,18,0,18,0],[1,2,8,9,9,19,25],[1,3,128,160,128,19,152],[1,4,4,6,4,19,28],[1,5,0,48,32,51,36],[1,6,0,18,0,51,32],[1,7,0,18,0,51,0],[1,8,0,18,0,51,0],[1,9,0,18,0,51,0],[2,1,64,65,64,51,64],[2,2,8,40,40,51,122],[2,3,0,18,18,51,123],[2,4,0,1,1,51,113],[2,5,0,0,0,51,49],[2,6,0,0,0,51,0],[2,7,0,0,0,51,0],[2,8,0,0,0,51,0],[2,9,0,0,0,51,0],[3,1,0,132,0,51,0],[3,2,0,34,0,51,0],[3,3,4,20,4,51,4],[3,4,64,65,64,51,68],[3,5,0,130,2,51,98],[3,6,128,160,128,51,131],[3,7,0,17,0,51,2],[3,8,0,33,0,51,2],[3,9,0,17,0,51,0],[4,1,136,136,136,51,152],[4,2,64,66,64,51,200],[4,3,0,33,0,51,200],[4,4,0,18,0,51,72],[4,5,0,33,0,51,66],[4,6,4,6,6,51,6],[4,7,0,17,0,51,6],[4,8,0,33,0,51,4],[4,9,0,17,0,51,0],[5,1,0,34,0,51,0],[5,2,0,17,0,51,0],[5,3,128,130,128,51,129],[5,4,4,36,4,51,149],[5,5,0,17,17,51,53],[5,6,8,10,8,51,45],[5,7,0,34,0,51,12],[5,8,0,34,0,51,8],[5,9,0,34,0,51,0],[6,1,8,72,8,51,8],[6,2,0,17,16,51,24],[6,3,0,34,0,51,8],[6,4,0,65,0,51,40],[6,5,64,66,64,51,96],[6,6,0,33,1,51,67],[6,7,0,34,2,51,67],[6,8,0,32,0,51,2],[6,9,0,32,0,51,2],[7,1,0,132,0,51,32],[7,2,0,17,0,51,32],[7,3,4,6,4,51,37],[7,4,0,160,32,51,37],[7,5,64,65,64,51,70],[7,6,128,144,128,51,194],[7,7,0,3,0,51,192],[7,8,0,17,0,51,0],[7,9,0,3,0,51,0]],"recentstock":[[0,1,64,80,64,0,64],[0,2,8,40,8,0,8],[0,3,0,144,0,0,8],[0,4,128,160,128,0,136],[0,5,0,18,2,2,130],[0,6,4,36,4,2,22],[0,7,0,48,16,18,22],[0,8,0,32,0,18,2],[0,9,0,32,0,18,0],[1,1,0,48,0,18,0],[1,2,8,9,9,19,25],[1,3,128,144,144,19,152],[1,4,4,36,4,19,28],[1,5,0,32,32,51,36],[1,6,0,0,0,51,32],[1,7,0,0,0,51,0],[1,8,0,0,0,51,0],[1,9,0,0,0,51,0],[2,1,64,80,64,51,64],[2,2,8,10,10,51,122],[2,3,0,33,33,51,123],[2,4,0,16,16,51,113],[2,5,0,0,0,51,49],[2,6,0,0,0,51,0],[2,7,0,0,0,51,0],[2,8,0,0,0,51,0],[2,9,0,0,0,51,0],[3,1,0,160,0,51,0],[3,2,0,48,0,51,0],[3,3,4,132,4,51,4],[3,4,64,80,64,51,68],[3,5,0,34,34,51,98],[3,6,128,129,129,51,131],[3,7,0,16,0,51,2],[3,8,0,16,0,51,2],[3,9,0,16,0,51,0],[4,1,136,136,136,51,152],[4,2,64,96,64,51,200],[4,3,0,48,0,51,200],[4,4,0,48,0,51,72],[4,5,0,18,2,51,66],[4,6,4,36,4,51,6],[4,7,0,48,0,51,6],[4,8,0,48,0,51,4],[4,9,0,48,0,51,0],[5,1,0,48,0,51,0],[5,2,0,48,0,51,0],[5,3,128,129,129,51,129],[5,4,4,20,20,51,149],[5,5,0,32,32,51,53],[5,6,8,8,8,51,45],[5,7,0,0,0,51,12],[5,8,0,0,0,51,8],[5,9,0,0,0,51,0],[6,1,8,72,8,51,8],[6,2,0,48,16,51,24],[6,3,0,96,0,51,8],[6,4,0,96,32,51,40],[6,5,64,64,64,51,96],[6,6,0,3,3,51,67],[6,7,0,0,0,51,67],[6,8,0,0,0,51,2],[6,9,0,0,0,51,2],[7,1,0,144,0,51,32],[7,2,0,48,32,51,32],[7,3,4,5,5,51,37],[7,4,0,144,0,51,37],[7,5,64,66,66,51,70],[7,6,128,144,128,51,194],[7,7,0,16,0,51,192],[7,8,0,16,0,51,0],[7,9,0,16,0,51,0]]},"replica":{"trust":[[0,1,0,0,0,0,0],[0,2,4,4,4,0,4],[0,3,0,0,0,0,0],[0,4,136,136,136,0,136],[0,5,0,0,0,0,24],[0,6,64,64,64,0,90],[0,7,0,0,0,0,18],[0,8,0,0,0,0,2],[0,9,0,0,0,0,2],[1,1,0,0,0,0,48],[1,2,8,8,8,0,56],[1,3,0,0,0,0,56],[1,4,0,0,0,0,16],[1,5,0,0,0,0,0],[1,6,132,132,132,0,133],[1,7,0,0,0,0,133],[1,8,0,0,0,0,5],[1,9,0,0,0,0,4],[2,1,8,8,8,0,56],[2,2,0,0,0,0,56],[2,3,0,0,0,0,58],[2,4,64,64,64,0,74],[2,5,0,0,0,0,3],[2,6,0,0,0,0,3],[2,7,0,0,0,0,1],[2,8,0,0,0,0,1],[2,9,0,0,0,0,0],[3,1,192,192,192,0,195],[3,2,4,4,4,0,135],[3,3,0,0,0,0,129],[3,4,0,0,0,0,129],[3,5,0,0,0,0,0],[3,6,0,0,0,0,32],[3,7,0,0,0,0,32],[3,8,0,0,0,0,32],[3,9,0,0,0,0,32],[4,1,0,0,0,0,0],[4,2,0,0,0,0,2],[4,3,0,0,0,0,0],[4,4,132,132,132,0,148],[4,5,0,0,0,0,132],[4,6,72,72,72,0,204],[4,7,0,0,0,0,140],[4,8,0,0,0,0,0],[4,9,0,0,0,0,0],[5,1,4,4,4,0,4],[5,2,0,0,0,0,52],[5,3,0,0,0,0,21],[5,4,128,128,128,0,132],[5,5,0,0,0,0,128],[5,6,8,8,8,0,8],[5,7,0,0,0,0,8],[5,8,0,0,0,0,0],[5,9,0,0,0,0,0],[6,1,64,64,64,0,80],[6,2,0,0,0,0,66],[6,3,0,0,0,0,98],[6,4,0,0,0,0,99],[6,5,8,8,8,0,43],[6,6,0,0,0,0,8],[6,7,0,0,0,0,0],[6,8,0,0,0,0,0],[6,9,0,0,0,0,0],[7,1,0,0,0,0,0],[7,2,0,0,0,0,0],[7,3,0,0,0,0,0],[7,4,0,0,0,0,1],[7,5,128,128,128,0,162],[7,6,68,68,68,0,230],[7,7,0,0,0,0,226],[7,8,0,0,0,0,96],[7,9,0,0,0,0,64]],"round":[[0,1,0,3,0,0,0],[0,2,0,12,4,0,4],[0,3,0,48,0,0,0],[0,4,0,192,128,0,136],[0,5,0,3,0,0,24],[0,6,0,24,24,0,90],[0,7,0,96,0,0,18],[0,8,0,3,2,0,2],[0,9,0,96,0,0,2],[1,1,0,132,0,0,48],[1,2,0,24,24,0,56],[1,3,0,3,0,0,56],[1,4,0,96,0,0,16],[1,5,0,132,0,0,0],[1,6,0,3,1,0,133],[1,7,0,96,0,0,133],[1,8,0,132,4,0,5],[1,9,0,34,0,0,4],[2,1,0,24,24,0,56],[2,2,0,65,0,0,56],[2,3,0,132,0,0,58],[2,4,0,34,2,0,74],[2,5,0,65,1,0,3],[2,6,0,132,0,0,3],[2,7,0,96,0,0,1],[2,8,0,132,0,0,1],[2,9,0,96,0,0,0],[3,1,0,24,0,0,195],[3,2,0,3,3,0,135],[3,3,0,132,128,0,129],[3,4,0,96,0,0,129],[3,5,0,24,0,0,0],[3,6,0,36,32,0,32],[3,7,0,72,0,0,32],[3,8,0,20,0,0,32],[3,9,0,72,0,0,32],[4,1,0,3,0,0,0],[4,2,0,160,0,0,2],[4,3,0,20,0,0,0],[4,4,0,72,0,0,148],[4,5,0,3,0,0,132],[4,6,0,160,128,0,204],[4,7,0,20,4,0,140],[4,8,0,72,0,0,0],[4,9,0,3,0,0,0],[5,1,0,160,0,0,4],[5,2,0,20,20,0,52],[5,3,0,72,0,0,21],[5,4,0,3,0,0,132],[5,5,0,160,128,0,128],[5,6,0,72,8,0,8],[5,7,0,3,0,0,8],[5,8,0,96,0,0,0],[5,9,0,3,0,0,0],[6,1,0,20,16,0,80],[6,2,0,136,0,0,66],[6,3,0,96,96,0,98],[6,4,0,3,3,0,99],[6,5,0,12,8,0,43],[6,6,0,132,0,0,8],[6,7,0,132,0,0,0],[6,8,0,132,0,0,0],[6,9,0,132,0,0,0],[7,1,0,48,0,0,0],[7,2,0,65,0,0,0],[7,3,0,10,0,0,0],[7,4,0,132,0,0,1],[7,5,0,48,32,0,162],[7,6,0,65,64,0,230],[7,7,0,10,2,0,226],[7,8,0,132,0,0,96],[7,9,0,17,0,0,64]],"fill":[[0,1,0,3,0,0,0],[0,2,4,12,4,0,4],[0,3,0,48,0,0,0],[0,4,136,136,136,0,136],[0,5,0,65,0,0,24],[0,6,64,66,66,0,90],[0,7,0,48,16,0,18],[0,8,0,33,0,0,2],[0,9,0,33,0,0,2],[1,1,0,12,0,0,48],[1,2,8,136,8,0,56],[1,3,0,66,0,0,56],[1,4,0,17,16,0,16],[1,5,0,36,0,0,0],[1,6,132,132,132,0,133],[1,7,0,66,0,0,133],[1,8,0,33,1,0,5],[1,9,0,66,0,0,4],[2,1,8,24,24,0,56],[2,2,0,132,0,0,56],[2,3,0,33,32,0,58],[2,4,64,66,66,0,74],[2,5,0,132,0,0,3],[2,6,0,5,1,0,3],[2,7,0,132,0,0,1],[2,8,0,132,0,0,1],[2,9,0,132,0,0,0],[3,1,192,192,192,0,195],[3,2,4,12,4,0,135],[3,3,0,48,0,0,129],[3,4,0,3,1,0,129],[3,5,0,24,0,0,0],[3,6,0,34,32,0,32],[3,7,0,24,0,0,32],[3,8,0,10,0,0,32],[3,9,0,18,0,0,32],[4,1,0,192,0,0,0],[4,2,0,5,0,0,2],[4,3,0,40,0,0,0],[4,4,132,132,132,0,148],[4,5,0,18,0,0,132],[4,6,72,72,72,0,204],[4,7,0,33,0,0,140],[4,8,0,18,0,0,0],[4,9,0,33,0,0,0],[5,1,4,132,4,0,4],[5,2,0,72,0,0,52],[5,3,0,18,16,0,21],[5,4,128,129,128,0,132],[5,5,0,40,0,0,128],[5,6,8,72,8,0,8],[5,7,0,3,0,0,8],[5,8,0,96,0,0,0],[5,9,0,3,0,0,0],[6,1,64,68,64,0,80],[6,2,0,144,0,0,66],[6,3,0,40,32,0,98],[6,4,0,3,3,0,99],[6,5,8,12,8,0,43],[6,6,0,144,0,0,8],[6,7,0,20,0,0,0],[6,8,0,132,0,0,0],[6,9,0,20,0,0,0],[7,1,0,96,0,0,0],[7,2,0,3,0,0,0],[7,3,0,136,0,0,0],[7,4,0,20,0,0,1],[7,5,128,160,160,0,162],[7,6,68,68,68,0,230],[7,7,0,3,2,0,226],[7,8,0,24,0,0,96],[7,9,0,9,0,0,64]],"probe":[[0,1,0,1,0,0,0],[0,2,4,6,4,0,4],[0,3,0,8,0,0,0],[0,4,136,136,136,0,136],[0,5,0,16,16,0,24],[0,6,64,96,64,0,90],[0,7,0,1,0,0,18],[0,8,0,2,2,0,2],[0,9,0,32,0,0,2],[1,1,0,4,0,0,48],[1,2,8,136,8,0,56],[1,3,0,16,16,0,56],[1,4,0,64,0,0,16],[1,5,0,1,0,0,0],[1,6,132,132,132,0,133],[1,7,0,2,0,0,133],[1,8,0,32,0,0,5],[1,9,0,64,0,0,4],[2,1,8,24,24,0,56],[2,2,0,1,0,0,56],[2,3,0,4,0,0,58],[2,4,64,192,64,0,74],[2,5,0,2,2,0,3],[2,6,0,32,0,0,3],[2,7,0,1,1,0,1],[2,8,0,4,0,0,1],[2,9,0,128,0,0,0],[3,1,192,192,192,0,195],[3,2,4,12,4,0,135],[3,3,0,16,0,0,129],[3,4,0,2,0,0,129],[3,5,0,32,0,0,0],[3,6,0,1,0,0,32],[3,7,0,8,0,0,32],[3,8,0,16,0,0,32],[3,9,0,2,0,0,32],[4,1,0,64,0,0,0],[4,2,0,128,0,0,2],[4,3,0,4,0,0,0],[4,4,132,132,132,0,148],[4,5,0,32,0,0,132],[4,6,72,72,72,0,204],[4,7,0,1,0,0,140],[4,8,0,16,0,0,0],[4,9,0,2,0,0,0],[5,1,4,132,4,0,4],[5,2,0,32,32,0,52],[5,3,0,8,0,0,21],[5,4,128,192,128,0,132],[5,5,0,1,0,0,128],[5,6,8,24,8,0,8],[5,7,0,2,0,0,8],[5,8,0,64,0,0,0],[5,9,0,1,0,0,0],[6,1,64,68,64,0,80],[6,2,0,32,0,0,66],[6,3,0,128,0,0,98],[6,4,0,8,0,0,99],[6,5,8,24,8,0,43],[6,6,0,2,0,0,8],[6,7,0,1,0,0,0],[6,8,0,4,0,0,0],[6,9,0,32,0,0,0],[7,1,0,64,0,0,0],[7,2,0,128,0,0,0],[7,3,0,8,0,0,0],[7,4,0,16,0,0,1],[7,5,128,130,130,0,162],[7,6,68,68,68,0,230],[7,7,0,1,0,0,226],[7,8,0,32,32,0,96],[7,9,0,8,0,0,64]],"learn":[[0,1,0,1,0,0,0],[0,2,4,6,4,0,4],[0,3,0,8,0,0,0],[0,4,136,136,136,0,136],[0,5,0,16,16,16,24],[0,6,64,96,64,16,90],[0,7,0,1,0,16,18],[0,8,0,2,2,18,2],[0,9,0,32,0,18,2],[1,1,0,18,16,18,48],[1,2,8,10,8,18,56],[1,3,0,6,0,18,56],[1,4,0,130,0,18,16],[1,5,0,66,0,18,0],[1,6,132,132,132,18,133],[1,7,0,3,1,19,133],[1,8,0,34,0,19,5],[1,9,0,66,0,19,4],[2,1,8,24,24,19,56],[2,2,0,3,0,19,56],[2,3,0,3,2,19,58],[2,4,64,65,64,19,74],[2,5,0,5,1,19,3],[2,6,0,128,0,19,3],[2,7,0,32,0,19,1],[2,8,0,4,0,19,1],[2,9,0,128,0,19,0],[3,1,192,192,192,19,195],[3,2,4,20,4,19,135],[3,3,0,3,1,19,129],[3,4,0,18,0,19,129],[3,5,0,18,0,19,0],[3,6,0,18,0,19,32],[3,7,0,18,0,19,32],[3,8,0,18,0,19,32],[3,9,0,18,0,19,32],[4,1,0,3,0,19,0],[4,2,0,17,0,19,2],[4,3,0,3,0,19,0],[4,4,132,132,132,19,148],[4,5,0,17,0,19,132],[4,6,72,72,72,19,204],[4,7,0,3,0,19,140],[4,8,0,17,0,19,0],[4,9,0,3,0,19,0],[5,1,4,20,4,19,4],[5,2,0,3,0,19,52],[5,3,0,17,17,19,21],[5,4,128,130,128,19,132],[5,5,0,34,0,19,128],[5,6,8,10,8,19,8],[5,7,0,66,0,19,8],[5,8,0,34,0,19,0],[5,9,0,66,0,19,0],[6,1,64,65,64,19,80],[6,2,0,18,2,19,66],[6,3,0,17,0,19,98],[6,4,0,17,1,19,99],[6,5,8,24,8,19,43],[6,6,0,20,0,19,8],[6,7,0,144,0,19,0],[6,8,0,48,0,19,0],[6,9,0,20,0,19,0],[7,1,0,3,0,19,0],[7,2,0,17,0,19,0],[7,3,0,3,0,19,0],[7,4,0,17,1,19,1],[7,5,128,130,130,19,162],[7,6,68,68,68,19,230],[7,7,0,24,0,19,226],[7,8,0,48,32,51,96],[7,9,0,24,0,51,64]],"learnfill":[[0,1,0,3,0,0,0],[0,2,4,12,4,0,4],[0,3,0,48,0,0,0],[0,4,136,136,136,0,136],[0,5,0,65,0,0,24],[0,6,64,66,66,2,90],[0,7,0,48,16,18,18],[0,8,0,33,0,18,2],[0,9,0,33,0,18,2],[1,1,0,18,16,18,48],[1,2,8,10,8,18,56],[1,3,0,6,0,18,56],[1,4,0,130,0,18,16],[1,5,0,66,0,18,0],[1,6,132,132,132,18,133],[1,7,0,3,1,19,133],[1,8,0,34,0,19,5],[1,9,0,66,0,19,4],[2,1,8,24,24,19,56],[2,2,0,3,0,19,56],[2,3,0,3,2,19,58],[2,4,64,65,64,19,74],[2,5,0,5,1,19,3],[2,6,0,160,0,19,3],[2,7,0,36,0,19,1],[2,8,0,132,0,19,1],[2,9,0,36,0,19,0],[3,1,192,192,192,19,195],[3,2,4,20,4,19,135],[3,3,0,3,1,19,129],[3,4,0,18,0,19,129],[3,5,0,18,0,19,0],[3,6,0,18,0,19,32],[3,7,0,18,0,19,32],[3,8,0,18,0,19,32],[3,9,0,18,0,19,32],[4,1,0,3,0,19,0],[4,2,0,17,0,19,2],[4,3,0,3,0,19,0],[4,4,132,132,132,19,148],[4,5,0,17,0,19,132],[4,6,72,72,72,19,204],[4,7,0,3,0,19,140],[4,8,0,17,0,19,0],[4,9,0,3,0,19,0],[5,1,4,20,4,19,4],[5,2,0,3,0,19,52],[5,3,0,17,17,19,21],[5,4,128,130,128,19,132],[5,5,0,34,0,19,128],[5,6,8,10,8,19,8],[5,7,0,66,0,19,8],[5,8,0,34,0,19,0],[5,9,0,66,0,19,0],[6,1,64,65,64,19,80],[6,2,0,18,2,19,66],[6,3,0,17,0,19,98],[6,4,0,17,1,19,99],[6,5,8,24,8,19,43],[6,6,0,20,0,19,8],[6,7,0,144,0,19,0],[6,8,0,48,0,19,0],[6,9,0,20,0,19,0],[7,1,0,3,0,19,0],[7,2,0,17,0,19,0],[7,3,0,3,0,19,0],[7,4,0,17,1,19,1],[7,5,128,130,130,19,162],[7,6,68,68,68,19,230],[7,7,0,24,0,19,226],[7,8,0,48,32,51,96],[7,9,0,24,0,51,64]],"stock":[[0,1,0,16,0,0,0],[0,2,4,36,4,0,4],[0,3,0,64,0,0,0],[0,4,136,136,136,0,136],[0,5,0,16,16,16,24],[0,6,64,66,66,18,90],[0,7,0,32,0,18,18],[0,8,0,32,0,18,2],[0,9,0,32,0,18,2],[1,1,0,144,16,18,48],[1,2,8,72,8,18,56],[1,3,0,32,32,50,56],[1,4,0,128,0,50,16],[1,5,0,64,0,50,0],[1,6,132,5,5,51,133],[1,7,0,192,128,51,133],[1,8,0,64,0,51,5],[1,9,0,64,0,51,4],[2,1,8,24,24,51,56],[2,2,0,160,32,51,56],[2,3,0,66,2,51,58],[2,4,64,192,64,51,74],[2,5,0,129,1,51,3],[2,6,0,128,0,51,3],[2,7,0,128,0,51,1],[2,8,0,128,0,51,1],[2,9,0,128,0,51,0],[3,1,192,66,66,51,195],[3,2,4,5,5,51,135],[3,3,0,144,128,51,129],[3,4,0,48,0,51,129],[3,5,0,48,0,51,0],[3,6,0,48,32,51,32],[3,7,0,16,0,51,32],[3,8,0,16,0,51,32],[3,9,0,16,0,51,32],[4,1,0,48,0,51,0],[4,2,0,18,2,51,2],[4,3,0,48,0,51,0],[4,4,132,132,132,51,148],[4,5,0,48,0,51,132],[4,6,72,72,72,51,204],[4,7,0,48,0,51,140],[4,8,0,48,0,51,0],[4,9,0,48,0,51,0],[5,1,4,20,4,51,4],[5,2,0,48,48,51,52],[5,3,0,129,1,51,21],[5,4,128,192,128,51,132],[5,5,0,64,0,51,128],[5,6,8,72,8,51,8],[5,7,0,64,0,51,8],[5,8,0,64,0,51,0],[5,9,0,64,0,51,0],[6,1,64,80,80,51,80],[6,2,0,34,2,51,66],[6,3,0,160,32,51,98],[6,4,0,129,1,51,99],[6,5,8,136,8,51,43],[6,6,0,128,0,51,8],[6,7,0,128,0,51,0],[6,8,0,128,0,51,0],[6,9,0,128,0,51,0],[7,1,0,48,0,51,0],[7,2,0,48,0,51,0],[7,3,0,48,0,51,0],[7,4,0,17,1,51,1],[7,5,128,130,130,51,162],[7,6,68,68,68,51,230],[7,7,0,48,32,51,226],[7,8,0,16,0,51,96],[7,9,0,16,0,51,64]],"stockfill":[[0,1,0,48,0,0,0],[0,2,4,68,4,0,4],[0,3,0,144,0,0,0],[0,4,136,136,136,0,136],[0,5,0,96,0,0,24],[0,6,64,66,66,0,90],[0,7,0,48,16,0,18],[0,8,0,32,0,0,2],[0,9,0,32,0,0,2],[1,1,0,192,0,0,48],[1,2,8,24,24,0,56],[1,3,0,96,32,0,56],[1,4,0,192,0,0,16],[1,5,0,192,0,0,0],[1,6,132,5,5,0,133],[1,7,0,192,128,0,133],[1,8,0,64,0,0,5],[1,9,0,64,0,0,4],[2,1,8,24,24,0,56],[2,2,0,160,32,0,56],[2,3,0,66,2,0,58],[2,4,64,192,64,0,74],[2,5,0,129,1,0,3],[2,6,0,128,0,0,3],[2,7,0,128,0,0,1],[2,8,0,128,0,0,1],[2,9,0,128,0,0,0],[3,1,192,66,66,0,195],[3,2,4,5,5,0,135],[3,3,0,144,128,0,129],[3,4,0,48,0,0,129],[3,5,0,48,0,0,0],[3,6,0,48,32,0,32],[3,7,0,16,0,0,32],[3,8,0,16,0,0,32],[3,9,0,16,0,0,32],[4,1,0,192,0,0,0],[4,2,0,34,2,0,2],[4,3,0,80,0,0,0],[4,4,132,132,132,0,148],[4,5,0,48,0,0,132],[4,6,72,72,72,0,204],[4,7,0,48,0,0,140],[4,8,0,48,0,0,0],[4,9,0,48,0,0,0],[5,1,4,132,4,0,4],[5,2,0,80,16,0,52],[5,3,0,33,1,0,21],[5,4,128,192,128,0,132],[5,5,0,96,0,0,128],[5,6,8,40,8,0,8],[5,7,0,96,0,0,8],[5,8,0,96,0,0,0],[5,9,0,96,0,0,0],[6,1,64,80,80,0,80],[6,2,0,130,2,0,66],[6,3,0,160,32,0,98],[6,4,0,129,1,0,99],[6,5,8,136,8,0,43],[6,6,0,128,0,0,8],[6,7,0,128,0,0,0],[6,8,0,128,0,0,0],[6,9,0,128,0,0,0],[7,1,0,80,0,0,0],[7,2,0,160,0,0,0],[7,3,0,80,0,0,0],[7,4,0,33,1,0,1],[7,5,128,130,130,0,162],[7,6,68,68,68,0,230],[7,7,0,48,32,0,226],[7,8,0,16,0,0,96],[7,9,0,16,0,0,64]],"rates":[[0,1,0,0,0,0,0],[0,2,4,4,4,0,4],[0,3,0,0,0,0,0],[0,4,136,136,136,0,136],[0,5,0,16,16,0,24],[0,6,64,66,66,0,90],[0,7,0,0,0,0,18],[0,8,0,0,0,0,2],[0,9,0,0,0,0,2],[1,1,0,48,48,0,48],[1,2,8,8,8,0,56],[1,3,0,0,0,0,56],[1,4,0,0,0,0,16],[1,5,0,0,0,0,0],[1,6,132,5,5,0,133],[1,7,0,128,128,0,133],[1,8,0,0,0,0,5],[1,9,0,0,0,0,4],[2,1,8,48,48,0,56],[2,2,0,8,8,0,56],[2,3,0,2,2,0,58],[2,4,64,64,64,0,74],[2,5,0,1,1,0,3],[2,6,0,0,0,0,3],[2,7,0,0,0,0,1],[2,8,0,0,0,0,1],[2,9,0,0,0,0,0],[3,1,192,130,130,0,195],[3,2,4,5,5,0,135],[3,3,0,0,0,0,129],[3,4,0,0,0,0,129],[3,5,0,0,0,0,0],[3,6,0,32,32,0,32],[3,7,0,0,0,0,32],[3,8,0,0,0,0,32],[3,9,0,0,0,0,32],[4,1,0,0,0,0,0],[4,2,0,2,2,0,2],[4,3,0,0,0,0,0],[4,4,132,144,144,0,148],[4,5,0,4,4,0,132],[4,6,72,72,72,0,204],[4,7,0,0,0,0,140],[4,8,0,0,0,0,0],[4,9,0,0,0,0,0],[5,1,4,4,4,0,4],[5,2,0,48,48,0,52],[5,3,0,1,1,0,21],[5,4,128,128,128,0,132],[5,5,0,0,0,0,128],[5,6,8,8,8,0,8],[5,7,0,0,0,0,8],[5,8,0,0,0,0,0],[5,9,0,0,0,0,0],[6,1,64,80,80,0,80],[6,2,0,2,2,0,66],[6,3,0,32,32,0,98],[6,4,0,1,1,0,99],[6,5,8,8,8,0,43],[6,6,0,0,0,0,8],[6,7,0,0,0,0,0],[6,8,0,0,0,0,0],[6,9,0,0,0,0,0],[7,1,0,0,0,0,0],[7,2,0,0,0,0,0],[7,3,0,0,0,0,0],[7,4,0,1,1,0,1],[7,5,128,130,130,0,162],[7,6,68,68,68,0,230],[7,7,0,32,32,0,226],[7,8,0,0,0,0,96],[7,9,0,0,0,0,64]],"complete":[[0,1,0,0,0,0,0],[0,2,4,4,4,0,4],[0,3,0,0,0,0,0],[0,4,136,136,136,0,136],[0,5,16,16,16,0,24],[0,6,66,66,66,0,90],[0,7,0,0,0,0,18],[0,8,0,0,0,0,2],[0,9,0,0,0,0,2],[1,1,48,48,48,0,48],[1,2,8,8,8,0,56],[1,3,0,0,0,0,56],[1,4,0,0,0,0,16],[1,5,0,0,0,0,0],[1,6,133,5,5,0,133],[1,7,0,128,128,0,133],[1,8,0,0,0,0,5],[1,9,0,0,0,0,4],[2,1,56,48,48,0,56],[2,2,0,8,8,0,56],[2,3,2,2,2,0,58],[2,4,64,64,64,0,74],[2,5,1,1,1,0,3],[2,6,0,0,0,0,3],[2,7,0,0,0,0,1],[2,8,0,0,0,0,1],[2,9,0,0,0,0,0],[3,1,195,130,130,0,195],[3,2,4,68,4,0,135],[3,3,0,1,1,0,129],[3,4,0,0,0,0,129],[3,5,0,0,0,0,0],[3,6,32,32,32,0,32],[3,7,0,0,0,0,32],[3,8,0,0,0,0,32],[3,9,0,0,0,0,32],[4,1,0,0,0,0,0],[4,2,2,2,2,0,2],[4,3,0,0,0,0,0],[4,4,148,144,144,0,148],[4,5,0,4,4,0,132],[4,6,72,72,72,0,204],[4,7,0,0,0,0,140],[4,8,0,0,0,0,0],[4,9,0,0,0,0,0],[5,1,4,4,4,0,4],[5,2,48,48,48,0,52],[5,3,1,1,1,0,21],[5,4,128,128,128,0,132],[5,5,0,0,0,0,128],[5,6,8,8,8,0,8],[5,7,0,0,0,0,8],[5,8,0,0,0,0,0],[5,9,0,0,0,0,0],[6,1,80,80,80,0,80],[6,2,2,2,2,0,66],[6,3,32,32,32,0,98],[6,4,1,1,1,0,99],[6,5,8,8,8,0,43],[6,6,0,0,0,0,8],[6,7,0,0,0,0,0],[6,8,0,0,0,0,0],[6,9,0,0,0,0,0],[7,1,0,0,0,0,0],[7,2,0,0,0,0,0],[7,3,0,0,0,0,0],[7,4,1,1,1,0,1],[7,5,162,130,130,0,162],[7,6,68,68,68,0,230],[7,7,0,32,32,0,226],[7,8,0,0,0,0,96],[7,9,0,0,0,0,64]],"unlimited":[[0,1,0,255,0,0,0],[0,2,0,255,4,0,4],[0,3,0,251,0,0,0],[0,4,0,251,136,0,136],[0,5,0,115,16,0,24],[0,6,0,99,66,0,90],[0,7,0,33,0,0,18],[0,8,0,33,0,0,2],[0,9,0,33,0,0,2],[1,1,0,255,48,0,48],[1,2,0,207,8,0,56],[1,3,0,199,0,0,56],[1,4,0,199,0,0,16],[1,5,0,199,0,0,0],[1,6,0,199,133,0,133],[1,7,0,66,0,0,133],[1,8,0,66,0,0,5],[1,9,0,66,0,0,4],[2,1,0,255,56,0,56],[2,2,0,199,0,0,56],[2,3,0,199,2,0,58],[2,4,0,197,64,0,74],[2,5,0,133,1,0,3],[2,6,0,132,0,0,3],[2,7,0,132,0,0,1],[2,8,0,132,0,0,1],[2,9,0,132,0,0,0],[3,1,0,255,195,0,195],[3,2,0,60,4,0,135],[3,3,0,56,0,0,129],[3,4,0,56,0,0,129],[3,5,0,56,0,0,0],[3,6,0,56,32,0,32],[3,7,0,24,0,0,32],[3,8,0,24,0,0,32],[3,9,0,24,0,0,32],[4,1,0,255,0,0,0],[4,2,0,255,2,0,2],[4,3,0,253,0,0,0],[4,4,0,253,148,0,148],[4,5,0,105,0,0,132],[4,6,0,105,72,0,204],[4,7,0,33,0,0,140],[4,8,0,33,0,0,0],[4,9,0,33,0,0,0],[5,1,0,255,4,0,4],[5,2,0,251,48,0,52],[5,3,0,203,1,0,21],[5,4,0,202,128,0,132],[5,5,0,74,0,0,128],[5,6,0,74,8,0,8],[5,7,0,66,0,0,8],[5,8,0,66,0,0,0],[5,9,0,66,0,0,0],[6,1,0,255,80,0,80],[6,2,0,175,2,0,66],[6,3,0,173,32,0,98],[6,4,0,141,1,0,99],[6,5,0,140,8,0,43],[6,6,0,132,0,0,8],[6,7,0,132,0,0,0],[6,8,0,132,0,0,0],[6,9,0,132,0,0,0],[7,1,0,255,0,0,0],[7,2,0,255,0,0,0],[7,3,0,255,0,0,0],[7,4,0,255,1,0,1],[7,5,0,254,162,0,162],[7,6,0,92,68,0,230],[7,7,0,24,0,0,226],[7,8,0,24,0,0,96],[7,9,0,24,0,0,64]],"recent":[[0,1,0,3,0,0,0],[0,2,4,12,4,0,4],[0,3,0,48,0,0,0],[0,4,136,136,136,0,136],[0,5,0,65,0,0,24],[0,6,64,66,66,2,90],[0,7,0,48,16,18,18],[0,8,0,33,0,18,2],[0,9,0,33,0,18,2],[1,1,0,18,16,18,48],[1,2,8,9,8,18,56],[1,3,0,34,32,50,56],[1,4,0,3,0,50,16],[1,5,0,3,0,50,0],[1,6,132,132,132,50,133],[1,7,0,3,1,51,133],[1,8,0,2,0,51,5],[1,9,0,2,0,51,4],[2,1,8,72,8,51,56],[2,2,0,48,48,51,56],[2,3,0,3,2,51,58],[2,4,64,65,64,51,74],[2,5,0,1,1,51,3],[2,6,0,0,0,51,3],[2,7,0,0,0,51,1],[2,8,0,0,0,51,1],[2,9,0,0,0,51,0],[3,1,192,192,192,51,195],[3,2,4,20,4,51,135],[3,3,0,34,0,51,129],[3,4,0,17,1,51,129],[3,5,0,34,0,51,0],[3,6,0,18,0,51,32],[3,7,0,34,32,51,32],[3,8,0,18,0,51,32],[3,9,0,18,0,51,32],[4,1,0,9,0,51,0],[4,2,0,34,2,51,2],[4,3,0,17,0,51,0],[4,4,132,132,132,51,148],[4,5,0,40,0,51,132],[4,6,72,72,72,51,204],[4,7,0,17,0,51,140],[4,8,0,33,0,51,0],[4,9,0,17,0,51,0],[5,1,4,6,4,51,4],[5,2,0,33,32,51,52],[5,3,0,18,16,51,21],[5,4,128,129,128,51,132],[5,5,0,3,0,51,128],[5,6,8,9,8,51,8],[5,7,0,3,0,51,8],[5,8,0,3,0,51,0],[5,9,0,3,0,51,0],[6,1,64,96,64,51,80],[6,2,0,17,0,51,66],[6,3,0,34,34,51,98],[6,4,0,17,1,51,99],[6,5,8,24,8,51,43],[6,6,0,16,0,51,8],[6,7,0,16,0,51,0],[6,8,0,16,0,51,0],[6,9,0,16,0,51,0],[7,1,0,132,0,51,0],[7,2,0,34,0,51,0],[7,3,0,17,0,51,0],[7,4,0,132,0,51,1],[7,5,128,130,130,51,162],[7,6,68,68,68,51,230],[7,7,0,33,32,51,226],[7,8,0,17,0,51,96],[7,9,0,17,0,51,64]],"recentstock":[[0,1,0,48,0,0,0],[0,2,4,68,4,0,4],[0,3,0,144,0,0,0],[0,4,136,136,136,0,136],[0,5,0,96,0,0,24],[0,6,64,66,66,2,90],[0,7,0,48,16,18,18],[0,8,0,32,0,18,2],[0,9,0,32,0,18,2],[1,1,0,48,48,50,48],[1,2,8,8,8,50,56],[1,3,0,0,0,50,56],[1,4,0,0,0,50,16],[1,5,0,0,0,50,0],[1,6,132,5,5,51,133],[1,7,0,128,128,51,133],[1,8,0,0,0,51,5],[1,9,0,0,0,51,4],[2,1,8,72,8,51,56],[2,2,0,48,48,51,56],[2,3,0,66,2,51,58],[2,4,64,64,64,51,74],[2,5,0,1,1,51,3],[2,6,0,0,0,51,3],[2,7,0,0,0,51,1],[2,8,0,0,0,51,1],[2,9,0,0,0,51,0],[3,1,192,130,130,51,195],[3,2,4,68,4,51,135],[3,3,0,17,1,51,129],[3,4,0,48,0,51,129],[3,5,0,48,0,51,0],[3,6,0,48,32,51,32],[3,7,0,16,0,51,32],[3,8,0,16,0,51,32],[3,9,0,16,0,51,32],[4,1,0,48,0,51,0],[4,2,0,18,2,51,2],[4,3,0,48,0,51,0],[4,4,132,132,132,51,148],[4,5,0,48,0,51,132],[4,6,72,72,72,51,204],[4,7,0,48,0,51,140],[4,8,0,48,0,51,0],[4,9,0,48,0,51,0],[5,1,4,20,4,51,4],[5,2,0,48,48,51,52],[5,3,0,1,1,51,21],[5,4,128,128,128,51,132],[5,5,0,0,0,51,128],[5,6,8,8,8,51,8],[5,7,0,0,0,51,8],[5,8,0,0,0,51,0],[5,9,0,0,0,51,0],[6,1,64,80,80,51,80],[6,2,0,34,2,51,66],[6,3,0,32,32,51,98],[6,4,0,1,1,51,99],[6,5,8,8,8,51,43],[6,6,0,0,0,51,8],[6,7,0,0,0,51,0],[6,8,0,0,0,51,0],[6,9,0,0,0,51,0],[7,1,0,144,0,51,0],[7,2,0,48,0,51,0],[7,3,0,144,0,51,0],[7,4,0,33,1,51,1],[7,5,128,130,130,51,162],[7,6,68,68,68,51,230],[7,7,0,48,32,51,226],[7,8,0,16,0,51,96],[7,9,0,16,0,51,64]]},"changed":{"trust":[[0,1,0,0,0,0,0],[0,2,4,4,4,0,4],[0,3,0,0,0,0,0],[0,4,136,136,136,0,136],[0,5,0,0,0,0,24],[0,6,64,64,64,0,90],[0,7,0,0,0,0,18],[0,8,0,0,0,0,2],[0,9,0,0,0,0,2],[1,1,0,0,0,0,48],[1,2,8,8,8,0,56],[1,3,0,0,0,0,56],[1,4,0,0,0,0,16],[1,5,0,0,0,0,0],[1,6,132,132,132,0,133],[1,7,0,0,0,0,133],[1,8,0,0,0,0,5],[1,9,0,0,0,0,4],[2,1,8,8,8,0,56],[2,2,0,0,0,0,56],[2,3,0,0,0,0,58],[2,4,64,64,64,0,74],[2,5,0,0,0,0,3],[2,6,0,0,0,0,3],[2,7,0,0,0,0,1],[2,8,0,0,0,0,1],[2,9,0,0,0,0,0],[3,1,192,192,192,0,195],[3,2,4,4,4,0,135],[3,3,0,0,0,0,129],[3,4,0,0,0,0,129],[3,5,0,0,0,0,0],[3,6,0,0,0,0,32],[3,7,0,0,0,0,32],[3,8,0,0,0,0,32],[3,9,0,0,0,0,32],[4,1,0,0,0,0,0],[4,2,2,2,2,0,2],[4,3,0,0,0,0,0],[4,4,16,16,16,0,148],[4,5,0,0,0,0,132],[4,6,0,0,0,0,204],[4,7,0,0,0,0,140],[4,8,0,0,0,0,0],[4,9,0,0,0,0,0],[5,1,0,0,0,0,4],[5,2,48,48,48,0,52],[5,3,1,1,1,0,21],[5,4,0,0,0,0,132],[5,5,0,0,0,0,128],[5,6,0,0,0,0,8],[5,7,0,0,0,0,8],[5,8,0,0,0,0,0],[5,9,0,0,0,0,0],[6,1,16,16,16,0,80],[6,2,2,2,2,0,66],[6,3,32,32,32,0,98],[6,4,1,1,1,0,99],[6,5,0,0,0,0,43],[6,6,0,0,0,0,8],[6,7,0,0,0,0,0],[6,8,0,0,0,0,0],[6,9,0,0,0,0,0],[7,1,0,0,0,0,0],[7,2,0,0,0,0,0],[7,3,0,0,0,0,0],[7,4,1,1,1,0,1],[7,5,34,34,34,0,162],[7,6,0,0,0,0,230],[7,7,0,0,0,0,226],[7,8,0,0,0,0,96],[7,9,0,0,0,0,64]],"round":[[0,1,0,3,0,0,0],[0,2,0,12,4,0,4],[0,3,0,48,0,0,0],[0,4,0,192,128,0,136],[0,5,0,3,0,0,24],[0,6,0,24,24,0,90],[0,7,0,96,0,0,18],[0,8,0,3,2,0,2],[0,9,0,96,0,0,2],[1,1,0,132,0,0,48],[1,2,0,24,24,0,56],[1,3,0,3,0,0,56],[1,4,0,96,0,0,16],[1,5,0,132,0,0,0],[1,6,0,3,1,0,133],[1,7,0,96,0,0,133],[1,8,0,132,4,0,5],[1,9,0,34,0,0,4],[2,1,0,24,24,0,56],[2,2,0,65,0,0,56],[2,3,0,132,0,0,58],[2,4,0,34,2,0,74],[2,5,0,65,1,0,3],[2,6,0,132,0,0,3],[2,7,0,96,0,0,1],[2,8,0,132,0,0,1],[2,9,0,96,0,0,0],[3,1,0,24,0,0,195],[3,2,0,3,3,0,135],[3,3,0,132,128,0,129],[3,4,0,96,0,0,129],[3,5,0,24,0,0,0],[3,6,0,36,32,0,32],[3,7,0,72,0,0,32],[3,8,0,20,0,0,32],[3,9,0,72,0,0,32],[4,1,0,3,0,0,0],[4,2,0,160,0,0,2],[4,3,0,20,0,0,0],[4,4,0,72,0,0,148],[4,5,0,3,0,0,132],[4,6,0,160,128,0,204],[4,7,0,20,4,0,140],[4,8,0,72,0,0,0],[4,9,0,3,0,0,0],[5,1,0,160,0,0,4],[5,2,0,20,20,0,52],[5,3,0,72,0,0,21],[5,4,0,3,0,0,132],[5,5,0,160,128,0,128],[5,6,0,72,8,0,8],[5,7,0,3,0,0,8],[5,8,0,96,0,0,0],[5,9,0,3,0,0,0],[6,1,0,20,16,0,80],[6,2,0,136,0,0,66],[6,3,0,96,96,0,98],[6,4,0,3,3,0,99],[6,5,0,12,8,0,43],[6,6,0,132,0,0,8],[6,7,0,132,0,0,0],[6,8,0,132,0,0,0],[6,9,0,132,0,0,0],[7,1,0,48,0,0,0],[7,2,0,65,0,0,0],[7,3,0,10,0,0,0],[7,4,0,132,0,0,1],[7,5,0,48,32,0,162],[7,6,0,65,64,0,230],[7,7,0,10,2,0,226],[7,8,0,132,0,0,96],[7,9,0,17,0,0,64]],"fill":[[0,1,0,3,0,0,0],[0,2,4,12,4,0,4],[0,3,0,48,0,0,0],[0,4,136,136,136,0,136],[0,5,0,65,0,0,24],[0,6,64,66,66,0,90],[0,7,0,48,16,0,18],[0,8,0,33,0,0,2],[0,9,0,33,0,0,2],[1,1,0,12,0,0,48],[1,2,8,136,8,0,56],[1,3,0,66,0,0,56],[1,4,0,17,16,0,16],[1,5,0,36,0,0,0],[1,6,132,132,132,0,133],[1,7,0,66,0,0,133],[1,8,0,33,1,0,5],[1,9,0,66,0,0,4],[2,1,8,24,24,0,56],[2,2,0,132,0,0,56],[2,3,0,33,32,0,58],[2,4,64,66,66,0,74],[2,5,0,132,0,0,3],[2,6,0,5,1,0,3],[2,7,0,132,0,0,1],[2,8,0,132,0,0,1],[2,9,0,132,0,0,0],[3,1,192,192,192,0,195],[3,2,4,12,4,0,135],[3,3,0,48,0,0,129],[3,4,0,3,1,0,129],[3,5,0,24,0,0,0],[3,6,0,34,32,0,32],[3,7,0,24,0,0,32],[3,8,0,10,0,0,32],[3,9,0,18,0,0,32],[4,1,0,192,0,0,0],[4,2,2,6,2,0,2],[4,3,0,33,0,0,0],[4,4,16,24,16,0,148],[4,5,0,192,128,0,132],[4,6,0,5,4,0,204],[4,7,0,40,8,0,140],[4,8,0,65,0,0,0],[4,9,0,33,0,0,0],[5,1,0,18,0,0,4],[5,2,48,48,48,0,52],[5,3,1,129,1,0,21],[5,4,0,12,4,0,132],[5,5,0,66,0,0,128],[5,6,0,136,8,0,8],[5,7,0,66,0,0,8],[5,8,0,130,0,0,0],[5,9,0,66,0,0,0],[6,1,16,48,16,0,80],[6,2,2,3,2,0,66],[6,3,32,36,32,0,98],[6,4,1,9,1,0,99],[6,5,0,192,0,0,43],[6,6,0,12,8,0,8],[6,7,0,192,0,0,0],[6,8,0,68,0,0,0],[6,9,0,132,0,0,0],[7,1,0,18,0,0,0],[7,2,0,33,0,0,0],[7,3,0,72,0,0,0],[7,4,1,5,1,0,1],[7,5,34,34,34,0,162],[7,6,0,144,128,0,230],[7,7,0,72,64,0,226],[7,8,0,20,0,0,96],[7,9,0,12,0,0,64]],"probe":[[0,1,0,1,0,0,0],[0,2,4,6,4,0,4],[0,3,0,8,0,0,0],[0,4,136,136,136,0,136],[0,5,0,16,16,0,24],[0,6,64,96,64,0,90],[0,7,0,1,0,0,18],[0,8,0,2,2,0,2],[0,9,0,32,0,0,2],[1,1,0,4,0,0,48],[1,2,8,136,8,0,56],[1,3,0,16,16,0,56],[1,4,0,64,0,0,16],[1,5,0,1,0,0,0],[1,6,132,132,132,0,133],[1,7,0,2,0,0,133],[1,8,0,32,0,0,5],[1,9,0,64,0,0,4],[2,1,8,24,24,0,56],[2,2,0,1,0,0,56],[2,3,0,4,0,0,58],[2,4,64,192,64,0,74],[2,5,0,2,2,0,3],[2,6,0,32,0,0,3],[2,7,0,1,1,0,1],[2,8,0,4,0,0,1],[2,9,0,128,0,0,0],[3,1,192,192,192,0,195],[3,2,4,12,4,0,135],[3,3,0,16,0,0,129],[3,4,0,2,0,0,129],[3,5,0,32,0,0,0],[3,6,0,1,0,0,32],[3,7,0,8,0,0,32],[3,8,0,16,0,0,32],[3,9,0,2,0,0,32],[4,1,0,64,0,0,0],[4,2,2,130,2,0,2],[4,3,0,4,0,0,0],[4,4,16,48,16,0,148],[4,5,0,1,0,0,132],[4,6,0,8,8,0,204],[4,7,0,64,0,0,140],[4,8,0,128,0,0,0],[4,9,0,4,0,0,0],[5,1,0,2,0,0,4],[5,2,48,48,48,0,52],[5,3,1,9,1,0,21],[5,4,0,64,0,0,132],[5,5,0,128,128,0,128],[5,6,0,4,0,0,8],[5,7,0,2,0,0,8],[5,8,0,8,0,0,0],[5,9,0,64,0,0,0],[6,1,16,48,16,0,80],[6,2,2,3,2,0,66],[6,3,32,160,32,0,98],[6,4,1,5,1,0,99],[6,5,0,8,8,0,43],[6,6,0,64,0,0,8],[6,7,0,128,0,0,0],[6,8,0,4,0,0,0],[6,9,0,64,0,0,0],[7,1,0,16,0,0,0],[7,2,0,2,0,0,0],[7,3,0,32,0,0,0],[7,4,1,9,1,0,1],[7,5,34,34,34,0,162],[7,6,0,128,128,0,230],[7,7,0,4,0,0,226],[7,8,0,64,64,0,96],[7,9,0,16,0,0,64]],"learn":[[0,1,0,1,0,0,0],[0,2,4,6,4,0,4],[0,3,0,8,0,0,0],[0,4,136,136,136,0,136],[0,5,0,16,16,16,24],[0,6,64,96,64,16,90],[0,7,0,1,0,16,18],[0,8,0,2,2,18,2],[0,9,0,32,0,18,2],[1,1,0,18,16,18,48],[1,2,8,10,8,18,56],[1,3,0,6,0,18,56],[1,4,0,130,0,18,16],[1,5,0,66,0,18,0],[1,6,132,132,132,18,133],[1,7,0,3,1,19,133],[1,8,0,34,0,19,5],[1,9,0,66,0,19,4],[2,1,8,24,24,19,56],[2,2,0,3,0,19,56],[2,3,0,3,2,19,58],[2,4,64,65,64,19,74],[2,5,0,5,1,19,3],[2,6,0,128,0,19,3],[2,7,0,32,0,19,1],[2,8,0,4,0,19,1],[2,9,0,128,0,19,0],[3,1,192,192,192,19,195],[3,2,4,20,4,19,135],[3,3,0,3,1,19,129],[3,4,0,18,0,19,129],[3,5,0,18,0,19,0],[3,6,0,18,0,19,32],[3,7,0,18,0,19,32],[3,8,0,18,0,19,32],[3,9,0,18,0,19,32],[4,1,0,3,0,19,0],[4,2,2,18,2,19,2],[4,3,0,17,0,19,0],[4,4,16,17,16,19,148],[4,5,0,9,0,19,132],[4,6,0,33,0,19,204],[4,7,0,65,0,19,140],[4,8,0,129,0,19,0],[4,9,0,5,0,19,0],[5,1,0,18,0,19,4],[5,2,48,48,48,19,52],[5,3,1,3,1,19,21],[5,4,0,10,0,19,132],[5,5,0,66,0,19,128],[5,6,0,130,0,19,8],[5,7,0,6,0,19,8],[5,8,0,10,0,19,0],[5,9,0,66,0,19,0],[6,1,16,17,16,19,80],[6,2,2,3,2,19,66],[6,3,32,33,32,19,98],[6,4,1,129,1,19,99],[6,5,0,4,0,19,43],[6,6,0,8,8,27,8],[6,7,0,64,0,27,0],[6,8,0,128,0,27,0],[6,9,0,4,0,27,0],[7,1,0,18,0,27,0],[7,2,0,9,0,27,0],[7,3,0,18,0,27,0],[7,4,1,9,1,27,1],[7,5,34,34,34,27,162],[7,6,0,24,0,27,230],[7,7,0,24,0,27,226],[7,8,0,24,0,27,96],[7,9,0,24,0,27,64]],"learnfill":[[0,1,0,3,0,0,0],[0,2,4,12,4,0,4],[0,3,0,48,0,0,0],[0,4,136,136,136,0,136],[0,5,0,65,0,0,24],[0,6,64,66,66,2,90],[0,7,0,48,16,18,18],[0,8,0,33,0,18,2],[0,9,0,33,0,18,2],[1,1,0,18,16,18,48],[1,2,8,10,8,18,56],[1,3,0,6,0,18,56],[1,4,0,130,0,18,16],[1,5,0,66,0,18,0],[1,6,132,132,132,18,133],[1,7,0,3,1,19,133],[1,8,0,34,0,19,5],[1,9,0,66,0,19,4],[2,1,8,24,24,19,56],[2,2,0,3,0,19,56],[2,3,0,3,2,19,58],[2,4,64,65,64,19,74],[2,5,0,5,1,19,3],[2,6,0,160,0,19,3],[2,7,0,36,0,19,1],[2,8,0,132,0,19,1],[2,9,0,36,0,19,0],[3,1,192,192,192,19,195],[3,2,4,20,4,19,135],[3,3,0,3,1,19,129],[3,4,0,18,0,19,129],[3,5,0,18,0,19,0],[3,6,0,18,0,19,32],[3,7,0,18,0,19,32],[3,8,0,18,0,19,32],[3,9,0,18,0,19,32],[4,1,0,3,0,19,0],[4,2,2,18,2,19,2],[4,3,0,17,0,19,0],[4,4,16,17,16,19,148],[4,5,0,9,0,19,132],[4,6,0,33,0,19,204],[4,7,0,65,0,19,140],[4,8,0,129,0,19,0],[4,9,0,5,0,19,0],[5,1,0,18,0,19,4],[5,2,48,48,48,19,52],[5,3,1,3,1,19,21],[5,4,0,10,0,19,132],[5,5,0,66,0,19,128],[5,6,0,130,0,19,8],[5,7,0,6,0,19,8],[5,8,0,10,0,19,0],[5,9,0,66,0,19,0],[6,1,16,17,16,19,80],[6,2,2,3,2,19,66],[6,3,32,33,32,19,98],[6,4,1,129,1,19,99],[6,5,0,12,8,27,43],[6,6,0,192,0,27,8],[6,7,0,68,0,27,0],[6,8,0,132,0,27,0],[6,9,0,68,0,27,0],[7,1,0,18,0,27,0],[7,2,0,9,0,27,0],[7,3,0,18,0,27,0],[7,4,1,9,1,27,1],[7,5,34,34,34,27,162],[7,6,0,24,0,27,230],[7,7,0,24,0,27,226],[7,8,0,24,0,27,96],[7,9,0,24,0,27,64]],"stock":[[0,1,0,16,0,0,0],[0,2,4,36,4,0,4],[0,3,0,64,0,0,0],[0,4,136,136,136,0,136],[0,5,0,16,16,16,24],[0,6,64,66,66,18,90],[0,7,0,32,0,18,18],[0,8,0,32,0,18,2],[0,9,0,32,0,18,2],[1,1,0,144,16,18,48],[1,2,8,72,8,18,56],[1,3,0,32,32,50,56],[1,4,0,128,0,50,16],[1,5,0,64,0,50,0],[1,6,132,5,5,51,133],[1,7,0,192,128,51,133],[1,8,0,64,0,51,5],[1,9,0,64,0,51,4],[2,1,8,24,24,51,56],[2,2,0,160,32,51,56],[2,3,0,66,2,51,58],[2,4,64,192,64,51,74],[2,5,0,129,1,51,3],[2,6,0,128,0,51,3],[2,7,0,128,0,51,1],[2,8,0,128,0,51,1],[2,9,0,128,0,51,0],[3,1,192,66,66,51,195],[3,2,4,5,5,51,135],[3,3,0,144,128,51,129],[3,4,0,48,0,51,129],[3,5,0,48,0,51,0],[3,6,0,48,32,51,32],[3,7,0,16,0,51,32],[3,8,0,16,0,51,32],[3,9,0,16,0,51,32],[4,1,0,48,0,51,0],[4,2,2,18,2,51,2],[4,3,0,48,0,51,0],[4,4,16,20,20,55,148],[4,5,0,96,0,55,132],[4,6,0,40,8,63,204],[4,7,0,160,128,191,140],[4,8,0,96,0,191,0],[4,9,0,96,0,191,0],[5,1,0,20,4,191,4],[5,2,48,48,48,191,52],[5,3,1,129,1,191,21],[5,4,0,192,128,191,132],[5,5,0,64,0,191,128],[5,6,0,72,8,191,8],[5,7,0,64,0,191,8],[5,8,0,64,0,191,0],[5,9,0,64,0,191,0],[6,1,16,48,16,191,80],[6,2,2,130,2,191,66],[6,3,32,160,32,191,98],[6,4,1,129,1,191,99],[6,5,0,136,8,191,43],[6,6,0,192,0,191,8],[6,7,0,192,0,191,0],[6,8,0,192,0,191,0],[6,9,0,192,0,191,0],[7,1,0,48,0,191,0],[7,2,0,144,0,191,0],[7,3,0,48,0,191,0],[7,4,1,129,1,191,1],[7,5,34,34,34,191,162],[7,6,0,20,4,191,230],[7,7,0,144,128,191,226],[7,8,0,80,64,255,96],[7,9,0,16,0,255,64]],"stockfill":[[0,1,0,48,0,0,0],[0,2,4,68,4,0,4],[0,3,0,144,0,0,0],[0,4,136,136,136,0,136],[0,5,0,96,0,0,24],[0,6,64,66,66,0,90],[0,7,0,48,16,0,18],[0,8,0,32,0,0,2],[0,9,0,32,0,0,2],[1,1,0,192,0,0,48],[1,2,8,24,24,0,56],[1,3,0,96,32,0,56],[1,4,0,192,0,0,16],[1,5,0,192,0,0,0],[1,6,132,5,5,0,133],[1,7,0,192,128,0,133],[1,8,0,64,0,0,5],[1,9,0,64,0,0,4],[2,1,8,24,24,0,56],[2,2,0,160,32,0,56],[2,3,0,66,2,0,58],[2,4,64,192,64,0,74],[2,5,0,129,1,0,3],[2,6,0,128,0,0,3],[2,7,0,128,0,0,1],[2,8,0,128,0,0,1],[2,9,0,128,0,0,0],[3,1,192,66,66,0,195],[3,2,4,5,5,0,135],[3,3,0,144,128,0,129],[3,4,0,48,0,0,129],[3,5,0,48,0,0,0],[3,6,0,48,32,0,32],[3,7,0,16,0,0,32],[3,8,0,16,0,0,32],[3,9,0,16,0,0,32],[4,1,0,192,0,0,0],[4,2,2,34,2,0,2],[4,3,0,80,0,0,0],[4,4,16,20,20,0,148],[4,5,0,160,128,0,132],[4,6,0,72,72,0,204],[4,7,0,32,0,0,140],[4,8,0,32,0,0,0],[4,9,0,32,0,0,0],[5,1,0,20,4,0,4],[5,2,48,48,48,0,52],[5,3,1,129,1,0,21],[5,4,0,192,128,0,132],[5,5,0,64,0,0,128],[5,6,0,72,8,0,8],[5,7,0,64,0,0,8],[5,8,0,64,0,0,0],[5,9,0,64,0,0,0],[6,1,16,48,16,0,80],[6,2,2,130,2,0,66],[6,3,32,96,96,0,98],[6,4,1,129,1,0,99],[6,5,0,136,8,0,43],[6,6,0,128,0,0,8],[6,7,0,128,0,0,0],[6,8,0,128,0,0,0],[6,9,0,128,0,0,0],[7,1,0,48,0,0,0],[7,2,0,192,0,0,0],[7,3,0,48,0,0,0],[7,4,1,65,1,0,1],[7,5,34,34,34,0,162],[7,6,0,132,132,0,230],[7,7,0,80,64,0,226],[7,8,0,16,0,0,96],[7,9,0,16,0,0,64]],"rates":[[0,1,0,0,0,0,0],[0,2,4,4,4,0,4],[0,3,0,0,0,0,0],[0,4,136,136,136,0,136],[0,5,0,16,16,0,24],[0,6,64,66,66,0,90],[0,7,0,0,0,0,18],[0,8,0,0,0,0,2],[0,9,0,0,0,0,2],[1,1,0,48,48,0,48],[1,2,8,8,8,0,56],[1,3,0,0,0,0,56],[1,4,0,0,0,0,16],[1,5,0,0,0,0,0],[1,6,132,5,5,0,133],[1,7,0,128,128,0,133],[1,8,0,0,0,0,5],[1,9,0,0,0,0,4],[2,1,8,48,48,0,56],[2,2,0,8,8,0,56],[2,3,0,2,2,0,58],[2,4,64,64,64,0,74],[2,5,0,1,1,0,3],[2,6,0,0,0,0,3],[2,7,0,0,0,0,1],[2,8,0,0,0,0,1],[2,9,0,0,0,0,0],[3,1,192,130,130,0,195],[3,2,4,5,5,0,135],[3,3,0,0,0,0,129],[3,4,0,0,0,0,129],[3,5,0,0,0,0,0],[3,6,0,32,32,0,32],[3,7,0,0,0,0,32],[3,8,0,0,0,0,32],[3,9,0,0,0,0,32],[4,1,0,0,0,0,0],[4,2,2,2,2,0,2],[4,3,0,0,0,0,0],[4,4,16,144,144,0,148],[4,5,0,4,4,0,132],[4,6,0,72,72,0,204],[4,7,0,0,0,0,140],[4,8,0,0,0,0,0],[4,9,0,0,0,0,0],[5,1,0,4,4,0,4],[5,2,48,48,48,0,52],[5,3,1,1,1,0,21],[5,4,0,128,128,0,132],[5,5,0,0,0,0,128],[5,6,0,8,8,0,8],[5,7,0,0,0,0,8],[5,8,0,0,0,0,0],[5,9,0,0,0,0,0],[6,1,16,80,80,0,80],[6,2,2,2,2,0,66],[6,3,32,32,32,0,98],[6,4,1,1,1,0,99],[6,5,0,8,8,0,43],[6,6,0,0,0,0,8],[6,7,0,0,0,0,0],[6,8,0,0,0,0,0],[6,9,0,0,0,0,0],[7,1,0,0,0,0,0],[7,2,0,0,0,0,0],[7,3,0,0,0,0,0],[7,4,1,1,1,0,1],[7,5,34,130,130,0,162],[7,6,0,68,68,0,230],[7,7,0,32,32,0,226],[7,8,0,0,0,0,96],[7,9,0,0,0,0,64]],"complete":[[0,1,0,0,0,0,0],[0,2,4,4,4,0,4],[0,3,0,0,0,0,0],[0,4,136,136,136,0,136],[0,5,16,16,16,0,24],[0,6,66,66,66,0,90],[0,7,0,0,0,0,18],[0,8,0,0,0,0,2],[0,9,0,0,0,0,2],[1,1,48,48,48,0,48],[1,2,8,8,8,0,56],[1,3,0,0,0,0,56],[1,4,0,0,0,0,16],[1,5,0,0,0,0,0],[1,6,133,5,5,0,133],[1,7,0,128,128,0,133],[1,8,0,0,0,0,5],[1,9,0,0,0,0,4],[2,1,56,48,48,0,56],[2,2,0,8,8,0,56],[2,3,2,2,2,0,58],[2,4,64,64,64,0,74],[2,5,1,1,1,0,3],[2,6,0,0,0,0,3],[2,7,0,0,0,0,1],[2,8,0,0,0,0,1],[2,9,0,0,0,0,0],[3,1,195,130,130,0,195],[3,2,4,68,4,0,135],[3,3,0,1,1,0,129],[3,4,0,0,0,0,129],[3,5,0,0,0,0,0],[3,6,32,32,32,0,32],[3,7,0,0,0,0,32],[3,8,0,0,0,0,32],[3,9,0,0,0,0,32],[4,1,0,0,0,0,0],[4,2,2,2,2,0,2],[4,3,0,0,0,0,0],[4,4,148,144,144,0,148],[4,5,0,4,4,0,132],[4,6,72,72,72,0,204],[4,7,0,0,0,0,140],[4,8,0,0,0,0,0],[4,9,0,0,0,0,0],[5,1,4,4,4,0,4],[5,2,48,48,48,0,52],[5,3,1,1,1,0,21],[5,4,128,128,128,0,132],[5,5,0,0,0,0,128],[5,6,8,8,8,0,8],[5,7,0,0,0,0,8],[5,8,0,0,0,0,0],[5,9,0,0,0,0,0],[6,1,80,80,80,0,80],[6,2,2,2,2,0,66],[6,3,32,32,32,0,98],[6,4,1,1,1,0,99],[6,5,8,8,8,0,43],[6,6,0,0,0,0,8],[6,7,0,0,0,0,0],[6,8,0,0,0,0,0],[6,9,0,0,0,0,0],[7,1,0,0,0,0,0],[7,2,0,0,0,0,0],[7,3,0,0,0,0,0],[7,4,1,1,1,0,1],[7,5,162,130,130,0,162],[7,6,68,68,68,0,230],[7,7,0,32,32,0,226],[7,8,0,0,0,0,96],[7,9,0,0,0,0,64]],"unlimited":[[0,1,0,255,0,0,0],[0,2,0,255,4,0,4],[0,3,0,251,0,0,0],[0,4,0,251,136,0,136],[0,5,0,115,16,0,24],[0,6,0,99,66,0,90],[0,7,0,33,0,0,18],[0,8,0,33,0,0,2],[0,9,0,33,0,0,2],[1,1,0,255,48,0,48],[1,2,0,207,8,0,56],[1,3,0,199,0,0,56],[1,4,0,199,0,0,16],[1,5,0,199,0,0,0],[1,6,0,199,133,0,133],[1,7,0,66,0,0,133],[1,8,0,66,0,0,5],[1,9,0,66,0,0,4],[2,1,0,255,56,0,56],[2,2,0,199,0,0,56],[2,3,0,199,2,0,58],[2,4,0,197,64,0,74],[2,5,0,133,1,0,3],[2,6,0,132,0,0,3],[2,7,0,132,0,0,1],[2,8,0,132,0,0,1],[2,9,0,132,0,0,0],[3,1,0,255,195,0,195],[3,2,0,60,4,0,135],[3,3,0,56,0,0,129],[3,4,0,56,0,0,129],[3,5,0,56,0,0,0],[3,6,0,56,32,0,32],[3,7,0,24,0,0,32],[3,8,0,24,0,0,32],[3,9,0,24,0,0,32],[4,1,0,255,0,0,0],[4,2,0,255,2,0,2],[4,3,0,253,0,0,0],[4,4,0,253,148,0,148],[4,5,0,105,0,0,132],[4,6,0,105,72,0,204],[4,7,0,33,0,0,140],[4,8,0,33,0,0,0],[4,9,0,33,0,0,0],[5,1,0,255,4,0,4],[5,2,0,251,48,0,52],[5,3,0,203,1,0,21],[5,4,0,202,128,0,132],[5,5,0,74,0,0,128],[5,6,0,74,8,0,8],[5,7,0,66,0,0,8],[5,8,0,66,0,0,0],[5,9,0,66,0,0,0],[6,1,0,255,80,0,80],[6,2,0,175,2,0,66],[6,3,0,173,32,0,98],[6,4,0,141,1,0,99],[6,5,0,140,8,0,43],[6,6,0,132,0,0,8],[6,7,0,132,0,0,0],[6,8,0,132,0,0,0],[6,9,0,132,0,0,0],[7,1,0,255,0,0,0],[7,2,0,255,0,0,0],[7,3,0,255,0,0,0],[7,4,0,255,1,0,1],[7,5,0,254,162,0,162],[7,6,0,92,68,0,230],[7,7,0,24,0,0,226],[7,8,0,24,0,0,96],[7,9,0,24,0,0,64]],"recent":[[0,1,0,3,0,0,0],[0,2,4,12,4,0,4],[0,3,0,48,0,0,0],[0,4,136,136,136,0,136],[0,5,0,65,0,0,24],[0,6,64,66,66,2,90],[0,7,0,48,16,18,18],[0,8,0,33,0,18,2],[0,9,0,33,0,18,2],[1,1,0,18,16,18,48],[1,2,8,9,8,18,56],[1,3,0,34,32,50,56],[1,4,0,3,0,50,16],[1,5,0,3,0,50,0],[1,6,132,132,132,50,133],[1,7,0,3,1,51,133],[1,8,0,2,0,51,5],[1,9,0,2,0,51,4],[2,1,8,72,8,51,56],[2,2,0,48,48,51,56],[2,3,0,3,2,51,58],[2,4,64,65,64,51,74],[2,5,0,1,1,51,3],[2,6,0,0,0,51,3],[2,7,0,0,0,51,1],[2,8,0,0,0,51,1],[2,9,0,0,0,51,0],[3,1,192,192,192,51,195],[3,2,4,20,4,51,135],[3,3,0,34,0,51,129],[3,4,0,17,1,51,129],[3,5,0,34,0,51,0],[3,6,0,18,0,51,32],[3,7,0,34,32,51,32],[3,8,0,18,0,51,32],[3,9,0,18,0,51,32],[4,1,0,9,0,51,0],[4,2,2,34,2,49,2],[4,3,0,17,0,49,0],[4,4,16,24,16,33,148],[4,5,0,33,0,33,132],[4,6,0,9,8,41,204],[4,7,0,33,0,41,140],[4,8,0,33,0,41,0],[4,9,0,33,0,41,0],[5,1,0,192,0,41,4],[5,2,48,48,48,9,52],[5,3,1,5,5,12,21],[5,4,0,72,0,12,132],[5,5,0,136,128,140,128],[5,6,0,72,8,140,8],[5,7,0,64,0,140,8],[5,8,0,64,0,140,0],[5,9,0,64,0,140,0],[6,1,16,18,16,140,80],[6,2,2,6,2,140,66],[6,3,32,160,32,140,98],[6,4,1,9,1,140,99],[6,5,0,68,0,140,43],[6,6,0,136,8,140,8],[6,7,0,68,0,140,0],[6,8,0,132,0,140,0],[6,9,0,68,0,140,0],[7,1,0,136,0,140,0],[7,2,0,68,0,140,0],[7,3,0,136,0,140,0],[7,4,1,5,1,140,1],[7,5,34,34,34,140,162],[7,6,0,72,64,204,230],[7,7,0,132,128,204,226],[7,8,0,12,0,204,96],[7,9,0,12,0,204,64]],"recentstock":[[0,1,0,48,0,0,0],[0,2,4,68,4,0,4],[0,3,0,144,0,0,0],[0,4,136,136,136,0,136],[0,5,0,96,0,0,24],[0,6,64,66,66,2,90],[0,7,0,48,16,18,18],[0,8,0,32,0,18,2],[0,9,0,32,0,18,2],[1,1,0,48,48,50,48],[1,2,8,8,8,50,56],[1,3,0,0,0,50,56],[1,4,0,0,0,50,16],[1,5,0,0,0,50,0],[1,6,132,5,5,51,133],[1,7,0,128,128,51,133],[1,8,0,0,0,51,5],[1,9,0,0,0,51,4],[2,1,8,72,8,51,56],[2,2,0,48,48,51,56],[2,3,0,66,2,51,58],[2,4,64,64,64,51,74],[2,5,0,1,1,51,3],[2,6,0,0,0,51,3],[2,7,0,0,0,51,1],[2,8,0,0,0,51,1],[2,9,0,0,0,51,0],[3,1,192,130,130,51,195],[3,2,4,68,4,51,135],[3,3,0,17,1,51,129],[3,4,0,48,0,51,129],[3,5,0,48,0,51,0],[3,6,0,48,32,51,32],[3,7,0,16,0,51,32],[3,8,0,16,0,51,32],[3,9,0,16,0,51,32],[4,1,0,48,0,51,0],[4,2,2,18,2,49,2],[4,3,0,48,0,49,0],[4,4,16,20,20,37,148],[4,5,0,32,0,37,132],[4,6,0,40,8,45,204],[4,7,0,32,0,45,140],[4,8,0,32,0,45,0],[4,9,0,32,0,45,0],[5,1,0,132,4,45,4],[5,2,48,48,48,13,52],[5,3,1,65,1,12,21],[5,4,0,192,128,140,132],[5,5,0,64,0,140,128],[5,6,0,72,8,140,8],[5,7,0,64,0,140,8],[5,8,0,64,0,140,0],[5,9,0,64,0,140,0],[6,1,16,144,16,140,80],[6,2,2,66,66,204,66],[6,3,32,160,32,204,98],[6,4,1,129,1,204,99],[6,5,0,136,8,204,43],[6,6,0,128,0,204,8],[6,7,0,128,0,204,0],[6,8,0,128,0,204,0],[6,9,0,128,0,204,0],[7,1,0,192,0,204,0],[7,2,0,192,0,204,0],[7,3,0,192,0,204,0],[7,4,1,65,1,204,1],[7,5,34,34,34,204,162],[7,6,0,132,132,204,230],[7,7,0,64,64,204,226],[7,8,0,0,0,204,96],[7,9,0,0,0,204,64]]},"drop":{"trust":[[0,1,0,0,0,0,0],[0,2,4,4,4,0,4],[0,3,0,0,0,0,0],[0,4,136,136,136,0,136],[0,5,0,0,0,0,24],[0,6,64,64,64,0,90],[0,7,0,0,0,0,18],[0,8,0,0,0,0,2],[0,9,0,0,0,0,2],[1,1,0,0,0,0,48],[1,2,8,8,8,0,56],[1,3,0,0,0,0,56],[1,4,0,0,0,0,16],[1,5,0,0,0,0,0],[1,6,132,132,132,0,133],[1,7,0,0,0,0,133],[1,8,0,0,0,0,5],[1,9,0,0,0,0,4],[2,1,8,8,8,0,56],[2,2,0,0,0,0,56],[2,3,0,0,0,0,58],[2,4,64,64,64,0,74],[2,5,0,0,0,0,3],[2,6,0,0,0,0,3],[2,7,0,0,0,0,1],[2,8,0,0,0,0,1],[2,9,0,0,0,0,0],[3,1,192,192,192,0,195],[3,2,4,4,4,0,135],[3,3,0,0,0,0,129],[3,4,0,0,0,0,129],[3,5,0,0,0,0,0],[3,6,0,0,0,0,32],[3,7,0,0,0,0,32],[3,8,0,0,0,0,32],[3,9,0,0,0,0,32],[4,1,0,0,0,0,0],[4,2,0,0,0,0,2],[4,3,0,0,0,0,0],[4,4,0,0,0,0,148],[4,5,0,0,0,0,132],[4,6,0,0,0,0,204],[4,7,0,0,0,0,140],[4,8,0,0,0,0,0],[4,9,0,0,0,0,0],[5,1,0,0,0,0,4],[5,2,0,0,0,0,52],[5,3,0,0,0,0,21],[5,4,0,0,0,0,132],[5,5,0,0,0,0,128],[5,6,0,0,0,0,8],[5,7,0,0,0,0,8],[5,8,0,0,0,0,0],[5,9,0,0,0,0,0],[6,1,0,0,0,0,80],[6,2,0,0,0,0,66],[6,3,0,0,0,0,98],[6,4,0,0,0,0,99],[6,5,0,0,0,0,43],[6,6,0,0,0,0,8],[6,7,0,0,0,0,0],[6,8,0,0,0,0,0],[6,9,0,0,0,0,0],[7,1,0,0,0,0,0],[7,2,0,0,0,0,0],[7,3,0,0,0,0,0],[7,4,0,0,0,0,1],[7,5,0,0,0,0,162],[7,6,0,0,0,0,230],[7,7,0,0,0,0,226],[7,8,0,0,0,0,96],[7,9,0,0,0,0,64]],"round":[[0,1,0,3,0,0,0],[0,2,0,12,4,0,4],[0,3,0,48,0,0,0],[0,4,0,192,128,0,136],[0,5,0,3,0,0,24],[0,6,0,24,24,0,90],[0,7,0,96,0,0,18],[0,8,0,3,2,0,2],[0,9,0,96,0,0,2],[1,1,0,132,0,0,48],[1,2,0,24,24,0,56],[1,3,0,3,0,0,56],[1,4,0,96,0,0,16],[1,5,0,132,0,0,0],[1,6,0,3,1,0,133],[1,7,0,96,0,0,133],[1,8,0,132,4,0,5],[1,9,0,34,0,0,4],[2,1,0,24,24,0,56],[2,2,0,65,0,0,56],[2,3,0,132,0,0,58],[2,4,0,34,2,0,74],[2,5,0,65,1,0,3],[2,6,0,132,0,0,3],[2,7,0,96,0,0,1],[2,8,0,132,0,0,1],[2,9,0,96,0,0,0],[3,1,0,24,0,0,195],[3,2,0,3,3,0,135],[3,3,0,132,128,0,129],[3,4,0,96,0,0,129],[3,5,0,24,0,0,0],[3,6,0,36,32,0,32],[3,7,0,72,0,0,32],[3,8,0,20,0,0,32],[3,9,0,72,0,0,32],[4,1,0,3,0,0,0],[4,2,0,160,0,0,2],[4,3,0,20,0,0,0],[4,4,0,72,0,0,148],[4,5,0,3,0,0,132],[4,6,0,160,128,0,204],[4,7,0,20,4,0,140],[4,8,0,72,0,0,0],[4,9,0,3,0,0,0],[5,1,0,160,0,0,4],[5,2,0,20,20,0,52],[5,3,0,72,0,0,21],[5,4,0,3,0,0,132],[5,5,0,160,128,0,128],[5,6,0,72,8,0,8],[5,7,0,3,0,0,8],[5,8,0,96,0,0,0],[5,9,0,3,0,0,0],[6,1,0,20,16,0,80],[6,2,0,136,0,0,66],[6,3,0,96,96,0,98],[6,4,0,3,3,0,99],[6,5,0,12,8,0,43],[6,6,0,132,0,0,8],[6,7,0,132,0,0,0],[6,8,0,132,0,0,0],[6,9,0,132,0,0,0],[7,1,0,48,0,0,0],[7,2,0,65,0,0,0],[7,3,0,10,0,0,0],[7,4,0,132,0,0,1],[7,5,0,48,32,0,162],[7,6,0,65,64,0,230],[7,7,0,10,2,0,226],[7,8,0,132,0,0,96],[7,9,0,17,0,0,64]],"fill":[[0,1,0,3,0,0,0],[0,2,4,12,4,0,4],[0,3,0,48,0,0,0],[0,4,136,136,136,0,136],[0,5,0,65,0,0,24],[0,6,64,66,66,0,90],[0,7,0,48,16,0,18],[0,8,0,33,0,0,2],[0,9,0,33,0,0,2],[1,1,0,12,0,0,48],[1,2,8,136,8,0,56],[1,3,0,66,0,0,56],[1,4,0,17,16,0,16],[1,5,0,36,0,0,0],[1,6,132,132,132,0,133],[1,7,0,66,0,0,133],[1,8,0,33,1,0,5],[1,9,0,66,0,0,4],[2,1,8,24,24,0,56],[2,2,0,132,0,0,56],[2,3,0,33,32,0,58],[2,4,64,66,66,0,74],[2,5,0,132,0,0,3],[2,6,0,5,1,0,3],[2,7,0,132,0,0,1],[2,8,0,132,0,0,1],[2,9,0,132,0,0,0],[3,1,192,192,192,0,195],[3,2,4,12,4,0,135],[3,3,0,48,0,0,129],[3,4,0,3,1,0,129],[3,5,0,24,0,0,0],[3,6,0,34,32,0,32],[3,7,0,24,0,0,32],[3,8,0,10,0,0,32],[3,9,0,18,0,0,32],[4,1,0,192,0,0,0],[4,2,0,5,0,0,2],[4,3,0,40,0,0,0],[4,4,0,18,16,0,148],[4,5,0,192,128,0,132],[4,6,0,5,4,0,204],[4,7,0,40,8,0,140],[4,8,0,66,0,0,0],[4,9,0,33,0,0,0],[5,1,0,144,0,0,4],[5,2,0,12,4,0,52],[5,3,0,66,0,0,21],[5,4,0,33,0,0,132],[5,5,0,144,128,0,128],[5,6,0,10,8,0,8],[5,7,0,65,0,0,8],[5,8,0,48,0,0,0],[5,9,0,3,0,0,0],[6,1,0,132,0,0,80],[6,2,0,72,64,0,66],[6,3,0,48,32,0,98],[6,4,0,3,3,0,99],[6,5,0,132,0,0,43],[6,6,0,24,8,0,8],[6,7,0,132,0,0,0],[6,8,0,20,0,0,0],[6,9,0,132,0,0,0],[7,1,0,96,0,0,0],[7,2,0,3,0,0,0],[7,3,0,24,0,0,0],[7,4,0,132,0,0,1],[7,5,0,96,32,0,162],[7,6,0,3,2,0,230],[7,7,0,24,0,0,226],[7,8,0,132,0,0,96],[7,9,0,65,64,0,64]],"probe":[[0,1,0,1,0,0,0],[0,2,4,6,4,0,4],[0,3,0,8,0,0,0],[0,4,136,136,136,0,136],[0,5,0,16,16,0,24],[0,6,64,96,64,0,90],[0,7,0,1,0,0,18],[0,8,0,2,2,0,2],[0,9,0,32,0,0,2],[1,1,0,4,0,0,48],[1,2,8,136,8,0,56],[1,3,0,16,16,0,56],[1,4,0,64,0,0,16],[1,5,0,1,0,0,0],[1,6,132,132,132,0,133],[1,7,0,2,0,0,133],[1,8,0,32,0,0,5],[1,9,0,64,0,0,4],[2,1,8,24,24,0,56],[2,2,0,1,0,0,56],[2,3,0,4,0,0,58],[2,4,64,192,64,0,74],[2,5,0,2,2,0,3],[2,6,0,32,0,0,3],[2,7,0,1,1,0,1],[2,8,0,4,0,0,1],[2,9,0,128,0,0,0],[3,1,192,192,192,0,195],[3,2,4,12,4,0,135],[3,3,0,16,0,0,129],[3,4,0,2,0,0,129],[3,5,0,32,0,0,0],[3,6,0,1,0,0,32],[3,7,0,8,0,0,32],[3,8,0,16,0,0,32],[3,9,0,2,0,0,32],[4,1,0,64,0,0,0],[4,2,0,128,0,0,2],[4,3,0,4,0,0,0],[4,4,0,32,0,0,148],[4,5,0,1,0,0,132],[4,6,0,8,8,0,204],[4,7,0,16,0,0,140],[4,8,0,2,0,0,0],[4,9,0,64,0,0,0],[5,1,0,128,0,0,4],[5,2,0,4,4,0,52],[5,3,0,32,0,0,21],[5,4,0,1,0,0,132],[5,5,0,8,0,0,128],[5,6,0,16,0,0,8],[5,7,0,2,0,0,8],[5,8,0,64,0,0,0],[5,9,0,128,0,0,0],[6,1,0,4,0,0,80],[6,2,0,32,0,0,66],[6,3,0,1,0,0,98],[6,4,0,8,0,0,99],[6,5,0,16,0,0,43],[6,6,0,2,0,0,8],[6,7,0,64,0,0,0],[6,8,0,128,0,0,0],[6,9,0,4,0,0,0],[7,1,0,32,0,0,0],[7,2,0,1,0,0,0],[7,3,0,8,0,0,0],[7,4,0,16,0,0,1],[7,5,0,2,2,0,162],[7,6,0,64,64,0,230],[7,7,0,128,128,0,226],[7,8,0,4,0,0,96],[7,9,0,32,0,0,64]],"learn":[[0,1,0,1,0,0,0],[0,2,4,6,4,0,4],[0,3,0,8,0,0,0],[0,4,136,136,136,0,136],[0,5,0,16,16,16,24],[0,6,64,96,64,16,90],[0,7,0,1,0,16,18],[0,8,0,2,2,18,2],[0,9,0,32,0,18,2],[1,1,0,18,16,18,48],[1,2,8,10,8,18,56],[1,3,0,6,0,18,56],[1,4,0,130,0,18,16],[1,5,0,66,0,18,0],[1,6,132,132,132,18,133],[1,7,0,3,1,19,133],[1,8,0,34,0,19,5],[1,9,0,66,0,19,4],[2,1,8,24,24,19,56],[2,2,0,3,0,19,56],[2,3,0,3,2,19,58],[2,4,64,65,64,19,74],[2,5,0,5,1,19,3],[2,6,0,128,0,19,3],[2,7,0,32,0,19,1],[2,8,0,4,0,19,1],[2,9,0,128,0,19,0],[3,1,192,192,192,19,195],[3,2,4,20,4,19,135],[3,3,0,3,1,19,129],[3,4,0,18,0,19,129],[3,5,0,18,0,19,0],[3,6,0,18,0,19,32],[3,7,0,18,0,19,32],[3,8,0,18,0,19,32],[3,9,0,18,0,19,32],[4,1,0,3,0,19,0],[4,2,0,17,0,19,2],[4,3,0,3,0,19,0],[4,4,0,17,16,19,148],[4,5,0,3,0,19,132],[4,6,0,3,0,19,204],[4,7,0,3,0,19,140],[4,8,0,3,0,19,0],[4,9,0,3,0,19,0],[5,1,0,17,0,19,4],[5,2,0,3,0,19,52],[5,3,0,17,17,19,21],[5,4,0,10,0,19,132],[5,5,0,34,0,19,128],[5,6,0,66,0,19,8],[5,7,0,130,0,19,8],[5,8,0,6,0,19,0],[5,9,0,10,0,19,0],[6,1,0,17,16,19,80],[6,2,0,3,2,19,66],[6,3,0,33,32,51,98],[6,4,0,65,65,115,99],[6,5,0,128,0,115,43],[6,6,0,4,0,115,8],[6,7,0,8,0,115,0],[6,8,0,128,0,115,0],[6,9,0,4,0,115,0],[7,1,0,18,0,115,0],[7,2,0,33,0,115,0],[7,3,0,66,0,115,0],[7,4,0,17,1,115,1],[7,5,0,34,34,115,162],[7,6,0,80,64,115,230],[7,7,0,24,0,115,226],[7,8,0,144,0,115,96],[7,9,0,20,0,115,64]],"learnfill":[[0,1,0,3,0,0,0],[0,2,4,12,4,0,4],[0,3,0,48,0,0,0],[0,4,136,136,136,0,136],[0,5,0,65,0,0,24],[0,6,64,66,66,2,90],[0,7,0,48,16,18,18],[0,8,0,33,0,18,2],[0,9,0,33,0,18,2],[1,1,0,18,16,18,48],[1,2,8,10,8,18,56],[1,3,0,6,0,18,56],[1,4,0,130,0,18,16],[1,5,0,66,0,18,0],[1,6,132,132,132,18,133],[1,7,0,3,1,19,133],[1,8,0,34,0,19,5],[1,9,0,66,0,19,4],[2,1,8,24,24,19,56],[2,2,0,3,0,19,56],[2,3,0,3,2,19,58],[2,4,64,65,64,19,74],[2,5,0,5,1,19,3],[2,6,0,160,0,19,3],[2,7,0,36,0,19,1],[2,8,0,132,0,19,1],[2,9,0,36,0,19,0],[3,1,192,192,192,19,195],[3,2,4,20,4,19,135],[3,3,0,3,1,19,129],[3,4,0,18,0,19,129],[3,5,0,18,0,19,0],[3,6,0,18,0,19,32],[3,7,0,18,0,19,32],[3,8,0,18,0,19,32],[3,9,0,18,0,19,32],[4,1,0,3,0,19,0],[4,2,0,17,0,19,2],[4,3,0,3,0,19,0],[4,4,0,17,16,19,148],[4,5,0,3,0,19,132],[4,6,0,3,0,19,204],[4,7,0,3,0,19,140],[4,8,0,3,0,19,0],[4,9,0,3,0,19,0],[5,1,0,17,0,19,4],[5,2,0,3,0,19,52],[5,3,0,17,17,19,21],[5,4,0,10,0,19,132],[5,5,0,34,0,19,128],[5,6,0,66,0,19,8],[5,7,0,130,0,19,8],[5,8,0,6,0,19,0],[5,9,0,10,0,19,0],[6,1,0,17,16,19,80],[6,2,0,3,2,19,66],[6,3,0,33,32,51,98],[6,4,0,65,65,115,99],[6,5,0,132,0,115,43],[6,6,0,12,8,123,8],[6,7,0,132,0,123,0],[6,8,0,132,0,123,0],[6,9,0,132,0,123,0],[7,1,0,18,0,123,0],[7,2,0,33,0,123,0],[7,3,0,72,0,123,0],[7,4,0,18,0,123,1],[7,5,0,33,32,123,162],[7,6,0,72,64,123,230],[7,7,0,18,2,123,226],[7,8,0,9,0,123,96],[7,9,0,17,0,123,64]],"stock":[[0,1,0,16,0,0,0],[0,2,4,36,4,0,4],[0,3,0,64,0,0,0],[0,4,136,136,136,0,136],[0,5,0,16,16,16,24],[0,6,64,66,66,18,90],[0,7,0,32,0,18,18],[0,8,0,32,0,18,2],[0,9,0,32,0,18,2],[1,1,0,144,16,18,48],[1,2,8,72,8,18,56],[1,3,0,32,32,50,56],[1,4,0,128,0,50,16],[1,5,0,64,0,50,0],[1,6,132,5,5,51,133],[1,7,0,192,128,51,133],[1,8,0,64,0,51,5],[1,9,0,64,0,51,4],[2,1,8,24,24,51,56],[2,2,0,160,32,51,56],[2,3,0,66,2,51,58],[2,4,64,192,64,51,74],[2,5,0,129,1,51,3],[2,6,0,128,0,51,3],[2,7,0,128,0,51,1],[2,8,0,128,0,51,1],[2,9,0,128,0,51,0],[3,1,192,66,66,51,195],[3,2,4,5,5,51,135],[3,3,0,144,128,51,129],[3,4,0,48,0,51,129],[3,5,0,48,0,51,0],[3,6,0,48,32,51,32],[3,7,0,16,0,51,32],[3,8,0,16,0,51,32],[3,9,0,16,0,51,32],[4,1,0,48,0,51,0],[4,2,0,18,2,51,2],[4,3,0,48,0,51,0],[4,4,0,20,20,55,148],[4,5,0,96,0,55,132],[4,6,0,40,8,63,204],[4,7,0,160,128,191,140],[4,8,0,96,0,191,0],[4,9,0,96,0,191,0],[5,1,0,20,4,191,4],[5,2,0,160,32,191,52],[5,3,0,17,17,191,21],[5,4,0,192,128,191,132],[5,5,0,64,0,191,128],[5,6,0,72,8,191,8],[5,7,0,64,0,191,8],[5,8,0,64,0,191,0],[5,9,0,64,0,191,0],[6,1,0,48,16,191,80],[6,2,0,130,2,191,66],[6,3,0,160,32,191,98],[6,4,0,129,1,191,99],[6,5,0,136,8,191,43],[6,6,0,192,0,191,8],[6,7,0,192,0,191,0],[6,8,0,192,0,191,0],[6,9,0,192,0,191,0],[7,1,0,48,0,191,0],[7,2,0,144,0,191,0],[7,3,0,48,0,191,0],[7,4,0,129,1,191,1],[7,5,0,18,2,191,162],[7,6,0,36,36,191,230],[7,7,0,144,128,191,226],[7,8,0,80,64,255,96],[7,9,0,16,0,255,64]],"stockfill":[[0,1,0,48,0,0,0],[0,2,4,68,4,0,4],[0,3,0,144,0,0,0],[0,4,136,136,136,0,136],[0,5,0,96,0,0,24],[0,6,64,66,66,0,90],[0,7,0,48,16,0,18],[0,8,0,32,0,0,2],[0,9,0,32,0,0,2],[1,1,0,192,0,0,48],[1,2,8,24,24,0,56],[1,3,0,96,32,0,56],[1,4,0,192,0,0,16],[1,5,0,192,0,0,0],[1,6,132,5,5,0,133],[1,7,0,192,128,0,133],[1,8,0,64,0,0,5],[1,9,0,64,0,0,4],[2,1,8,24,24,0,56],[2,2,0,160,32,0,56],[2,3,0,66,2,0,58],[2,4,64,192,64,0,74],[2,5,0,129,1,0,3],[2,6,0,128,0,0,3],[2,7,0,128,0,0,1],[2,8,0,128,0,0,1],[2,9,0,128,0,0,0],[3,1,192,66,66,0,195],[3,2,4,5,5,0,135],[3,3,0,144,128,0,129],[3,4,0,48,0,0,129],[3,5,0,48,0,0,0],[3,6,0,48,32,0,32],[3,7,0,16,0,0,32],[3,8,0,16,0,0,32],[3,9,0,16,0,0,32],[4,1,0,192,0,0,0],[4,2,0,34,2,0,2],[4,3,0,80,0,0,0],[4,4,0,132,132,0,148],[4,5,0,48,0,0,132],[4,6,0,72,72,0,204],[4,7,0,48,0,0,140],[4,8,0,48,0,0,0],[4,9,0,48,0,0,0],[5,1,0,132,4,0,4],[5,2,0,80,16,0,52],[5,3,0,33,1,0,21],[5,4,0,192,128,0,132],[5,5,0,96,0,0,128],[5,6,0,40,8,0,8],[5,7,0,96,0,0,8],[5,8,0,96,0,0,0],[5,9,0,96,0,0,0],[6,1,0,144,16,0,80],[6,2,0,34,2,0,66],[6,3,0,192,64,0,98],[6,4,0,33,33,0,99],[6,5,0,136,8,0,43],[6,6,0,128,0,0,8],[6,7,0,128,0,0,0],[6,8,0,128,0,0,0],[6,9,0,128,0,0,0],[7,1,0,80,0,0,0],[7,2,0,160,0,0,0],[7,3,0,80,0,0,0],[7,4,0,33,1,0,1],[7,5,0,130,130,0,162],[7,6,0,20,4,0,230],[7,7,0,96,96,0,226],[7,8,0,16,0,0,96],[7,9,0,16,0,0,64]],"rates":[[0,1,0,0,0,0,0],[0,2,4,4,4,0,4],[0,3,0,0,0,0,0],[0,4,136,136,136,0,136],[0,5,0,16,16,0,24],[0,6,64,66,66,0,90],[0,7,0,0,0,0,18],[0,8,0,0,0,0,2],[0,9,0,0,0,0,2],[1,1,0,48,48,0,48],[1,2,8,8,8,0,56],[1,3,0,0,0,0,56],[1,4,0,0,0,0,16],[1,5,0,0,0,0,0],[1,6,132,5,5,0,133],[1,7,0,128,128,0,133],[1,8,0,0,0,0,5],[1,9,0,0,0,0,4],[2,1,8,48,48,0,56],[2,2,0,8,8,0,56],[2,3,0,2,2,0,58],[2,4,64,64,64,0,74],[2,5,0,1,1,0,3],[2,6,0,0,0,0,3],[2,7,0,0,0,0,1],[2,8,0,0,0,0,1],[2,9,0,0,0,0,0],[3,1,192,130,130,0,195],[3,2,4,5,5,0,135],[3,3,0,0,0,0,129],[3,4,0,0,0,0,129],[3,5,0,0,0,0,0],[3,6,0,32,32,0,32],[3,7,0,0,0,0,32],[3,8,0,0,0,0,32],[3,9,0,0,0,0,32],[4,1,0,0,0,0,0],[4,2,0,2,2,0,2],[4,3,0,0,0,0,0],[4,4,0,144,144,0,148],[4,5,0,4,4,0,132],[4,6,0,72,72,0,204],[4,7,0,0,0,0,140],[4,8,0,0,0,0,0],[4,9,0,0,0,0,0],[5,1,0,4,4,0,4],[5,2,0,48,48,0,52],[5,3,0,1,1,0,21],[5,4,0,128,128,0,132],[5,5,0,0,0,0,128],[5,6,0,8,8,0,8],[5,7,0,0,0,0,8],[5,8,0,0,0,0,0],[5,9,0,0,0,0,0],[6,1,0,80,80,0,80],[6,2,0,2,2,0,66],[6,3,0,32,32,0,98],[6,4,0,1,1,0,99],[6,5,0,8,8,0,43],[6,6,0,0,0,0,8],[6,7,0,0,0,0,0],[6,8,0,0,0,0,0],[6,9,0,0,0,0,0],[7,1,0,0,0,0,0],[7,2,0,0,0,0,0],[7,3,0,0,0,0,0],[7,4,0,1,1,0,1],[7,5,0,130,130,0,162],[7,6,0,68,68,0,230],[7,7,0,32,32,0,226],[7,8,0,0,0,0,96],[7,9,0,0,0,0,64]],"complete":[[0,1,0,0,0,0,0],[0,2,4,4,4,0,4],[0,3,0,0,0,0,0],[0,4,136,136,136,0,136],[0,5,16,16,16,0,24],[0,6,66,66,66,0,90],[0,7,0,0,0,0,18],[0,8,0,0,0,0,2],[0,9,0,0,0,0,2],[1,1,48,48,48,0,48],[1,2,8,8,8,0,56],[1,3,0,0,0,0,56],[1,4,0,0,0,0,16],[1,5,0,0,0,0,0],[1,6,133,5,5,0,133],[1,7,0,128,128,0,133],[1,8,0,0,0,0,5],[1,9,0,0,0,0,4],[2,1,56,48,48,0,56],[2,2,0,8,8,0,56],[2,3,2,2,2,0,58],[2,4,64,64,64,0,74],[2,5,1,1,1,0,3],[2,6,0,0,0,0,3],[2,7,0,0,0,0,1],[2,8,0,0,0,0,1],[2,9,0,0,0,0,0],[3,1,195,130,130,0,195],[3,2,4,68,4,0,135],[3,3,0,1,1,0,129],[3,4,0,0,0,0,129],[3,5,0,0,0,0,0],[3,6,32,32,32,0,32],[3,7,0,0,0,0,32],[3,8,0,0,0,0,32],[3,9,0,0,0,0,32],[4,1,0,0,0,0,0],[4,2,2,2,2,0,2],[4,3,0,0,0,0,0],[4,4,148,144,144,0,148],[4,5,0,4,4,0,132],[4,6,72,72,72,0,204],[4,7,0,0,0,0,140],[4,8,0,0,0,0,0],[4,9,0,0,0,0,0],[5,1,4,4,4,0,4],[5,2,48,48,48,0,52],[5,3,1,1,1,0,21],[5,4,128,128,128,0,132],[5,5,0,0,0,0,128],[5,6,8,8,8,0,8],[5,7,0,0,0,0,8],[5,8,0,0,0,0,0],[5,9,0,0,0,0,0],[6,1,80,80,80,0,80],[6,2,2,2,2,0,66],[6,3,32,32,32,0,98],[6,4,1,1,1,0,99],[6,5,8,8,8,0,43],[6,6,0,0,0,0,8],[6,7,0,0,0,0,0],[6,8,0,0,0,0,0],[6,9,0,0,0,0,0],[7,1,0,0,0,0,0],[7,2,0,0,0,0,0],[7,3,0,0,0,0,0],[7,4,1,1,1,0,1],[7,5,162,130,130,0,162],[7,6,68,68,68,0,230],[7,7,0,32,32,0,226],[7,8,0,0,0,0,96],[7,9,0,0,0,0,64]],"unlimited":[[0,1,0,255,0,0,0],[0,2,0,255,4,0,4],[0,3,0,251,0,0,0],[0,4,0,251,136,0,136],[0,5,0,115,16,0,24],[0,6,0,99,66,0,90],[0,7,0,33,0,0,18],[0,8,0,33,0,0,2],[0,9,0,33,0,0,2],[1,1,0,255,48,0,48],[1,2,0,207,8,0,56],[1,3,0,199,0,0,56],[1,4,0,199,0,0,16],[1,5,0,199,0,0,0],[1,6,0,199,133,0,133],[1,7,0,66,0,0,133],[1,8,0,66,0,0,5],[1,9,0,66,0,0,4],[2,1,0,255,56,0,56],[2,2,0,199,0,0,56],[2,3,0,199,2,0,58],[2,4,0,197,64,0,74],[2,5,0,133,1,0,3],[2,6,0,132,0,0,3],[2,7,0,132,0,0,1],[2,8,0,132,0,0,1],[2,9,0,132,0,0,0],[3,1,0,255,195,0,195],[3,2,0,60,4,0,135],[3,3,0,56,0,0,129],[3,4,0,56,0,0,129],[3,5,0,56,0,0,0],[3,6,0,56,32,0,32],[3,7,0,24,0,0,32],[3,8,0,24,0,0,32],[3,9,0,24,0,0,32],[4,1,0,255,0,0,0],[4,2,0,255,2,0,2],[4,3,0,253,0,0,0],[4,4,0,253,148,0,148],[4,5,0,105,0,0,132],[4,6,0,105,72,0,204],[4,7,0,33,0,0,140],[4,8,0,33,0,0,0],[4,9,0,33,0,0,0],[5,1,0,255,4,0,4],[5,2,0,251,48,0,52],[5,3,0,203,1,0,21],[5,4,0,202,128,0,132],[5,5,0,74,0,0,128],[5,6,0,74,8,0,8],[5,7,0,66,0,0,8],[5,8,0,66,0,0,0],[5,9,0,66,0,0,0],[6,1,0,255,80,0,80],[6,2,0,175,2,0,66],[6,3,0,173,32,0,98],[6,4,0,141,1,0,99],[6,5,0,140,8,0,43],[6,6,0,132,0,0,8],[6,7,0,132,0,0,0],[6,8,0,132,0,0,0],[6,9,0,132,0,0,0],[7,1,0,255,0,0,0],[7,2,0,255,0,0,0],[7,3,0,255,0,0,0],[7,4,0,255,1,0,1],[7,5,0,254,162,0,162],[7,6,0,92,68,0,230],[7,7,0,24,0,0,226],[7,8,0,24,0,0,96],[7,9,0,24,0,0,64]],"recent":[[0,1,0,3,0,0,0],[0,2,4,12,4,0,4],[0,3,0,48,0,0,0],[0,4,136,136,136,0,136],[0,5,0,65,0,0,24],[0,6,64,66,66,2,90],[0,7,0,48,16,18,18],[0,8,0,33,0,18,2],[0,9,0,33,0,18,2],[1,1,0,18,16,18,48],[1,2,8,9,8,18,56],[1,3,0,34,32,50,56],[1,4,0,3,0,50,16],[1,5,0,3,0,50,0],[1,6,132,132,132,50,133],[1,7,0,3,1,51,133],[1,8,0,2,0,51,5],[1,9,0,2,0,51,4],[2,1,8,72,8,51,56],[2,2,0,48,48,51,56],[2,3,0,3,2,51,58],[2,4,64,65,64,51,74],[2,5,0,1,1,51,3],[2,6,0,0,0,51,3],[2,7,0,0,0,51,1],[2,8,0,0,0,51,1],[2,9,0,0,0,51,0],[3,1,192,192,192,51,195],[3,2,4,20,4,51,135],[3,3,0,34,0,51,129],[3,4,0,17,1,51,129],[3,5,0,34,0,51,0],[3,6,0,18,0,51,32],[3,7,0,34,32,51,32],[3,8,0,18,0,51,32],[3,9,0,18,0,51,32],[4,1,0,9,0,51,0],[4,2,0,34,2,51,2],[4,3,0,17,0,51,0],[4,4,0,40,0,51,148],[4,5,0,17,0,51,132],[4,6,0,40,8,59,204],[4,7,0,17,0,59,140],[4,8,0,33,0,59,0],[4,9,0,17,0,59,0],[5,1,0,192,0,59,4],[5,2,0,6,4,63,52],[5,3,0,40,0,63,21],[5,4,0,17,0,63,132],[5,5,0,192,128,191,128],[5,6,0,10,8,191,8],[5,7,0,33,0,191,8],[5,8,0,80,0,191,0],[5,9,0,3,0,191,0],[6,1,0,132,0,191,80],[6,2,0,40,0,191,66],[6,3,0,80,64,255,98],[6,4,0,3,3,255,99],[6,5,0,132,0,255,43],[6,6,0,40,8,255,8],[6,7,0,20,0,255,0],[6,8,0,160,0,255,0],[6,9,0,20,0,255,0],[7,1,0,65,0,255,0],[7,2,0,10,0,255,0],[7,3,0,160,0,255,0],[7,4,0,20,0,255,1],[7,5,0,65,0,255,162],[7,6,0,10,2,255,230],[7,7,0,160,160,255,226],[7,8,0,20,0,255,96],[7,9,0,65,64,255,64]],"recentstock":[[0,1,0,48,0,0,0],[0,2,4,68,4,0,4],[0,3,0,144,0,0,0],[0,4,136,136,136,0,136],[0,5,0,96,0,0,24],[0,6,64,66,66,2,90],[0,7,0,48,16,18,18],[0,8,0,32,0,18,2],[0,9,0,32,0,18,2],[1,1,0,48,48,50,48],[1,2,8,8,8,50,56],[1,3,0,0,0,50,56],[1,4,0,0,0,50,16],[1,5,0,0,0,50,0],[1,6,132,5,5,51,133],[1,7,0,128,128,51,133],[1,8,0,0,0,51,5],[1,9,0,0,0,51,4],[2,1,8,72,8,51,56],[2,2,0,48,48,51,56],[2,3,0,66,2,51,58],[2,4,64,64,64,51,74],[2,5,0,1,1,51,3],[2,6,0,0,0,51,3],[2,7,0,0,0,51,1],[2,8,0,0,0,51,1],[2,9,0,0,0,51,0],[3,1,192,130,130,51,195],[3,2,4,68,4,51,135],[3,3,0,17,1,51,129],[3,4,0,48,0,51,129],[3,5,0,48,0,51,0],[3,6,0,48,32,51,32],[3,7,0,16,0,51,32],[3,8,0,16,0,51,32],[3,9,0,16,0,51,32],[4,1,0,48,0,51,0],[4,2,0,18,2,51,2],[4,3,0,48,0,51,0],[4,4,0,20,20,55,148],[4,5,0,32,0,55,132],[4,6,0,40,8,63,204],[4,7,0,32,0,63,140],[4,8,0,32,0,63,0],[4,9,0,32,0,63,0],[5,1,0,132,4,63,4],[5,2,0,80,16,63,52],[5,3,0,33,1,63,21],[5,4,0,192,128,191,132],[5,5,0,96,0,191,128],[5,6,0,40,8,191,8],[5,7,0,96,0,191,8],[5,8,0,96,0,191,0],[5,9,0,96,0,191,0],[6,1,0,144,16,191,80],[6,2,0,34,2,191,66],[6,3,0,192,64,255,98],[6,4,0,33,33,255,99],[6,5,0,136,8,255,43],[6,6,0,128,0,255,8],[6,7,0,128,0,255,0],[6,8,0,128,0,255,0],[6,9,0,128,0,255,0],[7,1,0,80,0,255,0],[7,2,0,160,0,255,0],[7,3,0,80,0,255,0],[7,4,0,33,1,255,1],[7,5,0,130,130,255,162],[7,6,0,20,4,255,230],[7,7,0,96,96,255,226],[7,8,0,16,0,255,96],[7,9,0,16,0,255,64]]}}}</script>
+    <script>
+      "use strict";
+      const el = (id) => document.getElementById(id),
+        set = (id, x) => (el(id).textContent = x);
+      const data = JSON.parse(el("records").textContent),
+        fmt = (n) => n.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
+      const methods = {
+        trust: [
+          "신호만",
+          "신고를 믿고 도착한 개선 신호에만 반응합니다. 아직 확인하지 못한 신호는 다음 판으로 넘깁니다.",
+        ],
+        probe: [
+          "탐색 한 자리",
+          "신호부터 처리하고 한 자리가 남으면 가장 오래 확인하지 않은 상품 하나를 봅니다.",
+        ],
+        fill: [
+          "신호 뒤 순환",
+          "신호 처리 후 남은 자리를 전부 사용합니다. 가장 오래 카트로 확인하지 않은 상품부터 고릅니다.",
+        ],
+        learnfill: [
+          "누락 우선 순환",
+          "신호 없이 카트가 성공한 상품·지역을 미연동으로 기억합니다. 신호 다음에 그 상품들을 우선하고 나머지 자리는 순환합니다.",
+        ],
+        recent: [
+          "한 회차만 신뢰 *",
+          "직전 회차나 이번 회차에 신호가 온 상품만 탐색에서 제외합니다. 실제 신호는 항상 먼저 처리합니다.",
+        ],
+        stockfill: [
+          "재고 대조·순환",
+          "판매자 보류를 반영한 재고를 전 상품에서 확인합니다. 풀린 상품과 신호를 먼저 보고 나머지 자리는 순환합니다.",
+        ],
+        stock: [
+          "재고·누락 우선",
+          "재고 대조로 새로 풀린 상품과 신호를 먼저 보고, 미연동으로 기억한 상품을 우선한 뒤 한 자리까지만 더 탐색합니다.",
+        ],
+        rates: [
+          "재고·배송 대조",
+          "재고와 두 지역의 상품별 요금을 매 판 별도로 읽고 현재 조건을 충족할 수 있는 상품만 카트로 검산합니다.",
+        ],
+        round: [
+          "카트만 순환",
+          "신호 없이 가장 오래 확인하지 않은 상품부터 순서대로 한도까지 확인합니다.",
+        ],
+        learn: [
+          "누락 우선 한 자리",
+          "신호와 미연동으로 기억한 상품을 우선한 뒤 한 자리까지만 새로 탐색합니다.",
+        ],
+        recentstock: [
+          "재고·한 회차 *",
+          "재고를 별도로 읽고, 이번 회차와 직전 회차에 실제 신호가 온 상품은 임의 탐색에서만 뺍니다.",
+        ],
+        complete: [
+          "완전한 신호 †",
+          "모든 개선 시점에 통지하는 이상적인 가정입니다. 신호가 몰리면 검산이 늦어질 수 있습니다.",
+        ],
+        unlimited: [
+          "한도 없음 †",
+          "신호 없이 매 판에 아직 성공하지 못한 모든 상품을 확인하는 예산 밖 참고입니다.",
+        ],
+      };
+      let current = "learnfill",
+        expanded = false;
+      function detail() {
+        const rows = data.example[el("source").value][current],
+          index = Number(el("clock").value),
+          [r, t, push, selected, hit, remember, ok] = rows[index];
+        const seen = rows
+          .slice(9 * r, index)
+          .reduce((x, line) => x | line[4], 0);
+        const letters = (mask) =>
+          Array.from("ABCDEFGH")
+            .filter((_, i) => mask & (1 << i))
+            .join("·") || "없음";
+        set("stamp", r + 1 + "회차 / " + t + "판");
+        set(
+          "traceNote",
+          methods[current][0] +
+            " · " +
+            (current === "unlimited" ? "한도 없는 대조" : "지역당 두 자리"),
+        );
+        set(
+          "events",
+          "새 신호 " +
+            letters(push) +
+            " · 카트 선택 " +
+            letters(selected) +
+            " · 미연동 기억 " +
+            letters(remember),
+        );
+        el("sku").replaceChildren();
+        for (let i = 0; i < 8; i++) {
+          const b = 1 << i,
+            card = document.createElement("div"),
+            title = document.createElement("b");
+          title.textContent = "ABCDEFGH"[i];
+          const [label, color] =
+            seen & b
+              ? ["이미 발견", "closed"]
+              : hit & b
+                ? ["발견", "hit"]
+                : selected & b
+                  ? ["조건 밖", "closed"]
+                  : ok & b
+                    ? ["기회 있음", "miss"]
+                    : ["미선택", "closed"];
+          card.className = color;
+          card.append(title, label);
+          el("sku").append(card);
+        }
+      }
+      function draw() {
+        const source = el("source").value,
+          cap = el("cap").value,
+          metric = el("metric").value,
+          all = data.results[source][cap],
+          n = data.runs;
+        const denom = ["hits", "first"].includes(metric) ? 96 : 48;
+        const q = (k, f) => all[k][f] / n,
+          cur = (f) => q(current, f),
+          delta = (f) => cur(f) - q("fill", f);
+        const message =
+          source === "drop"
+            ? "후반부터 모든 신호 중단 *"
+            : source === "changed"
+              ? "후반부터 누락 상품과 통지 상품 교체"
+              : "8회차 동안 같은 상품에서 신호 누락";
+        set(
+          "scope",
+          message +
+            " · 누락 목록 216가지 × 시작 위치 8가지의 평균입니다. 기회는 매장당 96건입니다.",
+        );
+        set("denom", "발견 / " + denom);
+        set(
+          "best",
+          "누락 우선 순환 " +
+            fmt(q("learnfill", metric)) +
+            "건 · 신호 뒤 순환 " +
+            fmt(q("fill", metric)) +
+            "건",
+        );
+        set(
+          "costRule",
+          "선택한 기준으로 " +
+            denom +
+            "건 중 발견한 수입니다. 전체 카트는 각각 " +
+            fmt(q("learnfill", "tries")) +
+            "회와 " +
+            fmt(q("fill", "tries")) +
+            "회입니다.",
+        );
+        el("rows").replaceChildren();
+        for (const [i, k] of Object.keys(methods).entries()) {
+          if (!expanded && i >= 8 && current !== k) continue;
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = "row";
+          row.dataset.key = k;
+          row.setAttribute("aria-pressed", current === k);
+          row.innerHTML =
+            '<b></b><span class="stack right"><span class="rail"><i></i></span><b></b></span><span class="right"></span>';
+          row.firstChild.textContent = methods[k][0];
+          row.children[1].lastChild.textContent = fmt(q(k, metric));
+          row.lastChild.textContent = fmt(q(k, "tries"));
+          row.querySelector("i").style.width =
+            (100 * q(k, metric)) / denom + "%";
+          row.onclick = () => {
+            current = k;
+            draw();
+            el("rows")
+              .querySelector('[aria-pressed="true"]')
+              .focus({ preventScroll: true });
+          };
+          el("rows").append(row);
+        }
+        set("more", expanded ? "핵심 방식만 보기" : "13개 방식 모두 보기");
+        el("more").setAttribute("aria-expanded", expanded);
+        set("current", methods[current][0]);
+        set("description", methods[current][1]);
+        for (const f of ["hits", "stock", "fare"])
+          set(f, fmt(cur(f)) + " / " + (f === "hits" ? 96 : 48));
+        set("lost", fmt(96 - cur("hits")) + "건");
+        set(
+          "costs",
+          "카트 " +
+            fmt(cur("tries")) +
+            "회 중 재고 거절 " +
+            fmt(cur("rejects")) +
+            "회, 배송 포함 예산 초과 " +
+            fmt(cur("over")) +
+            "회입니다.",
+        );
+        const keeps = [
+          "learn",
+          "learnfill",
+          "stock",
+          "recent",
+          "recentstock",
+        ].includes(current);
+        set(
+          "risk",
+          keeps
+            ? "미연동 분류 " +
+                fmt(cur("promoted")) +
+                "건. " +
+                (source === "changed"
+                  ? "교체 직후 오래된 분류는 " +
+                    fmt(cur("obsolete")) +
+                    "건입니다."
+                  : "새로 분류할 때 잘못 짚은 조건은 " +
+                    fmt(cur("false_promoted")) +
+                    "건입니다.")
+            : "이 방식은 미연동 분류를 기억하지 않습니다.",
+        );
+        const diff = (f) => (delta(f) > 0 ? "+" : "") + fmt(delta(f));
+        set(
+          "outcome",
+          "기간 내 발견 " +
+            diff("hits") +
+            "건 · 첫 판 발견 " +
+            diff("first") +
+            "건 · 카트 " +
+            diff("tries") +
+            "회",
+        );
+        el("detail").querySelector("h3").textContent =
+          current === "unlimited"
+            ? "한도 있는 신호 뒤 순환과 비교"
+            : "같은 한도의 신호 뒤 순환과 비교";
+        const stock = ["stock", "stockfill", "rates", "recentstock"].includes(
+          current,
+        );
+        set(
+          "public",
+          stock
+            ? "판매자 재고 상태 640건" +
+                (current === "rates" ? "과 지역별 요금 1,280건" : "") +
+                "을 별도로 대조합니다."
+            : "별도 판매자 상태표는 사용하지 않습니다.",
+        );
+        el("example").hidden = cap !== "2";
+        detail();
+      }
+      function reset() {
+        current = "learnfill";
+        expanded = false;
+        el("source").value = "primary";
+        el("metric").value = "hits";
+        el("cap").value = "2";
+        el("clock").value = 5;
+        draw();
+      }
+      for (const id of ["source", "cap", "metric"]) el(id).onchange = draw;
+      el("clock").oninput = detail;
+      el("step").onclick = () => {
+        el("clock").value = 36;
+        detail();
+      };
+      el("more").onclick = () => {
+        expanded = !expanded;
+        draw();
+      };
+      el("reset").onclick = reset;
+      reset();
+    </script>
+  </body>
+</html>

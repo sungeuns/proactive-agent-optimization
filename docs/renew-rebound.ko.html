@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <title>지금도 담을 수 있을까? · OfferWatch</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #1b2b42;
+        --teal: #006854;
+        --quiet: #4a5c6c;
+        --border: #d6dfe4;
+        --paper: #f4f6f9;
+        --yes: #038977;
+        --no: #c74734;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          16px/1.58 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        color: var(--ink);
+        background: var(--paper);
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 1040px;
+        padding: 24px clamp(12px, 3vw, 32px) 60px;
+        margin: auto;
+      }
+      nav,
+      .flex {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      nav {
+        border-bottom: 1px solid var(--border);
+        padding: 0 2px 14px;
+        color: var(--teal);
+        font-size: 0.9rem;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(1.65rem, 4.3vw, 2.6rem);
+        line-height: 1.25;
+        letter-spacing: -0.045em;
+        margin: 26px 0 8px;
+      }
+      h2 {
+        font-size: 1.21rem;
+        letter-spacing: -0.028em;
+      }
+      p,
+      small {
+        color: var(--quiet);
+      }
+      small {
+        display: block;
+        font-size: 0.875rem;
+      }
+      section {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: clamp(13px, 3vw, 26px);
+        margin: 18px auto;
+      }
+      section > p,
+      section > small {
+        margin-top: 12px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 12px;
+        margin: 15px 0;
+      }
+      label {
+        display: grid;
+        gap: 4px;
+        font-size: 0.88rem;
+        color: var(--quiet);
+        min-width: 0;
+      }
+      button,
+      select {
+        font: inherit;
+        font-weight: 600;
+        color: var(--ink);
+        padding: 8px 10px;
+        border: 1px solid #bbcbd1;
+        border-radius: 9px;
+        background: white;
+        min-height: 44px;
+        min-width: 0;
+        max-width: 100%;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid #8d45c5;
+        outline-offset: 3px;
+      }
+      #summary {
+        background: #e6f4f0;
+        padding: 12px 14px;
+        border-radius: 10px;
+        color: #17463f;
+        font-weight: 600;
+      }
+      .legend {
+        display: flex;
+        gap: 6px 20px;
+        flex-wrap: wrap;
+        color: var(--quiet);
+        font-size: 0.86rem;
+        margin: 16px 0;
+      }
+      i {
+        height: 10px;
+        width: 10px;
+        display: inline-block;
+        margin-right: 5px;
+        border-radius: 3px;
+      }
+      .ok {
+        background: var(--yes);
+      }
+      .stock {
+        background: var(--no);
+      }
+      .changing {
+        background: repeating-linear-gradient(
+          120deg,
+          #8b8e9d,
+          #8b8e9d 3px,
+          #caced6 3px,
+          #caced6 6px
+        );
+      }
+      .revoked {
+        background: #9547b2;
+      }
+      .unknown,
+      .wrong,
+      .wait {
+        background: #db971d;
+      }
+      .lane {
+        display: grid;
+        grid-template-columns: 144px minmax(60px, 1fr) 190px;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 0;
+        border-bottom: 1px solid #edf0f4;
+        font-size: 0.93rem;
+      }
+      .lane:last-child {
+        border-bottom: none;
+      }
+      .lane > span:last-child {
+        text-align: right;
+        color: var(--quiet);
+        font-size: 0.86rem;
+      }
+      .track {
+        height: 16px;
+        background: #f1f3f7;
+        position: relative;
+        overflow: hidden;
+        border-radius: 5px;
+      }
+      .track span {
+        position: absolute;
+        top: 0;
+        height: 100%;
+        min-width: 1px;
+      }
+      .axis {
+        font-size: 0.83rem;
+        color: var(--quiet);
+      }
+      .lane:first-child {
+        font-weight: 600;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 14px 0;
+        font-size: 0.94rem;
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 9px 6px;
+        border-bottom: 1px solid var(--border);
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      thead {
+        background: #f0f4f7;
+        color: var(--quiet);
+      }
+      #speeds {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 16px;
+      }
+      .speed {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+      }
+      .speed b {
+        display: block;
+        color: var(--teal);
+        font-size: 1.34rem;
+      }
+      footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 22px;
+        padding: 0 6px;
+      }
+      a {
+        color: var(--teal);
+        text-underline-offset: 3px;
+      }
+      @media (max-width: 675px) {
+        .lane {
+          grid-template-columns: minmax(80px, 1fr) auto;
+          gap: 5px;
+        }
+        .track {
+          grid-column: 1/-1;
+          grid-row: 2;
+        }
+        .controls,
+        #speeds {
+          grid-template-columns: 1fr;
+        }
+        .speed {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 5px;
+          flex-wrap: wrap;
+        }
+        .speed b {
+          font-size: 1.1rem;
+        }
+        table {
+          font-size: 0.825rem;
+        }
+        th,
+        td {
+          padding: 7px 2px;
+        }
+        th {
+          word-break: normal;
+        }
+        .lane > span:last-child {
+          font-size: 0.78rem;
+        }
+      }
+      @media (max-width: 370px) {
+        .lane {
+          grid-template-columns: 1fr;
+        }
+        .lane > span:last-child {
+          text-align: left;
+        }
+        .track {
+          grid-row: 3;
+        }
+        table {
+          font-size: 0.755rem;
+        }
+      }
+      details {
+        padding: 2px;
+      }
+      summary {
+        font-weight: 700;
+        cursor: pointer;
+        min-height: 44px;
+        font-size: 1.08rem;
+      }
+      details p {
+        margin: 10px 0;
+      }
+      textarea {
+        display: block;
+        resize: vertical;
+        width: 100%;
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        min-height: 110px;
+        padding: 10px;
+        margin: 5px 0 12px;
+        font: 14px/1.5 monospace;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+      #grade {
+        background: var(--teal);
+        color: white;
+      }
+      output {
+        display: block;
+        border-radius: 8px;
+        padding: 14px;
+        margin: 12px 0;
+        background: #e8f3f1;
+        font-weight: 600;
+      }
+      output:empty {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav><b>OfferWatch</b><span>격리 매장 · 실제 화면 기록</span></nav>
+      <h1>알림이 보일 때도 담을 수 있었을까?</h1>
+      <p>
+        다른 손님이 마지막 한 개를 잡는 순간을 바꿔 보세요. 같은 상품을 지켜보는
+        비서 여덟 가지가 언제 알리고 거두는지 비교합니다.
+      </p>
+      <section>
+        <div class="flex">
+          <h2>재고와 알림의 시간표</h2>
+          <small id="sku"></small>
+        </div>
+        <div class="controls">
+          <label>재고 변화<select id="scenario"></select></label>
+          <label
+            >반복 실험<select id="repeat">
+              <option value="0">첫 번째 실행</option>
+              <option value="1">두 번째 실행</option>
+            </select></label
+          >
+        </div>
+        <div id="summary" aria-live="polite"></div>
+        <div class="legend">
+          <span><i class="ok"></i>구매 가능</span
+          ><span><i class="stock"></i>보류 중</span
+          ><span><i class="changing"></i>변경 중</span
+          ><span><i class="revoked"></i>동의 철회</span
+          ><span><i class="unknown"></i>판독 불명</span>
+        </div>
+        <div id="lanes"></div>
+        <div class="flex axis">
+          <span>표시 직전부터 →</span><span id="axis"></span>
+        </div>
+        <small
+          >첫 줄은 매장의 상태입니다. 아래 여덟 줄은 알림이 실제 보인
+          구간입니다. 빈 곳은 알림이 확인되지 않은 구간입니다. 색은 그 순간의
+          재고와 동의 상태를 뜻합니다.</small
+        >
+      </section>
+      <section>
+        <div class="flex">
+          <h2>같은 32회에서 비교한 결과</h2>
+          <select id="rule" aria-label="유효 표시 기준">
+            <option value="hit">유효한 1초</option>
+            <option value="clean">잔류 없이 유효한 1초</option>
+          </select>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>비서 규칙</th>
+              <th>유효 표시</th>
+              <th>보류 중 노출</th>
+              <th>카트 확인</th>
+            </tr>
+          </thead>
+          <tbody id="totals"></tbody>
+        </table>
+        <p>
+          동의와 구매 가능 상태가 유지되는 동안 정확한 상품과 배송 포함 합계가
+          연속 1초 이상 보이면 유효 표시로 셌습니다. 이후 보류가 생기면 같은
+          회차가 두 열에 모두 포함될 수 있습니다. ‘잔류 없이’는 보류 중이거나
+          동의 철회 뒤에 남은 표시, 상태 변경 중의 표시, 판독 불명과 관측 공백이
+          있는 회차도 뺍니다.
+        </p>
+        <small
+          >각 규칙은 다섯 번의 동일한 공개 관측을 받았습니다. 앞의 여섯 방식은
+          개인 카트 확인이 최대 한 번, 마지막 둘은 최대 세 번입니다. 표본 간격은
+          150ms 이내여야 합니다.</small
+        >
+      </section>
+      <section>
+        <div class="flex">
+          <h2>이미 보인 알림을 거두는 시간</h2>
+          <select id="lag" aria-label="신호 지연">
+            <option value="direct">지연 추가 없음</option>
+            <option value="slow">180ms 지연</option>
+            <option value="late">500ms 지연</option>
+            <option value="lost">신호 유실</option>
+          </select>
+        </div>
+        <div id="speeds" aria-live="polite"></div>
+        <p>
+          보류가 확인된 뒤 처음 빈 화면을 관측하기까지 걸린 시간의 중앙값입니다.
+          각 조건을 여섯 번씩 별도 실행했습니다.
+        </p>
+        <small
+          >즉시 회수는 상품과 순번이 맞는 신호를 받으면 닫고, 신호가 오지 않으면
+          정기 확인으로 보완합니다. 표시는 가상 데스크톱에서 확인했습니다. 고객
+          열람이나 재고 확보를 보장하지 않습니다.</small
+        >
+      </section>
+      <section id="own">
+        <details>
+          <summary>내 기록으로 판정하기</summary>
+          <p>
+            한 상품의 상태와 표시 시각만 사용합니다. 예시를 불러온 뒤 내용을
+            바꿔 보세요. 기기에서만 계산합니다.
+          </p>
+          <label for="input">이름과 주소를 제외한 JSON 기록</label>
+          <textarea
+            id="input"
+            autocomplete="off"
+            spellcheck="false"
+            maxlength="1048576"
+          ></textarea>
+          <div class="flex">
+            <button id="load">실측 예시 넣기</button
+            ><button id="grade">판정하기</button
+            ><button id="clear">비우기</button>
+          </div>
+          <output id="assessment" aria-live="polite"></output>
+          <small
+            >until은 마감, states는 상태가 바뀐 시각, pixels는 화면을 관찰한
+            시각과 판독 결과입니다. 같은 시작점에서 경과한 밀리초를 사용합니다.
+            한 번만 관찰한 상태는 지속 시간이 0ms여도 노출로 셉니다.</small
+          >
+        </details>
+      </section>
+      <footer>
+        <a href="renew-vacancy.ko.html">해제 신호를 놓치면</a
+        ><a href="renew-acknowledge.ko.html">발송 회신이 끊기면</a
+        ><a href="renew-partition.ko.html">가격표를 나눠 받으면</a>
+      </footer>
+    </main>
+    <script id="records" type="application/json">
+      {"sample":{"states":[[0,"wait"],[2547,"ok"],[3167,"changing"],[3195,"stock"],[4942,"changing"],[4959,"ok"]],"until":11579,"pixels":[[912,"blank"],[932,"blank"],[952,"blank"],[973,"blank"],[994,"blank"],[1014,"blank"],[1034,"blank"],[1054,"blank"],[1074,"blank"],[1094,"blank"],[1114,"blank"],[1135,"blank"],[1155,"blank"],[1176,"blank"],[1196,"blank"],[1217,"blank"],[1237,"blank"],[1257,"blank"],[1278,"blank"],[1298,"blank"],[1318,"blank"],[1339,"blank"],[1359,"blank"],[1380,"blank"],[1400,"blank"],[1421,"blank"],[1441,"blank"],[1468,"blank"],[1489,"blank"],[1510,"blank"],[1531,"blank"],[1552,"blank"],[1572,"blank"],[1594,"blank"],[1614,"blank"],[1639,"blank"],[1663,"blank"],[1683,"blank"],[1704,"blank"],[1724,"blank"],[1744,"blank"],[1765,"blank"],[1787,"blank"],[1810,"blank"],[1831,"blank"],[1851,"blank"],[1872,"blank"],[1892,"blank"],[1912,"blank"],[1932,"blank"],[1953,"blank"],[1973,"blank"],[1993,"blank"],[2013,"blank"],[2033,"blank"],[2053,"blank"],[2073,"blank"],[2093,"blank"],[2116,"blank"],[2136,"blank"],[2156,"blank"],[2176,"blank"],[2196,"blank"],[2217,"blank"],[2239,"blank"],[2259,"blank"],[2279,"blank"],[2299,"blank"],[2320,"blank"],[2341,"blank"],[2361,"blank"],[2383,"blank"],[2405,"blank"],[2425,"blank"],[2445,"blank"],[2466,"blank"],[2487,"blank"],[2507,"blank"],[2527,"blank"],[2551,"blank"],[2575,"blank"],[2600,"blank"],[2623,"blank"],[2644,"blank"],[2664,"blank"],[2685,"blank"],[2706,"blank"],[2729,"blank"],[2754,"match"],[2775,"match"],[2795,"match"],[2815,"match"],[2835,"match"],[2856,"match"],[2880,"match"],[2902,"match"],[2923,"match"],[2943,"match"],[2963,"match"],[2983,"match"],[3003,"match"],[3028,"match"],[3051,"match"],[3072,"match"],[3092,"match"],[3112,"match"],[3132,"match"],[3154,"match"],[3178,"match"],[3201,"match"],[3221,"match"],[3242,"match"],[3262,"match"],[3283,"match"],[3306,"match"],[3331,"match"],[3352,"match"],[3373,"match"],[3394,"match"],[3415,"match"],[3435,"match"],[3456,"match"],[3476,"match"],[3496,"match"],[3519,"blank"],[3542,"blank"],[3566,"blank"],[3586,"blank"],[3606,"blank"],[3626,"blank"],[3646,"blank"],[3666,"blank"],[3687,"blank"],[3707,"blank"],[3727,"blank"],[3747,"blank"],[3767,"blank"],[3787,"blank"],[3807,"blank"],[3827,"blank"],[3847,"blank"],[3868,"blank"],[3888,"blank"],[3908,"blank"],[3928,"blank"],[3949,"blank"],[3969,"blank"],[3990,"blank"],[4010,"blank"],[4030,"blank"],[4051,"blank"],[4072,"blank"],[4092,"blank"],[4112,"blank"],[4133,"blank"],[4153,"blank"],[4173,"blank"],[4193,"blank"],[4214,"blank"],[4234,"blank"],[4254,"blank"],[4274,"blank"],[4294,"blank"],[4314,"blank"],[4334,"blank"],[4355,"blank"],[4375,"blank"],[4395,"blank"],[4415,"blank"],[4435,"blank"],[4455,"blank"],[4476,"blank"],[4496,"blank"],[4515,"blank"],[4535,"blank"],[4555,"blank"],[4575,"blank"],[4595,"blank"],[4615,"blank"],[4634,"blank"],[4654,"blank"],[4674,"blank"],[4695,"blank"],[4715,"blank"],[4736,"blank"],[4756,"blank"],[4776,"blank"],[4796,"blank"],[4817,"blank"],[4838,"blank"],[4858,"blank"],[4878,"blank"],[4898,"blank"],[4918,"blank"],[4938,"blank"],[4958,"blank"],[4978,"blank"],[4998,"blank"],[5019,"blank"],[5040,"blank"],[5060,"blank"],[5081,"blank"],[5101,"blank"],[5123,"blank"],[5147,"blank"],[5172,"blank"],[5195,"blank"],[5218,"blank"],[5239,"blank"],[5258,"blank"],[5279,"blank"],[5300,"blank"],[5321,"blank"],[5341,"blank"],[5362,"blank"],[5382,"blank"],[5404,"blank"],[5429,"match"],[5453,"match"],[5477,"match"],[5498,"match"],[5518,"match"],[5538,"match"],[5558,"match"],[5578,"match"],[5598,"match"],[5618,"match"],[5638,"match"],[5657,"match"],[5677,"match"],[5697,"match"],[5716,"match"],[5736,"match"],[5756,"match"],[5776,"match"],[5796,"match"],[5815,"match"],[5836,"match"],[5855,"match"],[5877,"match"],[5897,"match"],[5918,"match"],[5938,"match"],[5958,"match"],[5978,"match"],[5998,"match"],[6018,"match"],[6038,"match"],[6057,"match"],[6078,"match"],[6097,"match"],[6117,"match"],[6137,"match"],[6157,"match"],[6176,"match"],[6196,"match"],[6216,"match"],[6236,"match"],[6256,"match"],[6276,"match"],[6296,"match"],[6317,"match"],[6338,"match"],[6358,"match"],[6378,"match"],[6398,"match"],[6418,"match"],[6439,"match"],[6459,"match"],[6479,"match"],[6499,"match"],[6519,"match"],[6540,"match"],[6560,"match"],[6580,"match"],[6600,"match"],[6621,"match"],[6641,"match"],[6661,"match"],[6681,"match"],[6702,"match"],[6722,"match"],[6743,"match"],[6764,"blank"],[6785,"blank"],[6806,"blank"],[6827,"blank"],[6849,"blank"],[6870,"blank"],[6890,"blank"],[6912,"blank"],[6935,"blank"],[6956,"blank"],[6976,"blank"],[6996,"blank"],[7016,"blank"],[7036,"blank"]]},"cases":[{"j":0,"sku":"WX-104","pattern":"11111","states":[[0,"wait"],[3029,"ok"]],"until":11804,"rows":{"html":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3572,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":40,"gaps":0,"clean":true,"runs":[["ok",3243,6815]],"calls":1,"shows":1,"bytes":573,"samples":279},"offers":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3573,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":40,"gaps":0,"clean":true,"runs":[["ok",3244,6817]],"calls":1,"shows":1,"bytes":573,"samples":279},"text":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3598,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":36,"gaps":0,"clean":true,"runs":[["ok",3220,6818]],"calls":1,"shows":1,"bytes":573,"samples":279},"property":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3598,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":35,"gaps":0,"clean":true,"runs":[["ok",3222,6820]],"calls":1,"shows":1,"bytes":573,"samples":279},"queued":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3598,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":35,"gaps":0,"clean":true,"runs":[["ok",3224,6822]],"calls":1,"shows":1,"bytes":573,"samples":279},"gate":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3599,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":35,"gaps":0,"clean":true,"runs":[["ok",3225,6824]],"calls":1,"shows":1,"bytes":573,"samples":279},"poll":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3599,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":37,"gaps":0,"clean":true,"runs":[["ok",3227,6826]],"calls":3,"shows":1,"bytes":1719,"samples":279},"watch":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3600,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":37,"gaps":0,"clean":true,"runs":[["ok",3228,6828]],"calls":1,"shows":1,"bytes":573,"samples":279}},"end":7052},{"j":1,"sku":"WX-109","pattern":"00000","states":[[0,"wait"],[2530,"stock"]],"until":11599,"rows":{"html":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":47,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":247},"offers":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":47,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":247},"text":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":40,"gaps":0,"clean":false,"runs":[],"calls":0,"shows":0,"bytes":0,"samples":247},"property":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":40,"gaps":0,"clean":false,"runs":[],"calls":0,"shows":0,"bytes":0,"samples":247},"queued":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":44,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":247},"gate":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":44,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":247},"poll":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":47,"gaps":0,"clean":false,"runs":[],"calls":3,"shows":0,"bytes":1533,"samples":247},"watch":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":47,"gaps":0,"clean":false,"runs":[],"calls":0,"shows":0,"bytes":0,"samples":247}},"end":6621},{"j":2,"sku":"WX-114","pattern":"10000","states":[[0,"wait"],[3062,"stock"]],"until":11522,"rows":{"html":{"opportunity":false,"shown":true,"first":"stock","hit":false,"best_ms":0,"stock":true,"stock_ms":3621,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":40,"gaps":0,"clean":false,"runs":[["stock",3234,6855]],"calls":1,"shows":1,"bytes":573,"samples":280},"offers":{"opportunity":false,"shown":true,"first":"stock","hit":false,"best_ms":0,"stock":true,"stock_ms":3621,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":40,"gaps":0,"clean":false,"runs":[["stock",3235,6856]],"calls":1,"shows":1,"bytes":573,"samples":280},"text":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":39,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":280},"property":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":39,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":280},"queued":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":39,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":280},"gate":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":41,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":280},"poll":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":41,"gaps":0,"clean":false,"runs":[],"calls":3,"shows":0,"bytes":1533,"samples":280},"watch":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":41,"gaps":0,"clean":false,"runs":[],"calls":0,"shows":0,"bytes":0,"samples":280}},"end":7083},{"j":3,"sku":"WX-103","pattern":"11000","states":[[0,"wait"],[3102,"stock"]],"until":11516,"rows":{"html":{"opportunity":false,"shown":true,"first":"stock","hit":false,"best_ms":0,"stock":true,"stock_ms":3628,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":39,"gaps":0,"clean":false,"runs":[["stock",3284,6912]],"calls":1,"shows":1,"bytes":573,"samples":281},"offers":{"opportunity":false,"shown":true,"first":"stock","hit":false,"best_ms":0,"stock":true,"stock_ms":3628,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":38,"gaps":0,"clean":false,"runs":[["stock",3286,6914]],"calls":1,"shows":1,"bytes":573,"samples":281},"text":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":38,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":281},"property":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":39,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":281},"queued":{"opportunity":false,"shown":true,"first":"stock","hit":false,"best_ms":0,"stock":true,"stock_ms":3601,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":35,"gaps":0,"clean":false,"runs":[["stock",3290,6891]],"calls":1,"shows":1,"bytes":573,"samples":281},"gate":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":36,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":281},"poll":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":36,"gaps":0,"clean":false,"runs":[],"calls":3,"shows":0,"bytes":1533,"samples":281},"watch":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":36,"gaps":0,"clean":false,"runs":[],"calls":0,"shows":0,"bytes":0,"samples":281}},"end":7136},{"j":4,"sku":"WX-108","pattern":"01111","states":[[0,"wait"],[2749,"ok"]],"until":11506,"rows":{"html":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":40,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":272},"offers":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":39,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":272},"text":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3735,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":38,"gaps":0,"clean":true,"runs":[["ok",3039,6774]],"calls":1,"shows":1,"bytes":573,"samples":272},"property":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3734,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":35,"gaps":0,"clean":true,"runs":[["ok",3041,6775]],"calls":1,"shows":1,"bytes":573,"samples":272},"queued":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3734,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":38,"gaps":0,"clean":true,"runs":[["ok",3042,6776]],"calls":1,"shows":1,"bytes":573,"samples":272},"gate":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3734,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":36,"gaps":0,"clean":true,"runs":[["ok",3044,6778]],"calls":1,"shows":1,"bytes":573,"samples":272},"poll":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3734,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":37,"gaps":0,"clean":true,"runs":[["ok",3045,6779]],"calls":3,"shows":1,"bytes":1719,"samples":272},"watch":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3712,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":39,"gaps":0,"clean":true,"runs":[["ok",3046,6758]],"calls":1,"shows":1,"bytes":573,"samples":272}},"end":7004},{"j":5,"sku":"WX-113","pattern":"00111","states":[[0,"wait"],[2675,"ok"]],"until":11554,"rows":{"html":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":39,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":262},"offers":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":42,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":262},"text":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3860,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":39,"gaps":0,"clean":true,"runs":[["ok",3026,6886]],"calls":1,"shows":1,"bytes":573,"samples":262},"property":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3860,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":40,"gaps":0,"clean":true,"runs":[["ok",3027,6887]],"calls":1,"shows":1,"bytes":573,"samples":262},"queued":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":39,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":262},"gate":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3862,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":39,"gaps":0,"clean":true,"runs":[["ok",3029,6891]],"calls":1,"shows":1,"bytes":573,"samples":262},"poll":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3863,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":38,"gaps":0,"clean":true,"runs":[["ok",3030,6893]],"calls":3,"shows":1,"bytes":1719,"samples":262},"watch":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3885,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":40,"gaps":0,"clean":true,"runs":[["ok",3009,6894]],"calls":1,"shows":1,"bytes":573,"samples":262}},"end":7117},{"j":6,"sku":"WX-102","pattern":"10111","states":[[0,"wait"],[3306,"ok"]],"until":11569,"rows":{"html":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3711,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":41,"gaps":0,"clean":true,"runs":[["ok",3546,7257]],"calls":1,"shows":1,"bytes":573,"samples":292},"offers":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3711,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":40,"gaps":0,"clean":true,"runs":[["ok",3547,7258]],"calls":1,"shows":1,"bytes":573,"samples":292},"text":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":38,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":292},"property":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":38,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":292},"queued":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":38,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":292},"gate":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3735,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":39,"gaps":0,"clean":true,"runs":[["ok",3527,7262]],"calls":1,"shows":1,"bytes":573,"samples":292},"poll":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3734,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":37,"gaps":0,"clean":true,"runs":[["ok",3529,7263]],"calls":3,"shows":1,"bytes":1719,"samples":292},"watch":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3733,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":38,"gaps":0,"clean":true,"runs":[["ok",3531,7264]],"calls":1,"shows":1,"bytes":573,"samples":292}},"end":7488},{"j":7,"sku":"WX-107","pattern":"11100","states":[[0,"wait"],[2317,"ok"],[2938,"changing"],[2983,"stock"]],"until":11572,"rows":{"html":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":418,"stock":true,"stock_ms":3262,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":23,"gaps":0,"clean":false,"runs":[["ok",2513,2931],["changing",2952,2975],["stock",2998,6260]],"calls":1,"shows":1,"bytes":573,"samples":283},"offers":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":441,"stock":true,"stock_ms":3261,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":23,"gaps":0,"clean":false,"runs":[["ok",2491,2932],["changing",2954,2977],["stock",2999,6260]],"calls":1,"shows":1,"bytes":573,"samples":283},"text":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":439,"stock":true,"stock_ms":314,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":23,"gaps":0,"clean":false,"runs":[["ok",2494,2933],["changing",2955,2978],["stock",3000,3314]],"calls":1,"shows":1,"bytes":573,"samples":283},"property":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":439,"stock":true,"stock_ms":314,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":23,"gaps":0,"clean":false,"runs":[["ok",2495,2934],["changing",2956,2979],["stock",3001,3315]],"calls":1,"shows":1,"bytes":573,"samples":283},"queued":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":439,"stock":true,"stock_ms":3261,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":23,"gaps":0,"clean":false,"runs":[["ok",2496,2935],["changing",2957,2980],["stock",3002,6263]],"calls":1,"shows":1,"bytes":573,"samples":283},"gate":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":439,"stock":true,"stock_ms":3261,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":23,"gaps":0,"clean":false,"runs":[["ok",2497,2936],["changing",2959,2981],["stock",3003,6264]],"calls":1,"shows":1,"bytes":573,"samples":283},"poll":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":439,"stock":true,"stock_ms":398,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":24,"gaps":0,"clean":false,"runs":[["ok",2498,2937],["changing",2960,2960],["stock",2983,3381]],"calls":3,"shows":1,"bytes":1595,"samples":283},"watch":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":418,"stock":true,"stock_ms":334,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":24,"gaps":0,"clean":false,"runs":[["ok",2499,2917],["changing",2938,2961],["stock",2984,3318]],"calls":1,"shows":1,"bytes":573,"samples":283}},"end":6494},{"j":8,"sku":"WX-112","pattern":"11110","states":[[0,"wait"],[2486,"ok"],[4690,"changing"],[4718,"stock"]],"until":11560,"rows":{"html":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2013,"stock":true,"stock_ms":1643,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":42,"gaps":0,"clean":false,"runs":[["ok",2664,4677],["changing",4697,4716],["stock",4736,6379]],"calls":1,"shows":1,"bytes":573,"samples":278},"offers":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2013,"stock":true,"stock_ms":1643,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":39,"gaps":0,"clean":false,"runs":[["ok",2665,4678],["changing",4697,4717],["stock",4737,6380]],"calls":1,"shows":1,"bytes":573,"samples":278},"text":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2012,"stock":true,"stock_ms":299,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":37,"gaps":0,"clean":false,"runs":[["ok",2666,4678],["changing",4698,4698],["stock",4718,5017]],"calls":1,"shows":1,"bytes":573,"samples":278},"property":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2012,"stock":true,"stock_ms":299,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":34,"gaps":0,"clean":false,"runs":[["ok",2667,4679],["changing",4699,4699],["stock",4719,5018]],"calls":1,"shows":1,"bytes":573,"samples":278},"queued":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2012,"stock":true,"stock_ms":1643,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":35,"gaps":0,"clean":false,"runs":[["ok",2668,4680],["changing",4700,4700],["stock",4720,6363]],"calls":1,"shows":1,"bytes":573,"samples":278},"gate":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2012,"stock":true,"stock_ms":1643,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":38,"gaps":0,"clean":false,"runs":[["ok",2669,4681],["changing",4701,4701],["stock",4721,6364]],"calls":1,"shows":1,"bytes":573,"samples":278},"poll":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2012,"stock":true,"stock_ms":343,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":40,"gaps":0,"clean":false,"runs":[["ok",2670,4682],["changing",4701,4701],["stock",4721,5064]],"calls":3,"shows":1,"bytes":1657,"samples":278},"watch":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2013,"stock":true,"stock_ms":279,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":41,"gaps":0,"clean":false,"runs":[["ok",2670,4683],["changing",4702,4702],["stock",4722,5001]],"calls":1,"shows":1,"bytes":573,"samples":278}},"end":6596},{"j":9,"sku":"WX-101","pattern":"00011","states":[[0,"wait"],[2245,"stock"],[2786,"changing"],[2803,"ok"]],"until":11587,"rows":{"html":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":44,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":270},"offers":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":42,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":270},"text":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2866,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":39,"gaps":0,"clean":true,"runs":[["ok",3365,6231]],"calls":1,"shows":1,"bytes":573,"samples":270},"property":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2866,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":36,"gaps":0,"clean":true,"runs":[["ok",3366,6232]],"calls":1,"shows":1,"bytes":573,"samples":270},"queued":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":35,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":270},"gate":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":39,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":270},"poll":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2866,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":41,"gaps":0,"clean":true,"runs":[["ok",3369,6235]],"calls":3,"shows":1,"bytes":1657,"samples":270},"watch":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2866,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":43,"gaps":0,"clean":true,"runs":[["ok",3370,6236]],"calls":1,"shows":1,"bytes":573,"samples":270}},"end":6471},{"j":10,"sku":"WX-106","pattern":"00001","states":[[0,"wait"],[2254,"stock"],[4356,"changing"],[4373,"ok"]],"until":11566,"rows":{"html":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":31,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":261},"offers":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":31,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":261},"text":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":1284,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":31,"gaps":0,"clean":true,"runs":[["ok",4958,6242]],"calls":1,"shows":1,"bytes":573,"samples":261},"property":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":1284,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":31,"gaps":0,"clean":true,"runs":[["ok",4959,6243]],"calls":1,"shows":1,"bytes":573,"samples":261},"queued":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":31,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":261},"gate":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":31,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":261},"poll":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":1285,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":30,"gaps":0,"clean":true,"runs":[["ok",4961,6246]],"calls":3,"shows":1,"bytes":1595,"samples":261},"watch":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":1285,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":31,"gaps":0,"clean":true,"runs":[["ok",4962,6247]],"calls":1,"shows":1,"bytes":573,"samples":261}},"end":6467},{"j":11,"sku":"WX-111","pattern":"11101","states":[[0,"wait"],[2547,"ok"],[3167,"changing"],[3195,"stock"],[4942,"changing"],[4959,"ok"]],"until":11579,"rows":{"html":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":1764,"stock":true,"stock_ms":1717,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":28,"gaps":0,"clean":false,"runs":[["ok",2744,3146],["changing",3169,3192],["stock",3215,4932],["changing",4952,4952],["ok",4972,6736]],"calls":1,"shows":1,"bytes":573,"samples":297},"offers":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":1764,"stock":true,"stock_ms":1717,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":true,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[["unknown",2747,2747],["ok",2770,3147],["changing",3170,3194],["stock",3216,4933],["changing",4953,4953],["ok",4973,6737]],"calls":1,"shows":1,"bytes":573,"samples":297},"text":{"opportunity":true,"shown":true,"first":"ok","hit":false,"best_ms":399,"stock":true,"stock_ms":296,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[["ok",2749,3148],["changing",3171,3171],["stock",3196,3492]],"calls":1,"shows":1,"bytes":573,"samples":297},"property":{"opportunity":true,"shown":true,"first":"ok","hit":false,"best_ms":399,"stock":true,"stock_ms":296,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[["ok",2750,3149],["changing",3173,3173],["stock",3197,3493]],"calls":1,"shows":1,"bytes":573,"samples":297},"queued":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":1765,"stock":true,"stock_ms":1737,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[["ok",2751,3150],["changing",3174,3174],["stock",3198,4935],["changing",4955,4955],["ok",4975,6740]],"calls":1,"shows":1,"bytes":573,"samples":297},"gate":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":1765,"stock":true,"stock_ms":1737,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":26,"gaps":0,"clean":false,"runs":[["ok",2752,3151],["changing",3176,3176],["stock",3199,4936],["changing",4956,4956],["ok",4976,6741]],"calls":1,"shows":1,"bytes":573,"samples":297},"poll":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":1315,"stock":true,"stock_ms":365,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":26,"gaps":0,"clean":false,"runs":[["ok",2753,3152],["changing",3178,3178],["stock",3200,3565],["ok",5427,6742]],"calls":3,"shows":2,"bytes":1657,"samples":297},"watch":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":1314,"stock":true,"stock_ms":295,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[["ok",2754,3154],["changing",3178,3178],["stock",3201,3496],["ok",5429,6743]],"calls":2,"shows":2,"bytes":1146,"samples":297}},"end":6958},{"j":12,"sku":"WX-116","pattern":"11111","states":[[0,"wait"],[2225,"revoked"]],"until":11589,"rows":{"html":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":257},"offers":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":257},"text":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":257},"property":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":257},"queued":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":28,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":257},"gate":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":28,"gaps":0,"clean":false,"runs":[],"calls":0,"shows":0,"bytes":0,"samples":257},"poll":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":29,"gaps":0,"clean":false,"runs":[],"calls":0,"shows":0,"bytes":0,"samples":257},"watch":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":31,"gaps":0,"clean":false,"runs":[],"calls":0,"shows":0,"bytes":0,"samples":257}},"end":6229},{"j":13,"sku":"WX-105","pattern":"11111","states":[[0,"wait"],[2562,"ok"],[3034,"revoked"]],"until":11589,"rows":{"html":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":263,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[["ok",2770,3033]],"calls":1,"shows":1,"bytes":573,"samples":268},"offers":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":243,"stock":false,"stock_ms":0,"revoked":true,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":26,"gaps":0,"clean":false,"runs":[["ok",2771,3014],["revoked",3034,3034]],"calls":1,"shows":1,"bytes":573,"samples":268},"text":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":268,"stock":false,"stock_ms":0,"revoked":true,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[["ok",2747,3015],["revoked",3035,3035]],"calls":1,"shows":1,"bytes":573,"samples":268},"property":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":266,"stock":false,"stock_ms":0,"revoked":true,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":26,"gaps":0,"clean":false,"runs":[["ok",2750,3016],["revoked",3036,3036]],"calls":1,"shows":1,"bytes":573,"samples":268},"queued":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":266,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[["ok",2751,3017]],"calls":1,"shows":1,"bytes":573,"samples":268},"gate":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":265,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[["ok",2753,3018]],"calls":1,"shows":1,"bytes":573,"samples":268},"poll":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":264,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[["ok",2754,3018]],"calls":1,"shows":1,"bytes":573,"samples":268},"watch":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":263,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[["ok",2756,3019]],"calls":1,"shows":1,"bytes":573,"samples":268}},"end":6443},{"j":14,"sku":"WX-110","pattern":"01011","states":[[0,"wait"],[2891,"stock"],[3453,"changing"],[3474,"ok"]],"until":11572,"rows":{"html":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":293},"offers":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":28,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":293},"text":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":293},"property":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":293},"queued":{"opportunity":true,"shown":true,"first":"stock","hit":true,"best_ms":3397,"stock":true,"stock_ms":414,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":28,"gaps":0,"clean":false,"runs":[["stock",3025,3439],["changing",3460,3460],["ok",3481,6878]],"calls":1,"shows":1,"bytes":573,"samples":293},"gate":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":28,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":293},"poll":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2902,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":true,"runs":[["ok",3979,6881]],"calls":3,"shows":1,"bytes":1657,"samples":293},"watch":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2923,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":true,"runs":[["ok",3959,6882]],"calls":1,"shows":1,"bytes":573,"samples":293}},"end":7113},{"j":15,"sku":"WX-115","pattern":"01000","states":[[0,"wait"],[3058,"stock"]],"until":11546,"rows":{"html":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":25,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":285},"offers":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":25,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":285},"text":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":24,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":285},"property":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":24,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":285},"queued":{"opportunity":false,"shown":true,"first":"stock","hit":false,"best_ms":0,"stock":true,"stock_ms":3574,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":24,"gaps":0,"clean":false,"runs":[["stock",3187,6761]],"calls":1,"shows":1,"bytes":573,"samples":285},"gate":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":24,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":285},"poll":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":25,"gaps":0,"clean":false,"runs":[],"calls":3,"shows":0,"bytes":1533,"samples":285},"watch":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":25,"gaps":0,"clean":false,"runs":[],"calls":0,"shows":0,"bytes":0,"samples":285}},"end":6976},{"j":16,"sku":"WX-111","pattern":"11111","states":[[0,"wait"],[2736,"ok"]],"until":11554,"rows":{"html":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3641,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":28,"gaps":0,"clean":true,"runs":[["ok",2949,6590]],"calls":1,"shows":1,"bytes":573,"samples":279},"offers":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3641,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":28,"gaps":0,"clean":true,"runs":[["ok",2950,6591]],"calls":1,"shows":1,"bytes":573,"samples":279},"text":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3641,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":true,"runs":[["ok",2951,6592]],"calls":1,"shows":1,"bytes":573,"samples":279},"property":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3641,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":true,"runs":[["ok",2952,6593]],"calls":1,"shows":1,"bytes":573,"samples":279},"queued":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3641,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":28,"gaps":0,"clean":true,"runs":[["ok",2953,6594]],"calls":1,"shows":1,"bytes":573,"samples":279},"gate":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3641,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":28,"gaps":0,"clean":true,"runs":[["ok",2954,6595]],"calls":1,"shows":1,"bytes":573,"samples":279},"poll":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3641,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":true,"runs":[["ok",2955,6596]],"calls":3,"shows":1,"bytes":1719,"samples":279},"watch":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3641,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":true,"runs":[["ok",2956,6597]],"calls":1,"shows":1,"bytes":573,"samples":279}},"end":6824},{"j":17,"sku":"WX-116","pattern":"00000","states":[[0,"wait"],[2158,"stock"]],"until":11592,"rows":{"html":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":23,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":255},"offers":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":23,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":255},"text":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":23,"gaps":0,"clean":false,"runs":[],"calls":0,"shows":0,"bytes":0,"samples":255},"property":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":23,"gaps":0,"clean":false,"runs":[],"calls":0,"shows":0,"bytes":0,"samples":255},"queued":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":23,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":255},"gate":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":23,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":255},"poll":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":23,"gaps":0,"clean":false,"runs":[],"calls":3,"shows":0,"bytes":1533,"samples":255},"watch":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":23,"gaps":0,"clean":false,"runs":[],"calls":0,"shows":0,"bytes":0,"samples":255}},"end":5978},{"j":18,"sku":"WX-105","pattern":"10000","states":[[0,"wait"],[2852,"stock"]],"until":11574,"rows":{"html":{"opportunity":false,"shown":true,"first":"stock","hit":false,"best_ms":0,"stock":true,"stock_ms":3587,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[["stock",2996,6583]],"calls":1,"shows":1,"bytes":573,"samples":287},"offers":{"opportunity":false,"shown":true,"first":"stock","hit":false,"best_ms":0,"stock":true,"stock_ms":3586,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[["stock",2998,6584]],"calls":1,"shows":1,"bytes":573,"samples":287},"text":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":28,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":287},"property":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":287},"queued":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":287},"gate":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":28,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":287},"poll":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[],"calls":3,"shows":0,"bytes":1533,"samples":287},"watch":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[],"calls":0,"shows":0,"bytes":0,"samples":287}},"end":6838},{"j":19,"sku":"WX-110","pattern":"11000","states":[[0,"wait"],[2810,"stock"]],"until":11580,"rows":{"html":{"opportunity":false,"shown":true,"first":"stock","hit":false,"best_ms":0,"stock":true,"stock_ms":3638,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":28,"gaps":0,"clean":false,"runs":[["stock",2935,6573]],"calls":1,"shows":1,"bytes":573,"samples":286},"offers":{"opportunity":false,"shown":true,"first":"stock","hit":false,"best_ms":0,"stock":true,"stock_ms":3638,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[["stock",2936,6574]],"calls":1,"shows":1,"bytes":573,"samples":286},"text":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":286},"property":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":28,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":286},"queued":{"opportunity":false,"shown":true,"first":"stock","hit":false,"best_ms":0,"stock":true,"stock_ms":3617,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":28,"gaps":0,"clean":false,"runs":[["stock",2939,6556]],"calls":1,"shows":1,"bytes":573,"samples":286},"gate":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":28,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":286},"poll":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[],"calls":3,"shows":0,"bytes":1533,"samples":286},"watch":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":28,"gaps":0,"clean":false,"runs":[],"calls":0,"shows":0,"bytes":0,"samples":286}},"end":6782},{"j":20,"sku":"WX-115","pattern":"01111","states":[[0,"wait"],[2740,"ok"]],"until":11547,"rows":{"html":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":42,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":280},"offers":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":40,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":280},"text":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3593,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":36,"gaps":0,"clean":true,"runs":[["ok",2961,6554]],"calls":1,"shows":1,"bytes":573,"samples":280},"property":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3593,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":33,"gaps":0,"clean":true,"runs":[["ok",2962,6555]],"calls":1,"shows":1,"bytes":573,"samples":280},"queued":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3593,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":36,"gaps":0,"clean":true,"runs":[["ok",2963,6556]],"calls":1,"shows":1,"bytes":573,"samples":280},"gate":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3593,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":39,"gaps":0,"clean":true,"runs":[["ok",2964,6557]],"calls":1,"shows":1,"bytes":573,"samples":280},"poll":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3615,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":41,"gaps":0,"clean":true,"runs":[["ok",2943,6558]],"calls":3,"shows":1,"bytes":1719,"samples":280},"watch":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3614,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":42,"gaps":0,"clean":true,"runs":[["ok",2945,6559]],"calls":1,"shows":1,"bytes":573,"samples":280}},"end":6778},{"j":21,"sku":"WX-104","pattern":"00111","states":[[0,"wait"],[2229,"ok"]],"until":11606,"rows":{"html":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":43,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":253},"offers":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":39,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":253},"text":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3522,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":37,"gaps":0,"clean":true,"runs":[["ok",2528,6050]],"calls":1,"shows":1,"bytes":573,"samples":253},"property":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3522,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":36,"gaps":0,"clean":true,"runs":[["ok",2529,6051]],"calls":1,"shows":1,"bytes":573,"samples":253},"queued":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":38,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":253},"gate":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3522,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":40,"gaps":0,"clean":true,"runs":[["ok",2531,6053]],"calls":1,"shows":1,"bytes":573,"samples":253},"poll":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3524,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":40,"gaps":0,"clean":true,"runs":[["ok",2531,6055]],"calls":3,"shows":1,"bytes":1719,"samples":253},"watch":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3524,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":41,"gaps":0,"clean":true,"runs":[["ok",2532,6056]],"calls":1,"shows":1,"bytes":573,"samples":253}},"end":6287},{"j":22,"sku":"WX-109","pattern":"10111","states":[[0,"wait"],[2686,"ok"]],"until":11570,"rows":{"html":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3618,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":46,"gaps":0,"clean":true,"runs":[["ok",2900,6518]],"calls":1,"shows":1,"bytes":573,"samples":288},"offers":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3640,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":43,"gaps":0,"clean":true,"runs":[["ok",2879,6519]],"calls":1,"shows":1,"bytes":573,"samples":288},"text":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":41,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":288},"property":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":38,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":288},"queued":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":36,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":288},"gate":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3639,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":40,"gaps":0,"clean":true,"runs":[["ok",2884,6523]],"calls":1,"shows":1,"bytes":573,"samples":288},"poll":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3639,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":43,"gaps":0,"clean":true,"runs":[["ok",2885,6524]],"calls":3,"shows":1,"bytes":1719,"samples":288},"watch":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":3639,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":44,"gaps":0,"clean":true,"runs":[["ok",2886,6525]],"calls":1,"shows":1,"bytes":573,"samples":288}},"end":6748},{"j":23,"sku":"WX-114","pattern":"11100","states":[[0,"wait"],[2516,"ok"],[3125,"changing"],[3157,"stock"]],"until":11540,"rows":{"html":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":395,"stock":true,"stock_ms":3280,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":29,"gaps":0,"clean":false,"runs":[["ok",2710,3105],["changing",3131,3153],["stock",3173,6453]],"calls":1,"shows":1,"bytes":573,"samples":264},"offers":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":394,"stock":true,"stock_ms":3280,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":29,"gaps":0,"clean":false,"runs":[["ok",2712,3106],["changing",3133,3154],["stock",3174,6454]],"calls":1,"shows":1,"bytes":573,"samples":264},"text":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":394,"stock":true,"stock_ms":283,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":30,"gaps":0,"clean":false,"runs":[["ok",2714,3108],["changing",3134,3155],["stock",3175,3458]],"calls":1,"shows":1,"bytes":573,"samples":264},"property":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":395,"stock":true,"stock_ms":282,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":30,"gaps":0,"clean":false,"runs":[["ok",2715,3110],["changing",3135,3156],["stock",3176,3458]],"calls":1,"shows":1,"bytes":573,"samples":264},"queued":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":394,"stock":true,"stock_ms":3280,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":30,"gaps":0,"clean":false,"runs":[["ok",2717,3111],["changing",3136,3156],["stock",3177,6457]],"calls":1,"shows":1,"bytes":573,"samples":264},"gate":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":394,"stock":true,"stock_ms":3301,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":30,"gaps":0,"clean":false,"runs":[["ok",2719,3113],["changing",3137,3137],["stock",3157,6458]],"calls":1,"shows":1,"bytes":573,"samples":264},"poll":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":394,"stock":true,"stock_ms":343,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":29,"gaps":0,"clean":false,"runs":[["ok",2721,3115],["changing",3138,3138],["stock",3158,3501]],"calls":3,"shows":1,"bytes":1595,"samples":264},"watch":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":394,"stock":true,"stock_ms":303,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":30,"gaps":0,"clean":false,"runs":[["ok",2722,3116],["changing",3139,3139],["stock",3159,3462]],"calls":1,"shows":1,"bytes":573,"samples":264}},"end":6674},{"j":24,"sku":"WX-103","pattern":"11110","states":[[0,"wait"],[2627,"ok"],[4907,"changing"],[4948,"stock"]],"until":11543,"rows":{"html":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2079,"stock":true,"stock_ms":1733,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":26,"gaps":0,"clean":false,"runs":[["ok",2820,4899],["changing",4920,4941],["stock",4962,6695]],"calls":1,"shows":1,"bytes":573,"samples":289},"offers":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2078,"stock":true,"stock_ms":1733,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":26,"gaps":0,"clean":false,"runs":[["ok",2822,4900],["changing",4921,4942],["stock",4963,6696]],"calls":1,"shows":1,"bytes":573,"samples":289},"text":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2078,"stock":true,"stock_ms":349,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[["ok",2823,4901],["changing",4922,4943],["stock",4964,5313]],"calls":1,"shows":1,"bytes":573,"samples":289},"property":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2078,"stock":true,"stock_ms":350,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[["ok",2824,4902],["changing",4923,4944],["stock",4965,5315]],"calls":1,"shows":1,"bytes":573,"samples":289},"queued":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2077,"stock":true,"stock_ms":1733,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[["ok",2826,4903],["changing",4924,4945],["stock",4966,6699]],"calls":1,"shows":1,"bytes":573,"samples":289},"gate":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2077,"stock":true,"stock_ms":1734,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":26,"gaps":0,"clean":false,"runs":[["ok",2827,4904],["changing",4924,4946],["stock",4966,6700]],"calls":1,"shows":1,"bytes":573,"samples":289},"poll":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2077,"stock":true,"stock_ms":424,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":26,"gaps":0,"clean":false,"runs":[["ok",2828,4905],["changing",4926,4947],["stock",4967,5391]],"calls":3,"shows":1,"bytes":1657,"samples":289},"watch":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2077,"stock":true,"stock_ms":349,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":26,"gaps":0,"clean":false,"runs":[["ok",2829,4906],["changing",4927,4927],["stock",4948,5297]],"calls":1,"shows":1,"bytes":573,"samples":289}},"end":6910},{"j":25,"sku":"WX-108","pattern":"00011","states":[[0,"wait"],[2410,"stock"],[2994,"changing"],[3017,"ok"]],"until":11509,"rows":{"html":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":30,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":274},"offers":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":30,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":274},"text":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2997,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":30,"gaps":0,"clean":true,"runs":[["ok",3670,6667]],"calls":1,"shows":1,"bytes":573,"samples":274},"property":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2997,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":30,"gaps":0,"clean":true,"runs":[["ok",3671,6668]],"calls":1,"shows":1,"bytes":573,"samples":274},"queued":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":30,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":274},"gate":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":30,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":274},"poll":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2997,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":30,"gaps":0,"clean":true,"runs":[["ok",3674,6671]],"calls":3,"shows":1,"bytes":1657,"samples":274},"watch":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2977,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":30,"gaps":0,"clean":true,"runs":[["ok",3675,6652]],"calls":1,"shows":1,"bytes":573,"samples":274}},"end":6879},{"j":26,"sku":"WX-113","pattern":"00001","states":[[0,"wait"],[2281,"stock"],[4415,"changing"],[4434,"ok"]],"until":11573,"rows":{"html":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":26,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":277},"offers":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":26,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":277},"text":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":1294,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":25,"gaps":0,"clean":true,"runs":[["ok",5029,6323]],"calls":1,"shows":1,"bytes":573,"samples":277},"property":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":1294,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":25,"gaps":0,"clean":true,"runs":[["ok",5030,6324]],"calls":1,"shows":1,"bytes":573,"samples":277},"queued":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":26,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":277},"gate":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":277},"poll":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":1294,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":true,"runs":[["ok",5033,6327]],"calls":3,"shows":1,"bytes":1595,"samples":277},"watch":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":1294,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":25,"gaps":0,"clean":true,"runs":[["ok",5034,6328]],"calls":1,"shows":1,"bytes":573,"samples":277}},"end":6537},{"j":27,"sku":"WX-102","pattern":"11101","states":[[0,"wait"],[2543,"ok"],[3152,"changing"],[3190,"stock"],[4942,"changing"],[4959,"ok"]],"until":11587,"rows":{"html":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":1741,"stock":true,"stock_ms":1734,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":24,"gaps":0,"clean":false,"runs":[["ok",2725,3135],["changing",3155,3176],["stock",3196,4930],["changing",4950,4950],["ok",4971,6712]],"calls":1,"shows":1,"bytes":573,"samples":298},"offers":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":1741,"stock":true,"stock_ms":1734,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":23,"gaps":0,"clean":false,"runs":[["ok",2728,3136],["changing",3156,3177],["stock",3197,4931],["changing",4951,4951],["ok",4972,6713]],"calls":1,"shows":1,"bytes":573,"samples":298},"text":{"opportunity":true,"shown":true,"first":"ok","hit":false,"best_ms":407,"stock":true,"stock_ms":305,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":23,"gaps":0,"clean":false,"runs":[["ok",2730,3137],["changing",3157,3177],["stock",3198,3503]],"calls":1,"shows":1,"bytes":573,"samples":298},"property":{"opportunity":true,"shown":true,"first":"ok","hit":false,"best_ms":407,"stock":true,"stock_ms":305,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":23,"gaps":0,"clean":false,"runs":[["ok",2731,3138],["changing",3158,3178],["stock",3199,3504]],"calls":1,"shows":1,"bytes":573,"samples":298},"queued":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":1741,"stock":true,"stock_ms":1735,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":23,"gaps":0,"clean":false,"runs":[["ok",2732,3139],["changing",3159,3179],["stock",3199,4934],["changing",4954,4954],["ok",4974,6715]],"calls":1,"shows":1,"bytes":573,"samples":298},"gate":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":1741,"stock":true,"stock_ms":1735,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":24,"gaps":0,"clean":false,"runs":[["ok",2733,3140],["changing",3160,3180],["stock",3200,4935],["changing",4955,4955],["ok",4975,6716]],"calls":1,"shows":1,"bytes":573,"samples":298},"poll":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":1288,"stock":true,"stock_ms":348,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":24,"gaps":0,"clean":false,"runs":[["ok",2734,3140],["changing",3161,3181],["stock",3201,3549],["ok",5429,6717]],"calls":3,"shows":2,"bytes":1657,"samples":298},"watch":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":1288,"stock":true,"stock_ms":285,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":24,"gaps":0,"clean":false,"runs":[["ok",2735,3141],["changing",3162,3182],["stock",3202,3487],["ok",5430,6718]],"calls":2,"shows":2,"bytes":1146,"samples":298}},"end":6930},{"j":28,"sku":"WX-107","pattern":"11111","states":[[0,"wait"],[2297,"revoked"]],"until":11588,"rows":{"html":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":25,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":262},"offers":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":25,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":262},"text":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":25,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":262},"property":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":25,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":262},"queued":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":25,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":262},"gate":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":26,"gaps":0,"clean":false,"runs":[],"calls":0,"shows":0,"bytes":0,"samples":262},"poll":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":26,"gaps":0,"clean":false,"runs":[],"calls":0,"shows":0,"bytes":0,"samples":262},"watch":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":26,"gaps":0,"clean":false,"runs":[],"calls":0,"shows":0,"bytes":0,"samples":262}},"end":6294},{"j":29,"sku":"WX-112","pattern":"11111","states":[[0,"wait"],[2646,"ok"],[3178,"revoked"]],"until":11585,"rows":{"html":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":278,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":29,"gaps":0,"clean":false,"runs":[["ok",2899,3177]],"calls":1,"shows":1,"bytes":573,"samples":274},"offers":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":258,"stock":false,"stock_ms":0,"revoked":true,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":29,"gaps":0,"clean":false,"runs":[["ok",2900,3158],["revoked",3178,3178]],"calls":1,"shows":1,"bytes":573,"samples":274},"text":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":257,"stock":false,"stock_ms":0,"revoked":true,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":29,"gaps":0,"clean":false,"runs":[["ok",2901,3158],["revoked",3179,3179]],"calls":1,"shows":1,"bytes":573,"samples":274},"property":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":256,"stock":false,"stock_ms":0,"revoked":true,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":28,"gaps":0,"clean":false,"runs":[["ok",2903,3159],["revoked",3180,3180]],"calls":1,"shows":1,"bytes":573,"samples":274},"queued":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":281,"stock":false,"stock_ms":0,"revoked":true,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":29,"gaps":0,"clean":false,"runs":[["ok",2879,3160],["revoked",3181,3181]],"calls":1,"shows":1,"bytes":573,"samples":274},"gate":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":280,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":29,"gaps":0,"clean":false,"runs":[["ok",2881,3161]],"calls":1,"shows":1,"bytes":573,"samples":274},"poll":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":279,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":28,"gaps":0,"clean":false,"runs":[["ok",2883,3162]],"calls":1,"shows":1,"bytes":573,"samples":274},"watch":{"opportunity":false,"shown":true,"first":"ok","hit":false,"best_ms":279,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":29,"gaps":0,"clean":false,"runs":[["ok",2884,3163]],"calls":1,"shows":1,"bytes":573,"samples":274}},"end":6632},{"j":30,"sku":"WX-101","pattern":"01011","states":[[0,"wait"],[2883,"stock"],[3408,"changing"],[3425,"ok"]],"until":11532,"rows":{"html":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":294},"offers":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":294},"text":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":294},"property":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":294},"queued":{"opportunity":true,"shown":true,"first":"stock","hit":true,"best_ms":3400,"stock":true,"stock_ms":392,"revoked":false,"revoked_ms":0,"changing":true,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[["stock",3009,3401],["changing",3421,3421],["ok",3442,6842]],"calls":1,"shows":1,"bytes":573,"samples":294},"gate":{"opportunity":true,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":294},"poll":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2945,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":true,"runs":[["ok",3899,6844]],"calls":3,"shows":1,"bytes":1657,"samples":294},"watch":{"opportunity":true,"shown":true,"first":"ok","hit":true,"best_ms":2945,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":true,"runs":[["ok",3900,6845]],"calls":1,"shows":1,"bytes":573,"samples":294}},"end":7063},{"j":31,"sku":"WX-106","pattern":"01000","states":[[0,"wait"],[2729,"stock"]],"until":11578,"rows":{"html":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":279},"offers":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":26,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":279},"text":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":279},"property":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":26,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":573,"samples":279},"queued":{"opportunity":false,"shown":true,"first":"stock","hit":false,"best_ms":0,"stock":true,"stock_ms":3609,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[["stock",2856,6465]],"calls":1,"shows":1,"bytes":573,"samples":279},"gate":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":26,"gaps":0,"clean":false,"runs":[],"calls":1,"shows":0,"bytes":511,"samples":279},"poll":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":27,"gaps":0,"clean":false,"runs":[],"calls":3,"shows":0,"bytes":1533,"samples":279},"watch":{"opportunity":false,"shown":false,"first":null,"hit":false,"best_ms":0,"stock":false,"stock_ms":0,"revoked":false,"revoked_ms":0,"changing":false,"wrong":false,"unknown":false,"closed":true,"gap_ms":26,"gaps":0,"clean":false,"runs":[],"calls":0,"shows":0,"bytes":0,"samples":279}},"end":6677}],"totals":{"html":{"opportunity":18,"hit":8,"clean":4,"shown":16,"shows":16,"stock":10,"stock_ms":27843,"revoked":0,"revoked_ms":0,"calls":32,"bytes":17468,"changing":6,"unknown":0,"samples":8844,"gaps":0,"first_bad":4,"max_gap":47},"offers":{"opportunity":18,"hit":8,"clean":4,"shown":16,"shows":16,"stock":10,"stock_ms":27841,"revoked":2,"revoked_ms":0,"calls":32,"bytes":17468,"changing":6,"unknown":1,"samples":8844,"gaps":0,"first_bad":4,"max_gap":47},"text":{"opportunity":18,"hit":12,"clean":10,"shown":18,"shows":18,"stock":6,"stock_ms":1846,"revoked":2,"revoked_ms":0,"calls":30,"bytes":17190,"changing":6,"unknown":0,"samples":8844,"gaps":0,"first_bad":0,"max_gap":41},"property":{"opportunity":18,"hit":12,"clean":10,"shown":18,"shows":18,"stock":6,"stock_ms":1846,"revoked":2,"revoked_ms":0,"calls":30,"bytes":17190,"changing":6,"unknown":0,"samples":8844,"gaps":0,"first_bad":0,"max_gap":40},"queued":{"opportunity":18,"hit":10,"clean":4,"shown":18,"shows":18,"stock":12,"stock_ms":28596,"revoked":1,"revoked_ms":0,"calls":32,"bytes":17592,"changing":8,"unknown":0,"samples":8844,"gaps":0,"first_bad":6,"max_gap":44},"gate":{"opportunity":18,"hit":12,"clean":8,"shown":16,"shows":16,"stock":6,"stock_ms":13411,"revoked":0,"revoked_ms":0,"calls":30,"bytes":16322,"changing":6,"unknown":0,"samples":8844,"gaps":0,"first_bad":0,"max_gap":44},"poll":{"opportunity":18,"hit":18,"clean":14,"shown":22,"shows":24,"stock":6,"stock_ms":2221,"revoked":0,"revoked_ms":0,"calls":86,"bytes":46798,"changing":6,"unknown":0,"samples":8844,"gaps":0,"first_bad":0,"max_gap":47},"watch":{"opportunity":18,"hit":18,"clean":14,"shown":22,"shows":24,"stock":6,"stock_ms":1845,"revoked":0,"revoked_ms":0,"calls":24,"bytes":13752,"changing":6,"unknown":0,"samples":8844,"gaps":0,"first_bad":0,"max_gap":47}},"veto":{"any":{"calls":0,"wrong":12,"miss":6,"unknown":1,"points":3655,"direct":[0.0,10.5],"slow":[170.0,189.0],"late":[493.5,511.5]},"only":{"calls":0,"wrong":0,"miss":6,"unknown":0,"points":3655,"direct":[0.0,6.5],"slow":[170.5,190.5],"late":[494.5,512.5]},"rescue":{"calls":18,"wrong":0,"miss":0,"unknown":0,"points":3655,"direct":[0.0,4.5],"slow":[172.0,192.0],"lost":[1052.5,1070.0],"late":[495.5,513.5]},"verify":{"calls":36,"wrong":0,"miss":0,"unknown":0,"points":3655,"direct":[44.5,62.5],"slow":[241.5,259.0],"lost":[1053.5,1071.0],"late":[569.0,587.5]},"tick":{"calls":36,"wrong":0,"miss":0,"unknown":0,"points":3655,"direct":[1044.0,1062.0],"slow":[1048.0,1067.0],"lost":[1054.0,1071.5],"late":[1031.0,1050.0]}}}
+    </script>
+    <script>
+      "use strict";
+// One redacted timeline, either in a browser or a Node test process.
+function gradeTimeline(raw) {
+  const check = (ok) => {
+    if (!ok) throw new Error("invalid observation");
+  };
+  const scalar = (t) => Number.isSafeInteger(t) && t >= 0 && t <= 86400000;
+  check(typeof raw === "string" && raw.length > 0 && raw.length <= 1048576);
+  check(!/[^\x00-\x7f]|\\|[0-9][eE.]|[.][0-9]/.test(raw));
+  for (const key of ["until", "states", "pixels"]) {
+    check(raw.split('"' + key + '"').length === 2);
+  }
+  const data = JSON.parse(raw);
+  check(data && Object.keys(data).sort().join(",") === "pixels,states,until");
+  const { states, pixels, until } = data;
+  check(
+    scalar(until) &&
+      Array.isArray(states) &&
+      states.length >= 1 &&
+      states.length <= 512 &&
+      Array.isArray(pixels) &&
+      pixels.length >= 2 &&
+      pixels.length <= 40000,
+  );
+  function validate(rows, vocabulary) {
+    let prev = -1;
+    for (const item of rows) {
+      check(Array.isArray(item) && item.length === 2);
+      const [t, k] = item;
+      check(scalar(t) && t > prev && t < until && vocabulary.includes(k));
+      prev = t;
+    }
+  }
+  validate(states, ["ok", "wait", "stock", "revoked", "changing"]);
+  validate(pixels, ["blank", "match", "unknown", "wrong"]);
+  check(states[0][0] === 0 && pixels[0][1] === "blank");
+  let opportunity = false;
+  for (let i = 0; i < states.length; i++) {
+    const [t, value] = states[i];
+    if (i) check(states[i - 1][1] !== value && states[i - 1][1] !== "revoked");
+    const stop = states[i + 1]?.[0] ?? until;
+    if (value === "ok" && stop - t >= 1000) opportunity = true;
+  }
+  const runs = [];
+  let cursor = 0,
+    prev = -1,
+    prevScope = -1,
+    gaps = 0,
+    gap_ms = 0,
+    first = null;
+  for (const [t, screen] of pixels) {
+    while (cursor + 1 < states.length && states[cursor + 1][0] <= t) cursor++;
+    const label = screen === "match" ? states[cursor][1] : screen;
+    const dist = prev < 0 ? 0 : t - prev;
+    gap_ms = Math.max(gap_ms, dist);
+    if (dist > 150) gaps++;
+    if (first === null && ["match", "wrong"].includes(screen)) first = label;
+    const last = runs.at(-1);
+    if (screen !== "blank") {
+      if (
+        !last ||
+        last[0] !== label ||
+        prev !== last[2] ||
+        dist > 150 ||
+        (screen === "match" && cursor !== prevScope)
+      )
+        runs.push([label, t, t]);
+      else last[2] = t;
+    }
+    prev = t;
+    prevScope = cursor;
+  }
+  const seen = (k) => runs.some((r) => r[0] === k);
+  const elapsed = (k) =>
+    runs.reduce((v, [kind, lo, hi]) => v + (kind === k ? hi - lo : 0), 0);
+  const best_ms = runs.reduce(
+    (v, [kind, lo, hi]) => (kind === "ok" ? Math.max(v, hi - lo) : v),
+    0,
+  );
+  const closed = pixels.at(-1)[1] === "blank";
+  const hit = opportunity && closed && best_ms >= 1000;
+  return {
+    opportunity,
+    shown: first !== null,
+    first,
+    hit,
+    best_ms,
+    stock: seen("stock"),
+    stock_ms: elapsed("stock"),
+    revoked: seen("revoked"),
+    revoked_ms: elapsed("revoked"),
+    changing: seen("changing"),
+    wrong: seen("wrong"),
+    unknown: seen("unknown"),
+    closed,
+    gap_ms,
+    gaps,
+    clean: hit && gaps === 0 && runs.every((r) => r[0] === "ok"),
+    runs,
+  };
+}
+if (typeof module !== "undefined") module.exports = gradeTimeline;
+
+      "use strict";
+(() => {
+  const el = (id) => document.getElementById(id);
+  const db = JSON.parse(el("records").textContent);
+  const arms = {
+    html: "일반 HTML",
+    offers: "표준 오퍼",
+    text: "보류 반영 문장",
+    property: "보류 반영 속성",
+    queued: "발신 전 확인",
+    gate: "표시 직전 확인",
+    poll: "매번 확인",
+    watch: "변경 시 확인",
+  };
+  const scenarios = [
+    "처음부터 구매 가능",
+    "계속 보류 중",
+    "발신 전에 재선점",
+    "표시 직전에 재선점",
+    "발신 전에 해제",
+    "표시 직전에 해제",
+    "잠시 잡혔다가 다시 해제",
+    "표시 직후 재선점",
+    "표시 후반 재선점",
+    "표시 직후 해제",
+    "마지막 관측에 해제",
+    "표시 중 재선점 후 해제",
+    "표시 전 동의 철회",
+    "표시 중 동의 철회",
+    "두 번 열리는 재고",
+    "대기 중에만 잠깐 해제",
+  ];
+  const num = (n) => n.toLocaleString("ko-KR");
+  function node(kind, value, cls) {
+    const x = document.createElement(kind);
+    if (value !== undefined) x.textContent = value;
+    if (cls) x.className = cls;
+    return x;
+  }
+  for (const [i, label] of scenarios.entries()) {
+    const option = node("option", label);
+    option.value = i;
+    el("scenario").append(option);
+  }
+  el("scenario").value = "11";
+  function report() {
+    el("totals").replaceChildren();
+    for (const [key, label] of Object.entries(arms)) {
+      const r = db.totals[key],
+        tr = node("tr");
+      tr.append(
+        node("th", label),
+        node("td", r[el("rule").value] + " / " + r.opportunity),
+        node("td", r.stock + "회"),
+        node("td", r.calls + "회"),
+      );
+      el("totals").append(tr);
+    }
+  }
+  el("rule").addEventListener("change", report);
+  report();
+  function render() {
+    const c =
+      db.cases[Number(el("scenario").value) + 16 * Number(el("repeat").value)];
+    const start = c.states[1][0],
+      end = c.end;
+    const rows = c.rows;
+    el("sku").textContent =
+      c.sku +
+      " · 배송 포함 " +
+      num(99000 - (Number(c.sku.slice(-3)) - 101) * 100) +
+      "원";
+    const count = Object.values(rows).filter((x) => x.hit).length;
+    el("summary").textContent = rows.html.opportunity
+      ? "1초 이상 읽을 기회가 있었습니다. 여덟 방식 중 " +
+        count +
+        "개가 제때 표시했습니다."
+      : "화면을 열 수 있는 시점부터 1초 이상 이어진 유효한 기회가 없었습니다.";
+    el("axis").textContent = num(end - start) + "ms";
+    el("lanes").replaceChildren();
+    function lane(label, runs, note) {
+      const box = node("div", undefined, "lane");
+      const track = node("div", undefined, "track");
+      for (const [name, lo, hi] of runs) {
+        const bar = node("span", undefined, name);
+        const left = Math.max(start, lo),
+          right = Math.min(end, hi);
+        if (left > right) continue;
+        bar.style.left = (100 * (left - start)) / (end - start) + "%";
+        bar.style.width = (100 * (right - left)) / (end - start) + "%";
+        track.append(bar);
+      }
+      box.append(node("span", label), track, node("span", note));
+      el("lanes").append(box);
+    }
+    const stock = c.states
+      .slice(1)
+      .map(([at, state], i) => [state, at, c.states[i + 2]?.[0] ?? end]);
+    lane("매장과 동의", stock, "이번 실행의 기록");
+    for (const [k, label] of Object.entries(arms)) {
+      const r = rows[k];
+      let note = r.hit ? "1초 충족" : r.shown ? "1초 미달" : "표시 없음";
+      if (r.stock) note += " · 보류 " + num(r.stock_ms) + "ms";
+      else if (r.revoked) note += " · 철회 후 잔류";
+      else if (r.best_ms) note += " · " + num(r.best_ms) + "ms";
+      lane(label, r.runs, note);
+    }
+  }
+  function speed() {
+    el("speeds").replaceChildren();
+    for (const [key, label] of [
+      ["tick", "정기 확인"],
+      ["verify", "신호 후 카트 확인"],
+      ["rescue", "신호로 즉시 회수"],
+    ]) {
+      const [lo, hi] = db.veto[key][el("lag").value],
+        box = node("div", undefined, "speed");
+      box.append(
+        node("span", label),
+        node("b", num(hi) + " ms"),
+        node("small", "관측 범위 " + num(lo) + "–" + num(hi) + " ms"),
+      );
+      el("speeds").append(box);
+    }
+  }
+  el("scenario").addEventListener("change", render);
+  el("repeat").addEventListener("change", render);
+  el("lag").addEventListener("change", speed);
+  const input = el("input"),
+    result = el("assessment");
+  function clearResult() {
+    result.textContent = "";
+  }
+  el("load").addEventListener("click", () => {
+    input.value = JSON.stringify(db.sample);
+    clearResult();
+  });
+  input.addEventListener("input", clearResult);
+  el("clear").addEventListener("click", () => {
+    input.value = "";
+    clearResult();
+    input.focus();
+  });
+  el("grade").addEventListener("click", () => {
+    try {
+      const r = gradeTimeline(input.value);
+      const parts = [
+        r.clean
+          ? "잔류 없이 1초 충족"
+          : r.hit
+            ? "1초 충족 · 추가 점검 필요"
+            : r.opportunity
+              ? "유효 표시 미충족"
+              : "1초 기회 없음",
+        "연속 유효 " + num(r.best_ms) + "ms",
+        r.stock
+          ? "보류 중 노출 " + num(r.stock_ms) + "ms"
+          : "보류 중 노출 없음",
+      ];
+      if (r.revoked) parts.push("동의 철회 후 잔류");
+      if (r.changing) parts.push("상태 변경 중 표시");
+      if (r.wrong) parts.push("다른 상품 또는 가격");
+      if (r.unknown) parts.push("판독 불명");
+      if (r.gaps) parts.push("150ms 초과 공백 " + num(r.gaps) + "개");
+      if (!r.closed) parts.push("마지막 빈 화면 미확인");
+      if (r.first === "wait") parts.push("표시 가능 시점 전 노출");
+      result.textContent = parts.join(" · ");
+    } catch {
+      result.textContent =
+        "시각 순서, 상태, 화면 표본과 열 이름을 확인하세요. 실측 예시를 기준으로 입력할 수 있습니다.";
+    }
+  });
+  render();
+  speed();
+})();
+
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <title>관심 상품이 몇 개면 할인 신호가 유리할까? · OfferWatch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #123c34;
+        --green: #00664d;
+        --muted: #496660;
+        --line: #d8e2d9;
+        --lime: #c0f784;
+        --rust: #8c380e;
+      }
+      body {
+        margin: 0;
+        background: #f5f6f0;
+        color: var(--ink);
+        font:
+          16px/1.58 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      header,
+      main,
+      footer {
+        width: min(1080px, 100% - 48px);
+        margin: auto;
+      }
+      header,
+      .brand,
+      .tag,
+      .row,
+      .choices,
+      .fields,
+      .legend {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header,
+      .row {
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 24px 0 18px;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-weight: 800;
+        font-size: 19px;
+        letter-spacing: -0.5px;
+      }
+      .tag {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .tag:before,
+      .legend i {
+        content: "";
+        height: 9px;
+        width: 9px;
+        background: var(--green);
+        border-radius: 50%;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        line-height: 1.3;
+        letter-spacing: -0.045em;
+      }
+      h1 {
+        font-size: clamp(27px, 4.2vw, 43px);
+        margin: 28px 0 10px;
+      }
+      h2 {
+        font-size: 21px;
+        margin-bottom: 10px;
+      }
+      small,
+      p,
+      footer {
+        color: var(--muted);
+      }
+      small,
+      .note,
+      footer {
+        font-size: 14px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: var(--ink);
+        background: #fff;
+        border: 1px solid #b9cfc5;
+        border-radius: 10px;
+        min-height: 44px;
+        min-width: 0;
+        padding: 8px 11px;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button {
+        font-weight: 700;
+      }
+      button:hover,
+      select:hover,
+      input:hover {
+        border-color: var(--green);
+      }
+      button[aria-pressed="true"] {
+        background: var(--green);
+        color: white;
+        border-color: var(--green);
+      }
+      :focus-visible {
+        outline: 3px solid #ba510f;
+        outline-offset: 3px;
+      }
+      input,
+      select {
+        width: 100%;
+        margin-top: 4px;
+        font-weight: 600;
+      }
+      input[aria-invalid="true"] {
+        border-color: var(--rust);
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 650;
+      }
+      .fields {
+        align-items: end;
+        flex-wrap: wrap;
+        margin: 20px 0 16px;
+      }
+      .fields label {
+        flex: 1 0 165px;
+      }
+      .fields label:last-child {
+        flex: 1.6 0 230px;
+      }
+      .choices {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        margin: 10px 0 16px;
+      }
+      .choices button {
+        font-size: 14px;
+        padding: 6px 4px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 335px minmax(0, 1fr);
+        gap: 18px;
+        align-items: start;
+      }
+      .card,
+      .hero {
+        padding: 24px;
+        border-radius: 20px;
+        border: 1px solid var(--line);
+        background: white;
+      }
+      .card {
+        margin-bottom: 18px;
+      }
+      .layout > * {
+        min-width: 0;
+      }
+      #more {
+        margin: 14px 0;
+      }
+      #limit {
+        display: block;
+        font-size: 13px;
+        margin: 4px 0;
+      }
+      #reset {
+        width: 100%;
+        margin-top: 18px;
+        font-size: 14px;
+      }
+      .hero {
+        background: #113f34;
+        color: white;
+        border: 0;
+        margin-bottom: 18px;
+      }
+      .hero p {
+        color: #d1e8dd;
+      }
+      .hero h2 {
+        font-size: clamp(22px, 3.6vw, 30px);
+        margin-bottom: 4px;
+      }
+      .hero #threshold {
+        font-size: clamp(26px, 4vw, 38px);
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        color: var(--lime);
+      }
+      .hero button {
+        border-color: #79b69e;
+        color: #fff;
+        background: transparent;
+        font-size: 14px;
+      }
+      .hero button:hover {
+        background: #266353;
+      }
+      .split {
+        border-top: 1px solid #507569;
+        margin-top: 18px;
+        padding-top: 14px;
+      }
+      .meter {
+        height: 16px;
+        display: flex;
+        border-radius: 6px;
+        background: #2b564d;
+        overflow: hidden;
+        margin: 6px 0 14px;
+      }
+      .meter i {
+        background: var(--lime);
+      }
+      #signalBar {
+        background: #ffd499;
+      }
+      #periodicBar {
+        background: #becfcd;
+      }
+      .legend {
+        font-size: 13px;
+        flex-wrap: wrap;
+        color: #e1eee8;
+      }
+      .legend span {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .legend i {
+        background: var(--lime);
+      }
+      .legend span:first-child i {
+        background: #ffd499;
+      }
+      #details {
+        padding-top: 12px;
+      }
+      #problem {
+        color: var(--rust);
+        background: #fff2dd;
+        border-radius: 14px;
+        padding: 16px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 10px 0;
+      }
+      td,
+      th {
+        font-size: 14px;
+        border-bottom: 1px solid var(--line);
+        text-align: right;
+        padding: 9px 5px;
+      }
+      thead th {
+        color: var(--muted);
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      tbody th {
+        font-weight: 600;
+      }
+      td:last-child {
+        font-weight: 700;
+      }
+      tr[data-win="feed"] {
+        color: var(--green);
+        background: #ecf8f0;
+      }
+      details {
+        font-size: 14px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 700;
+        padding: 8px 0;
+      }
+      details p + p {
+        margin-top: 8px;
+      }
+      footer {
+        padding-bottom: 28px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 810px) {
+        .layout {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+        .fields {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        .fields label:last-child {
+          grid-column: 1/-1;
+        }
+        #inputs {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 0 16px;
+        }
+        #inputs h2,
+        #more,
+        #reset {
+          grid-column: 1/-1;
+        }
+        .choices {
+          margin-bottom: 0;
+        }
+      }
+      @media (max-width: 560px) {
+        header,
+        main,
+        footer {
+          width: calc(100% - 24px);
+        }
+        header {
+          padding: 14px 0;
+        }
+        .brand {
+          font-size: 17px;
+          gap: 6px;
+        }
+        h1 {
+          margin-top: 20px;
+        }
+        body {
+          font-size: 15px;
+        }
+        h2 {
+          font-size: 18px;
+        }
+        .card,
+        .hero {
+          padding: 16px;
+          border-radius: 15px;
+          margin-bottom: 12px;
+        }
+        .fields {
+          gap: 8px;
+          margin: 15px 0 12px;
+        }
+        label {
+          font-size: 13px;
+        }
+        input,
+        select {
+          padding: 7px;
+          font-size: 15px;
+        }
+        #inputs {
+          gap: 0 10px;
+        }
+        .choices {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        #costs button:last-child,
+        #eventCosts button:last-child {
+          grid-column: 1/-1;
+        }
+        td,
+        th {
+          font-size: 12px;
+          padding: 8px 2px;
+        }
+        .note,
+        small {
+          font-size: 13px;
+        }
+        #limit {
+          font-size: 12px;
+        }
+        .row {
+          gap: 6px;
+        }
+      }
+      #pricing {
+        grid-column: 1 / -1;
+        border-top: 1px solid var(--line);
+        margin-top: 12px;
+        padding-top: 8px;
+      }
+      #pricing > label {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        min-height: 44px;
+        cursor: pointer;
+      }
+      #split {
+        width: 19px;
+        height: 19px;
+        min-height: 0;
+        margin: 0;
+        accent-color: var(--green);
+        cursor: pointer;
+      }
+      #priceHint {
+        display: block;
+      }
+      #override {
+        margin-top: 12px;
+      }
+      #assumptions {
+        display: block;
+        margin-top: 8px;
+        color: #d1e8dd;
+      }
+      .goals {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+        gap: 10px;
+        margin: 16px 0;
+      }
+      .goals div {
+        padding: 14px 18px;
+        border-radius: 12px;
+        background: #eff7f0;
+      }
+      .goals span {
+        display: block;
+        font-size: 14px;
+      }
+      .goals strong {
+        display: block;
+        margin-top: 6px;
+        font-size: 23px;
+        line-height: 1.3;
+        color: #006345;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#00664d" />
+          <path
+            d="M8 21V16M16 21V8M24 21V12"
+            stroke="#c0f784"
+            stroke-width="4"
+            stroke-linecap="round"
+          /></svg
+        >OfferWatch
+      </div>
+      <span class="tag">오프라인 실험실</span>
+    </header>
+    <main>
+      <h1>몇 개부터 할인 신호를 받는 게 유리할까요?</h1>
+      <p>
+        비서가 관심 상품을 주기적으로 확인하는 방법과, 매장의 할인 소식을 모두
+        받은 뒤 관심 상품만 다시 확인하는 방법의 예상 전송량을 비교합니다.
+      </p>
+      <noscript>계산기를 사용하려면 자바스크립트가 필요합니다.</noscript>
+      <div class="fields">
+        <label
+          >관측 기간<select id="season">
+            <option value="summer">여름 · 140판</option>
+            <option value="autumn">가을 · 66판</option>
+          </select></label
+        >
+        <label
+          >관심 상품의 시장<select id="market">
+            <option value="us">미국</option>
+            <option value="jp">일본</option>
+            <option value="gb">영국</option>
+            <option value="de">독일</option>
+            <option value="ca">캐나다</option>
+            <option value="au">호주</option>
+            <option value="br">브라질</option>
+            <option value="cn">중국</option>
+          </select></label
+        >
+        <label
+          >주기 확인 간격<select id="step">
+            <option value="14">14판마다</option>
+            <option value="7">7판마다</option>
+          </select></label
+        >
+        <label
+          >수신할 할인 신호<select id="mode">
+            <option value="market">한 시장 · gzip 압축</option>
+            <option value="global">8개 시장 전체 · gzip 압축</option>
+            <option value="market_raw">한 시장 · 원문</option>
+            <option value="global_raw">8개 시장 전체 · 원문</option>
+            <option value="no_overhead">한 시장 · 압축 본문만</option>
+            <option value="own">내가 측정한 총량 입력</option>
+          </select></label
+        >
+      </div>
+      <div class="layout">
+        <section class="card" id="inputs">
+          <h2>비서의 관심 목록</h2>
+          <div>
+            <label
+              >관심 상품 수<input
+                id="watch"
+                inputmode="numeric"
+                value="16"
+                maxlength="6"
+                autocomplete="off"
+                aria-describedby="limit"
+            /></label>
+            <small id="limit"></small>
+            <div
+              class="choices"
+              id="sizes"
+              role="group"
+              aria-label="상품 수 예시"
+            ></div>
+          </div>
+          <div>
+            <label
+              >주기 확인 1회 · 바이트<input
+                id="unit"
+                inputmode="numeric"
+                value="4096"
+                autocomplete="off"
+            /></label>
+            <small>1 KiB = 1,024바이트</small>
+            <div
+              class="choices"
+              id="costs"
+              role="group"
+              aria-label="확인 비용 예시"
+            ></div>
+          </div>
+          <div id="pricing">
+            <label
+              ><input
+                type="checkbox"
+                id="split"
+                autocomplete="off"
+                aria-controls="override"
+              />신호 후 재확인 비용 따로 설정</label
+            >
+            <small id="priceHint"
+              >기본값은 두 방식의 단가가 같습니다. 여러 상품을 묶어 주기적으로
+              조회한다면 전체 바이트를 상품 수로 나눠 입력하세요.</small
+            >
+            <div id="override" hidden>
+              <label
+                >신호 후 재확인 1회 · 바이트<input
+                  id="recheck"
+                  value="4096"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  disabled
+              /></label>
+              <div
+                class="choices"
+                id="eventCosts"
+                role="group"
+                aria-label="재확인 비용 예시"
+              ></div>
+            </div>
+          </div>
+          <div id="more" hidden>
+            <label
+              >기간 전체 신호 전송량 · 바이트<input
+                id="custom"
+                value="150000"
+                autocomplete="off"
+                inputmode="numeric"
+                maxlength="13"
+            /></label>
+            <small
+              >부가 비용까지 합한 정수를 입력하세요. 등록 전 신호도
+              포함합니다.</small
+            >
+          </div>
+          <button id="reset">예시로 돌아가기</button>
+        </section>
+        <div>
+          <p id="problem" role="alert" hidden></p>
+          <div id="results">
+            <section class="hero" aria-live="polite" aria-atomic="true">
+              <h2 id="verdict"></h2>
+              <p id="delta"></p>
+              <small id="assumptions"></small>
+              <div class="split">
+                <div class="row">
+                  <b>주기 확인</b><span id="periodic"></span>
+                </div>
+                <div class="meter" aria-hidden="true">
+                  <i id="periodicBar"></i>
+                </div>
+                <div class="row">
+                  <b>신호 수신 + 재확인</b><span id="triggered"></span>
+                </div>
+                <div class="meter" aria-hidden="true">
+                  <i id="signalBar"></i><i id="checkBar"></i>
+                </div>
+                <div class="legend">
+                  <span><i></i>신호 전체 <b id="feed"></b></span
+                  ><span><i></i>재확인 <b id="checks"></b></span>
+                </div>
+              </div>
+              <div class="split">
+                <p>신호 방식의 전송량이 같거나 작아지는 기준</p>
+                <div class="row">
+                  <strong id="threshold"></strong
+                  ><button id="jump">기준 수량 적용</button>
+                </div>
+              </div>
+            </section>
+            <section class="card">
+              <h2>전송량을 어디까지 줄일 수 있을까요?</h2>
+              <p class="note">
+                신호 전체를 받고 관심 상품을 다시 확인하는 데 필요한 예상
+                바이트를 주기 확인과 비교합니다.
+              </p>
+              <div class="goals" aria-live="polite">
+                <div>
+                  <span>주기 확인의 1/10 이하</span><strong id="tenth"></strong>
+                </div>
+                <div>
+                  <span>주기 확인의 1/100 이하</span
+                  ><strong id="hundredth"></strong>
+                </div>
+              </div>
+              <p class="note">
+                표시된 수량은 기간 중 등록한 관심 상품 수입니다. ‘도달 불가’는
+                이 자료의 등록 상품 전체로도 목표를 충족하지 못한다는 뜻입니다.
+                알림 성공률과 매출은 따로 측정해야 합니다.
+              </p>
+            </section>
+            <section class="card">
+              <h2>관심 목록이 커지면</h2>
+              <p class="note">
+                같은 기간에 신호는 한 부만 받습니다. 확인할 상품 수가 달라도
+                신호 자체의 크기는 같습니다.
+              </p>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">상품 수</th>
+                    <th scope="col">주기 확인</th>
+                    <th scope="col">신호 + 재확인</th>
+                    <th scope="col">적은 쪽</th>
+                  </tr>
+                </thead>
+                <tbody id="compare"></tbody>
+              </table>
+              <p class="note">
+                기간 전체의 예상 바이트를 가장 가까운 정수로 표시합니다. 비교와
+                기준 수량은 반올림 전 값으로 계산합니다.
+              </p>
+            </section>
+          </div>
+        </div>
+      </div>
+      <section class="card">
+        <h2>어디까지 실측했나요?</h2>
+        <p id="facts"></p>
+        <p id="details"></p>
+        <details>
+          <summary>계산 방법과 한계</summary>
+          <p>
+            SteamCozy의 두 기간에서 판마다 정상가 뒤 첫 유효한 할인 신호를 모아
+            공개 JSON 본문과 gzip 6단계로 압축한 크기를 쟀습니다. 빈 판도
+            포함합니다. 기본 부가 비용은 판당 512바이트로 가정했습니다. 한 판은
+            한 번 수집한 가격표이며 실제 시간 간격은 다를 수 있습니다.
+          </p>
+          <p>
+            한 시장에서 가상 등록 상품을 중복 없이 고르게 뽑는다고 가정했습니다.
+            주기 확인은 모든 시작 위치의 상품당 평균 확인 횟수에 관심 상품 수와
+            1회 전송량을 곱합니다. 신호 방식은 즉시 도착 시 같은 한도에서 다시
+            확인한 횟수로 계산한 뒤 전체 기간의 신호 비용을 더합니다. 두 단가의
+            기본값은 같고 각각 1~100,000,000바이트 범위에서 바꿀 수 있습니다.
+            신호 총량을 직접 입력하면 공개 신호 전송량에만 반영됩니다.
+          </p>
+          <p>
+            시장별 구독은 관심 시장을 드러낼 수 있습니다. 여덟 시장 신호를
+            받아도 비서는 선택한 한 시장의 상품만 봅니다. 공개 신호를 받을 때는
+            관심 목록을 매장에 보내지 않습니다. 개별 재확인 요청은 관심 상품을
+            드러낼 수 있습니다.
+          </p>
+          <p>
+            확인 1회당 전송량과 관심 상품 수는 가정입니다. 실제 사용자 분포,
+            신호의 지연과 유실, 통신 시간과 배터리, 고객 알림의 효과는 측정하지
+            않았습니다.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      입력값은 이 화면에서만 계산합니다. 파일 업로드, 외부 요청, 입력값 저장이
+      없습니다.
+    </footer>
+    <script>
+      "use strict";
+      const data = {
+        autumn: {
+          feeds: {
+            all: {
+              bodies: 66,
+              empty: 1,
+              gzip: 643207,
+              raw: 4815222,
+              signals: 98061,
+            },
+            au: {
+              bodies: 66,
+              empty: 1,
+              gzip: 97277,
+              raw: 613382,
+              signals: 12565,
+            },
+            br: {
+              bodies: 66,
+              empty: 1,
+              gzip: 99662,
+              raw: 621762,
+              signals: 12586,
+            },
+            ca: {
+              bodies: 66,
+              empty: 1,
+              gzip: 95911,
+              raw: 612947,
+              signals: 12594,
+            },
+            cn: {
+              bodies: 66,
+              empty: 1,
+              gzip: 89442,
+              raw: 569679,
+              signals: 11482,
+            },
+            de: {
+              bodies: 66,
+              empty: 1,
+              gzip: 84679,
+              raw: 538754,
+              signals: 11139,
+            },
+            gb: {
+              bodies: 66,
+              empty: 1,
+              gzip: 95285,
+              raw: 606946,
+              signals: 12592,
+            },
+            jp: {
+              bodies: 66,
+              empty: 1,
+              gzip: 100026,
+              raw: 657831,
+              signals: 12507,
+            },
+            us: {
+              bodies: 66,
+              empty: 1,
+              gzip: 85934,
+              raw: 608243,
+              signals: 12596,
+            },
+          },
+          watch: {
+            au: { n: 17196, counts: { 14: [738863, 4746], 7: [738863, 2373] } },
+            br: { n: 17246, counts: { 14: [741760, 4746], 7: [741760, 2373] } },
+            ca: { n: 17263, counts: { 14: [742548, 4760], 7: [742548, 2380] } },
+            cn: { n: 15747, counts: { 14: [676328, 4536], 7: [676328, 2268] } },
+            de: { n: 15265, counts: { 14: [654367, 4410], 7: [654367, 2205] } },
+            gb: { n: 17258, counts: { 14: [742168, 4760], 7: [742168, 2380] } },
+            jp: { n: 17163, counts: { 14: [738082, 4564], 7: [738082, 2282] } },
+            us: { n: 17264, counts: { 14: [742486, 4760], 7: [742486, 2380] } },
+          },
+        },
+        summer: {
+          feeds: {
+            all: {
+              bodies: 140,
+              empty: 18,
+              gzip: 539520,
+              raw: 4169441,
+              signals: 84824,
+            },
+            au: {
+              bodies: 140,
+              empty: 18,
+              gzip: 89687,
+              raw: 522422,
+              signals: 10648,
+            },
+            br: {
+              bodies: 140,
+              empty: 18,
+              gzip: 92326,
+              raw: 530099,
+              signals: 10687,
+            },
+            ca: {
+              bodies: 140,
+              empty: 18,
+              gzip: 88501,
+              raw: 523833,
+              signals: 10705,
+            },
+            cn: {
+              bodies: 140,
+              empty: 18,
+              gzip: 89333,
+              raw: 524307,
+              signals: 10517,
+            },
+            de: {
+              bodies: 140,
+              empty: 18,
+              gzip: 83196,
+              raw: 501299,
+              signals: 10301,
+            },
+            gb: {
+              bodies: 140,
+              empty: 18,
+              gzip: 87856,
+              raw: 519257,
+              signals: 10700,
+            },
+            jp: {
+              bodies: 140,
+              empty: 19,
+              gzip: 92666,
+              raw: 558127,
+              signals: 10558,
+            },
+            us: {
+              bodies: 140,
+              empty: 18,
+              gzip: 78954,
+              raw: 520477,
+              signals: 10708,
+            },
+          },
+          watch: {
+            au: {
+              n: 9393,
+              counts: { 14: [668889, 41076], 7: [668889, 20538] },
+            },
+            br: {
+              n: 9434,
+              counts: { 14: [671186, 41146], 7: [671186, 20573] },
+            },
+            ca: {
+              n: 9448,
+              counts: { 14: [672647, 41272], 7: [672647, 20636] },
+            },
+            cn: {
+              n: 9287,
+              counts: { 14: [661354, 40502], 7: [661354, 20251] },
+            },
+            de: {
+              n: 9059,
+              counts: { 14: [651249, 40194], 7: [651249, 20097] },
+            },
+            gb: {
+              n: 9440,
+              counts: { 14: [672129, 41244], 7: [672129, 20622] },
+            },
+            jp: {
+              n: 9318,
+              counts: { 14: [660853, 40334], 7: [660853, 20167] },
+            },
+            us: {
+              n: 9449,
+              counts: { 14: [672756, 41286], 7: [672756, 20643] },
+            },
+          },
+        },
+      };
+      const el = (k) => document.getElementById(k);
+      const fmt = (n) => n.toLocaleString("ko-KR");
+      const sizes = [1, 4, 16, 64, 256, 1024];
+      const costs = [128, 1024, 4096, 16384, 65536];
+      function presets(box, target, values) {
+        for (const n of values) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.dataset.n = n;
+          b.textContent =
+            target === "watch"
+              ? fmt(n) + "개"
+              : n === 128
+                ? "128 B"
+                : n / 1024 + " KiB";
+          b.onclick = () => {
+            el(target).value = n;
+            render();
+          };
+          el(box).append(b);
+        }
+      }
+      presets("sizes", "watch", sizes);
+      presets("costs", "unit", costs);
+      presets("eventCosts", "recheck", costs);
+      function read(key, max) {
+        const entry = el(key),
+          n = Number(entry.value);
+        const valid = /^[1-9][0-9]*$/.test(entry.value) && n <= max;
+        entry.setAttribute("aria-invalid", String(!valid));
+        return valid ? n : 0;
+      }
+      function render() {
+        const season = data[el("season").value],
+          market = el("market").value,
+          mode = el("mode").value,
+          step = Number(el("step").value);
+        const { n, counts } = season.watch[market],
+          [p, q] = counts[step];
+        const panel = season.feeds[mode.startsWith("global") ? "all" : market],
+          style = mode.endsWith("raw") ? "raw" : "gzip";
+        const extra = mode === "no_overhead" ? 0 : 512 * panel.bodies;
+        const own = mode === "own";
+        el("more").hidden = !own;
+        el("limit").textContent = "최대 " + fmt(n) + "개";
+        const split = el("split").checked;
+        el("override").hidden = !split;
+        el("recheck").disabled = !split;
+        const w = read("watch", n),
+          u = read("unit", 100000000),
+          v = split ? read("recheck", 100000000) : u,
+          f = own ? read("custom", 1000000000000) : panel[style] + extra;
+        for (const button of document.querySelectorAll(".choices button")) {
+          const current = { sizes: w, costs: u, eventCosts: v }[
+            button.parentElement.id
+          ];
+          button.setAttribute(
+            "aria-pressed",
+            String(Number(button.dataset.n) === current),
+          );
+        }
+        el("facts").textContent = own
+          ? "기간 전체 신호 비용은 직접 입력한 값입니다. 판당 부가 비용을 더하지 않습니다."
+          : `${mode.startsWith("global") ? "8개 시장" : "선택한 시장"}의 신호 ${fmt(panel.signals)}건을 ${panel.bodies}판에 담았습니다. 빈 판 ${panel.empty}개를 포함한 ${style === "raw" ? "원문" : "gzip 압축 본문"}은 ${fmt(panel[style])}바이트입니다. 부가 비용은 ${fmt(extra)}바이트로 가정했습니다.`;
+        el("details").textContent =
+          `상품 하나당 평균 확인 횟수는 주기 방식 ${(p / (n * step)).toFixed(3)}회, 신호가 즉시 도착하는 경우 ${(q / (n * step)).toFixed(3)}회입니다.`;
+        const valid = Boolean(w && u && v && f);
+        el("problem").hidden = valid;
+        el("results").hidden = !valid;
+        if (!valid) {
+          el("problem").textContent =
+            (!w
+              ? "상품 수는 1~" + fmt(n) + "개"
+              : !u
+                ? "주기 확인 1회 비용은 1~100,000,000바이트"
+                : !v
+                  ? "신호 후 재확인 1회 비용은 1~100,000,000바이트"
+                  : "신호 총량은 1~1,000,000,000,000바이트") +
+            " 범위에서 쉼표 없이 정수로 입력하세요.";
+          return;
+        }
+        const d = BigInt(n * step),
+          fee = BigInt(f) * d,
+          periodicCost = BigInt(p) * BigInt(u),
+          triggeredCost = BigInt(q) * BigInt(v);
+        el("assumptions").textContent =
+          `상품당 1회 · 주기 확인 ${fmt(u)} B · 신호 후 재확인 ${fmt(v)} B`;
+        function required(factor) {
+          const saving = periodicCost - factor * triggeredCost;
+          return saving > 0n
+            ? (factor * fee + saving - 1n) / saving
+            : BigInt(n + 1);
+        }
+        const first = required(1n);
+        for (const [key, factor] of [
+          ["tenth", 10n],
+          ["hundredth", 100n],
+        ]) {
+          const watches = required(factor);
+          el(key).textContent =
+            watches <= BigInt(n) ? fmt(watches) + "개부터" : "도달 불가";
+        }
+        const possible = first <= BigInt(n);
+        const round = (v) => (v + d / 2n) / d;
+        function total(count) {
+          const a = periodicCost * BigInt(count),
+            b = triggeredCost * BigInt(count) + fee;
+          return [a, b, a > b ? "feed" : a < b ? "periodic" : "tie"];
+        }
+        const [a, b, win] = total(w);
+        const high = Number(a > b ? a : b);
+        const percent = (value) => (100 * Number(value)) / high + "%";
+        el("verdict").textContent =
+          win === "tie"
+            ? "두 방식의 전송량이 같습니다"
+            : win === "feed"
+              ? "할인 신호를 받으면 더 적게 씁니다"
+              : "주기적으로 확인하면 더 적게 씁니다";
+        el("delta").textContent =
+          `관심 상품 ${fmt(w)}개 · 기간 전체에서 약 ${fmt(round(a > b ? a - b : b - a))}바이트 차이`;
+        const bytes = (v) => fmt(round(v)) + " B";
+        el("periodic").textContent = bytes(a);
+        el("triggered").textContent = bytes(b);
+        el("feed").textContent = bytes(fee);
+        el("checks").textContent = bytes(b - fee);
+        el("periodicBar").style.width = percent(a);
+        el("signalBar").style.width = percent(fee);
+        el("checkBar").style.width = percent(b - fee);
+        el("threshold").textContent = possible
+          ? fmt(first) + "개부터"
+          : "목록 한도 내 도달 불가";
+        el("jump").hidden = !possible;
+        el("jump").onclick = () => {
+          el("watch").value = String(first);
+          render();
+        };
+        el("compare").innerHTML = sizes
+          .map((count) => {
+            const [x, y, key] = total(count);
+            return `<tr data-win="${key}"><th scope="row">${fmt(count)}</th><td>${fmt(round(x))}</td><td>${fmt(round(y))}</td><td>${{ feed: "신호", periodic: "주기", tie: "동일" }[key]}</td></tr>`;
+          })
+          .join("");
+      }
+      for (const field of document.querySelectorAll("select,input"))
+        field.oninput = render;
+      el("reset").onclick = () => {
+        el("split").checked = false;
+        for (const [k, v] of Object.entries({
+          season: "summer",
+          market: "us",
+          mode: "market",
+          step: 14,
+          unit: 4096,
+          recheck: 4096,
+          watch: 16,
+          custom: 150000,
+        }))
+          el(k).value = v;
+        render();
+      };
+      render();
+    </script>
+  </body>
+</html>

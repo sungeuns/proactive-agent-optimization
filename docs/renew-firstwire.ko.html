@@ -1,0 +1,1759 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>FirstWire · 조회와 가격 신호의 비용 비교</title>
+    <style>
+      :root {
+        --ink: #14243b;
+        --blue: #2046d8;
+        --pale: #edf3ff;
+        --teal: #006657;
+        --faint: #516178;
+        --line: #d9e0eb;
+        --warn: #aa392b;
+        --pearl: #f5f7fb;
+        --signal: #75ebc9;
+        --danger: #ffbaa6;
+        font:
+          16px/1.55 system-ui,
+          "Apple SD Gothic Neo",
+          "Noto Sans KR",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.022em;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        color: var(--ink);
+        background: var(--pearl);
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p,
+      dl,
+      dd,
+      ol,
+      ul {
+        margin: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+        letter-spacing: inherit;
+        background: white;
+        border: 1px solid #bfcce0;
+        border-radius: 10px;
+      }
+      button,
+      input,
+      select {
+        min-height: 44px;
+      }
+      button,
+      select,
+      summary,
+      a {
+        cursor: pointer;
+      }
+      button,
+      a.button {
+        padding: 8px 15px;
+        font-size: 0.94rem;
+        font-weight: 700;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.5;
+      }
+      button:hover:enabled,
+      select:hover {
+        border-color: var(--blue);
+        color: var(--blue);
+      }
+      button[aria-pressed="true"],
+      button[aria-pressed="true"]:hover,
+      button.primary,
+      a.button {
+        background: var(--blue);
+        border-color: var(--blue);
+        color: white;
+      }
+      a.button {
+        border-radius: 10px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        gap: 9px;
+      }
+      a.button:hover {
+        background: #1030aa;
+      }
+      :focus-visible {
+        outline: 3px solid #da7c12;
+        outline-offset: 4px;
+      }
+      input,
+      select {
+        padding: 8px 12px;
+        width: 100%;
+        font-weight: 700;
+      }
+      input[aria-invalid="true"] {
+        border: 2px solid var(--warn);
+        padding: 7px 11px;
+        color: var(--warn);
+      }
+      header,
+      main,
+      footer {
+        max-width: 1120px;
+        width: calc(100% - 72px);
+        margin: auto;
+      }
+      header,
+      .brand,
+      .secure,
+      .buttons,
+      .head,
+      .nav,
+      .heading,
+      .labels,
+      .line,
+      .helper,
+      .term,
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header,
+      footer,
+      .head,
+      .heading,
+      .labels,
+      .line,
+      .helper {
+        justify-content: space-between;
+      }
+      header {
+        min-height: 72px;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-size: 1.15rem;
+        font-weight: 800;
+        gap: 9px;
+      }
+      .brand span {
+        font-size: 0.9rem;
+        color: var(--faint);
+        font-weight: 680;
+        border-left: 1px solid #bac5d6;
+        padding-left: 12px;
+        margin-left: 3px;
+      }
+      .secure {
+        font-size: 0.92rem;
+        font-weight: 650;
+        color: var(--faint);
+        gap: 6px;
+      }
+      main {
+        padding: 36px 0;
+        display: grid;
+        gap: 22px;
+      }
+      .intro {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 30px;
+        align-items: end;
+        margin-bottom: 6px;
+      }
+      .kicker {
+        font-size: 0.93rem;
+        font-weight: 750;
+        color: var(--blue);
+        margin: 0 0 8px;
+      }
+      h1 {
+        font-size: clamp(2.15rem, 3.95vw, 3.25rem);
+        letter-spacing: -0.055em;
+        line-height: 1.13;
+      }
+      h1 span {
+        color: var(--blue);
+      }
+      .intro p:not(.kicker),
+      .desc {
+        color: var(--faint);
+      }
+      .intro p:not(.kicker) {
+        max-width: 48ch;
+      }
+      .nav,
+      .buttons,
+      .head,
+      .heading,
+      .labels,
+      .line,
+      .helper,
+      footer {
+        flex-wrap: wrap;
+      }
+      .nav {
+        margin-top: 17px;
+        gap: 9px;
+      }
+      .nav a {
+        color: white;
+        font-weight: 700;
+      }
+      h2 {
+        font-size: 1.24rem;
+        line-height: 1.35;
+        letter-spacing: -0.036em;
+      }
+      h3 {
+        font-size: 1.03rem;
+        line-height: 1.4;
+      }
+      .card {
+        border: 1px solid var(--line);
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 2px 3px #1d346104;
+      }
+      .pad {
+        padding: 24px 26px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 20px;
+        align-items: end;
+      }
+      label {
+        display: block;
+        font-weight: 690;
+        font-size: 0.92rem;
+      }
+      label input,
+      label select {
+        display: block;
+        margin-top: 6px;
+        font-size: 1rem;
+      }
+      .group p {
+        font-size: 0.92rem;
+        margin-bottom: 6px;
+        font-weight: 690;
+      }
+      .buttons {
+        gap: 6px;
+      }
+      .group .buttons {
+        background: var(--pearl);
+        border-radius: 11px;
+        gap: 0;
+      }
+      .group button {
+        white-space: nowrap;
+        padding: 7px 10px;
+        font-weight: 710;
+        flex: 1;
+        min-width: 68px;
+      }
+      .group button[aria-pressed="false"] {
+        background: transparent;
+        border-color: transparent;
+        color: var(--faint);
+      }
+      .group button[aria-pressed="false"]:hover {
+        color: var(--blue);
+      }
+      .readout {
+        color: #fff;
+        background: #152640;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .readout .pad {
+        padding: 26px 28px;
+      }
+      .metrics {
+        border-left: 1px solid #42536d;
+      }
+      .readout h2 {
+        font-size: 1rem;
+        font-weight: 680;
+        color: #dbe6fa;
+      }
+      .topline {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .tag {
+        padding: 3px 9px;
+        background: #144a4e;
+        color: var(--signal);
+        font-weight: 750;
+        border-radius: 6px;
+        font-size: 0.85rem;
+      }
+      .tag.warn {
+        color: var(--danger);
+        background: #5a3231;
+      }
+      .figure {
+        font-size: clamp(2.3rem, 5vw, 3.75rem);
+        letter-spacing: -0.043em;
+        font-weight: 820;
+        line-height: 1.12;
+        margin: 15px 0 10px;
+        color: var(--signal);
+      }
+      .figure.warn,
+      .warnText {
+        color: var(--danger);
+      }
+      .footline {
+        color: #bdcce3;
+        font-size: 0.89rem;
+        margin-top: 6px;
+      }
+      .hits {
+        font-weight: 680;
+        font-size: 1.05rem;
+      }
+      .bar + .bar {
+        margin-top: 16px;
+      }
+      .labels {
+        font-size: 0.95rem;
+        font-weight: 620;
+        margin-bottom: 7px;
+      }
+      .labels b {
+        font-size: 1.02rem;
+        font-weight: 730;
+      }
+      .keys {
+        display: flex;
+        gap: 10px 15px;
+        flex-wrap: wrap;
+        margin-top: 16px;
+        font-size: 0.86rem;
+        color: #e1eaf8;
+      }
+      .keys span {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .keys i {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        flex: none;
+      }
+      .track {
+        height: 16px;
+        width: 100%;
+        background: #314565;
+        border-radius: 5px;
+        display: flex;
+        overflow: hidden;
+      }
+      .data {
+        background: #9eb6ff;
+      }
+      .proc {
+        background: var(--signal);
+      }
+      .base {
+        background: #bdc7d4;
+      }
+      .extra {
+        background: #ffbd70;
+      }
+      .strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+      .stat label {
+        font-size: 0.9rem;
+        color: var(--faint);
+        margin-bottom: 4px;
+      }
+      .stat strong {
+        font-weight: 765;
+        font-size: 1.35rem;
+        letter-spacing: -0.03em;
+      }
+      .stat + .stat {
+        border-left: 1px solid var(--line);
+        padding-left: 22px;
+      }
+      .stat p,
+      .small,
+      .helper {
+        font-size: 0.88rem;
+        color: var(--faint);
+      }
+      .stat p {
+        margin-top: 4px;
+      }
+      .stat em {
+        color: var(--teal);
+        font-style: normal;
+        font-weight: 700;
+      }
+      .stat em.bad,
+      .negative {
+        color: var(--warn);
+      }
+      .heading {
+        margin-bottom: 16px;
+      }
+      .heading > .desc,
+      .head > .desc {
+        font-size: 0.9rem;
+      }
+      #settings {
+        scroll-margin-top: 16px;
+      }
+      .inputs {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 13px;
+      }
+      input::placeholder {
+        color: #64748b;
+      }
+      .helper {
+        margin-top: 12px;
+      }
+      .shortcut {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .shortcut button {
+        font-size: 0.88rem;
+      }
+      .head {
+        margin-bottom: 12px;
+      }
+      #issue {
+        padding: 16px 26px;
+        background: #fff2ee;
+        color: var(--warn);
+        font-weight: 700;
+      }
+      .rail {
+        border-top: 1px solid var(--line);
+        padding-top: 17px;
+        margin-top: 20px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      .rail p {
+        font-size: 0.91rem;
+        color: var(--faint);
+        margin-top: 6px;
+      }
+      .rail .group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+      }
+      .rail .group p {
+        color: var(--ink);
+      }
+      .rail .buttons button {
+        padding: 7px 10px;
+        min-width: 70px;
+      }
+      .rail b {
+        color: var(--ink);
+        font-weight: 710;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-top: 15px;
+      }
+      .tile {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px 20px;
+        background: #fafbfd;
+      }
+      .tile h3 {
+        color: var(--blue);
+        font-size: 1.11rem;
+        margin-bottom: 6px;
+      }
+      .tile .desc {
+        line-height: 1.55;
+        font-size: 0.91rem;
+      }
+      dl {
+        margin-top: 14px;
+        border-top: 1px solid var(--line);
+        padding-top: 12px;
+      }
+      .line {
+        font-size: 0.95rem;
+        gap: 4px 9px;
+      }
+      .line + .line {
+        margin-top: 9px;
+      }
+      dd {
+        font-weight: 700;
+      }
+      .hint {
+        font-size: 0.91rem;
+        line-height: 1.62;
+        padding: 14px 17px;
+        background: var(--pale);
+        border-radius: 10px;
+        margin-top: 14px;
+        color: #304977;
+      }
+      textarea {
+        margin-top: 10px;
+        padding: 12px;
+        width: 100%;
+        font:
+          14px/1.6 ui-monospace,
+          monospace;
+      }
+      details {
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+        margin-top: 16px;
+      }
+      summary {
+        font-weight: 700;
+        color: var(--blue);
+        min-height: 44px;
+        padding: 9px 0;
+      }
+      details p {
+        font-size: 0.91rem;
+        color: var(--faint);
+        margin-top: 8px;
+      }
+      details p b {
+        color: var(--ink);
+      }
+      .source {
+        font-size: 0.92rem;
+        padding: 2px 4px;
+      }
+      .source p {
+        color: var(--faint);
+        margin-top: 8px;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 18px 0 30px;
+        color: var(--faint);
+        font-size: 0.87rem;
+      }
+
+      @media (max-width: 1060px) {
+        .readout .pad,
+        .pad {
+          padding: 22px;
+        }
+        .controls {
+          gap: 13px;
+        }
+        .inputs {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .strip {
+          gap: 14px;
+        }
+        .stat + .stat {
+          padding-left: 14px;
+        }
+      }
+      @media (max-width: 920px) {
+        header,
+        main,
+        footer {
+          width: calc(100% - 44px);
+        }
+        .intro {
+          gap: 24px;
+          grid-template-columns: 1fr 1fr;
+        }
+        .controls {
+          grid-template-columns: 1fr 1fr;
+        }
+        .controls .group {
+          grid-column: 1/-1;
+          display: flex;
+          align-items: center;
+          gap: 14px;
+        }
+        .controls .group p {
+          margin-bottom: 0;
+        }
+        .readout {
+          grid-template-columns: 0.94fr 1.06fr;
+        }
+        .rail {
+          grid-template-columns: 1fr;
+        }
+        .strip {
+          gap: 12px;
+        }
+        .stat strong {
+          font-size: 1.17rem;
+        }
+      }
+      @media (max-width: 750px) {
+        .intro {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+        .readout {
+          grid-template-columns: 1fr;
+        }
+        .metrics {
+          border-left: 0;
+          border-top: 1px solid #435575;
+        }
+        .nav {
+          margin-top: 12px;
+        }
+        .strip {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+        .stat + .stat {
+          border-left: none;
+          padding-left: 0;
+          border-top: 1px solid var(--line);
+          padding-top: 14px;
+        }
+        .stat label {
+          margin-bottom: 0;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .rail {
+          gap: 10px;
+        }
+      }
+      @media (max-width: 610px) {
+        header,
+        main,
+        footer {
+          width: calc(100% - 32px);
+        }
+        header {
+          min-height: 62px;
+        }
+        .secure {
+          font-size: 0.8rem;
+        }
+        .brand {
+          gap: 6px;
+          font-size: 1.04rem;
+        }
+        .brand span {
+          padding-left: 8px;
+          margin-left: 2px;
+          font-size: 0.8rem;
+        }
+        .brand svg {
+          width: 26px;
+          height: 26px;
+        }
+        main {
+          padding: 24px 0;
+          gap: 16px;
+        }
+        h1 {
+          font-size: 2.06rem;
+        }
+        h2 {
+          font-size: 1.15rem;
+        }
+        .readout .pad,
+        .pad {
+          padding: 18px 16px;
+        }
+        .controls {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+        .controls .group {
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+        .buttons {
+          flex: 1;
+        }
+        .group button {
+          padding: 7px 9px;
+          min-width: 65px;
+        }
+        .rail .group .buttons button {
+          min-width: 62px;
+          padding: 7px;
+        }
+        .nav {
+          gap: 6px;
+        }
+        .nav button,
+        .nav a.button {
+          font-size: 0.84rem;
+          padding: 7px 9px;
+        }
+        .nav a.button {
+          gap: 5px;
+        }
+        .inputs {
+          grid-template-columns: 1fr 1fr;
+        }
+        .inputs label:last-child {
+          grid-column: 1/-1;
+        }
+        .labels {
+          font-size: 0.9rem;
+          gap: 5px 12px;
+        }
+        .labels b {
+          font-size: 0.92rem;
+        }
+        .figure {
+          font-size: 2.4rem;
+        }
+        .keys {
+          gap: 6px 14px;
+        }
+        .line {
+          font-size: 0.9rem;
+        }
+        .tile {
+          padding: 14px;
+        }
+        .shortcut button {
+          flex: 1;
+        }
+        .shortcut {
+          width: 100%;
+        }
+        .line dd {
+          font-size: 0.97rem;
+        }
+      }
+      @media (max-width: 410px) {
+        .secure {
+          font-size: 0;
+          gap: 0;
+        }
+        .group p {
+          width: 100%;
+        }
+        .group .buttons {
+          flex-basis: 100%;
+        }
+        .inputs {
+          grid-template-columns: 1fr;
+        }
+        .rail .group {
+          gap: 5px;
+        }
+        .stat strong {
+          font-size: 1.08rem;
+        }
+        h1 {
+          font-size: 1.95rem;
+        }
+        .keys {
+          font-size: 0.82rem;
+        }
+      }
+      @media (max-width: 329px) {
+        .nav a.button,
+        .nav button,
+        .shortcut button {
+          width: 100%;
+          flex: auto;
+          justify-content: center;
+        }
+        .brand span {
+          font-size: 0.75rem;
+        }
+        h1 {
+          font-size: 1.75rem;
+        }
+      }
+      @media print {
+        .nav,
+        button,
+        footer {
+          display: none !important;
+        }
+        .readout {
+          print-color-adjust: exact;
+        }
+        .card {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="1" y="1" width="38" height="38" rx="11" fill="#244cf4" />
+          <path
+            d="M9 23V16a11 11 0 0 1 22 0v2M15 24v-8a5 5 0 1 1 10 0v5a5 5 0 0 1-5 5M15 30v3"
+            fill="none"
+            stroke="white"
+            stroke-width="3.2"
+            stroke-linecap="round"
+          />
+          <circle cx="31" cy="25" r="3.2" fill="#ffd04b" /></svg
+        >OfferWatch <span>FirstWire</span>
+      </div>
+      <div class="secure">
+        <svg
+          aria-hidden="true"
+          width="18"
+          height="19"
+          viewBox="0 0 18 19"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+        >
+          <rect x="2.5" y="8" width="13" height="9" rx="2" />
+          <path d="M5 8V6a4 4 0 0 1 8 0v2M9 11v3" /></svg
+        ><span>이 기기에서만 계산</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="title">
+        <div>
+          <p class="kicker">판매자용 · 알림 방식 비교</p>
+          <h1 id="title">
+            신호로 바꾸면<br /><span>비용이 얼마나 줄까요?</span>
+          </h1>
+        </div>
+        <div>
+          <p>
+            할인 기회 104,517건을 여섯 방식으로 재생했습니다. 측정한 전송량과
+            CPU 시간에 예시 단가를 적용해 예상 비용과 포착 건수를 비교합니다.
+          </p>
+          <div class="nav">
+            <a class="button" href="#settings"
+              >단가 바꾸기 <span aria-hidden="true">↓</span></a
+            >
+            <button type="button" id="fast">전체 신호와 1분 조회</button
+            ><button type="button" id="reset">처음 조건</button>
+          </div>
+        </div>
+      </section>
+      <section aria-label="조회 방식과 예상 비용" class="card">
+        <div class="controls pad">
+          <label>기준 방식<select id="from"></select></label>
+          <label>바꿀 방식<select id="to"></select></label>
+          <div class="group">
+            <p id="period">가격 유지 가정</p>
+            <div
+              id="window"
+              class="buttons"
+              role="group"
+              aria-labelledby="period"
+            >
+              <button type="button" id="short" aria-pressed="false">
+                짧게
+              </button>
+              <button type="button" id="long" aria-pressed="true">길게</button>
+            </div>
+          </div>
+        </div>
+        <div id="issue" role="alert" hidden></div>
+        <div id="answers">
+          <div class="readout">
+            <div class="pad" role="status" aria-atomic="true">
+              <div class="topline">
+                <h2>예상 비용 · 기준 ÷ 변경 후</h2>
+                <span class="tag" id="badge"></span>
+              </div>
+              <div class="figure" id="factor"></div>
+              <p class="hits" id="hits"></p>
+              <p class="footline" id="explain"></p>
+            </div>
+            <div class="pad metrics">
+              <div class="bar">
+                <div class="labels">
+                  <span id="aName"></span><b id="aTotal"></b>
+                </div>
+                <div class="track" aria-hidden="true" id="aTrack">
+                  <span class="data"></span><span class="proc"></span
+                  ><span class="base"></span><span class="extra"></span>
+                </div>
+              </div>
+              <div class="bar">
+                <div class="labels">
+                  <span id="bName"></span><b id="bTotal"></b>
+                </div>
+                <div class="track" aria-hidden="true" id="bTrack">
+                  <span class="data"></span><span class="proc"></span
+                  ><span class="base"></span><span class="extra"></span>
+                </div>
+              </div>
+              <div class="keys">
+                <span><i class="data"></i>전송</span
+                ><span><i class="proc"></i>CPU</span
+                ><span><i class="base"></i>공통</span
+                ><span><i class="extra"></i>추가</span>
+              </div>
+            </div>
+          </div>
+          <div class="strip pad">
+            <div class="stat">
+              <p>앱 송수신량</p>
+              <strong id="net"></strong>
+              <p id="netChange"></p>
+            </div>
+            <div class="stat">
+              <p>판매자 CPU 시간 · 계측 포함</p>
+              <strong id="cpu"></strong>
+              <p id="cpuChange"></p>
+            </div>
+            <div class="stat">
+              <p>모형에서 포착한 기회</p>
+              <strong id="pair"></strong>
+              <p id="tolerance"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card pad" id="settings" aria-labelledby="adjust">
+        <div class="heading">
+          <h2 id="adjust">매장 조건을 대입하세요</h2>
+          <p class="desc">비용은 예시 단가로 계산한 점수입니다.</p>
+        </div>
+        <div class="inputs">
+          <label
+            >전송 1GB당 점수<input
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              id="perGB"
+              value="1000"
+          /></label>
+          <label
+            >CPU 1초당 점수<input
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              id="perSec"
+              value="100"
+          /></label>
+          <label
+            >양쪽 공통 비용 · 점<input
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              id="common"
+              value="0"
+          /></label>
+          <label
+            >변경 후 추가 비용 · 점<input
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              id="extra"
+              value="0"
+          /></label>
+          <label
+            >변경 후 추가 누락 · 건<input
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              id="miss"
+              value="0"
+          /></label>
+        </div>
+        <div class="helper">
+          <p>
+            같은 관측 기간에 드는 비용과 누락 건수를 입력하세요. 공통 비용은
+            양쪽에 각각 더합니다.
+          </p>
+          <div class="shortcut">
+            <button type="button" id="networkOnly">전송만</button
+            ><button type="button" id="cpuOnly">CPU만</button
+            ><button type="button" id="example">예시 단가</button>
+          </div>
+        </div>
+        <div class="rail">
+          <div>
+            <div class="group">
+              <p id="targetTitle">비용 목표</p>
+              <div class="buttons" role="group" aria-labelledby="targetTitle">
+                <button type="button" id="one" aria-pressed="false">
+                  동일
+                </button>
+                <button type="button" id="ten" aria-pressed="true">1/10</button>
+                <button type="button" id="hundred" aria-pressed="false">
+                  1/100
+                </button>
+              </div>
+            </div>
+            <p>
+              기준 비용 대비 목표를 지키고 포착 건수도 유지하는지 확인합니다.
+            </p>
+          </div>
+          <div id="decision">
+            <h3 id="limit"></h3>
+            <p id="extraMessage"></p>
+            <p id="commonMessage"></p>
+          </div>
+        </div>
+        <div class="hint" id="advice">
+          <div class="helper">
+            <p id="trial"></p>
+            <div class="shortcut">
+              <button type="button" id="toLimit">비용 한계 대입</button
+              ><button type="button" id="more">1점 더</button
+              ><button type="button" id="drop">1건 더 누락</button>
+            </div>
+          </div>
+        </div>
+        <p id="warning" class="negative" hidden></p>
+      </section>
+
+      <section class="card pad" aria-labelledby="rawTitle">
+        <div class="head">
+          <h2 id="rawTitle">어떤 차이가 있었나요?</h2>
+          <button type="button" id="copy">결과 복사</button>
+        </div>
+        <div id="fallback" hidden>
+          <label
+            >복사할 결과<textarea rows="8" id="summary" readonly></textarea>
+          </label>
+        </div>
+        <p class="desc">
+          화장품 가격 하락과 등록된 관심이 겹친 104,517건을 재생했습니다.
+          전송량과 CPU 시간은 로컬에서 측정했습니다. 앱 메시지에 해당하는
+          바이트만 세며 CPU에는 측정 부담도 들어갑니다. 포착 수는 가격이 이어진
+          기간과 확인 시각으로 추정했습니다.
+        </p>
+        <div class="grid">
+          <article class="tile">
+            <h3 id="aMode"></h3>
+            <p class="desc" id="aInfo"></p>
+            <dl>
+              <div class="line">
+                <dt>송수신 메시지</dt>
+                <dd id="aFrames"></dd>
+              </div>
+              <div class="line">
+                <dt>전송량</dt>
+                <dd id="aBytes"></dd>
+              </div>
+              <div class="line">
+                <dt>판매자 CPU</dt>
+                <dd id="aUs"></dd>
+              </div>
+              <div class="line">
+                <dt>짧게 잡은 포착</dt>
+                <dd id="aShort"></dd>
+              </div>
+              <div class="line">
+                <dt>길게 잡은 포착</dt>
+                <dd id="aLong"></dd>
+              </div>
+            </dl>
+            <dl class="score">
+              <div class="line">
+                <dt>전송 비용</dt>
+                <dd id="aTransfer"></dd>
+              </div>
+              <div class="line">
+                <dt>CPU 비용</dt>
+                <dd id="aProcessor"></dd>
+              </div>
+              <div class="line">
+                <dt>공통 및 추가 비용</dt>
+                <dd id="aAdditional"></dd>
+              </div>
+              <div class="line">
+                <dt>합계</dt>
+                <dd id="aScore"></dd>
+              </div>
+            </dl>
+          </article>
+          <article class="tile">
+            <h3 id="bMode"></h3>
+            <p class="desc" id="bInfo"></p>
+            <dl>
+              <div class="line">
+                <dt>송수신 메시지</dt>
+                <dd id="bFrames"></dd>
+              </div>
+              <div class="line">
+                <dt>전송량</dt>
+                <dd id="bBytes"></dd>
+              </div>
+              <div class="line">
+                <dt>판매자 CPU</dt>
+                <dd id="bUs"></dd>
+              </div>
+              <div class="line">
+                <dt>짧게 잡은 포착</dt>
+                <dd id="bShort"></dd>
+              </div>
+              <div class="line">
+                <dt>길게 잡은 포착</dt>
+                <dd id="bLong"></dd>
+              </div>
+            </dl>
+            <dl class="score">
+              <div class="line">
+                <dt>전송 비용</dt>
+                <dd id="bTransfer"></dd>
+              </div>
+              <div class="line">
+                <dt>CPU 비용</dt>
+                <dd id="bProcessor"></dd>
+              </div>
+              <div class="line">
+                <dt>공통 및 추가 비용</dt>
+                <dd id="bAdditional"></dd>
+              </div>
+              <div class="line">
+                <dt>합계</dt>
+                <dd id="bScore"></dd>
+              </div>
+            </dl>
+          </article>
+        </div>
+        <p class="hint" id="windowText"></p>
+        <details>
+          <summary>비용과 포착 수 계산 방법</summary>
+          <p>
+            <b>전체 기간 비용</b>은 양방향 바이트 합계에 GB당 단가를 곱해
+            10억으로 나눈 값과 판매자 CPU 초에 초당 단가를 곱한 값, 공통 비용의
+            합입니다. 바꿀 방식에만 추가 비용을 더합니다. 각 단가의 단위는
+            동일해야 합니다. 예시 단가는 요금제에 근거하지 않습니다.
+          </p>
+          <p>
+            <b>누락</b>은 바꿀 방식에서 잡았던 기회 중 연결 장애 등으로 잃을
+            건수입니다. 신호 하나가 여러 기회를 좌우할 수 있어 신호 개수와
+            다릅니다. 추가 누락은 추정 포착에서 한 번만 뺍니다. 두 방식의
+            원자료에는 반영하지 않습니다.
+          </p>
+          <p>
+            <b>경계값</b>은 반올림 전 비용으로 판정합니다. 비용 한계는 다른
+            입력을 유지할 때 허용되는 전체 추가 비용의 정수 최댓값입니다. 공통
+            비용 한계와 추가 비용 한도는 서로 영향을 받으므로 따로 적용하세요.
+            1점이라도 넘으면 목표를 벗어납니다. 배수와 비용은 화면에서 소수점
+            이하 두 자리까지 보입니다.
+          </p>
+          <p>
+            모든 입력은 0부터 1조까지의 정수이며 두 단가 중 하나 이상은 양수여야
+            합니다. 누락은 바꿀 방식의 추정 포착 건수를 넘을 수 없습니다. 두
+            메뉴에서 같은 방식을 고르면 기준과 비교 대상이 맞바뀝니다.
+          </p>
+        </details>
+      </section>
+      <section class="source" aria-labelledby="sample">
+        <h2 id="sample">자료와 범위</h2>
+        <p>
+          REES46 · Michael Kechinov의 화장품 행동 자료에서 2019년 10월부터
+          2020년 2월까지 장바구니에 담은 뒤 7일 안에 가격이 처음으로 5% 이상
+          하락한 기회를 분석했습니다. 재담기·구매·제거 시 이전 관심은
+          종료됩니다. 장바구니는 관심을 가정한 근거이며 알림 동의는 확인되지
+          않았습니다.
+        </p>
+        <p id="scope">
+          공개 가격만 다룬 로컬 TCP 직렬 재생입니다. 전송량은 응용 프로그램의
+          메시지만 포함합니다. 3회 측정한 CPU 시간의 중앙값에는 매장 가격 갱신,
+          소켓 처리와 시간 계측 부담이 들어갑니다. 판매자 원본에서 가격 변경
+          감지, TLS와 네트워크 헤더, 데이터베이스 운영, 중개자에서 기기로의
+          전송과 실제 수신은 측정하지 않았습니다.
+        </p>
+        <p>
+          추가 비용에는 중개, 연결 복구, 개인별 최종 검산 등 바꿀 방식에서 더
+          드는 비용을 반영하세요. 가격 오류, 오안내, 고객 열람과 매출은 별도
+          검사가 필요합니다.
+        </p>
+      </section>
+    </main>
+    <footer>
+      <b>OfferWatch · FirstWire</b><span>로컬 재생 · 비상업적 연구용 집계</span>
+    </footer>
+    <noscript>비용 계산에는 자바스크립트가 필요합니다.</noscript>
+
+    <script type="application/json" id="source">
+      {
+        "cursor1": {
+          "bytes": 7181200,
+          "cpu_us": 2795581,
+          "frames": 425604,
+          "long": 104375,
+          "short": 98593
+        },
+        "cursor5": {
+          "bytes": 1765784,
+          "cpu_us": 1862107,
+          "frames": 87098,
+          "long": 104222,
+          "short": 97769
+        },
+        "hour": {
+          "bytes": 907482412,
+          "cpu_us": 2219935,
+          "frames": 1476508,
+          "long": 101911,
+          "short": 95417
+        },
+        "poll5": {
+          "bytes": 10889273256,
+          "cpu_us": 9401663,
+          "frames": 17717796,
+          "long": 104222,
+          "short": 97769
+        },
+        "public": {
+          "bytes": 1095312,
+          "cpu_us": 1794494,
+          "frames": 50280,
+          "long": 104299,
+          "short": 98307
+        },
+        "shared": {
+          "bytes": 25535436,
+          "cpu_us": 5493588,
+          "frames": 1387850,
+          "long": 104299,
+          "short": 98307
+        }
+      }
+    </script>
+    <script id="model">
+      "use strict";
+      const FIRSTWIRE_MODES = [
+        "poll5",
+        "hour",
+        "shared",
+        "public",
+        "cursor5",
+        "cursor1",
+      ];
+      const ALLOWED = 1000000000000;
+      const COUNT = 104517;
+      const UNIT = 1000000000n;
+      const fields = ["perGB", "perSec", "common", "extra", "miss"];
+
+      function valid(input, maximum = ALLOWED) {
+        return (
+          typeof input === "number" &&
+          Number.isSafeInteger(input) &&
+          input >= 0 &&
+          input <= maximum
+        );
+      }
+      function integer(text, maximum = ALLOWED) {
+        if (
+          typeof text !== "string" ||
+          !/^(0|[1-9][0-9]{0,12})$/.test(text) ||
+          !valid(Number(text), maximum)
+        )
+          throw new RangeError();
+        return Number(text);
+      }
+      function divideFloor(x, y) {
+        return x >= 0n ? x / y : -((-x + y - 1n) / y);
+      }
+      function measure(row, spec, extra) {
+        for (const field of ["bytes", "cpu_us", "frames", "short", "long"]) {
+          if (
+            !Object.hasOwn(row, field) ||
+            !valid(row[field], Number.MAX_SAFE_INTEGER)
+          )
+            throw new Error("invalid measurement");
+        }
+        if (row.short > row.long || row.long > COUNT)
+          throw new Error("invalid paired opportunity counts");
+        const transfer = BigInt(row.bytes) * BigInt(spec.perGB);
+        const compute = BigInt(row.cpu_us) * BigInt(spec.perSec) * 1000n;
+        const base = BigInt(spec.common) * UNIT;
+        const added = BigInt(extra) * UNIT;
+        return {
+          transfer,
+          compute,
+          base,
+          added,
+          total: transfer + compute + base + added,
+        };
+      }
+      function firstWire(source, spec) {
+        if (
+          !FIRSTWIRE_MODES.includes(spec.from) ||
+          !FIRSTWIRE_MODES.includes(spec.to) ||
+          spec.from === spec.to ||
+          ![1, 10, 100].includes(spec.target) ||
+          !["short", "long"].includes(spec.period) ||
+          !fields.every((k) => valid(spec[k])) ||
+          !(spec.perGB || spec.perSec)
+        )
+          throw new RangeError("invalid comparison");
+        const current = source[spec.from],
+          other = source[spec.to];
+        const a = measure(current, spec, 0),
+          b = measure(other, spec, spec.extra);
+        if (spec.miss > other[spec.period])
+          throw new RangeError("loss exceeds estimate");
+        const start = current[spec.period],
+          end = other[spec.period] - spec.miss,
+          margin = end - start;
+        const scale = BigInt(spec.target),
+          budget = a.total - b.total * scale;
+        const maxExtra = divideFloor(budget + scale * b.added, scale * UNIT);
+        const maxCommon =
+          scale === 1n
+            ? null
+            : divideFloor(budget + (scale - 1n) * a.base, (scale - 1n) * UNIT);
+        const enough = budget >= 0n && a.total > 0n;
+        return {
+          a,
+          b,
+          start,
+          end,
+          margin,
+          maxExtra,
+          maxCommon,
+          enough,
+          goal: enough && margin >= 0 && start > 0,
+        };
+      }
+      function asJSON(result) {
+        return JSON.stringify(
+          result,
+          (_, value) => (typeof value === "bigint" ? value.toString() : value),
+          2,
+        );
+      }
+    </script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const put = (id, value) => {
+        $(id).textContent = String(value);
+      };
+      const names = {
+        poll5: [
+          "5분마다 묶음 조회",
+          "관심이 있는 모든 상품의 금액을 5분마다 100개씩 묶어서 확인합니다.",
+        ],
+        hour: [
+          "매시간 묶음 조회",
+          "관심이 있는 모든 상품의 금액을 정시마다 100개씩 묶어서 확인합니다.",
+        ],
+        shared: [
+          "관심 상품 신호",
+          "중개자가 같은 상품의 관심을 모아 등록합니다. 해당 상품의 인하 신호를 받으면 관심이 남아 있을 때 60초 뒤 금액을 확인합니다.",
+        ],
+        public: [
+          "전체 인하 신호",
+          "매장에 관심 목록을 주지 않습니다. 모든 인하 신호를 받고 관심이 남은 상품의 금액을 60초 뒤 확인합니다.",
+        ],
+        cursor5: [
+          "5분마다 변경분 조회",
+          "중개자가 5분마다 지난 조회 이후 새로 인하된 상품을 받습니다. 그중 관심이 남은 상품의 금액을 바로 확인합니다.",
+        ],
+        cursor1: [
+          "1분마다 변경분 조회",
+          "중개자가 1분마다 지난 조회 이후 새로 인하된 상품을 받습니다. 그중 관심이 남은 상품의 금액을 바로 확인합니다.",
+        ],
+      };
+      const source = JSON.parse($("source").textContent);
+      const labels = {
+        perGB: "전송 단가",
+        perSec: "CPU 단가",
+        common: "양쪽 공통 비용",
+        extra: "변경 후 추가 비용",
+        miss: "추가 누락",
+      };
+      const defaults = {
+        from: "poll5",
+        to: "shared",
+        target: 10,
+        period: "long",
+        perGB: 1000,
+        perSec: 100,
+        common: 0,
+        extra: 0,
+        miss: 0,
+      };
+      const fmt = (x) => x.toLocaleString("ko-KR");
+      const pair = (a, b) => a + " → " + b;
+      const count = (n) => fmt(n) + "건";
+      function fraction(x, y) {
+        if (y === 0n) return "계산 불가";
+        if (x === 0n) return "0";
+        const hundred = (x * 100n + y / 2n) / y;
+        if (hundred === 0n) return "0.01 미만";
+        const suffix = String(hundred % 100n)
+          .padStart(2, "0")
+          .replace(/0+$/, "");
+        return fmt(hundred / 100n) + (suffix ? "." + suffix : "");
+      }
+      function suffixed(x, y, suffix) {
+        const s = fraction(x, y);
+        return s === "0.01 미만" ? "0.01" + suffix + " 미만" : s + suffix;
+      }
+      const cost = (n) => suffixed(n, UNIT, "점");
+      function compact(x, unit) {
+        if (unit === "seconds") return suffixed(BigInt(x), 1000000n, "초");
+        for (const [n, l] of [
+          [1000000000, "GB"],
+          [1000000, "MB"],
+          [1000, "KB"],
+          [1, "B"],
+        ]) {
+          if (x >= n || n === 1) return fraction(BigInt(x), BigInt(n)) + l;
+        }
+      }
+      function change(id, field, unit) {
+        const x = source[selection.from][field],
+          y = source[selection.to][field];
+        put(id, pair(compact(x, unit), compact(y, unit)));
+        let text = "같음";
+        if (x !== y) {
+          const diff =
+            x > 0
+              ? suffixed(100n * BigInt(Math.abs(x - y)), BigInt(x), "%")
+              : "기준값 0에서";
+          text = diff + (x > y ? " 감소" : " 증가");
+        }
+        $(id + "Change").classList.toggle("negative", x < y);
+        put(id + "Change", text);
+      }
+
+      let selection = { ...defaults },
+        revision = 0,
+        share = null,
+        atLimit = null;
+      const comparisons = ["from", "to"];
+      const targetKeys = { one: 1, ten: 10, hundred: 100 };
+      const periodKeys = ["short", "long"];
+      for (const id of comparisons) {
+        FIRSTWIRE_MODES.forEach((key) =>
+          $(id).add(new Option(names[key][0], key)),
+        );
+        $(id).addEventListener("change", () => {
+          const newKey = $(id).value;
+          const other = id === "from" ? "to" : "from";
+          if (selection[other] === newKey) selection[other] = selection[id];
+          selection[id] = newKey;
+          refresh();
+        });
+      }
+      for (const [key, amount] of Object.entries(targetKeys)) {
+        $(key).addEventListener("click", () => {
+          selection.target = amount;
+          refresh();
+        });
+      }
+      for (const key of periodKeys) {
+        $(key).addEventListener("click", () => {
+          selection.period = key;
+          refresh();
+        });
+      }
+
+      function renderRaw(side, key) {
+        const row = source[key];
+        put(side + "Mode", names[key][0]);
+        put(side + "Info", names[key][1]);
+        put(side + "Frames", fmt(row.frames) + "개");
+        put(side + "Bytes", fmt(row.bytes) + "B");
+        put(side + "Us", fmt(row.cpu_us) + "µs");
+        put(side + "Short", count(row.short));
+        put(side + "Long", count(row.long));
+      }
+      function graph(side, code, amount, max) {
+        put(side + "Name", names[code][0]);
+        put(side + "Total", cost(amount.total));
+        const bars = $(side + "Track").children;
+        [amount.transfer, amount.compute, amount.base, amount.added].forEach(
+          (x, i) => {
+            const percent = max ? Number((x * 10000000n) / max) / 100000 : 0;
+            bars[i].style.width = percent + "%";
+          },
+        );
+        put(side + "Transfer", cost(amount.transfer));
+        put(side + "Processor", cost(amount.compute));
+        put(side + "Additional", cost(amount.base + amount.added));
+        put(side + "Score", cost(amount.total));
+      }
+
+      function warning(text) {
+        $("answers").hidden = true;
+        $("decision").hidden = true;
+        $("advice").hidden = true;
+        $("issue").hidden = false;
+        put("issue", text);
+        $("warning").hidden = false;
+        put("warning", text);
+        $("copy").disabled = true;
+        document.querySelectorAll(".score").forEach((el) => (el.hidden = true));
+      }
+      function refresh() {
+        revision++;
+        share = atLimit = null;
+        $("summary").value = "";
+        $("fallback").hidden = true;
+        put("copy", "결과 복사");
+        for (const [name, t] of Object.entries(targetKeys))
+          $(name).setAttribute("aria-pressed", String(selection.target === t));
+        for (const key of periodKeys)
+          $(key).setAttribute("aria-pressed", String(key === selection.period));
+        for (const id of comparisons) $(id).value = selection[id];
+        renderRaw("a", selection.from);
+        renderRaw("b", selection.to);
+        put(
+          "windowText",
+          selection.period === "long"
+            ? "길게 · 같은 가격이 다음 변경이나 무효 기록, 마지막 관측 후 하루, 관심 종료, 자료 끝 중 처음 닥치는 때까지 이어진다고 가정합니다."
+            : "짧게 · 같은 가격을 마지막으로 관측한 초까지 이어진다고 가정합니다. 한 번만 관측했다면 그 1초 동안만 포착할 수 있습니다.",
+        );
+        const cap = source[selection.to][selection.period];
+        let error = "";
+        for (const id of fields) {
+          const max = id === "miss" ? cap : ALLOWED;
+          $(id).removeAttribute("aria-invalid");
+          try {
+            selection[id] = integer($(id).value, max);
+          } catch {
+            $(id).setAttribute("aria-invalid", "true");
+            error =
+              error ||
+              labels[id] +
+                "에 0부터 " +
+                fmt(max) +
+                "까지 앞자리 0이 없는 정수를 입력하세요.";
+          }
+        }
+        if (error) return warning(error);
+        if (!selection.perGB && !selection.perSec) {
+          $("perGB").setAttribute("aria-invalid", "true");
+          $("perSec").setAttribute("aria-invalid", "true");
+          return warning("전송과 CPU 단가 중 하나는 0보다 커야 합니다.");
+        }
+        const r = firstWire(source, selection);
+        const { a, b, start, end, margin, maxExtra, maxCommon, goal } = r;
+        $("answers").hidden = false;
+        $("decision").hidden = false;
+        $("advice").hidden = false;
+        $("issue").hidden = $("warning").hidden = true;
+        $("copy").disabled = false;
+        document
+          .querySelectorAll(".score")
+          .forEach((el) => (el.hidden = false));
+        const max = a.total > b.total ? a.total : b.total;
+        graph("a", selection.from, a, max);
+        graph("b", selection.to, b, max);
+        const ratio = fraction(a.total, b.total);
+        const rounded = !r.enough && ratio === fmt(selection.target);
+        put(
+          "factor",
+          b.total === 0n
+            ? "배수 없음"
+            : rounded
+              ? fmt(selection.target) + "배 미만"
+              : ratio === "0.01 미만"
+                ? "0.01배 미만"
+                : ratio + "배",
+        );
+        $("factor").classList.toggle("warn", !r.enough);
+        const targetText =
+          selection.target === 1
+            ? "기존 이하"
+            : "기존의 1/" + selection.target + " 이하";
+        put(
+          "badge",
+          goal
+            ? "두 조건 충족"
+            : r.enough
+              ? "포착 목표 미달"
+              : margin >= 0
+                ? "비용 목표 미달"
+                : "두 조건 미달",
+        );
+        $("badge").classList.toggle("warn", !goal);
+        const delta =
+          margin === 0
+            ? "같은 수의 기회를 포착합니다."
+            : count(Math.abs(margin)) +
+              (margin > 0 ? " 더 포착합니다." : " 덜 포착합니다.");
+        put("hits", delta);
+        $("hits").classList.toggle("warnText", margin < 0);
+        put(
+          "explain",
+          "비용은 " + targetText + ", 포착은 기존 이상이어야 합니다.",
+        );
+        change("net", "bytes", "bytes");
+        change("cpu", "cpu_us", "seconds");
+        put("pair", pair(count(start), count(end)));
+        put(
+          "tolerance",
+          margin < 0
+            ? count(-margin) + "을 회복해야 동점"
+            : margin === 0
+              ? "추가 누락 한 건이면 역전"
+              : count(margin) + " 더 놓치면 동점",
+        );
+        $("tolerance").classList.toggle("negative", margin < 0);
+        const difference = maxExtra - BigInt(selection.extra);
+        put(
+          "limit",
+          difference === 0n
+            ? "추가 비용이 한계에 도달했습니다"
+            : difference > 0n
+              ? fmt(difference) + "점까지 더 쓸 수 있습니다"
+              : fmt(-difference) + "점을 줄여야 목표에 닿습니다",
+        );
+        put(
+          "extraMessage",
+          maxExtra < 0n
+            ? "추가 비용을 없애도 현재 단가로는 목표 비용을 넘습니다."
+            : "현재 공통 비용에서 허용되는 전체 추가 비용은 " +
+                fmt(maxExtra) +
+                "점까지입니다.",
+        );
+        put(
+          "commonMessage",
+          maxCommon === null
+            ? "같은 비용이 양쪽에 더해져도 절감액은 같습니다."
+            : maxCommon < 0n
+              ? "공통 비용을 없애도 목표를 넘습니다."
+              : "현재 추가 비용에서 공통 비용 한도는 양쪽에 각각 " +
+                fmt(maxCommon) +
+                "점입니다.",
+        );
+        atLimit =
+          maxExtra >= 0n && maxExtra <= BigInt(ALLOWED) ? maxExtra : null;
+        $("toLimit").disabled = atLimit === null;
+        $("more").disabled = selection.extra === ALLOWED;
+        $("drop").disabled = selection.miss === cap;
+        put(
+          "trial",
+          atLimit !== null
+            ? "한계에 맞춘 뒤 1점을 더해 보세요."
+            : "단가와 공통 비용을 조정해 비교하세요.",
+        );
+        share = asJSON({
+          study: "FirstWire",
+          settings: { ...selection },
+          baseline: source[selection.from],
+          candidate: source[selection.to],
+          result: {
+            check_nano_points: a.total,
+            candidate_nano_points: b.total,
+            check_hits: start,
+            candidate_hits: end,
+            hit_margin: margin,
+            max_extra_points: maxExtra,
+            max_common_points: maxCommon,
+            goal_met: goal,
+          },
+        });
+      }
+
+      function presets(row) {
+        for (const [id, value] of Object.entries(row))
+          if (fields.includes(id)) $(id).value = String(value);
+        refresh();
+      }
+      fields.forEach((id) => $(id).addEventListener("input", refresh));
+      $("fast").addEventListener("click", () => {
+        selection.from = "public";
+        selection.to = "cursor1";
+        refresh();
+      });
+      $("reset").addEventListener("click", () => {
+        selection = { ...defaults };
+        presets(defaults);
+      });
+      $("networkOnly").addEventListener("click", () =>
+        presets({ perGB: 1000, perSec: 0 }),
+      );
+      $("cpuOnly").addEventListener("click", () =>
+        presets({ perGB: 0, perSec: 100 }),
+      );
+      $("example").addEventListener("click", () =>
+        presets({ perGB: 1000, perSec: 100 }),
+      );
+      $("toLimit").addEventListener("click", () => {
+        if (atLimit !== null) presets({ extra: atLimit });
+      });
+      $("more").addEventListener("click", () =>
+        presets({ extra: selection.extra + 1 }),
+      );
+      $("drop").addEventListener("click", () =>
+        presets({ miss: selection.miss + 1 }),
+      );
+      $("copy").addEventListener("click", async () => {
+        if (!share) return;
+        const epoch = revision;
+        try {
+          await navigator.clipboard.writeText(share);
+          if (epoch === revision) put("copy", "복사 완료");
+        } catch {
+          if (epoch !== revision) return;
+          $("fallback").hidden = false;
+          $("summary").value = share;
+          $("summary").focus();
+          $("summary").select();
+        }
+      });
+      presets(defaults);
+    </script>
+  </body>
+</html>

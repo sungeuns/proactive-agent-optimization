@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <title>재할인 신호와 정기 조회 비교 · OfferWatch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #103b33;
+        --muted: #48655d;
+        --green: #006a4e;
+        --line: #d3dfd8;
+        --lime: #c5fb84;
+        --rust: #963d13;
+        --paper: #f5f6f0;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      header,
+      main,
+      footer {
+        width: min(1020px, 100% - 42px);
+        margin: auto;
+      }
+      .brand,
+      .flex,
+      header,
+      .status,
+      .options,
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      header,
+      .flex {
+        justify-content: space-between;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        padding: 22px 0 16px;
+      }
+      .brand {
+        font-size: 19px;
+        letter-spacing: -0.04em;
+        font-weight: 800;
+      }
+      .status {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .status:before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 100%;
+        background: #178365;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(26px, 4.3vw, 42px);
+        letter-spacing: -0.055em;
+        line-height: 1.25;
+        margin: 25px 0 8px;
+      }
+      h2 {
+        font-size: 19px;
+        letter-spacing: -0.035em;
+        line-height: 1.35;
+      }
+      p,
+      footer,
+      small {
+        color: var(--muted);
+      }
+      small,
+      .note {
+        font-size: 14px;
+      }
+      .panel {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 22px 24px;
+      }
+      .controls {
+        margin: 22px 0 14px;
+        display: grid;
+        grid-template-columns: 1fr 2.15fr;
+        gap: 24px;
+      }
+      .options {
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .controls h2 {
+        margin: 0 0 12px;
+        font-size: 16px;
+      }
+      .controls small {
+        display: block;
+        margin-top: 10px;
+      }
+      .row {
+        gap: 16px;
+      }
+      .row + .row {
+        margin-top: 7px;
+      }
+      .row span {
+        font-size: 14px;
+        min-width: 44px;
+        color: var(--muted);
+      }
+      button {
+        cursor: pointer;
+        background: #fff;
+        color: var(--ink);
+        border: 1px solid #bdcfc4;
+        border-radius: 10px;
+        min-width: 62px;
+        min-height: 43px;
+        padding: 7px 12px;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 700;
+      }
+      button[aria-pressed="true"] {
+        background: var(--green);
+        border-color: var(--green);
+        color: white;
+      }
+      button:hover {
+        border-color: var(--green);
+      }
+      button:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #af4914;
+        outline-offset: 3px;
+      }
+      #period button {
+        flex: 1;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        align-items: center;
+        padding: 23px 28px;
+        border-radius: 20px;
+        background: #113f34;
+        color: #fff;
+      }
+      .hero small,
+      .hero p {
+        color: #cce5d8;
+      }
+      .hero .label {
+        font-size: 14px;
+        letter-spacing: 0.01em;
+        color: var(--lime);
+        font-weight: 700;
+      }
+      #outcome {
+        font-size: clamp(23px, 3vw, 31px);
+        margin: 4px 0 8px;
+        letter-spacing: -0.04em;
+      }
+      #delta {
+        color: var(--lime);
+      }
+      .hero.loss #delta,
+      .hero.loss .label {
+        color: #ffca9d;
+      }
+      .hero p {
+        font-size: 14px;
+      }
+      .found {
+        border-left: 1px solid #477569;
+        padding-left: 26px;
+      }
+      .found .flex {
+        padding: 5px 0;
+      }
+      .found b {
+        font-size: 19px;
+      }
+      .found .flex + .flex {
+        border-top: 1px solid #386456;
+      }
+      .found small {
+        display: block;
+        text-align: right;
+        margin-top: 5px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin: 14px 0;
+      }
+      .kicker {
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--green);
+        background: #e6f6ee;
+        flex: none;
+      }
+      .stat {
+        margin-top: 16px;
+      }
+      .stat b {
+        font-size: 20px;
+        color: var(--green);
+      }
+      .stat.lost b {
+        color: var(--rust);
+      }
+      .stat strong {
+        font-size: 15px;
+      }
+      .track {
+        height: 9px;
+        width: 100%;
+        border-radius: 6px;
+        overflow: hidden;
+        background: #e6ece7;
+        margin: 7px 0 4px;
+      }
+      .track i {
+        display: block;
+        height: 100%;
+        background: #007858;
+        border-radius: 6px;
+      }
+      .lost .track i {
+        background: #bd591e;
+      }
+      .base .track i {
+        background: #708782;
+      }
+      .stat small {
+        display: block;
+        font-size: 13px;
+      }
+      .advice {
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+        margin-top: 15px;
+        font-size: 14px;
+      }
+      .bill {
+        font-size: 14px;
+        line-height: 1.5;
+        background: #f0f8ee;
+        color: var(--ink);
+        margin-top: 15px;
+        border-radius: 11px;
+        padding: 11px 13px;
+      }
+      #ratio {
+        font-size: 21px;
+        letter-spacing: -0.02em;
+        color: var(--green);
+      }
+      section h2 + p {
+        margin-top: 8px;
+      }
+      details {
+        border-top: 1px solid var(--line);
+        margin-top: 12px;
+        padding-top: 12px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 700;
+      }
+      details p {
+        font-size: 14px;
+        margin-top: 9px;
+      }
+      footer {
+        padding: 17px 0 30px;
+        font-size: 13px;
+      }
+      @media (max-width: 810px) {
+        .controls {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+        #period button {
+          flex: none;
+          padding: 8px 22px;
+        }
+        .row {
+          gap: 8px;
+        }
+        .hero {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+        .found {
+          border-left: 0;
+          border-top: 1px solid #477569;
+          padding: 9px 0 0;
+        }
+        .found small {
+          text-align: left;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 565px) {
+        body {
+          font-size: 15px;
+        }
+        header,
+        main,
+        footer {
+          width: calc(100% - 24px);
+        }
+        header {
+          padding: 14px 0;
+        }
+        .status {
+          font-size: 12px;
+          gap: 5px;
+        }
+        .brand {
+          font-size: 17px;
+          gap: 6px;
+        }
+        h1 {
+          margin-top: 17px;
+        }
+        h2 {
+          font-size: 18px;
+        }
+        .panel,
+        .hero {
+          padding: 16px 15px;
+          border-radius: 16px;
+        }
+        .row {
+          display: block;
+        }
+        .row span {
+          font-size: 13px;
+          display: block;
+          margin: 6px 0;
+        }
+        .row .options {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+        }
+        button {
+          min-width: 0;
+          padding: 6px 3px;
+          font-size: 14px;
+        }
+        #period button {
+          flex: 1;
+        }
+        .controls {
+          margin: 15px 0 10px;
+        }
+        .controls h2 {
+          margin: 0 0 7px;
+        }
+        small,
+        .hero p,
+        .note,
+        .advice,
+        .bill {
+          font-size: 13px;
+        }
+        .found b {
+          font-size: 16px;
+        }
+        .stat b,
+        #ratio {
+          font-size: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 32 32">
+          <rect width="32" height="32" rx="9" fill="#00664d" />
+          <circle
+            cx="16"
+            cy="16"
+            r="9.8"
+            stroke="#bdf783"
+            stroke-width="2"
+            fill="none"
+          />
+          <path
+            d="M16 9v7l5 3"
+            stroke="white"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+            stroke-width="2.2"
+            fill="none"
+          /></svg
+        >OfferWatch
+      </div>
+      <span class="status">오프라인 실험실</span>
+    </header>
+    <main>
+      <h1>재할인 신호를 기다려도 될까요?</h1>
+      <p>
+        정기적으로 가격을 확인할 때와 판매자가 재할인을 알린 뒤에만 확인할 때를
+        비교합니다. 두 방식에 상품별로 같은 검산 한도를 줬습니다.
+      </p>
+      <section class="panel controls" aria-label="재생 조건">
+        <div>
+          <h2>1. 정기 조회 간격</h2>
+          <div class="options" id="period" role="group" aria-label="조회 주기">
+            <button id="c7" aria-pressed="false">7판마다</button
+            ><button id="c14" aria-pressed="true">14판마다</button>
+          </div>
+          <small
+            >가격표 한 번을 1판으로 셉니다. 판 사이 시간은 일정하지
+            않습니다.</small
+          >
+        </div>
+        <div>
+          <h2>2. 신호가 도착할 때까지의 지연</h2>
+          <div class="row">
+            <span>가격판</span>
+            <div
+              class="options"
+              id="panels"
+              role="group"
+              aria-label="가격판 기준 지연"
+            ></div>
+          </div>
+          <div class="row">
+            <span>시간</span>
+            <div
+              class="options"
+              id="hours"
+              role="group"
+              aria-label="시간 기준 지연"
+            ></div>
+          </div>
+        </div>
+      </section>
+      <div class="hero" id="hero" aria-live="polite">
+        <div>
+          <div class="label" id="setting"></div>
+          <h2 id="outcome">
+            <span id="delta"></span> <span id="direction"></span>
+          </h2>
+          <p id="balance"></p>
+        </div>
+        <div class="found">
+          <div class="flex">
+            <span>정기 조회 적중</span><b id="periodHit"></b>
+          </div>
+          <div class="flex">
+            <span>신호 조회 적중</span><b id="signalHit"></b>
+          </div>
+          <small id="denominator"></small>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="panel">
+          <div class="flex">
+            <h2>어떤 기회가 달라졌나요?</h2>
+            <span class="kicker">구간 × 시작 위치</span>
+          </div>
+          <div class="stat">
+            <div class="flex">
+              <strong>신호로 되찾음</strong><b id="gained"></b>
+            </div>
+            <div class="track"><i id="gainBar"></i></div>
+            <small id="gainBase"></small>
+          </div>
+          <div class="stat lost">
+            <div class="flex">
+              <strong>신호를 기다리다 놓침</strong><b id="lost"></b>
+            </div>
+            <div class="track"><i id="lossBar"></i></div>
+            <small id="lossBase"></small>
+          </div>
+          <p class="advice" id="advice"></p>
+        </article>
+        <article class="panel">
+          <div class="flex">
+            <h2>비서의 상품별 가격 검산</h2>
+            <span id="ratio"></span>
+          </div>
+          <div class="stat base">
+            <div class="flex">
+              <strong>정기 조회</strong><b id="regularChecks"></b>
+            </div>
+            <div class="track"><i style="width: 100%"></i></div>
+          </div>
+          <div class="stat">
+            <div class="flex">
+              <strong>신호 조회</strong><b id="signalChecks"></b>
+            </div>
+            <div class="track"><i id="costBar"></i></div>
+            <small id="saving"></small>
+          </div>
+          <div class="bill">
+            <strong>검산 횟수만 비교합니다.</strong> 판매자가 전체 가격표를 읽고
+            신호를 배포하는 비용과 비서가 이를 받아 거르는 비용은 빠져 있습니다.
+            실제 비용 절감액이나 알림 전달률은 측정하지 않았습니다.
+          </div>
+        </article>
+      </div>
+      <section class="panel">
+        <h2>같은 상품이 여러 번 집계되는 이유</h2>
+        <p class="note" id="scope"></p>
+        <p class="note" id="miss"></p>
+        <details>
+          <summary>채점 기준과 실제 도입 전 확인할 점</summary>
+          <p>
+            SteamCozy 여름 140판과 가을 66판을 재생했습니다. 첫 유효 할인가에서
+            등록하고 정상가 복귀 뒤 다시 할인한 구간 중 종료까지 관찰한
+            15,323개만 채점했습니다. 해당 재할인이 유효할 때 처음 확인한 경우 한
+            번만 적중으로 셉니다. 자료 끝까지 지속된 10,700개와 공백으로 끊긴
+            1개는 분모에서 뺐습니다.
+          </p>
+          <p>
+            판매자는 정상가보다 낮은 할인가를 처음 관찰하면 신호를 한 번 냅니다.
+            비서는 등록 이후 관측한 정상가에 근거한 신호만 확인합니다. 시간으로
+            지연을 지정하면 그 시간이 지난 뒤 처음 수집을 마친 가격표에서
+            검산합니다. 정확히 그 시점의 가격을 조회한 것은 아닙니다.
+          </p>
+          <p>
+            각 상품의 한도는 기간별 전체 가격판 수를 미리 안다고 가정해
+            배정했습니다. 남은 횟수는 다른 상품에 넘기지 않았습니다. 늦어서
+            기각한 신호와 종료를 확인하지 못한 구간의 검산도 실제 검산 횟수에
+            포함됩니다.
+          </p>
+          <p id="limits"></p>
+          <p>
+            판매자는 관심 목록을 받지 않고 28,980,895행에서 공개 신호
+            182,885개를 만들었습니다. 비서가 전체를 받으면 관심 상품이 적어도
+            모든 신호를 처리해야 합니다. 실제 전달망의 지연·유실과 재고, 행사
+            마감, 화면 표시, 사용자 열람은 검증하지 않았습니다.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      OfferWatch · SteamCozy 공개 보관 자료 재생 · 2026년 12월 29일<br />이
+      페이지는 저장된 집계만 사용합니다. 연결하거나 등록하는 작업이 없습니다.
+    </footer>
+    <script type="application/json" id="records">
+      {
+        "7": {
+          "base": {
+            "allocated": 11114238,
+            "eligible": 107261,
+            "periodic_checks": 11107665,
+            "periodic_hit": 106965
+          },
+          "delays": {
+            "h12": {
+              "hit": 107261,
+              "gained": 296,
+              "lost": 0,
+              "checks": 165431,
+              "stale": 0,
+              "panel": 0,
+              "gap": 0,
+              "budget": 0,
+              "partial_hit": 58170
+            },
+            "h24": {
+              "hit": 107093,
+              "gained": 176,
+              "lost": 48,
+              "checks": 165431,
+              "stale": 168,
+              "panel": 0,
+              "gap": 0,
+              "budget": 0,
+              "partial_hit": 58170
+            },
+            "h48": {
+              "hit": 106869,
+              "gained": 80,
+              "lost": 176,
+              "checks": 163814,
+              "stale": 392,
+              "panel": 0,
+              "gap": 0,
+              "budget": 0,
+              "partial_hit": 56553
+            },
+            "h6": {
+              "hit": 107261,
+              "gained": 296,
+              "lost": 0,
+              "checks": 165627,
+              "stale": 0,
+              "panel": 0,
+              "gap": 0,
+              "budget": 0,
+              "partial_hit": 58366
+            },
+            "h72": {
+              "hit": 106421,
+              "gained": 0,
+              "lost": 544,
+              "checks": 156982,
+              "stale": 784,
+              "panel": 56,
+              "gap": 0,
+              "budget": 0,
+              "partial_hit": 49777
+            },
+            "p0": {
+              "hit": 107261,
+              "gained": 296,
+              "lost": 0,
+              "checks": 182168,
+              "stale": 0,
+              "panel": 0,
+              "gap": 0,
+              "budget": 0,
+              "partial_hit": 74907
+            },
+            "p1": {
+              "hit": 107261,
+              "gained": 296,
+              "lost": 0,
+              "checks": 165627,
+              "stale": 0,
+              "panel": 0,
+              "gap": 0,
+              "budget": 0,
+              "partial_hit": 58366
+            },
+            "p14": {
+              "hit": 65961,
+              "gained": 0,
+              "lost": 41004,
+              "checks": 129598,
+              "stale": 40684,
+              "panel": 616,
+              "gap": 0,
+              "budget": 0,
+              "partial_hit": 22953
+            },
+            "p2": {
+              "hit": 107093,
+              "gained": 176,
+              "lost": 48,
+              "checks": 165431,
+              "stale": 168,
+              "panel": 0,
+              "gap": 0,
+              "budget": 0,
+              "partial_hit": 58170
+            },
+            "p4": {
+              "hit": 106869,
+              "gained": 80,
+              "lost": 176,
+              "checks": 163814,
+              "stale": 392,
+              "panel": 0,
+              "gap": 0,
+              "budget": 0,
+              "partial_hit": 56553
+            },
+            "p7": {
+              "hit": 106421,
+              "gained": 0,
+              "lost": 544,
+              "checks": 150773,
+              "stale": 560,
+              "panel": 280,
+              "gap": 0,
+              "budget": 0,
+              "partial_hit": 43792
+            }
+          }
+        },
+        "14": {
+          "base": {
+            "allocated": 11114238,
+            "eligible": 214522,
+            "periodic_checks": 11107665,
+            "periodic_hit": 210765
+          },
+          "delays": {
+            "h12": {
+              "hit": 214522,
+              "gained": 3757,
+              "lost": 0,
+              "checks": 330862,
+              "stale": 0,
+              "panel": 0,
+              "gap": 0,
+              "budget": 0,
+              "partial_hit": 116340
+            },
+            "h24": {
+              "hit": 214186,
+              "gained": 3469,
+              "lost": 48,
+              "checks": 330862,
+              "stale": 336,
+              "panel": 0,
+              "gap": 0,
+              "budget": 0,
+              "partial_hit": 116340
+            },
+            "h48": {
+              "hit": 213738,
+              "gained": 3149,
+              "lost": 176,
+              "checks": 327628,
+              "stale": 784,
+              "panel": 0,
+              "gap": 0,
+              "budget": 0,
+              "partial_hit": 113106
+            },
+            "h6": {
+              "hit": 214522,
+              "gained": 3757,
+              "lost": 0,
+              "checks": 331254,
+              "stale": 0,
+              "panel": 0,
+              "gap": 0,
+              "budget": 0,
+              "partial_hit": 116732
+            },
+            "h72": {
+              "hit": 212842,
+              "gained": 2621,
+              "lost": 544,
+              "checks": 313964,
+              "stale": 1568,
+              "panel": 112,
+              "gap": 0,
+              "budget": 0,
+              "partial_hit": 99554
+            },
+            "p0": {
+              "hit": 214522,
+              "gained": 3757,
+              "lost": 0,
+              "checks": 364336,
+              "stale": 0,
+              "panel": 0,
+              "gap": 0,
+              "budget": 0,
+              "partial_hit": 149814
+            },
+            "p1": {
+              "hit": 214522,
+              "gained": 3757,
+              "lost": 0,
+              "checks": 331254,
+              "stale": 0,
+              "panel": 0,
+              "gap": 0,
+              "budget": 0,
+              "partial_hit": 116732
+            },
+            "p14": {
+              "hit": 131922,
+              "gained": 0,
+              "lost": 78843,
+              "checks": 259196,
+              "stale": 81368,
+              "panel": 1232,
+              "gap": 0,
+              "budget": 0,
+              "partial_hit": 45906
+            },
+            "p2": {
+              "hit": 214186,
+              "gained": 3469,
+              "lost": 48,
+              "checks": 330862,
+              "stale": 336,
+              "panel": 0,
+              "gap": 0,
+              "budget": 0,
+              "partial_hit": 116340
+            },
+            "p4": {
+              "hit": 213738,
+              "gained": 3149,
+              "lost": 176,
+              "checks": 327628,
+              "stale": 784,
+              "panel": 0,
+              "gap": 0,
+              "budget": 0,
+              "partial_hit": 113106
+            },
+            "p7": {
+              "hit": 212842,
+              "gained": 2621,
+              "lost": 544,
+              "checks": 301546,
+              "stale": 1120,
+              "panel": 560,
+              "gap": 0,
+              "budget": 0,
+              "partial_hit": 87584
+            }
+          }
+        }
+      }
+    </script>
+    <script>
+      "use strict";
+      const data = JSON.parse(document.querySelector("#records").textContent);
+      const el = (k) => document.getElementById(k);
+      const num = (n) => n.toLocaleString("ko-KR");
+      const put = (id, text) => {
+        el(id).textContent = text;
+      };
+      const pct = (n, d) => ((100 * n) / d).toFixed(2) + "%";
+      const bar = (id, n, d) => {
+        el(id).style.width = (100 * n) / d + "%";
+      };
+      let cadence = 14,
+        lag = "p0";
+      const label = (key) =>
+        key === "p0" ? "즉시" : key.slice(1) + (key[0] === "h" ? "시간" : "판");
+      function render() {
+        const { base: b, delays } = data[cadence],
+          d = delays[lag],
+          net = d.gained - d.lost;
+        for (const c of [7, 14])
+          el("c" + c).setAttribute("aria-pressed", String(c === cadence));
+        for (const key of Object.keys(delays))
+          el(key).setAttribute("aria-pressed", String(key === lag));
+        put(
+          "setting",
+          cadence +
+            "판 주기와 비교 · 신호 " +
+            label(lag) +
+            (lag === "p0" ? " 도착" : " 지연"),
+        );
+        el("hero").classList.toggle("loss", net < 0);
+        put("delta", num(Math.abs(net)) + "건");
+        put(
+          "direction",
+          net > 0
+            ? "더 찾았습니다"
+            : net < 0
+              ? "덜 찾았습니다"
+              : "차이가 없습니다",
+        );
+        put(
+          "balance",
+          "신호로 " +
+            num(d.gained) +
+            "건을 더 찾고 기존 " +
+            num(d.lost) +
+            "건을 놓쳤습니다.",
+        );
+        put("periodHit", num(b.periodic_hit) + " / " + num(b.eligible));
+        put("signalHit", num(d.hit) + " / " + num(b.eligible));
+        put(
+          "denominator",
+          "종료를 확인한 기회 " +
+            num(15323) +
+            "개 × 시작 위치 " +
+            cadence +
+            "개",
+        );
+        put("gained", num(d.gained) + "건");
+        put("lost", num(d.lost) + "건");
+        const missed = b.eligible - b.periodic_hit;
+        put(
+          "gainBase",
+          "정기 조회가 놓친 " + num(missed) + "건 중 " + pct(d.gained, missed),
+        );
+        put(
+          "lossBase",
+          "정기 조회가 찾은 " +
+            num(b.periodic_hit) +
+            "건 중 " +
+            pct(d.lost, b.periodic_hit),
+        );
+        bar("gainBar", d.gained, missed);
+        bar("lossBar", d.lost, b.periodic_hit);
+        put(
+          "advice",
+          net < 0
+            ? "이 지연에서는 정기 조회가 더 많은 기회를 찾았습니다. 검산이 줄어도 놓친 기회는 늘 수 있습니다."
+            : d.lost
+              ? "신호로 더 많이 찾았지만 정기 조회만 찾은 기회도 있습니다. 늦게 도착하는 신호를 따로 점검하세요."
+              : "이 조건에서는 정기 조회가 찾은 기회를 모두 유지했습니다. 신호 지연을 늘려 결과가 달라지는지 확인해 보세요.",
+        );
+        put("regularChecks", num(b.periodic_checks) + "회");
+        put("signalChecks", num(d.checks) + "회");
+        put("ratio", "약 1/" + (b.periodic_checks / d.checks).toFixed(1));
+        put(
+          "saving",
+          num(b.periodic_checks - d.checks) +
+            "회 감소 · 정기 조회의 " +
+            pct(d.checks, b.periodic_checks),
+        );
+        bar("costBar", d.checks, b.periodic_checks);
+        put(
+          "scope",
+          "첫 방문을 등록 후 1판 뒤부터 " +
+            cadence +
+            "판 뒤까지 옮겨 같은 구간을 " +
+            cadence +
+            "번씩 재생했습니다. 총 " +
+            num(b.eligible) +
+            "건은 서로 다른 고객이나 할인 행사 수가 아닙니다. 주기를 바꾸면 분모도 바뀝니다.",
+        );
+        put(
+          "miss",
+          "신호로 놓친 전체 " +
+            num(b.eligible - d.hit) +
+            "건 중 조건 만료·변경 " +
+            num(d.stale) +
+            "건, 기간 끝·공백 " +
+            num(d.panel + d.gap) +
+            "건, 한도 소진 " +
+            num(d.budget) +
+            "건입니다.",
+        );
+        put(
+          "limits",
+          "두 방식에 각각 " +
+            num(b.allocated) +
+            "회의 검산 한도를 배정했습니다. 신호 조회에서 종료 미확인 후보 " +
+            num(d.partial_hit) +
+            "건은 적중에서 제외했습니다.",
+        );
+      }
+      for (const c of [7, 14])
+        el("c" + c).onclick = () => {
+          cadence = c;
+          render();
+        };
+      for (const key of [
+        "p0",
+        "p1",
+        "p2",
+        "p4",
+        "p7",
+        "p14",
+        "h6",
+        "h12",
+        "h24",
+        "h48",
+        "h72",
+      ]) {
+        const btn = document.createElement("button");
+        btn.id = key;
+        btn.textContent = label(key);
+        btn.onclick = () => {
+          lag = key;
+          render();
+        };
+        el(key[0] === "h" ? "hours" : "panels").appendChild(btn);
+      }
+      render();
+    </script>
+  </body>
+</html>

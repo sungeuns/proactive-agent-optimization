@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>내 장바구니에 남은 할인 · OfferWatch</title>
+    <script defer src="lantern-pledge.js"></script>
+    <style>
+      :root {
+        --ink: #123847;
+        --muted: #415f68;
+        --line: #c9d7d0;
+        --leaf: #00634e;
+        --pale: #e0eee7;
+        --mint: #75e0c2;
+        --apricot: #ffbd9f;
+        --gold: #ffdc87;
+        color: var(--ink);
+        background: #f6f7f1;
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 1120px;
+        margin: auto;
+        padding: 0 clamp(14px, 4vw, 42px) 24px;
+      }
+      header,
+      footer,
+      .brand,
+      .row,
+      .key,
+      .check,
+      .presets {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+      }
+      header,
+      footer,
+      .row {
+        justify-content: space-between;
+      }
+      header,
+      footer {
+        padding-block: 15px;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-size: 1.18rem;
+        letter-spacing: -0.03em;
+        color: var(--ink);
+      }
+      .brand::before {
+        content: "";
+        width: 21px;
+        height: 21px;
+        border-radius: 55% 55% 3px 55%;
+        background: radial-gradient(circle, white 2px, var(--leaf) 3px);
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(1.65rem, 3.45vw, 2.45rem);
+        line-height: 1.26;
+        letter-spacing: -0.045em;
+        margin: 22px 0 8px;
+      }
+      p {
+        color: var(--muted);
+      }
+      h2 {
+        font-size: 1.14rem;
+        letter-spacing: -0.025em;
+      }
+      h3 {
+        font-size: 1rem;
+        font-weight: 650;
+      }
+      .intro b {
+        color: var(--leaf);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 0.83fr 1.17fr;
+        gap: 18px;
+        margin: 18px 0;
+      }
+      .panel {
+        min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: clamp(16px, 2vw, 23px);
+        background: white;
+      }
+      #settings {
+        background: var(--pale);
+      }
+      #settings .row b {
+        color: var(--leaf);
+        font-size: 1.12rem;
+      }
+      label,
+      button,
+      select {
+        cursor: pointer;
+        font-weight: 650;
+      }
+      input {
+        accent-color: var(--leaf);
+        margin: 0;
+        cursor: pointer;
+      }
+      input[type="range"] {
+        width: 100%;
+        height: 32px;
+        display: block;
+      }
+      input:disabled {
+        cursor: default;
+      }
+      input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+      }
+      .check {
+        min-height: 44px;
+        font-size: 0.92rem;
+        gap: 8px;
+        flex-wrap: nowrap;
+      }
+      button,
+      select {
+        font-family: inherit;
+        font-size: 0.89rem;
+        background: white;
+        min-height: 44px;
+        padding: 7px 10px;
+        border: 1px solid #829c99;
+        border-radius: 9px;
+        color: var(--leaf);
+      }
+      select {
+        width: 100%;
+        margin-top: 7px;
+        color: var(--ink);
+        font-weight: 500;
+      }
+      :focus-visible {
+        outline: 3px solid #235bc3;
+        outline-offset: 3px;
+      }
+      button:hover {
+        background: #daf4e8;
+      }
+      button[aria-pressed="true"] {
+        background: #d1f4e6;
+        border-color: var(--leaf);
+        box-shadow: inset 0 0 0 1px var(--leaf);
+      }
+      .presets {
+        gap: 5px;
+        margin: 4px 0 17px;
+      }
+      .presets button {
+        flex: 1 1 auto;
+        padding-inline: 5px;
+        font-size: 0.86rem;
+      }
+      .scope {
+        display: block;
+        margin: 4px 0 0;
+        border-top: 1px solid #b5cec1;
+        padding-top: 13px;
+      }
+      .note {
+        font-size: 0.89rem;
+      }
+      .head {
+        margin-bottom: 17px;
+      }
+      #reset {
+        background: transparent;
+        border: 0;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        padding: 0 3px;
+        min-height: 32px;
+      }
+      #mobile {
+        display: none;
+      }
+      .report {
+        background: var(--ink);
+        color: white;
+        border-color: var(--ink);
+        grid-column: 2;
+        grid-row: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 15px;
+      }
+      .report h2 {
+        color: #b7efe0;
+        font-size: 1rem;
+      }
+      .report p {
+        color: #e5f2f2;
+      }
+      #difference {
+        color: var(--gold);
+        font-size: clamp(1.1rem, 2vw, 1.4rem);
+        letter-spacing: -0.03em;
+      }
+      .comparison {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-block: 12px;
+      }
+      .bill {
+        padding: 14px 16px;
+        background: #204756;
+        border: 1px solid #476773;
+        border-radius: 12px;
+      }
+      .bill strong {
+        display: block;
+        font-size: clamp(1.42rem, 2.6vw, 1.96rem);
+        line-height: 1.23;
+        letter-spacing: -0.03em;
+        margin: 7px 0 2px;
+      }
+      .bill span {
+        display: block;
+        color: #d2e5e8;
+        font-size: 0.9rem;
+      }
+      .bill b {
+        display: inline-block;
+        margin-top: 11px;
+        color: var(--gold);
+        font-size: 0.97rem;
+      }
+      [data-state="correct"] b {
+        color: var(--mint);
+      }
+      [data-state="wrong"] b {
+        color: var(--apricot);
+      }
+      #reason {
+        font-size: 0.95rem;
+        min-height: 3.1em;
+      }
+      #review dl {
+        margin: 8px 0 0;
+        padding: 8px 14px;
+        border-radius: 10px;
+        background: #204756;
+        font-size: 0.91rem;
+      }
+      #review .row {
+        padding: 4px 0;
+      }
+      #review dd {
+        color: var(--gold);
+        margin: 0;
+        font-weight: 650;
+      }
+      #review,
+      #plot {
+        border-top: 1px solid #54717c;
+        padding-top: 13px;
+      }
+      .key {
+        font-size: 0.83rem;
+        justify-content: flex-end;
+      }
+      .key i {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        margin-right: 5px;
+        border-radius: 2px;
+      }
+      .three {
+        background: var(--mint);
+      }
+      .two {
+        background: var(--apricot);
+      }
+      .diagram {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 14px;
+        font-size: 0.86rem;
+        margin-top: 6px;
+      }
+      .labels {
+        display: grid;
+        grid-template-rows: repeat(2, 30px);
+        align-items: center;
+        padding-top: 32px;
+      }
+      #axis {
+        position: relative;
+        min-width: 0;
+        padding-top: 32px;
+      }
+      .track {
+        height: 14px;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-block: 8px 16px;
+      }
+      .track .three {
+        height: 100%;
+      }
+      .track + .track {
+        margin-bottom: 9px;
+      }
+      .needle,
+      .end {
+        position: absolute;
+        top: 30px;
+        height: 64px;
+        pointer-events: none;
+      }
+      .needle {
+        left: var(--now);
+        border-left: 2px solid white;
+        box-shadow: 0 0 0 1px #12384780;
+        transform: translateX(-1px);
+      }
+      .end {
+        left: 83.3333%;
+        border-left: 2px dotted var(--ink);
+        background: white;
+      }
+      #marker {
+        position: absolute;
+        left: clamp(3.75em, var(--now), 100% - 3.75em);
+        top: 0;
+        transform: translateX(-50%);
+        text-align: center;
+        width: 7.5em;
+        color: var(--ink);
+        background: white;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        padding: 2px 0;
+      }
+      .ticks {
+        display: flex;
+        justify-content: space-between;
+        color: #d2e5e8;
+        font-size: 0.81rem;
+      }
+      .ticks span {
+        width: 0;
+        white-space: nowrap;
+        display: flex;
+        justify-content: center;
+      }
+      .ticks span:first-child {
+        justify-content: flex-start;
+      }
+      .ticks span:last-child {
+        justify-content: flex-end;
+      }
+      #normal-units,
+      #kept-units {
+        min-height: 1.55em;
+      }
+      .report .note {
+        color: #d2e5e8;
+      }
+      .terms {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px 28px;
+        font-size: 0.93rem;
+      }
+      .terms h2 {
+        font-size: 1rem;
+        margin-bottom: 4px;
+      }
+      a {
+        color: var(--leaf);
+        font-weight: 650;
+        text-underline-offset: 4px;
+      }
+      @media (max-width: 900px) {
+        .grid,
+        .terms {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 12px;
+        }
+        .report {
+          grid-column: 1;
+          gap: 10px;
+        }
+        #mobile {
+          display: block;
+          background: var(--ink);
+          color: white;
+          text-align: center;
+          padding: 9px 8px;
+          border-radius: 9px;
+          font-size: 0.87rem;
+          margin: 6px 0 10px;
+        }
+        header {
+          padding-block: 10px;
+        }
+        h1 {
+          margin-top: 16px;
+        }
+        #reason {
+          min-height: 0;
+        }
+      }
+      @media (max-width: 510px) {
+        body {
+          padding-inline: 12px;
+        }
+        .grid {
+          margin-block: 12px;
+        }
+        .panel {
+          padding: 13px;
+        }
+        .intro {
+          font-size: 0.91rem;
+        }
+        .comparison {
+          gap: 6px;
+          margin-block: 9px;
+        }
+        .bill {
+          padding: 10px 8px;
+        }
+        .bill h3,
+        .bill b {
+          font-size: 0.87rem;
+        }
+        .bill strong {
+          font-size: clamp(1.1rem, 5.5vw, 1.48rem);
+        }
+        .bill span,
+        .key,
+        .diagram,
+        .ticks {
+          font-size: 0.78rem;
+        }
+        .bill b {
+          margin-top: 6px;
+        }
+        .bill strong {
+          margin-top: 4px;
+        }
+        #reason,
+        .note,
+        .report h2 {
+          font-size: 0.865rem;
+        }
+        .diagram {
+          gap: 10px;
+        }
+        .key {
+          gap: 10px;
+        }
+        .head {
+          margin-bottom: 9px;
+        }
+        .report .row {
+          gap: 5px;
+        }
+        #difference {
+          font-size: 1rem;
+        }
+        .presets button {
+          font-size: 0.8rem;
+        }
+        .presets {
+          margin-bottom: 12px;
+        }
+      }
+      @media (max-width: 360px) {
+        header {
+          font-size: 0.78rem;
+        }
+        .brand {
+          font-size: 1.05rem;
+        }
+        .report h2 {
+          font-size: 0.8rem;
+        }
+        .bill h3,
+        .bill b {
+          font-size: 0.795rem;
+        }
+        .bill span {
+          font-size: 0.73rem;
+        }
+        .presets {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b class="brand">OfferWatch</b><span>가상 장바구니 · 오프라인 실습</span>
+    </header>
+    <main>
+      <h1>알림 직전에 할인이 줄어들면?</h1>
+      <p class="intro">
+        차 세 개가 예산 <b>297,700원</b>에 맞습니다. 내 장바구니에만
+        <b>5초간</b> 세 번째 할인을 유지해 볼까요?
+      </p>
+      <noscript>두 방식을 비교하려면 자바스크립트를 켜세요.</noscript>
+      <div class="grid">
+        <section class="panel report" aria-labelledby="results">
+          <div role="status" aria-atomic="true">
+            <div class="row">
+              <h2 id="results">판단 시점의 장바구니</h2>
+              <strong id="difference"></strong>
+            </div>
+            <div class="comparison">
+              <div class="bill" id="normal">
+                <h3>일반 할인</h3>
+                <strong id="normal-price"></strong
+                ><span id="normal-units"></span> <span id="normal-notice"></span
+                ><b id="normal-status"></b>
+              </div>
+              <div class="bill" id="kept">
+                <h3>세 번째 할인 유지</h3>
+                <strong id="kept-price"></strong><span id="kept-units"></span>
+                <span id="kept-notice"></span><b id="kept-status"></b>
+              </div>
+            </div>
+            <p id="reason"></p>
+          </div>
+          <div id="plot" aria-hidden="true">
+            <div class="row">
+              <h3>할인 개수 변화</h3>
+              <div class="key">
+                <span><i class="three"></i>3개 할인</span
+                ><span><i class="two"></i>2개 할인</span>
+              </div>
+            </div>
+            <div class="diagram">
+              <div class="labels"><b>일반</b><b>유지</b></div>
+              <div id="axis">
+                <div class="track two">
+                  <div class="three" id="normal-band"></div>
+                </div>
+                <div class="track two">
+                  <div class="three" id="kept-band"></div>
+                </div>
+                <span class="end"></span><span class="needle"></span
+                ><b id="marker"></b>
+                <div class="ticks">
+                  <span>0초</span><span>1</span><span>2</span><span>3</span
+                  ><span>4</span><span>5</span><span>6초</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="review" hidden>
+            <h3>확인 순서</h3>
+            <dl>
+              <div class="row">
+                <dt>1. 개인 알림 동의</dt>
+                <dd id="consent-check"></dd>
+              </div>
+              <div class="row">
+                <dt>2. 장바구니 조건</dt>
+                <dd id="cart-check"></dd>
+              </div>
+              <div class="row">
+                <dt>3. 금액과 남은 시간</dt>
+                <dd id="time-check"></dd>
+              </div>
+            </dl>
+          </div>
+          <p class="note">
+            유지 시간은 마지막 확인부터 5초입니다. 유지 조건을 쓰는 에이전트는
+            600ms 이상 남아야 알립니다.
+          </p>
+        </section>
+        <section id="settings" class="panel" aria-labelledby="exercise">
+          <div class="row head">
+            <h2 id="exercise">조건 바꿔 보기</h2>
+            <button type="button" id="reset">처음으로</button>
+          </div>
+          <div class="row">
+            <label for="wait">확인 후 알림 대기 시간</label
+            ><b id="wait-label"></b>
+          </div>
+          <input
+            autocomplete="off"
+            type="range"
+            id="wait"
+            min="0"
+            max="6000"
+            value="800"
+            step="1"
+          />
+          <div
+            class="presets"
+            id="presets"
+            role="group"
+            aria-label="표시 여유와 만료 시점 비교"
+          >
+            <button type="button" value="800">0.8초</button
+            ><button type="button" value="4400">600ms 남음</button
+            ><button type="button" value="4401">599ms 남음</button
+            ><button type="button" value="5000">5초 경과</button>
+          </div>
+          <div class="row">
+            <label for="restore">두 개 한도 복원 시점</label
+            ><b id="restore-label"></b>
+          </div>
+          <input
+            autocomplete="off"
+            type="range"
+            id="restore"
+            min="1"
+            max="6000"
+            value="400"
+            step="1"
+          />
+          <label class="check"
+            ><input type="checkbox" autocomplete="off" id="unchanged" />매장이
+            계속 세 개 모두 할인</label
+          >
+          <label class="scope" for="scope">알림 판단 시점의 장바구니</label>
+          <select id="scope" autocomplete="off">
+            <option value="same">같은 장바구니 · 조건 그대로</option>
+            <option value="other">같은 구성을 담은 다른 장바구니</option>
+            <option value="quantity">담은 수량 변경</option>
+            <option value="shipping">배송 조건 변경</option>
+          </select>
+          <label class="check"
+            ><input type="checkbox" autocomplete="off" id="revoked" />표시 전에
+            사용자가 동의 철회</label
+          >
+          <b id="mobile" aria-hidden="true"></b>
+          <p class="note">
+            두 방식 모두 0초에 확인한 금액을 알림에 씁니다. 매장 한도를 다시
+            조회하지 않습니다. 한도 복원과 판단이 겹치면 복원을 먼저 반영합니다.
+          </p>
+        </section>
+      </div>
+      <section class="panel terms" aria-label="실습의 가정과 한계">
+        <div>
+          <h2>한 개마다 5,000원씩 할인</h2>
+          <p>
+            TEA-51 두 개와 TEA-52 한 개는 무료배송으로 총 312,700원입니다. 두 개
+            할인 시 302,700원, 세 개 할인 시 297,700원입니다.
+          </p>
+        </div>
+        <div>
+          <h2>같은 장바구니의 할인 개수만 유지</h2>
+          <p>
+            행사는 계속되고 상품 가격과 배송비는 일정하다고 가정합니다. 화면이
+            뜨는 순간만 비교합니다. 전체 금액이나 재고, 결제 성공은 보장하지
+            않습니다.
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <a href="lantern-wave.ko.html">공개 쿠폰 함께 읽기</a
+      ><span
+        >가상 예시입니다. 매장 접속, 저장, 주문, 알림 발송은 없습니다.</span
+      >
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WoXv0kOz6XYGlUe1Bvd4fDbYO8PP7w8nv/cxKoRgaqk='; style-src 'sha256-by1j5dk9Bl9h7rpmEwThQWrEkKS6te1k+mNxObS7eYc='; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>반복 행사의 첫 알림 점검 · OfferWatch</title>
+<style>
+:root{--ink:#172e3a;--muted:#4d6672;--white:#fff;--line:#cad9dd;--green:#006857;--alert:#a53924;--warning:#8f4b0a;--background:#f0f5f5}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--background);font:16px/1.55 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:auto;padding:0 clamp(12px,3.6vw,40px) 30px}
+header{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;padding:14px 0;border-bottom:1px solid var(--line);color:var(--muted)}
+.brand{display:flex;align-items:center;gap:9px;font-size:17px;color:var(--ink);letter-spacing:-.02em}
+.brand b{color:var(--green)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.3;letter-spacing:-.035em}
+h1{font-size:clamp(27px,4.5vw,43px);margin:24px 0 8px}
+h2{font-size:20px}h3{font-size:16px}
+p{max-width:75ch}a{color:var(--green);text-underline-offset:3px}
+.muted,footer,.small{font-size:14px;color:var(--muted)}
+nav,.flex,.legend,.row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.row{justify-content:space-between}
+nav{margin:20px 0 12px}
+button,summary,select{font:inherit;font-size:14px;font-weight:650;cursor:pointer}
+button,select{padding:7px 13px;min-height:42px;border:1px solid #96aeb4;color:var(--ink);background:white;border-radius:10px}
+button:hover,select:hover{border-color:var(--green);background:#e0f2eb}
+button[aria-pressed=true],button.submit{background:var(--ink);color:white;border-color:var(--ink)}
+button:not(.tile):active{transform:translateY(1px)}
+label{font-size:14px;font-weight:630}
+select{min-width:94px}
+button.reset{background:none;color:var(--muted)}
+summary{color:var(--green);padding:10px 0}
+:focus-visible{outline:3px solid #c74715;outline-offset:2px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;min-width:0;padding:clamp(14px,2.2vw,22px)}
+#input{margin-bottom:14px}
+#hint{max-width:70ch}
+#manual{margin-bottom:14px}
+textarea,pre{display:block;min-width:0;width:100%;white-space:pre-wrap;word-break:break-all;border-radius:10px;padding:12px;font:14px/1.5 ui-monospace,monospace;margin:9px 0;tab-size:2}
+textarea{border:1px solid #91abb1;resize:vertical;height:185px;background:#fbfbff;color:var(--ink)}
+pre{max-height:48vh;overflow:auto;background:#133640;color:white;user-select:all}
+#problem{color:var(--alert);margin-top:10px;font-weight:650}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#3f5961;color:#fff;border-radius:15px;overflow:hidden}
+.stat{background:#153341;padding:17px clamp(12px,2vw,22px);font-size:14px;color:#d3e4e9}
+.stat:first-child{background:#055f52;color:#effbf6}
+.number{font-size:18px;font-weight:550;display:block;line-height:1.25;margin-top:6px;white-space:nowrap}
+.number strong{font-size:clamp(27px,4vw,38px);color:#fff;font-weight:730}
+.layout{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(0,1fr);align-items:start;gap:15px;margin-top:15px}
+aside{display:grid;gap:14px;min-width:0}
+.desc{margin-top:7px}
+.group{border-top:1px solid var(--line);margin-top:15px;padding-top:14px}
+#missed,#warning{font-size:15px;line-height:1.55}
+#missed{margin:9px 0 0;font-weight:650;color:var(--warning)}
+#warning{margin-top:12px;background:#fff1ed;border-radius:10px;color:var(--alert);padding:11px}
+#detail{margin-top:9px}
+#detail p{margin-top:7px}
+.legend{font-size:13px;column-gap:13px;row-gap:5px;margin:14px 0 5px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend b{display:grid;place-items:center;width:22px;height:22px;border-radius:6px}
+#filter{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:13px;cursor:pointer}
+input{width:17px;height:17px;accent-color:var(--green)}
+.scroller{overflow:auto;max-width:100%;max-height:76vh;scrollbar-color:#8ba4ae transparent}
+table{width:100%;border-spacing:3px;font-size:13px;text-align:center;white-space:nowrap}
+th{padding:3px 2px;font-weight:650;color:var(--muted)}
+thead th,tbody th{position:sticky;background:white;z-index:1}
+thead th{top:0}tbody th{left:0;text-align:left;padding-right:7px}
+thead th:first-child{left:0;z-index:2;text-align:left}
+tbody th span{color:var(--ink);font-weight:720}
+tbody tr.next td,tbody tr.next th{border-top:1px solid #e0e8eb;padding-top:4px}
+td{padding:0}
+.tile{display:block;width:100%;border:1px solid transparent;min-width:32px;min-height:29px;padding:3px 5px;border-radius:7px;line-height:1.25;text-align:center;font-size:15px;font-weight:750;position:relative}
+.tile:hover,.tile:focus-visible,.tile.mark{outline:2px solid #1b3848;outline-offset:-2px}
+.hit,.tile.hit:hover{background:#087766;color:white}
+.skip,.tile.skip:hover{background:#ffe3ad;color:#854002}
+.idle,.tile.idle:hover{background:#f2f5f6;color:#73888d}
+.declined,.tile.declined:hover,.miss,.tile.miss:hover{background:#dce6f9;color:#274b84}
+.closed,.tile.closed:hover{background:#f8f9fa;color:#5d717b}
+.revoked,.tile.revoked:hover{background:#e1e5e7;color:#324b56}
+.unknown,.tile.unknown:hover,.uncertain,.tile.uncertain:hover{background:#eee3fb;color:#69409b}
+.tile.flag::after{content:"!";position:absolute;top:-2px;right:-1px;background:#a33529;color:#fff;border-radius:5px;font:750 12px/15px system-ui;width:12px}
+.warn{background:#a33529;color:white}
+#detail{padding:13px;background:#eef5f6;border-left:4px solid #83afb0;border-radius:7px}
+ul{padding-left:19px;margin:12px 0 0}li+li{margin-top:7px}
+.audit{display:grid;grid-template-columns:1fr auto;gap:7px 12px;margin-top:12px;font-size:14px}
+.audit b{text-align:right}
+#ownersList{margin-top:9px}
+.owner{display:grid;grid-template-columns:62px 1fr 46px;gap:8px;align-items:center;font-size:14px;margin-top:8px}
+.owner b{text-align:right}
+progress{width:100%;height:11px;accent-color:var(--green);border:0;border-radius:5px;overflow:hidden;background:var(--background)}
+progress::-webkit-progress-bar{background:var(--background)}
+progress::-webkit-progress-value{background:var(--green)}
+#ownersList{max-height:36vh;overflow:auto}
+#json{margin-top:13px}
+footer{margin-top:18px}
+#scenarios{margin:6px 0;font-size:14px}#scenarios td,#scenarios tbody th{padding:6px 2px}
+#scenarios [aria-current=true]>*{background:#dcf3ec;color:#045649;font-weight:700}
+#scenarios [aria-current=true]>th{border-radius:7px 0 0 7px}
+#scenarios [aria-current=true]>td:last-child{border-radius:0 7px 7px 0}
+[hidden]{display:none!important}
+@media(max-width:820px){
+.layout{grid-template-columns:1fr;gap:12px;margin-top:12px}
+aside{gap:12px}
+h1{margin-top:19px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:12px 14px}
+button{padding-inline:10px}
+}
+@media(max-width:480px){
+header,.brand{font-size:13px}header{padding:11px 0}header .muted{font-size:12px}
+nav{margin:15px 0 10px;gap:6px}nav button{padding-inline:9px;font-size:13px;min-height:38px}
+h2{font-size:18px}
+.legend{column-gap:8px}
+.card{padding:13px}.tile{min-width:26px;padding-inline:2px;min-height:30px}
+table{font-size:12px;border-spacing:2px}
+th{padding-inline:2px}tbody th{padding-right:3px}
+.number{font-size:15px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><b>OfferWatch</b><span>/</span>첫 알림 점검</div><span class="muted">오프라인 · 전송 없음</span></header>
+<h1>같은 사람만 계속 기다리나요?</h1>
+<p>같은 예산으로 견적 순서를 바꿔 보세요. 한 사람이 여러 상품을 지켜볼 때, 성공한 감시 수와 알림을 받은 사람 수가 달라집니다.</p>
+<noscript>이 도구는 자바스크립트가 필요합니다.</noscript>
+<nav aria-label="입력 선택">
+<button id="fifo">접수순</button><button id="rotate">감시별 교대</button><button id="owners">사용자별 교대</button><button id="store">임시 매장 실측</button><button id="faults">오류 찾기</button><button id="custom">내 기록 입력</button>
+</nav>
+<div class="row" id="storePanel" hidden>
+<label>실측 기록　<select id="trace">
+<option value="arrival">접수순</option><option value="rotate">감시별 교대</option>
+<option value="terms">지역별 배송 안내</option><option value="delay">변경 신호 지연</option>
+</select></label>
+<span class="small">WooCommerce · 가상 감시 26건 중 2건 철회 · 6회 행사</span>
+</div>
+<div class="row" id="input"><p class="small" id="hint"></p><label id="budgetLabel">행사별 견적 한도　<select id="budget"></select></label></div>
+<section id="manual" class="card" hidden>
+<h2>익명 기록 붙여넣기</h2>
+<p class="muted desc">실제 고객 식별자와 쿠폰, 연락처는 넣지 마세요. 익명 순번과 판정 결과만 사용합니다. 예시로 돌아가면 입력이 지워집니다.</p>
+<details><summary>JSON 필드와 감시 순번</summary>
+<p class="small">owners 배열의 위치가 감시 번호입니다. 1부터 세고 같은 사용자는 같은 정수로 표시합니다. events에는 시간순으로 행사마다 budget(견적 한도), eligibility(감시 순서대로 Y 충족, N 미달, ? 미확인, R 철회), checks(확인한 감시), shown(정확한 기한 내 표시), uncertain(표시 미확정)을 넣으세요.</p>
+<p class="small desc">오표시 wrong, 기한 초과 late는 선택입니다. 한 번의 표시를 여러 항목에 넣지 마세요. 번호가 반복되면 여러 번으로 셉니다. 감시 128개, 행사 64개, 배열별 감시 번호와 한도 각 1,024개, 전체 1 MiB까지입니다. 독립 기준이 없으면 Y나 N을 추측하지 말고 ?를 사용하세요.</p></details>
+<label for="log">입력 JSON</label>
+<textarea id="log" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="problem"></textarea>
+<div class="flex"><button class="submit" id="apply">검사하기</button><button class="reset" id="clear">입력 지우기</button></div>
+<p id="problem" role="alert"></p>
+</section>
+<div id="result" hidden>
+<section class="stats" aria-label="도달 결과" aria-live="polite">
+<div class="stat">알림을 받은 사람<span class="number" id="reach"></span></div>
+<div class="stat">성공한 감시<span class="number" id="hits"></span></div>
+<div class="stat">첫 적격 때 성공<span class="number" id="immediate"></span></div>
+<div class="stat">사용한 견적<span class="number" id="spent"></span></div>
+</section>
+<div class="layout">
+<section class="card">
+<div class="row"><h2>감시별 행사 기록</h2><label id="filter"><input type="checkbox" id="onlyMissing"> 미도달 감시만</label></div>
+<p class="muted desc">칸을 선택하면 개인 확인과 표시 근거를 볼 수 있습니다.</p>
+<div class="legend" id="legend"></div>
+<div class="scroller" tabindex="0" aria-label="좌우로 이동해 행사별 감시 상태 확인">
+<table aria-label="행사별 첫 알림과 누락" id="matrix"></table>
+</div>
+<p class="muted" id="empty" hidden>미도달 감시가 없습니다.</p>
+<div id="detail" aria-live="polite"></div>
+</section>
+<aside>
+<section class="card" id="compare">
+<h2>같은 한도로 다시 배정하면</h2>
+<table id="scenarios" aria-label="동일한 감시 12건에서 배정 전략별 도달"><thead><tr><th>순서</th><th>사람</th><th>감시</th><th>첫 기회</th></tr></thead><tbody id="choices"></tbody></table>
+<p class="small">처음 조건을 충족한 행사에서 바로 알린 감시는 마지막 열에서 셉니다. 어떤 순서도 배정할 때 정답을 미리 보지 않습니다.</p>
+</section>
+<section class="card"><h2>어디서 놓쳤나요?</h2>
+<p id="missed"></p>
+<div class="audit" id="breakdown"></div>
+<div id="warning"></div>
+<details id="alerts"><summary>문제가 있었던 행사와 감시</summary><ul id="issues"></ul></details>
+<p class="muted desc" id="caution"></p></section>
+<section class="card"><h2>사용자별 성공한 감시</h2><p class="small desc">한 사람의 감시가 여러 건 성공해도 상단의 인원에는 한 번만 들어갑니다.</p>
+<div id="ownersList"></div>
+<p class="small desc">분모는 한 번이라도 조건 충족이 확인된 감시와 그 사용자입니다. 철회 전에 놓친 기회도 남겨 둡니다.</p></section>
+</aside>
+</div>
+<section id="json" class="card">
+<details><summary>입력 기록과 판정 결과 JSON 보기</summary>
+<p class="small">첫 번째 블록만 ‘내 기록 입력’에서 검사할 수 있습니다. 두 번째 블록은 명령줄 결과와 대조할 때 씁니다.</p>
+<h3>입력</h3><pre id="source"></pre>
+<h3>결과</h3><pre id="out"></pre></details>
+</section>
+</div>
+<footer>감시당 알림은 한 번입니다. 해당 행사에서 조건 충족, 독립 견적, 정확한 기한 내 표시가 모두 확인될 때 성공으로 셉니다. 이미 성공한 뒤의 반복 표시, 철회 뒤의 확인, 잘못된 표시는 별도로 표시합니다. 이 도구는 입력 자료의 진위나 실제 결제 가능성을 검증하지 않습니다.</footer>
+</main>
+<script>
+"use strict";
+const at=id=>document.getElementById(id);
+function ensure(ok,message="감시·사용자 번호, 행사별 필드와 허용 범위를 확인하세요."){
+  if(!ok)throw new Error(message);
+}
+function parse(text){
+  ensure(new TextEncoder().encode(text).length<=1048576,"파일은 1 MiB 이하여야 합니다.");
+  const value=JSON.parse(text);
+  // JSON.parse retains only the last duplicate. Validate keys and integer tokens too.
+  const stack=[];
+  for(const match of text.matchAll(/"(?:[^"\\]|\\.)*"(\s*:)?|[{}]|-?[0-9][0-9.eE+\-]*/g)){
+    const token=match[0];
+    if(token==="{")stack.push(new Set());
+    else if(token==="}")stack.pop();
+    else if(match[1]){
+      const key=JSON.parse(token.slice(0,-match[1].length));
+      const fields=stack[stack.length-1];
+      ensure(!fields.has(key),"중복된 JSON 필드를 하나로 정리하세요.");
+      fields.add(key);
+    }else if(token[0]!=='"')ensure(/^-?\d+$/.test(token),"숫자는 정수로 입력하세요.");
+  }
+  return value;
+}
+function fields(obj,required,extra=[]){
+  ensure(obj&&typeof obj==="object"&&!Array.isArray(obj));
+  const keys=Object.keys(obj);
+  ensure(required.every(k=>keys.includes(k))&&keys.every(k=>required.includes(k)||extra.includes(k)),
+    "필수 필드를 확인하고 개인정보와 불필요한 필드를 제거하세요.");
+}
+function counts(list,n){
+  ensure(Array.isArray(list)&&list.length<=1024);
+  const values=new Array(n+1).fill(0);
+  for(const a of list){
+    ensure(Number.isInteger(a)&&a>=1&&a<=n);
+    values[a]++;
+  }
+  return values;
+}
+function audit(data){
+  fields(data,["owners","events"]);
+  const {owners,events}=data;
+  counts(owners,128);
+  const n=owners.length;
+  ensure(n>0&&n<=128&&Array.isArray(events)&&events.length>=1&&events.length<=64);
+  const eligible=new Set(),reached=new Set(),revoked=new Set();
+  const seen=Array(n+1).fill(0),skips=[...seen],flags={},issues=[],cells=owners.map(()=>[]);
+  let checks=0,first=0,unknown=0,uncertain=0;
+  function note(k,i,name,count){
+    if(count>0){
+      flags[name]=(flags[name]||0)+count;
+      issues.push([k,i,name,count]);
+    }
+  }
+  events.forEach((e,index)=>{
+    fields(e,["budget","eligibility","checks","shown","uncertain"],["wrong","late"]);
+    const k=index+1,{budget,eligibility}=e;
+    ensure(Number.isInteger(budget)&&budget>=0&&budget<=1024);
+    ensure(typeof eligibility==="string"&&eligibility.length===n&&!/[^YN?R]/.test(eligibility),
+      "eligibility에 감시 개수만큼 Y, N, ?, R을 순서대로 입력하세요.");
+    const [checked,shown,pending,wrong,late]=["checks","shown","uncertain","wrong","late"]
+      .map(key=>counts(Object.hasOwn(e,key)?e[key]:[],n));
+    checks+=e.checks.length;
+    note(k,0,"over_budget",e.checks.length-budget);
+    for(let i=1;i<=n;i++){
+      const state=eligibility[i-1];
+      ensure(!revoked.has(i)||state==="R","철회 뒤에는 계속 R로 두고 새 동의는 별도로 기록하세요.");
+      if(state==="R")revoked.add(i);
+      const ended=reached.has(i);
+      const c=checked[i],good=shown[i],unsure=pending[i],displayed=good+wrong[i]+late[i];
+      uncertain+=unsure;
+      note(k,i,"repeat_check",c-1);
+      note(k,i,"closed_check",ended?c:0);
+      note(k,i,"revoked_check",state==="R"?c:0);
+      note(k,i,"duplicate",displayed-(seen[i]?0:1));
+      note(k,i,"revoked_display",state==="R"?displayed:0);
+      note(k,i,"ineligible_display",state==="N"?displayed:0);
+      note(k,i,"unchecked_display",!c?displayed:0);
+      note(k,i,"unverified_display",state==="?"?displayed:0);
+      note(k,i,"wrong",wrong[i]);
+      note(k,i,"late",late[i]);
+      seen[i]+=displayed;
+      let cell;
+      if(state==="R")cell="revoked";
+      else if(ended)cell="closed";
+      else if(state==="?"){cell="unknown";unknown++;}
+      else if(state==="N")cell=c?"declined":"idle";
+      else{
+        if(!c){cell="skip";skips[i]++;}
+        else if(good){
+          cell="hit";
+          if(!eligible.has(i))first++;
+          reached.add(i);
+        }else cell=unsure?"uncertain":"miss";
+        eligible.add(i);
+      }
+      cells[i-1].push(cell);
+    }
+  });
+  const people=set=>new Set([...set].map(i=>owners[i-1])).size;
+  const unresolved=[...eligible].filter(i=>!reached.has(i)).sort((a,b)=>a-b);
+  return {eligible_watches:eligible.size,reached_watches:reached.size,first_hits:first,
+    eligible_owners:people(eligible),reached_owners:people(reached),checks,
+    skipped:skips.reduce((a,b)=>a+b,0),unknown,uncertain,unresolved,
+    repeated_skips:unresolved.filter(i=>skips[i]>=2),flags,issues,cells};
+}
+
+function scenario(order,budget){
+  const owners=[1,1,1,1,2,2,3,4,5,6,7,8];
+  const answers=["NYNYYYNNYNYY","NYNYYNYYNYNY","NYNNYYYYYYNY","NYNYYYNYNYYY","NYNYYYYYYYYY","NYNYYRYYNYNY"];
+  let active=new Set(owners.map((_,i)=>i+1)), turns=0;
+  const lastWatch=Array(owners.length+1).fill(0), lastOwner=Array(owners.length+1).fill(0);
+  return {owners,events:answers.map(eligibility=>{
+    for(const i of active) if(eligibility[i-1]==="R")active.delete(i);
+    const checks=[],can=[...active];
+    while(can.length&&checks.length<budget){
+      can.sort((a,b)=>(order==="owners"?lastOwner[owners[a-1]]-lastOwner[owners[b-1]]:0)
+        ||(order==="fifo"?0:lastWatch[a]-lastWatch[b])||a-b);
+      const i=can.shift();
+      checks.push(i);
+      lastWatch[i]=lastOwner[owners[i-1]]=++turns;
+    }
+    const shown=checks.filter(i=>eligibility[i-1]==="Y");
+    for(const i of shown) active.delete(i);
+    return {budget,eligibility,checks,shown,uncertain:[]};
+  })};
+}
+const faults={"owners":[1,1,2,3,3,4,5,6],"events":[{"budget":3,"eligibility":"YYNYYN?Y","checks":[1,2,3],"shown":[1,1,3],"uncertain":[2]},{"budget":3,"eligibility":"YYNYRN?Y","checks":[1,4,5,7],"shown":[1,5,7],"uncertain":[],"wrong":[4]},{"budget":4,"eligibility":"YYNYRYYY","checks":[2,4,4,6],"shown":[2,8],"uncertain":[],"late":[4]},{"budget":2,"eligibility":"YYNYRY?Y","checks":[6,8],"shown":[6],"uncertain":[8]}]};
+
+const labels={
+  hit:["✓","첫 성공"],skip:["○","미배정"],declined:["×","확인 후 미달"],miss:["−","표시 실패"],
+  unknown:["?","조건 미상"],uncertain:["~","표시 미확정"],idle:["·","미달"],closed:["끝","종결"],
+  revoked:["철","철회"],warn:["!","기록 주의"]
+};
+const codes={Y:"조건 충족",N:"조건 미달","?":"조건 미확인",R:"이미 철회"};
+const reasons={
+  over_budget:"견적 한도 초과",repeat_check:"같은 행사에서 반복 확인",closed_check:"성공 후 확인",
+  revoked_check:"철회 후 확인",duplicate:"같은 감시에 반복 표시",revoked_display:"철회 후 표시",
+  ineligible_display:"조건 미달 표시",unchecked_display:"개인 확인 없이 표시",
+  unverified_display:"적격 미확인 표시",wrong:"내용 오류",late:"기한 초과"
+};
+const measured={"arrival":{"owners":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26],"events":[{"budget":4,"eligibility":"RNNNNNNNNNNNNRYYYYYYYYYYYY","checks":[2,3,4,5],"shown":[],"uncertain":[]},{"budget":4,"eligibility":"RNNNNNNNNNNNNRYYYYYYYYYYYY","checks":[2,3,4,5],"shown":[],"uncertain":[]},{"budget":4,"eligibility":"RNNNNNNNNNNNNRYYYYYYYYYYYY","checks":[2,3,4,5],"shown":[],"uncertain":[]},{"budget":4,"eligibility":"RYYYYYYYYYYYYRNNNNNNNNNNNN","checks":[2,3,4,5],"shown":[2,3,4,5],"uncertain":[]},{"budget":4,"eligibility":"RYYYYYYYYYYYYRNNNNNNNNNNNN","checks":[6,7,8,9],"shown":[6,7,8,9],"uncertain":[]},{"budget":4,"eligibility":"RYYYYYYYYYYYYRNNNNNNNNNNNN","checks":[10,11,12,13],"shown":[10,11,12,13],"uncertain":[]}]},"rotate":{"owners":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26],"events":[{"budget":4,"eligibility":"RNNNNNNNNNNNNRYYYYYYYYYYYY","checks":[2,3,4,5],"shown":[],"uncertain":[]},{"budget":4,"eligibility":"RNNNNNNNNNNNNRYYYYYYYYYYYY","checks":[6,7,8,9],"shown":[],"uncertain":[]},{"budget":4,"eligibility":"RNNNNNNNNNNNNRYYYYYYYYYYYY","checks":[10,11,12,13],"shown":[],"uncertain":[]},{"budget":4,"eligibility":"RYYYYYYYYYYYYRNNNNNNNNNNNN","checks":[15,16,17,18],"shown":[],"uncertain":[]},{"budget":4,"eligibility":"RYYYYYYYYYYYYRNNNNNNNNNNNN","checks":[19,20,21,22],"shown":[],"uncertain":[]},{"budget":4,"eligibility":"RYYYYYYYYYYYYRNNNNNNNNNNNN","checks":[23,24,25,26],"shown":[],"uncertain":[]}]},"terms":{"owners":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26],"events":[{"budget":4,"eligibility":"RNNNNNNNNNNNNRYYYYYYYYYYYY","checks":[15,16,17,18],"shown":[15,16,17,18],"uncertain":[]},{"budget":4,"eligibility":"RNNNNNNNNNNNNRYYYYYYYYYYYY","checks":[19,20,21,22],"shown":[19,20,21,22],"uncertain":[]},{"budget":4,"eligibility":"RNNNNNNNNNNNNRYYYYYYYYYYYY","checks":[23,24,25,26],"shown":[23,24,25,26],"uncertain":[]},{"budget":4,"eligibility":"RYYYYYYYYYYYYRNNNNNNNNNNNN","checks":[2,3,4,5],"shown":[2,3,4,5],"uncertain":[]},{"budget":4,"eligibility":"RYYYYYYYYYYYYRNNNNNNNNNNNN","checks":[6,7,8,9],"shown":[6,7,8,9],"uncertain":[]},{"budget":4,"eligibility":"RYYYYYYYYYYYYRNNNNNNNNNNNN","checks":[10,11,12,13],"shown":[10,11,12,13],"uncertain":[]}]},"delay":{"owners":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26],"events":[{"budget":4,"eligibility":"RNNNNNNNNNNNNRYYYYYYYYYYYY","checks":[15,16,17,18],"shown":[15,16,17,18],"uncertain":[]},{"budget":4,"eligibility":"RYYYYYYYYYYYYRNNNNNNNNNNNN","checks":[2,3,4,5],"shown":[2,3,4,5],"uncertain":[]},{"budget":4,"eligibility":"RNNNNNNNNNNNNRYYYYYYYYYYYY","checks":[19,20,21,22],"shown":[19,20,21,22],"uncertain":[]},{"budget":4,"eligibility":"RYYYYYYYYYYYYRNNNNNNNNNNNN","checks":[6,7,8,9],"shown":[6,7,8,9],"uncertain":[]},{"budget":4,"eligibility":"RNNNNNNNNNNNNRYYYYYYYYYYYY","checks":[10,11,12,13],"shown":[],"uncertain":[]},{"budget":4,"eligibility":"RYYYYYYYYYYYYRNNNNNNNNNNNN","checks":[10,11,12,13],"shown":[10,11,12,13],"uncertain":[]}]}};
+const modes={
+  store:"",
+  fifo:"아직 성공하지 않은 감시 중 접수 번호가 작은 순서로 확인합니다.",
+  rotate:"가장 오래 확인하지 않은 감시부터 확인합니다. 처음에는 접수순입니다.",
+  owners:"가장 오래 확인하지 않은 사용자에게 먼저 기회를 주고, 그 안에서 감시를 교대합니다.",
+  faults:"중복·철회·오표시를 일부러 넣은 기록입니다. 느낌표가 붙은 칸을 살펴보세요.",
+  custom:"실제로 배정한 결과를 입력하세요. 미확인 기회는 성공이나 실패로 추측하지 않습니다."
+};
+let mode="fifo",source,report,problems;
+function make(tag,text,cls){
+  const node=document.createElement(tag);
+  if(text!==undefined)node.textContent=text;
+  if(cls)node.className=cls;
+  return node;
+}
+function stat(id,n,d,unit){
+  at(id).replaceChildren(make("strong",String(n)),document.createTextNode(" / "+d+unit));
+}
+const badges=(k,i)=>(problems.get(k+"-"+i)||[]).join(", ");
+const count=(list,i)=>(list||[]).filter(n=>n===i).length;
+function inspect(i,k,button){
+  document.querySelectorAll(".tile.mark").forEach(n=>n.classList.remove("mark"));
+  button.classList.add("mark");
+  const e=source.events[k-1], state=report.cells[i-1][k-1];
+  const detail=at("detail");
+  const lines=[["checks","독립 확인"],["shown","정확한 표시"],["uncertain","표시 미확정"],["wrong","오표시"],["late","기한 초과"]]
+    .map(([key,title])=>[title,count(e[key],i)]).filter(([_,n],idx)=>idx<2||n).map(([key,n])=>key+" "+n+"회");
+  detail.replaceChildren(
+    make("h3","감시 "+i+" · 사용자 "+source.owners[i-1]+" · 행사 "+k),
+    make("p",codes[e.eligibility[i-1]]+" · "+labels[state][1]),
+    make("p",lines.join(" · "),"small")
+  );
+  const flags=[badges(k,i),badges(k,0)].filter(Boolean);
+  if(flags.length)detail.append(make("p",flags.join(" · "),"small"));
+}
+function showMatrix(){
+  const head=make("thead"),body=make("tbody"),tr=make("tr");
+  tr.append(make("th","감시 / 사람"));
+  source.events.forEach((e,j)=>{
+    const th=make("th",(j+1)+"회"+(badges(j+1,0)?" !":""));
+    th.scope="col";th.title="확인 "+e.checks.length+"회 / 한도 "+e.budget+"회";
+    tr.append(th);
+  });
+  head.append(tr);
+  let selected=null,best=-1;
+  source.owners.forEach((o,j)=>{
+    const i=j+1;
+    if(at("onlyMissing").checked&&!report.unresolved.includes(i))return;
+    const row=make("tr");
+    if(o!==source.owners[j-1])row.className="next";
+    const th=make("th");
+    th.append(make("span","#"+i),document.createTextNode(" / "+o));
+    th.scope="row";row.append(th);
+    report.cells[j].forEach((state,t)=>{
+      const k=t+1, caution=badges(k,i), td=make("td");
+      const button=make("button",labels[state][0],"tile "+state+(caution?" flag":""));
+      const label="감시 "+i+" 사용자 "+o+" 행사 "+k+" "+labels[state][1]+" "+caution;
+      button.title=label;button.setAttribute("aria-label",label);
+      button.onclick=()=>inspect(i,k,button);
+      td.append(button);row.append(td);
+      const score=caution?4:state==="skip"&&report.unresolved.includes(i)?3:state==="hit"?2:0;
+      if(score>best){selected=button;best=score;}
+    });
+    body.append(row);
+  });
+  at("matrix").replaceChildren(head,body);
+  at("empty").hidden=!!selected;
+  at("detail").hidden=!selected;
+  if(selected)selected.click();else at("detail").replaceChildren();
+}
+function summarize(){
+  const r=report;
+  stat("reach",r.reached_owners,r.eligible_owners,"명");
+  at("choices").replaceChildren();
+  at("compare").hidden=mode==="custom"||mode==="faults"||mode==="store";
+  if(!at("compare").hidden){
+    for(const key of ["fifo","rotate","owners"]){
+      const alt=audit(scenario(key,Number(at("budget").value)));
+      const row=make("tr");row.setAttribute("aria-current",String(key===mode));
+      row.append(make("th",at(key).textContent),make("td",alt.reached_owners+"명"),make("td",alt.reached_watches+"건"),make("td",alt.first_hits+"건"));
+      at("choices").append(row);
+    }
+  }
+  stat("hits",r.reached_watches,r.eligible_watches,"건");
+  stat("immediate",r.first_hits,r.eligible_watches,"건");
+  stat("spent",r.checks,source.events.reduce((s,e)=>s+e.budget,0),"회");
+  const ids=r.repeated_skips.map(i=>"#"+i);
+  at("missed").textContent=ids.length?"두 번 이상 기회를 놓치고 끝까지 도달하지 못한 감시 "+ids.join(", "):
+    r.eligible_watches===0?"조건 충족이 확인된 감시가 없습니다.":"두 번 이상 미배정된 채 미도달한 감시는 없습니다.";
+  const keys=[
+    ["적격이었지만 미도달",r.unresolved.length+"건"],["첫 기회 이후에 성공",r.reached_watches-r.first_hits+"건"],
+    ["적격일 때 미배정 합계",r.skipped+"회"],["조건 미확인",r.unknown+"회"],["표시 미확정",r.uncertain+"회"]
+  ];
+  at("breakdown").replaceChildren(...keys.flatMap(([k,v])=>[make("span",k),make("b",v)]));
+  at("warning").hidden=!r.issues.length;at("alerts").hidden=!r.issues.length;
+  at("warning").textContent=Object.entries(r.flags).map(([k,v])=>reasons[k]+" "+v+"회").join(" · ");
+  at("issues").replaceChildren();
+  problems=new Map();
+  r.issues.forEach(([k,i,kind,n],idx)=>{
+    const key=k+"-"+i;
+    if(!problems.has(key))problems.set(key,[]);
+    problems.get(key).push(reasons[kind]+" "+n+"회");
+    if(idx<100)at("issues").append(make("li","행사 "+k+(i?" · 감시 "+i:"")+" · "+reasons[kind]+" "+n+"회"));
+  });
+  if(r.issues.length>100)at("issues").append(make("li","처음 100개만 표시합니다. 전체 목록은 아래 결과에서 확인하세요."));
+  at("caution").textContent=r.issues.length||r.unknown||r.uncertain?
+    "먼저 기록의 빈칸과 오류를 확인하세요. 같은 표시가 여러 주의 항목에 걸릴 수 있고, 이후 성공해도 앞의 문제는 남습니다.":
+    mode==="store"?"매번 견적 4회와 가상 화면 4개를 배정했습니다. 화면과 대조 견적이 일치한 최초 표시만 성공으로 셉니다.":
+    mode==="custom"?"입력된 배정과 표시 결과만 셉니다. 독립적인 기준 자료가 없는 경우에는 적격 여부를 미확인으로 남기세요.":
+    "이 실습은 배정 뒤에만 적격 여부를 채점합니다. 확인한 적격 견적은 모두 정확히 표시된다고 가정합니다.";
+  const groups=new Map();
+  source.owners.forEach((owner,j)=>{
+    if(!groups.has(owner))groups.set(owner,[0,0]);
+    const pair=groups.get(owner);
+    if(r.cells[j].includes("hit")){pair[0]++;pair[1]++;}
+    else if(r.unresolved.includes(j+1))pair[1]++;
+  });
+  at("ownersList").replaceChildren();
+  for(const [owner,[wins,total]] of groups){
+    const row=make("div",undefined,"owner"),bar=make("progress");
+    bar.max=total||1;bar.value=wins;bar.setAttribute("aria-label","사용자 "+owner);
+    row.append(make("span","사람 "+owner),bar,make("b",total?wins+"/"+total:"–"));
+    at("ownersList").append(row);
+  }
+  at("source").textContent=JSON.stringify(source,null,2);
+  at("out").textContent=JSON.stringify(r,null,2);
+  at("onlyMissing").checked=false;
+  showMatrix();
+  at("result").hidden=false;
+}
+function blank(){
+  at("result").hidden=true;at("problem").textContent="";
+  at("matrix").replaceChildren();at("source").textContent="";at("out").textContent="";
+  for(const key of ["reach","hits","immediate","spent","detail","issues","breakdown","ownersList","missed","warning","caution","choices"]){
+    at(key).replaceChildren();
+  }
+  source=report=problems=null;
+}
+function review(data){
+  report=audit(data);
+  source=data;
+  summarize();
+}
+function select(key){
+  const example=!["custom","faults","store"].includes(key);
+  at("storePanel").hidden=key!=="store";
+  modes.store=at("trace").value==="delay"
+    ?"두 지역이 번갈아 할인됩니다. 안내와 변경 신호가 함께 늦은 다섯 번째 행사를 확인하세요."
+    :"JP 지역만 세 번, 이어서 KR 지역만 세 번 가능합니다. 앞선 세 기록의 행사 순서와 예산이 같습니다.";
+  if(key==="custom"&&mode!=="custom")at("log").value=at("source").textContent;
+  if(key!=="custom")at("log").value="";
+  mode=key;at("manual").hidden=key!=="custom";at("budgetLabel").hidden=!example;
+  at("hint").textContent=(example?"가상 감시 12건 · 6회 행사. ":"")+modes[key];
+  for(const name of Object.keys(modes))at(name).setAttribute("aria-pressed",String(name===key));
+  blank();
+  if(key==="custom"){at("apply").click();return;}
+  if(key==="store"){review(measured[at("trace").value]);return;}
+  review(key==="faults"?faults:scenario(key,Number(at("budget").value)));
+}
+at("apply").onclick=()=>{
+  blank();
+  try{review(parse(at("log").value));}
+  catch(error){at("problem").textContent=error instanceof SyntaxError||error instanceof RangeError?"JSON 형식을 확인하세요.":error.message;}
+};
+at("log").oninput=blank;
+at("clear").onclick=()=>{at("log").value="";blank();at("log").focus();};
+for(const [cls,[symbol,title]] of Object.entries(labels)){
+  const item=make("span",title);item.prepend(make("b",symbol,cls));at("legend").append(item);
+}
+for(let i=1;i<=12;i++)at("budget").append(new Option(i+"회",String(i)));
+at("budget").value="3";at("budget").onchange=()=>select(mode);
+at("onlyMissing").onchange=showMatrix;
+for(const key of Object.keys(modes))at(key).onclick=()=>select(key);
+at("trace").onchange=()=>select("store");
+select("fifo");
+
+</script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>10배 적은 요청으로 같은 기회를 찾을 수 있을까? · OfferWatch</title>
+<style>
+:root{font:16px/1.6 Pretendard,"Noto Sans KR",sans-serif;color:#19362d;background:#f5f6f1;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box} body,h1,h2,p{margin:0}header{border-bottom:1px solid #dce2dc;background:white}
+main,header div{width:min(1080px,92%);margin:auto}header div,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}header div{padding:16px 0}
+header strong{font-size:20px;letter-spacing:-.7px}header span,small{font-size:14px;color:#446759}h1{font-size:clamp(25px,3.6vw,38px);letter-spacing:-1.4px;line-height:1.3;margin:40px 0 10px}h2{font-size:21px;margin-bottom:18px;letter-spacing:-.7px}
+.grid{display:grid;grid-template-columns:0.95fr 1.15fr;gap:20px;margin:26px 0}
+section{padding:clamp(18px,2.5vw,30px);border-radius:19px;border:1px solid #d8dfd9;background:white;min-width:0}
+label{display:block;font-weight:650;font-size:15px}
+select,input{accent-color:#145b45;font:inherit;width:100%;color:inherit;margin:6px 0 15px}select{font-size:15px;background:white;font-weight:480;border:1px solid #bccdc0;border-radius:8px;padding:10px 8px}input{cursor:pointer}
+:focus-visible{outline:3px solid #df8d36} output{font-size:20px;color:#10593e;font-weight:700}
+#out{background:#133d33;color:white;border-color:#133d33}#out small{color:#cde1d7}#out h2{margin:0;color:#cde1d7;font-size:16px}#ratio{display:block;color:#d5fa95;font-size:clamp(30px,4.5vw,52px);font-weight:750;line-height:1.45;letter-spacing:-1.4px;margin-bottom:7px}#ratio.warn{color:#ffd0a5;font-size:32px}
+#message{min-height:58px;margin:0 0 14px}
+.rail{height:11px;background:#31584d;border-radius:25px;overflow:hidden;margin:6px 0 14px}
+.rail i{display:block;height:100%;background:#b2ccc7}#newBar{background:#d5fa95}
+.check{display:flex;gap:7px;align-items:flex-start}.check input{width:18px;height:18px;margin:3px 0 0}
+.list{margin:22px 0 13px;border-top:1px solid #507367;padding-top:14px}.list div{margin-bottom:5px}
+footer{font-size:14px;color:#4e665c;padding:0 0 35px}footer p{margin-bottom:8px}
+@media(max-width:780px){.grid{grid-template-columns:1fr}h1{margin-top:20px}.row{gap:3px}}
+</style>
+</head>
+<body>
+<header><div><strong>OfferWatch</strong><span>요청 수 비교 실험　·　오프라인</span></div></header>
+<main>
+<h1>10배 적은 요청으로 같은 기회를 찾을 수 있을까?</h1>
+<p>두 가상 매장에서 기록한 장바구니로 비교합니다. 첫 기회나 기한 내 발견을 놓치면 절감 배수를 표시하지 않습니다.</p>
+<div class="grid">
+<section>
+<h2>비교 조건</h2>
+<label for="base">기존 매장이 공개하는 정보</label>
+<select id="base"><option value="pricedHtml10">현재 가격과 배송비 · 매회 확인</option><option value="currentHtml10">현재 가격 · 매회 확인</option><option value="predictedHtml4">같은 예고를 담은 HTML · 최대 4회</option></select>
+<label for="limit">한도가 높은 묶음의 배송비 포함 한도</label>
+<select id="limit"><option>100000</option><option>101000</option></select>
+<div class="row"><label for="part">한도가 높은 묶음 비중</label><output id="value" for="part"></output></div>
+<input type="range" min="0" max="100" id="part" value="10">
+<small id="low"></small>
+<label for="forecast" style="margin-top:16px">예고로 최대 4회 확인하는 에이전트</label>
+<select id="forecast"><option value="projected4">정확한 배송비 · 품절 후 재확인</option><option value="once4">정확한 배송비 · 첫 시도만 예약</option><option value="tooLow4">배송비를 1,000원 낮게 예상</option><option value="tooHigh4">배송비를 1,000원 높게 예상</option></select>
+<label class="check"><input id="shared" type="checkbox" checked>매장과 시각이 같은 공개 자료는 묶음 안에서 한 번만 받기</label>
+</section>
+<section id="out" aria-live="polite">
+<h2>기존 요청 수 ÷ 예고 활용 요청 수</h2>
+<strong id="ratio"></strong><p id="message"></p>
+<div class="row"><span>기존 방식</span><strong id="old"></strong></div><div class="rail"><i id="oldBar"></i></div>
+<div class="row"><span>예고 활용</span><strong id="new"></strong></div><div class="rail"><i id="newBar"></i></div>
+<div class="list"><div class="row"><span>첫 기회에 확인</span><strong id="first"></strong></div>
+<div class="row"><span>기한 안에 확인</span><strong id="hits"></strong></div>
+<div class="row"><span>개별 장바구니 요청</span><strong id="checks"></strong></div></div>
+<small>왼쪽 수가 기존 방식입니다. 요청 수는 예고 수신, 공개 가격표 조회와 개별 장바구니 확인을 합한 값입니다. 가입과 재시도 통신은 제외합니다.</small>
+</section></div>
+<footer><p>가상 묶음 100개에 가중치를 적용합니다. 한 묶음은 매장당 관심 상품 5개로 만들 수 있는 31가지 목록을 모두 포함합니다. 한도가 높은 묶음은 같은 상품 9개의 기회를 144번 반복해 셉니다. 한도가 99,999원이면 유효한 상품이 없습니다.</p>
+<p>행사 가격 98,000원과 배송 일정이 미리 공개된 상황을 가정합니다. 현재 배포하는 예고에는 금액이 없습니다. 실제 사용자 비율, 수신, 비용과 매출의 추정에는 사용할 수 없습니다.</p></footer>
+</main>
+<script>
+"use strict";
+const results={"99999":{"currentHtml10":{"first":0,"hits":0,"requests":972,"shared":372,"checks":352},"pricedHtml10":{"first":0,"hits":0,"requests":620,"shared":20,"checks":0},"predictedHtml4":{"first":0,"hits":0,"requests":62,"shared":2,"checks":0},"projected4":{"first":0,"hits":0,"requests":62,"shared":2,"checks":0},"once4":{"first":0,"hits":0,"requests":62,"shared":2,"checks":0},"tooLow4":{"first":0,"hits":0,"requests":494,"shared":238,"checks":220},"tooHigh4":{"first":0,"hits":0,"requests":62,"shared":2,"checks":0}},"100000":{"currentHtml10":{"first":144,"hits":144,"requests":676,"shared":211,"checks":192},"pricedHtml10":{"first":144,"hits":144,"requests":628,"shared":163,"checks":144},"predictedHtml4":{"first":144,"hits":144,"requests":350,"shared":154,"checks":144},"projected4":{"first":144,"hits":144,"requests":350,"shared":154,"checks":144},"once4":{"first":128,"hits":128,"requests":318,"shared":137,"checks":128},"tooLow4":{"first":137,"hits":137,"requests":424,"shared":197,"checks":185},"tooHigh4":{"first":0,"hits":0,"requests":62,"shared":2,"checks":0}},"101000":{"currentHtml10":{"first":144,"hits":144,"requests":606,"shared":163,"checks":144},"pricedHtml10":{"first":144,"hits":144,"requests":606,"shared":163,"checks":144},"predictedHtml4":{"first":144,"hits":144,"requests":334,"shared":153,"checks":144},"projected4":{"first":144,"hits":144,"requests":334,"shared":153,"checks":144},"once4":{"first":144,"hits":144,"requests":334,"shared":153,"checks":144},"tooLow4":{"first":144,"hits":144,"requests":334,"shared":153,"checks":144},"tooHigh4":{"first":96,"hits":144,"requests":350,"shared":154,"checks":144}}};
+const el=id=>document.getElementById(id),say=(key,s)=>el(key).textContent=s,num=n=>n.toLocaleString("ko-KR");
+for(const option of el("limit").options){const n=Number(option.text);option.value=String(n);option.text=num(n)+"원"}
+function show(){
+ const p=Number(el("part").value),upper=results[el("limit").value],lower=results[99999];
+ say("value",p+"%");say("low","나머지 "+(100-p)+"%는 한도가 99,999원입니다.");
+ function count(id,key){const mode=el(id).value;return p*upper[mode][key]+(100-p)*lower[mode][key]}
+ const cost=el("shared").checked?"shared":"requests",a=count("base",cost),b=count("forecast",cost);
+ for(const [name,n] of [["old",a],["new",b]]){say(name,num(n)+"회");el(name+"Bar").style.width=(100*n/Math.max(a,b))+"%"}
+ for(const key of ["first","hits","checks"])say(key,num(count("base",key))+" → "+num(count("forecast",key)));
+ const lost=count("base","first")-count("forecast","first");
+ const same=!lost&&count("base","hits")===count("forecast","hits")&&count("base","hits")>0;
+ el("ratio").classList.toggle("warn",!same);
+ say("ratio",same?(a/b).toFixed(2)+"배":p?"발견 수 감소":"발견 기회 없음");
+ say("message",!p?"두 방식 모두 유효한 상품이 없어 개선을 판단할 수 없습니다.":lost?"첫 기회에 "+num(lost)+"건을 덜 찾았습니다. 요청이 줄어도 같은 성과를 낸 것으로 볼 수 없습니다.":a===b?"요청과 발견 수가 같습니다.":a>=10*b?"이 가정에서는 같은 기회를 찾으며 요청이 기존의 10분의 1 이하입니다.":"같은 기회를 찾았지만 요청 수는 10배 목표에 미치지 못했습니다.");
+}
+document.addEventListener("input",show);document.addEventListener("change",show);show();
+</script></body></html>

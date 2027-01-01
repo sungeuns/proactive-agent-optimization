@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'sha256-N+cYTKEjD9OWn/wwcMIgvnOEHHhXm3aSC38Ac2gnFLA='; script-src 'sha256-0VC+tWvWmZnvSIHyipvLqMhdkeUNKWiIp9S68G4JitA=' 'sha256-+0JBs/CCNLqXxzoTXyxWNHovItLwA7y8yRuYKTrZie0='; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>같은 상품을 몇 번 덜 담을 수 있을까? · OfferWatch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --paper: #f6f5ed;
+        --ink: #14362e;
+        --sub: #47615b;
+        --green: #006344;
+        --line: #c1cfc5;
+        --lime: #d8fa8b;
+        --white: #fffef8;
+        color-scheme: light;
+      }
+      body {
+        margin: 0;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+        background: var(--paper);
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      main {
+        width: min(1100px, 100%);
+        margin: auto;
+        padding: 0 clamp(16px, 4vw, 48px) 32px;
+      }
+      header,
+      footer,
+      nav,
+      .brand,
+      .split,
+      .presets {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      header,
+      footer,
+      .split {
+        justify-content: space-between;
+      }
+      header {
+        padding: 17px 0;
+        border-bottom: 1px solid var(--ink);
+        font-size: 14px;
+        font-weight: 650;
+      }
+      .brand {
+        font-size: 20px;
+        font-weight: 830;
+        letter-spacing: -0.055em;
+      }
+      .brand svg {
+        width: 32px;
+        height: 32px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        line-height: 1.25;
+        letter-spacing: -0.055em;
+      }
+      h1 {
+        margin: 30px 0 9px;
+        font-size: clamp(30px, 4vw, 46px);
+      }
+      h2 {
+        font-size: 21px;
+      }
+      .intro {
+        max-width: 51rem;
+        color: var(--sub);
+        font-size: 17px;
+      }
+      .sheet {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 20px;
+        margin: 26px 0 32px;
+        align-items: start;
+      }
+      .inputs {
+        grid-column: 1;
+      }
+      label {
+        display: block;
+        font-size: 18px;
+        font-weight: 770;
+        margin-bottom: 6px;
+      }
+      small,
+      .note,
+      #source,
+      #error,
+      footer {
+        font-size: 14px;
+        line-height: 1.55;
+      }
+      .note,
+      footer {
+        color: var(--sub);
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        min-height: 90px;
+        resize: vertical;
+        font:
+          17px/1.7 ui-monospace,
+          monospace;
+        padding: 11px 14px;
+        color: var(--ink);
+        background: var(--white);
+        border: 1px solid #789083;
+        border-radius: 7px;
+        margin: 11px 0;
+      }
+      button {
+        min-height: 44px;
+        padding: 6px 13px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        border: 1px solid #789083;
+        background: var(--white);
+        border-radius: 24px;
+        cursor: pointer;
+        color: var(--ink);
+      }
+      button:hover {
+        background: #e3eadc;
+      }
+      button[aria-pressed="true"] {
+        background: var(--green);
+        color: white;
+        border-color: var(--green);
+      }
+      :focus-visible {
+        outline: 3px solid #a9460e;
+        outline-offset: 3px;
+      }
+      textarea[aria-invalid="true"] {
+        border-color: #a33619;
+      }
+      #error {
+        color: #972712;
+        font-weight: 670;
+      }
+      #error:not(:empty) {
+        margin-bottom: 9px;
+      }
+      .privacy {
+        margin-top: 10px;
+      }
+      .estimate {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        position: relative;
+        color: var(--white);
+        background: #103e33;
+        padding: clamp(18px, 3vw, 30px);
+        border-radius: 12px 12px 0 0;
+      }
+      .estimate::after {
+        content: "";
+        position: absolute;
+        bottom: -8px;
+        left: 0;
+        right: 0;
+        height: 9px;
+        background:
+          linear-gradient(135deg, #103e33 49%, transparent 50%) left top/16px
+            16px repeat-x,
+          linear-gradient(-135deg, #103e33 49%, transparent 50%) left top/16px
+            16px repeat-x;
+      }
+      #source {
+        color: var(--lime);
+        font-weight: 700;
+      }
+      #headline {
+        margin: 12px 0 8px;
+        font-size: clamp(23px, 2.8vw, 31px);
+        font-weight: 740;
+        letter-spacing: -0.045em;
+        line-height: 1.2;
+      }
+      #saved {
+        font-size: clamp(43px, 5.7vw, 64px);
+        letter-spacing: -0.06em;
+        color: var(--lime);
+      }
+      #reason {
+        font-size: 15px;
+        color: #e6efea;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 18px 0;
+        font-size: 15px;
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 8px 0 8px 7px;
+        border-bottom: 1px solid #476b5e;
+      }
+      th:first-child {
+        text-align: left;
+        padding-left: 0;
+      }
+      thead th {
+        color: #d1e2d7;
+        font-weight: 550;
+        font-size: 14px;
+        border-top: 1px dashed #91af9e;
+      }
+      tbody th {
+        font-weight: 650;
+      }
+      td:last-child {
+        color: var(--lime);
+        font-weight: 700;
+      }
+      #threshold {
+        font-weight: 750;
+        margin-bottom: 6px;
+      }
+      .estimate small {
+        display: block;
+        color: #d5e4da;
+      }
+      .distribution {
+        grid-column: 1;
+        border-top: 1px solid var(--line);
+        padding-top: 15px;
+      }
+      .distribution h2 {
+        font-size: 17px;
+      }
+      .distribution .split {
+        margin-bottom: 10px;
+      }
+      .bucket {
+        display: grid;
+        grid-template-columns: 5.8em minmax(0, 1fr) 4.5em;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        padding: 2px 0;
+      }
+      .bucket b {
+        text-align: right;
+      }
+      progress {
+        appearance: none;
+        color: var(--green);
+        height: 10px;
+        width: 100%;
+        border: none;
+        background: #dfe5db;
+        overflow: hidden;
+        border-radius: 2px;
+      }
+      progress::-webkit-progress-bar {
+        background: #dfe5db;
+      }
+      progress::-webkit-progress-value {
+        background: var(--green);
+      }
+      progress::-moz-progress-bar {
+        background: var(--green);
+      }
+      .guide {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        padding: 22px 0;
+        border-top: 1px solid var(--ink);
+      }
+      .guide p {
+        margin-top: 8px;
+        color: var(--sub);
+        font-size: 15px;
+      }
+      .guide h2 {
+        font-size: 18px;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+      }
+      nav {
+        gap: 16px;
+      }
+      a {
+        color: var(--green);
+        text-underline-offset: 4px;
+        font-weight: 720;
+      }
+      @media (max-width: 780px) {
+        .sheet,
+        .guide {
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .distribution {
+          margin-top: 12px;
+        }
+        h1 {
+          margin-top: 20px;
+        }
+        .sheet {
+          margin-top: 19px;
+        }
+        .intro {
+          font-size: 16px;
+        }
+      }
+      @media (max-width: 465px), (min-width: 781px) and (max-width: 1060px) {
+        textarea {
+          min-height: 120px;
+        }
+      }
+      @media (max-width: 350px) {
+        textarea {
+          min-height: 150px;
+        }
+      }
+      @media (max-width: 420px) {
+        .presets {
+          gap: 5px;
+        }
+        button {
+          padding: 6px 9px;
+          font-size: 13px;
+        }
+        table,
+        thead th {
+          font-size: 13px;
+        }
+        .estimate {
+          padding: 16px;
+        }
+        .brand {
+          font-size: 18px;
+        }
+        header {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span class="brand">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" fill="#006344" rx="9" />
+            <path
+              d="M6 10h5v11h5v-7h5v-4h5"
+              fill="none"
+              stroke="#d8fa8b"
+              stroke-width="3"
+            />
+          </svg>
+          OfferWatch
+        </span>
+        <span>판매자용 · 오프라인 계산기</span>
+      </header>
+      <h1>같은 상품을 몇 번 덜 담을 수 있을까?</h1>
+      <p class="intro">
+        할인 공지를 보내기 전에 배송비를 포함한 결제액을 확인합니다. 구역마다
+        새로 담는 방식과, 한 번 담고 배송지만 바꾸는 방식의 작업량을 비교해
+        보세요.
+      </p>
+      <noscript>계산하려면 이 페이지에서 자바스크립트를 켜세요.</noscript>
+      <div class="sheet">
+        <section class="inputs" aria-label="조건 입력">
+          <label for="counts"
+            >상품 한 종류가 바뀔 때마다 결제액이 내린 배송 구역 수</label
+          >
+          <p id="hint" class="note">
+            변경 한 건에 숫자 하나를 적으세요. 하락이 없으면 0, 있으면
+            1~12입니다. 쉼표·공백·줄바꿈으로 최대 10,000건을 구분하세요.
+          </p>
+          <textarea
+            id="counts"
+            rows="2"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="예시  0, 1, 4, 2"
+            aria-describedby="hint privacy error"
+          ></textarea>
+          <p id="error" role="alert"></p>
+          <div class="presets">
+            <button id="sample" type="button">임시 매장 25건</button>
+            <button id="wide" type="button">12구역 가정</button>
+            <button id="clear" type="button">비우고 입력</button>
+          </div>
+          <p id="privacy" class="privacy note">
+            상품명·우편번호·주문 기록은 빼고 개수만 넣으세요. 이 페이지는
+            입력값을 저장하거나 전송하지 않습니다.
+          </p>
+        </section>
+        <section class="estimate" aria-label="작업량 비교">
+          <div class="split">
+            <h2>작업량 비교</h2>
+            <span id="source"></span>
+          </div>
+          <div id="result">
+            <div aria-live="polite" aria-atomic="true">
+              <p id="headline">상품 담기 <strong id="saved"></strong>회 절약</p>
+              <p id="reason"></p>
+            </div>
+            <table
+              aria-label="구역별로 새로 담기와 한 번 담기의 전체 작업 횟수"
+            >
+              <thead>
+                <tr>
+                  <th scope="col">작업 (회)</th>
+                  <th scope="col">구역별</th>
+                  <th scope="col">한 번만</th>
+                  <th scope="col">절약</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr id="adds">
+                  <th scope="row">상품 담기</th>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr id="calls">
+                  <th scope="row">Store API 호출</th>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr id="boots">
+                  <th scope="row">WordPress 시작</th>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+            <p id="threshold"></p>
+          </div>
+          <small
+            >결제액이 내린 변경에서 평균 10구역 이상이어야 상품 담기가 기존의
+            1/10 이하가 됩니다. 이 계산으로 처리 속도나 알림 성공률을 예측할
+            수는 없습니다.</small
+          >
+        </section>
+        <section class="distribution" aria-label="배송 구역 수에 따른 변경 건수">
+          <div class="split">
+            <h2>하락 구역 수별 분포</h2>
+            <span class="note" id="total"></span>
+          </div>
+          <div id="buckets">
+            <div class="bucket">
+              <span>하락 없음</span><progress aria-hidden="true"></progress
+              ><b></b>
+            </div>
+            <div class="bucket">
+              <span>1구역</span><progress aria-hidden="true"></progress><b></b>
+            </div>
+            <div class="bucket">
+              <span>2~9구역</span><progress aria-hidden="true"></progress
+              ><b></b>
+            </div>
+            <div class="bucket">
+              <span>10~12구역</span><progress aria-hidden="true"></progress
+              ><b></b>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="guide">
+        <section>
+          <h2>어떤 매장에 맞을까요?</h2>
+          <p>
+            국내 비회원이 비과세 원화 상품 한 개를 사고, 구역별 정액 또는 무료
+            배송만 적용되는 경우입니다. 회원별 가격·쿠폰·추가 요금이 있으면 이
+            계산을 적용하지 마세요.
+          </p>
+          <p>
+            같은 상품의 같은 변경 안에서만 카트를 재사용합니다. 자동으로 담은
+            상품은 구매 통계와 이탈 고객 마케팅에서 제외하세요.
+          </p>
+        </section>
+        <section>
+          <h2>어떻게 계산하나요?</h2>
+          <p>
+            결제액이 내린 현재 구역이 N개라면 구역별로 새로 담을 때 API를 3N회
+            호출하고 WordPress를 N+2회 시작합니다. 한 번만 담으면 각각 N+2회와
+            2회입니다.
+          </p>
+          <p>
+            0을 입력한 건은 두 방식 모두 WordPress만 한 번 시작합니다. 임시 매장
+            25건은 합성 실험 기록이고, 12구역 가정은 계산상 최대치입니다.
+            재시도와 오류는 제외했습니다.
+          </p>
+        </section>
+      </div>
+      <footer>
+        <span>OfferWatch · WooCommerce 판매자 실험</span>
+        <nav aria-label="저장소 안의 관련 문서">
+          <a id="pilot">pilot/lantern-sprint.ko.md</a>
+          <a id="research">research/lantern-sprint.ko.md</a>
+        </nav>
+      </footer>
+    </main>
+    <script type="application/json" id="plan">
+      [
+        0, 1, 1, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 3, 2, 2, 2, 0, 4, 0, 0, 2, 2,
+        0
+      ]
+    </script>
+    <script>
+      "use strict";
+      const byId = (id) => document.getElementById(id);
+      const format = (n) => n.toLocaleString("ko-KR");
+      const sample = JSON.parse(byId("plan").textContent);
+      const input = byId("counts");
+
+      function calculate(raw) {
+        if (raw.length > 65536)
+          throw new Error("입력이 너무 깁니다. 65,536자까지 나눠서 넣으세요.");
+        const text = raw.trim();
+        if (!text) throw new Error("하락한 구역 수를 한 건 이상 입력하세요.");
+        if (/^,|,$|,\s*,/.test(text))
+          throw new Error(
+            "쉼표 사이에 빠진 값이 있습니다. 하락이 없으면 0을 넣으세요.",
+          );
+        const tokens = text.split(/[,\s]+/);
+        if (tokens.length > 10000)
+          throw new Error("10,000건까지 나눠서 넣으세요.");
+        let zones = 0,
+          drops = 0;
+        const buckets = [0, 0, 0, 0];
+        for (const [i, token] of tokens.entries()) {
+          if (!/^(?:[0-9]|1[0-2])$/.test(token))
+            throw new Error(
+              format(i + 1) +
+                "번째 값을 확인하세요. 0부터 12까지의 정수만 쓸 수 있습니다.",
+            );
+          const n = Number(token);
+          buckets[n === 0 ? 0 : n === 1 ? 1 : n < 10 ? 2 : 3]++;
+          if (n) drops++;
+          zones += n;
+        }
+        const events = tokens.length;
+        const reads = events + drops;
+        return {
+          events,
+          drops,
+          buckets,
+          adds: [zones, drops],
+          calls: [3 * zones, zones + 2 * drops],
+          boots: [reads + zones, reads],
+          reached: drops > 0 && zones >= 10 * drops,
+        };
+      }
+
+      function render(source) {
+        byId("source").textContent = source;
+        byId("sample").setAttribute(
+          "aria-pressed",
+          String(source === "임시 매장 기록"),
+        );
+        byId("wide").setAttribute(
+          "aria-pressed",
+          String(source === "12구역 가정"),
+        );
+        let data;
+        try {
+          data = calculate(input.value);
+        } catch (error) {
+          input.setAttribute("aria-invalid", "true");
+          byId("error").textContent = error.message;
+          byId("result").hidden = byId("buckets").hidden = true;
+          byId("total").textContent = "입력 대기";
+          return;
+        }
+        input.setAttribute("aria-invalid", "false");
+        byId("error").textContent = "";
+        byId("result").hidden = byId("buckets").hidden = false;
+        const { events, drops, buckets, adds, reached } = data;
+        byId("saved").textContent = format(adds[0] - drops);
+        byId("reason").textContent = drops
+          ? "전체 " +
+            format(events) +
+            "건 중 " +
+            format(drops) +
+            "건에서 결제액이 내렸습니다. 이 중 " +
+            format(buckets[2] + buckets[3]) +
+            "건은 여러 구역에서 같은 상품을 다시 담는 일을 줄일 수 있습니다."
+          : "결제액이 내린 구역이 없어 두 방식 모두 상품을 담지 않습니다.";
+        for (const key of ["adds", "calls", "boots"]) {
+          const [before, after] = data[key];
+          const cells = byId(key).querySelectorAll("td");
+          [before, after, before - after].forEach(
+            (n, i) => (cells[i].textContent = format(n)),
+          );
+        }
+        byId("threshold").textContent = drops
+          ? "상품 담기 10배 기준 " +
+            (reached ? "충족" : "미달") +
+            " · 하락 건당 평균 " +
+            (Math.floor((adds[0] * 100) / drops) / 100).toFixed(2) +
+            "구역"
+          : "하락한 건이 없어 배수를 계산하지 않습니다.";
+        byId("total").textContent = "전체 " + format(events) + "건";
+        byId("buckets")
+          .querySelectorAll(".bucket")
+          .forEach((row, i) => {
+            const bar = row.querySelector("progress");
+            bar.max = events;
+            bar.value = buckets[i];
+            row.querySelector("b").textContent = format(buckets[i]) + "건";
+          });
+      }
+
+      function preset(values, source) {
+        input.value = values.join(", ");
+        render(source);
+      }
+      byId("sample").addEventListener("click", () =>
+        preset(sample, "임시 매장 기록"),
+      );
+      byId("wide").addEventListener("click", () => preset([12], "12구역 가정"));
+      byId("clear").addEventListener("click", () => {
+        preset([], "직접 입력");
+        input.focus();
+      });
+      input.addEventListener("input", () => render("직접 입력"));
+      // These two sibling directories ship with the repository, outside the public site.
+      if (
+        location.protocol === "file:" &&
+        location.pathname.endsWith("/docs/lantern-sprint.ko.html")
+      ) {
+        byId("pilot").href = "../pilot/lantern-sprint.ko.md";
+        byId("research").href = "../research/lantern-sprint.ko.md";
+        byId("pilot").textContent = "판매자 실습";
+        byId("research").textContent = "연구 결과";
+      }
+      preset(sample, "임시 매장 기록");
+    </script>
+  </body>
+</html>

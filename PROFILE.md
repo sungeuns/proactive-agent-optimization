@@ -6,6 +6,10 @@ A user may want a queen mattress only if it costs at most KRW 700,000 with deliv
 
 This document proposes a decision rule and evidence format. It does not have standards body endorsement. Version 0.2 targets single-merchant, one-time price and restock requests. The [transport crosswalk](research/standards.md) records upstream sources and maturity. The [example bindings](research/bindings.md) describe which parts run today.
 
+The local [shared subscription](research/fanout.md) and [reconnect batch](research/recovery-batch.md) experiments are optional host behavior outside the 0.2 conformance suite. Neither grants permission to alert a shopper.
+
+The [weekly recovery exercise](examples/resume/CONTRACT.md) uses a separate preview snapshot and Unix milliseconds. Its Go seller and Node.js reader test a private price check after an outage. The result is outside the 0.2 suite and cannot authorize delivery.
+
 ## 1. Interoperability contract
 
 An implementation can adopt one role. Report each role separately with the protocol, revision, test date, scope and evidence. A missing interface is unsupported. An inaccessible app or unobserved receipt is unknown.

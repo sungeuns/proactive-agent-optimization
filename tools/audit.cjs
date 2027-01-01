@@ -39,7 +39,8 @@ async function main(args) {
       report.after.exact !== report.comparable)) process.exitCode = 1;
 }
 
-main(process.argv.slice(2)).catch(err => {
+module.exports = {read};
+if (require.main === module) main(process.argv.slice(2)).catch(err => {
   // A reader error can include a sensitive file name or line of input.
   const code = ["size","json","shape","row","duplicate"].includes(err.code) ? err.code : "read";
   const row = Number.isSafeInteger(err.row) ? " at row " + err.row : "";

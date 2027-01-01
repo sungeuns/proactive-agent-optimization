@@ -1,0 +1,1104 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';base-uri 'none';form-action 'none';connect-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';object-src 'none'"
+    />
+    <title>공개 합계와 장바구니 대조 · OfferWatch</title>
+    <style>
+      :root {
+        --ink: #143339;
+        --teal: #006753;
+        --muted: #48636a;
+        --line: #d5e1df;
+        --mint: #dbf4eb;
+        --red: #8b370e;
+        --peach: #fff1df;
+        --indigo: #43388e;
+        --lavender: #f0efff;
+        background: #f4f8f7;
+        color: var(--ink);
+        font:
+          16px/1.5 system-ui,
+          -apple-system,
+          "Noto Sans KR",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        width: min(1140px, 94%);
+        margin: auto;
+      }
+      p,
+      h1,
+      h2,
+      h3,
+      figure,
+      ol {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(1.75rem, 4vw, 2.55rem);
+        line-height: 1.25;
+        margin: 1.3rem 0 0.52rem;
+        letter-spacing: -0.045em;
+      }
+      h2 {
+        font-size: 1.18rem;
+        letter-spacing: -0.03em;
+      }
+      button,
+      input,
+      select {
+        max-width: 100%;
+        background: white;
+        color: inherit;
+        border: 1px solid #94a9ad;
+        border-radius: 10px;
+        font: inherit;
+        padding: 0.5rem 0.66rem;
+        min-height: 44px;
+      }
+      button,
+      summary {
+        font-size: 0.91rem;
+        font-weight: 725;
+        cursor: pointer;
+      }
+      button:hover:enabled {
+        background: var(--mint);
+        border-color: var(--teal);
+      }
+      button.primary,
+      button[aria-pressed="true"] {
+        background: var(--teal);
+        color: white;
+        border-color: var(--teal);
+      }
+      button.primary:hover:enabled,
+      button[aria-pressed="true"]:hover:enabled {
+        background: #00473c;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.62;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #375abb;
+        outline-offset: 3px;
+      }
+      select {
+        width: 100%;
+        font-weight: 680;
+        font-size: 1rem;
+      }
+      input {
+        width: 100%;
+        text-align: right;
+        font-weight: 560;
+        margin-top: 0.26rem;
+      }
+      input[aria-invalid="true"],
+      .error {
+        background: var(--peach);
+        color: var(--red);
+        border-color: var(--red);
+      }
+      .error {
+        border-radius: 10px;
+        padding: 0.6rem 0.8rem;
+        font-size: 0.9rem;
+      }
+      .error:empty {
+        display: none;
+      }
+      label {
+        font-weight: 675;
+        font-size: 0.89rem;
+      }
+      p,
+      small,
+      .hint,
+      footer {
+        color: var(--muted);
+      }
+      small,
+      .hint,
+      footer {
+        font-size: 0.875rem;
+      }
+      header {
+        padding: 1.25rem 0 1rem;
+      }
+      .row,
+      .belt,
+      .brand {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.46rem;
+      }
+      .row {
+        justify-content: space-between;
+      }
+      .brand {
+        font-size: 1.12rem;
+        color: var(--teal);
+      }
+      .brand svg {
+        flex: none;
+      }
+      .pane {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: clamp(0.84rem, 2vw, 1.28rem);
+      }
+      .layout {
+        margin: 1rem 0;
+        display: grid;
+        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.65fr);
+        align-items: start;
+        gap: 1rem;
+      }
+      .tag {
+        font-size: 0.8rem;
+        font-weight: 690;
+        color: var(--muted);
+        background: #eef4f4;
+        padding: 0.28rem 0.58rem;
+        border-radius: 20px;
+      }
+      #notice {
+        margin-top: 0.7rem;
+      }
+      .editor {
+        display: grid;
+        gap: 0.79rem;
+      }
+      .fields,
+      .money {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.65rem;
+      }
+      summary {
+        padding: 0.58rem 0;
+      }
+      details[open] summary {
+        margin-bottom: 0.46rem;
+      }
+      .money {
+        background: #f2f7f6;
+        padding: 0.9rem;
+        border-radius: 12px;
+      }
+      .money small,
+      .money strong {
+        display: block;
+      }
+      .money strong {
+        font-size: 1.1rem;
+      }
+      #verdict {
+        grid-column: 1/-1;
+        font-weight: 640;
+        font-size: 0.92rem;
+        border-top: 1px solid var(--line);
+        padding-top: 0.5rem;
+      }
+      #summary {
+        padding: 1rem 1.05rem;
+        background: var(--ink);
+        border-radius: 14px;
+        color: white;
+        display: grid;
+        gap: 0.36rem;
+        margin-bottom: 1rem;
+      }
+      #headline {
+        color: #76eed2;
+        line-height: 1.38;
+        font-size: clamp(1.12rem, 2.3vw, 1.46rem);
+        letter-spacing: -0.025em;
+      }
+      #detail {
+        font-size: 0.95rem;
+      }
+
+      #headline.blocked {
+        color: #ffd096;
+      }
+      .numbers {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.5rem;
+        list-style: none;
+        padding: 0;
+        margin: 0 auto 0.6rem;
+      }
+      .numbers li {
+        padding: 0.56rem 0.8rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        border-radius: 12px;
+      }
+      .numbers b {
+        display: block;
+        font-size: 1.26rem;
+      }
+      .pass {
+        color: #005846;
+        background: var(--mint);
+      }
+      .stock {
+        color: var(--indigo);
+        background: var(--lavender);
+      }
+      .price {
+        color: var(--red);
+        background: var(--peach);
+      }
+      .section-title {
+        margin-top: 1.1rem;
+        margin-bottom: 0.54rem;
+      }
+      #discrepancies {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        cursor: pointer;
+        min-height: 44px;
+      }
+      #only {
+        margin: 0;
+        width: 1.15rem;
+        min-height: 1.15rem;
+        height: 1.15rem;
+        accent-color: var(--teal);
+      }
+      .line {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) 1fr 1fr minmax(0, 0.9fr);
+        gap: 0.4rem;
+        font-size: 0.89rem;
+        align-items: center;
+        text-align: right;
+        border-bottom: 1px solid var(--line);
+        padding: 0.32rem 0;
+      }
+      .line:first-child {
+        font-size: 0.82rem;
+        color: var(--muted);
+        background: #f4f8f7;
+      }
+      .line > :first-child {
+        text-align: left;
+      }
+      .line > :last-child {
+        text-align: center;
+      }
+      .line > b {
+        padding: 0.24rem 0.36rem;
+        font-size: 0.84rem;
+        border-radius: 8px;
+      }
+      .line > button {
+        text-decoration: underline;
+        text-underline-offset: 0.21rem;
+        border-color: transparent;
+        color: var(--teal);
+        word-break: break-all;
+        padding: 0.22rem;
+      }
+      .line > button[aria-current="true"] {
+        border-color: #bad7d2;
+        background: #eef8f7;
+      }
+      .pager {
+        margin-top: 0.76rem;
+      }
+      .pager button {
+        padding: 0.36rem 0.7rem;
+      }
+      .fields select {
+        margin-top: 0.26rem;
+      }
+      input:disabled {
+        background: #f4f8f7;
+      }
+      .editor h3 {
+        font-size: 0.97rem;
+        margin: 0;
+      }
+      #problem {
+        margin-top: 0.42rem;
+      }
+      .editor h3:nth-of-type(2) {
+        border-top: 1px solid var(--line);
+        padding-top: 0.9rem;
+      }
+      .taxonomy {
+        margin: 0.26rem 0 0;
+        padding-left: 1.25rem;
+      }
+      .taxonomy li {
+        margin-top: 0.34rem;
+      }
+      .help {
+        background: #f2f7f6;
+        padding: 0.68rem;
+        margin-top: 0.74rem;
+        border-radius: 10px;
+      }
+      code {
+        background: #f1f5f5;
+        padding: 0.64rem 0.78rem;
+        font-size: 0.9rem;
+        display: block;
+        color: var(--ink);
+        border-radius: 10px;
+        margin: 0.56rem 0;
+        word-break: break-all;
+      }
+      #filehelp {
+        margin: 0.51rem 0 0.2rem;
+      }
+      footer {
+        padding: 0.9rem 0 1.7rem;
+      }
+      @media (max-width: 920px) {
+        .layout {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .fields {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .actual {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 590px) {
+        .top .belt,
+        .presets,
+        .fields {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          width: 100%;
+        }
+        .numbers li {
+          padding: 0.48rem 0.4rem;
+          font-size: 0.8rem;
+        }
+        .numbers b {
+          font-size: 1.07rem;
+        }
+        #summary {
+          padding: 0.8rem;
+        }
+        .line {
+          font-size: 0.81rem;
+          gap: 0.24rem;
+        }
+        .line > button,
+        .line:first-child,
+        .line > b {
+          font-size: 0.8rem;
+        }
+      }
+      @media (max-width: 460px) {
+        .line {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          padding: 0.54rem 0;
+        }
+        .line:first-child {
+          display: none;
+        }
+        .line > b {
+          grid-row: 1;
+          grid-column: 2;
+          justify-self: end;
+        }
+        .line > span {
+          text-align: left;
+          background: #f6f9f9;
+          border-radius: 7px;
+          padding: 0.32rem;
+        }
+        .line > span::before {
+          content: attr(data-label);
+          color: var(--muted);
+          display: block;
+          font-size: 0.78rem;
+        }
+        .line > button {
+          justify-self: start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="row top">
+        <strong class="brand"
+          ><svg width="33" height="33" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="currentColor" />
+            <path
+              d="M8 8h16v17l-4-2-4 2-4-2-4 2z M12 13h8 M12 18h5"
+              stroke="white"
+              fill="none"
+              stroke-width="2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+          </svg>
+          OfferWatch</strong
+        >
+        <div class="belt">
+          <button id="open">내 CSV 열기</button>
+          <input
+            id="file"
+            type="file"
+            accept=".csv,text/csv"
+            hidden
+            aria-label="내 CSV 선택"
+          />
+          <button id="kit" class="primary">실습 도구 ZIP</button>
+        </div>
+      </div>
+
+      <h1>내 매장은 상품별 검산을 줄여도 될까?</h1>
+      <p>
+        판매자가 공개한 단품 가격과 재고로 실제 결제액과 구매 가능 여부를 예측해
+        보세요. 상품마다 새로 연 장바구니 기록과 대조합니다.
+      </p>
+    </header>
+    <main>
+      <div
+        id="presets"
+        class="belt presets"
+        role="group"
+        aria-label="실습 예시"
+      >
+        <button id="default">1원과 선점 누락</button>
+        <button id="clean">모두 일치</button>
+        <button id="late">선점 해제</button>
+        <button id="short">무료 배송</button>
+      </div>
+      <p id="notice" class="error" role="alert"></p>
+      <div class="layout">
+        <section class="pane editor" aria-labelledby="editorTitle">
+          <div class="row">
+            <h2 id="editorTitle">상품별 기록</h2>
+            <span id="source" class="tag"></span>
+          </div>
+          <label>상품 코드<select id="sku"></select></label>
+          <h3>판매자 공개 정보</h3>
+          <div class="fields">
+            <label
+              >상품가 (원)<input
+                type="text"
+                id="unit"
+                inputmode="numeric"
+                maxlength="10"
+                autocomplete="off"
+            /></label>
+            <label
+              >배송비 (원)<input
+                type="text"
+                id="shipping"
+                inputmode="numeric"
+                maxlength="10"
+                autocomplete="off"
+            /></label>
+            <label
+              >추가 요금 (원)<input
+                type="text"
+                id="fee"
+                inputmode="numeric"
+                maxlength="10"
+                autocomplete="off"
+            /></label>
+            <label
+              >전체 재고 (개)<input
+                type="text"
+                id="stock"
+                inputmode="numeric"
+                maxlength="7"
+                autocomplete="off"
+            /></label>
+            <label
+              >선점 수량 (개)<input
+                type="text"
+                id="held"
+                inputmode="numeric"
+                maxlength="7"
+                autocomplete="off"
+            /></label>
+          </div>
+          <p class="hint">
+            전체 재고에서 선점 수량을 빼고 한 개 이상 남으면 구매 가능으로
+            봅니다.
+          </p>
+          <h3>새 비회원 장바구니</h3>
+          <div class="fields actual">
+            <label
+              >구매 여부<select id="available">
+                <option value="1">구매 가능</option>
+                <option value="0">구매 불가</option>
+              </select></label
+            >
+            <label
+              >실제 합계 (원)<input
+                type="text"
+                id="total"
+                inputmode="numeric"
+                maxlength="10"
+                autocomplete="off"
+            /></label>
+          </div>
+          <p class="error" role="alert" id="problem"></p>
+          <div id="bill" class="money" role="status" aria-atomic="true">
+            <div>
+              <small>공개 정보로 예상</small><strong id="estimate"></strong>
+            </div>
+            <div><small>장바구니 결과</small><strong id="actual"></strong></div>
+            <div id="verdict"></div>
+          </div>
+        </section>
+        <section class="pane" aria-labelledby="results">
+          <div id="summary" role="status" aria-atomic="true">
+            <strong id="headline"></strong><span id="detail"></span>
+          </div>
+          <div id="report">
+            <ol class="numbers" aria-label="전체 상품 대조">
+              <li class="pass">일치<b id="match"></b></li>
+              <li class="stock">구매 가능 차이<b id="stockErrors"></b></li>
+              <li class="price">합계 차이<b id="priceErrors"></b></li>
+            </ol>
+            <p class="hint">
+              양쪽 다 구매 불가인 상품은 일치에 포함합니다. 둘 다 구매할 수 있을
+              때만 금액을 비교합니다.
+            </p>
+            <div class="row section-title">
+              <h2 id="results">상품별 대조</h2>
+              <label id="discrepancies"
+                ><input type="checkbox" id="only" />다른 상품만 보기</label
+              >
+            </div>
+            <div id="lines"></div>
+            <div class="row pager">
+              <span class="hint" id="range" role="status"></span>
+              <div class="belt" id="controls">
+                <button id="prev">이전</button><button id="next">다음</button>
+              </div>
+            </div>
+            <p id="prompt" class="hint help"></p>
+          </div>
+        </section>
+      </div>
+      <section class="pane">
+        <div class="row">
+          <h2>내 상품 4~128개 비교하기</h2>
+          <div class="belt">
+            <button id="sample">예시 CSV 받기</button
+            ><button id="save">현재 기록 CSV 저장</button>
+          </div>
+        </div>
+        <p id="filehelp" class="hint">
+          같은 판매자·배송 구역·시점에서 수량 한 개와 동일한 세금 조건으로
+          비교하세요. 매번 새 비회원 장바구니에서 독립적으로 확인한 결과를
+          사용하세요. 고객 정보나 주문 번호는 넣지 마세요.
+        </p>
+        <details>
+          <summary>CSV 열 이름과 입력 범위</summary>
+          <code>sku,unit,shipping,fee,stock,held,available,total</code>
+          <ol class="taxonomy hint">
+            <li>
+              상품 코드는 영문자나 숫자로 시작하는 64자 이내의
+              영문자·숫자·점·밑줄·붙임표입니다. 대소문자만 다른 코드도
+              중복입니다.
+            </li>
+            <li>
+              상품가, 배송비, 추가 요금을 원 단위 정수로 씁니다. 상품가는
+              1원부터, 공개 합계와 실제 합계는 최대 999,999,999원입니다. 이미
+              포함한 비용은 한 번만 더하세요.
+            </li>
+            <li>
+              전체 재고는 최대 999,999개입니다. 선점 수량은 전체 재고를 넘을 수
+              없습니다.
+            </li>
+            <li>
+              실제로 구매할 수 있으면 1과 실제 합계(1원 이상)를 넣으세요.
+              불가능하면 0을 넣고 끝 쉼표 뒤의 합계 칸을 비우세요. 확인 못 한
+              기록은 제외하세요.
+            </li>
+            <li>
+              UTF-8, 최대 64 KiB입니다. 숫자에 불필요한 첫 0, 쉼표나 소수점을
+              넣지 마세요. 저장하면 현재 상품 코드와 금액이 파일에 남습니다.
+            </li>
+          </ol>
+        </details>
+      </section>
+    </main>
+    <footer>
+      기기에서만 계산합니다. 외부 전송, 실제 주문과 알림 발송은 없습니다. 다른
+      예시를 선택하거나 페이지를 다시 열면 현재 수정 사항이 사라집니다.
+    </footer>
+
+    <script id="model">
+      "use strict";
+      const fields = "sku,unit,shipping,fee,stock,held,available,total".split(
+        ",",
+      );
+      const moneyMax = 999999999;
+      const presets = ["default", "clean", "late", "short"];
+      const estimate = (row) => row.unit + row.shipping + row.fee;
+      const predicted = (row) => row.stock > row.held;
+      function check(ok, reason) {
+        if (!ok) throw new Error(reason);
+      }
+      function valid(k, n) {
+        return (
+          Number.isInteger(n) &&
+          n >= (k === "unit" || k === "total" ? 1 : 0) &&
+          n <=
+            (k === "available"
+              ? 1
+              : ["stock", "held"].includes(k)
+                ? 999999
+                : moneyMax)
+        );
+      }
+      function number(v) {
+        return /^(0|[1-9][0-9]{0,8})$/.test(v) ? Number(v) : NaN;
+      }
+      function validate(rows) {
+        check(
+          Array.isArray(rows) && rows.length >= 4 && rows.length <= 128,
+          "상품 4~128개가 필요합니다.",
+        );
+        const seen = new Set();
+        for (const [i, r] of rows.entries()) {
+          const loc = i + 1 + "번째 상품의 ";
+          check(
+            r &&
+              typeof r.sku === "string" &&
+              /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/.test(r.sku) &&
+              !seen.has(r.sku.toLowerCase()),
+            loc + "코드 형식과 중복을 확인하세요.",
+          );
+          seen.add(r.sku.toLowerCase());
+          for (const k of fields.slice(1, -1))
+            check(valid(k, r[k]), loc + k + " 열의 정수 범위를 확인하세요.");
+          check(
+            r.held <= r.stock,
+            loc + "선점 수량은 전체 재고 이하여야 합니다.",
+          );
+          check(
+            estimate(r) <= moneyMax,
+            loc + "공개 합계는 999,999,999원 이하여야 합니다.",
+          );
+          check(
+            r.available ? valid("total", r.total) : r.total === null,
+            loc +
+              "실제 합계는 구매 가능하면 1원 이상으로 쓰고, 불가능하면 비워 두세요.",
+          );
+        }
+        return rows;
+      }
+      function parse(text) {
+        check(
+          typeof text === "string" && text.length <= 65536,
+          "64 KiB 이하의 UTF-8 CSV를 선택하세요.",
+        );
+        const lines = text
+          .replace(/^\uFEFF/, "")
+          .replace(/\r\n?/g, "\n")
+          .replace(/\n$/, "")
+          .split("\n");
+        check(
+          lines.length >= 5 && lines.length <= 129,
+          "머리글 한 줄과 상품 4~128행이 필요합니다.",
+        );
+        // Accepted cells contain no commas, quotes, or line breaks.
+        const cells = lines.map((line) =>
+          line.split(",").map((v) => v.replace(/^"([^"]*)"$/, "$1")),
+        );
+        check(
+          cells.shift().join(",") === fields.join(","),
+          "머리글과 열 순서를 확인하세요.",
+        );
+        return validate(
+          cells.map((arr, i) => {
+            check(
+              arr.length === fields.length,
+              i + 1 + "번째 상품의 열 개수를 확인하세요.",
+            );
+            return Object.fromEntries(
+              fields.map((k, j) => [
+                k,
+                j === 0
+                  ? arr[j]
+                  : k === "total" && !arr[j]
+                    ? null
+                    : number(arr[j]),
+              ]),
+            );
+          }),
+        );
+      }
+      function csv(rows) {
+        return (
+          [
+            fields.join(","),
+            ...validate(rows).map((row) => fields.map((k) => row[k]).join(",")),
+          ].join("\n") + "\n"
+        );
+      }
+      function example(mode = "default") {
+        check(presets.includes(mode), "예시를 선택하세요.");
+        const rows = parse(
+          "sku,unit,shipping,fee,stock,held,available,total\nOW-A,95000,4000,0,2,0,1,99000\nOW-B,95000,4000,0,1,0,1,99001\nOW-C,96000,4000,0,1,0,0,\nOW-D,96000,4000,0,1,1,0,\n",
+        );
+        if (mode !== "default") {
+          rows[1].fee = 1;
+          rows[2].held = 1;
+        }
+        if (mode === "late") {
+          rows[2].available = 1;
+          rows[2].total = 100000;
+        }
+        if (mode === "short") {
+          rows[0].total = 95000;
+        }
+        return rows;
+      }
+      function issue(row) {
+        if (predicted(row) !== Boolean(row.available)) return "stock";
+        if (row.available && estimate(row) !== row.total) return "price";
+        return "";
+      }
+      function run(rows) {
+        validate(rows);
+        const count = rows.length,
+          examples = [];
+        let stockErrors = 0,
+          priceErrors = 0;
+        for (const r of rows) {
+          const discrepancy = issue(r);
+          if (discrepancy === "stock") stockErrors++;
+          if (discrepancy === "price") priceErrors++;
+          if (discrepancy && examples.length < 5) examples.push(r.sku);
+        }
+        const match = count - stockErrors - priceErrors;
+        return {
+          count,
+          stockErrors,
+          priceErrors,
+          match,
+          blocked: match < count,
+          examples,
+        };
+      }
+    </script>
+    <script>
+      "use strict";
+      const at = (id) => document.getElementById(id),
+        money = (n) => n.toLocaleString("ko-KR") + "원",
+        publicValue = (r) => (predicted(r) ? money(estimate(r)) : "구매 불가"),
+        cartValue = (r) => (r.available ? money(r.total) : "구매 불가"),
+        pageSize = 5;
+      const hints = {
+        default:
+          "OW-B의 추가 요금을 1원으로 바꾸고 OW-C의 선점 수량을 1개로 바꿔 보세요. 두 상품의 차이가 사라집니다.",
+        clean:
+          "모두 일치해도 요금 변경 직후, 마지막 재고, 다른 배송 구역을 새로 대조하세요.",
+        late: "OW-C는 선점이 풀려 장바구니에 담을 수 있습니다. 오래된 선점 정보로 미리 제외하면 할인을 놓칩니다.",
+        short:
+          "OW-A는 장바구니에서 배송비가 빠졌습니다. 실제 배송비가 무료인데 4,000원을 더하면 할인을 놓칠 수 있습니다.",
+      };
+      let source = "",
+        preset = "",
+        rows = [],
+        generation = 0,
+        busy = false,
+        page = 0;
+      function node(tag, text, style) {
+        const el = document.createElement(tag);
+        if (text !== null) el.textContent = text;
+        if (style) el.className = style;
+        return el;
+      }
+      function drawTable() {
+        const selected = rows
+          .map((r, i) => ({ r, i }))
+          .filter(({ r }) => !at("only").checked || issue(r));
+        const count = selected.length;
+        page = Math.max(0, Math.min(page, Math.ceil(count / pageSize) - 1));
+        const first = page * pageSize,
+          last = Math.min(count, first + pageSize);
+        at("prev").disabled = page === 0;
+        at("next").disabled = last === count;
+        at("controls").hidden = count <= pageSize;
+        at("range").textContent = count
+          ? first +
+            1 +
+            "~" +
+            last +
+            " / " +
+            count +
+            "개 · 상품 코드를 선택하면 수정할 수 있습니다."
+          : "불일치 상품이 없습니다.";
+        const head = node("div", null, "line");
+        for (const title of ["상품 코드", "공개 예상", "장바구니", "결과"])
+          head.append(node("span", title));
+        const list = at("lines");
+        list.replaceChildren();
+        if (count) list.append(head);
+        for (const { r, i } of selected.slice(first, last)) {
+          const row = node("div", null, "line"),
+            diff = issue(r),
+            focus = node("button", r.sku),
+            a = node("span", publicValue(r)),
+            b = node("span", cartValue(r));
+          a.dataset.label = "공개 예상";
+          b.dataset.label = "장바구니";
+          a.setAttribute("aria-label", "공개 예상 " + a.textContent);
+          b.setAttribute("aria-label", "장바구니 " + b.textContent);
+          focus.setAttribute("aria-label", r.sku + " 수정");
+          focus.setAttribute(
+            "aria-current",
+            String(i === Number(at("sku").value)),
+          );
+          focus.onclick = () => {
+            at("sku").value = i;
+            fill();
+            at("sku").focus();
+          };
+          row.append(
+            focus,
+            a,
+            b,
+            node(
+              "b",
+              diff === "price"
+                ? "합계 차이"
+                : diff === "stock"
+                  ? "구매 가능 차이"
+                  : "일치",
+              diff || "pass",
+            ),
+          );
+          list.append(row);
+        }
+      }
+      function show(r) {
+        const score = run(rows);
+        const errorCount = score.count - score.match;
+        at("headline").textContent = score.blocked
+          ? "개별 검산 유지 · " +
+            score.count +
+            "개 중 " +
+            errorCount +
+            "개 불일치"
+          : score.count + "개 모두 일치 · 병행 시험만 권장";
+        at("headline").classList.toggle("blocked", score.blocked);
+        at("detail").textContent = score.blocked
+          ? "한 건이라도 차이가 나면 공개 정보로 장바구니 확인을 대체할 수 없습니다. 상품별로 원인을 확인하세요."
+          : "이 시점에서만 두 결과가 맞습니다. 실제 검산을 유지하며 새 조건에서도 두 결과를 계속 대조하세요.";
+        for (const k of ["match", "stockErrors", "priceErrors"])
+          at(k).textContent = score[k] + "개";
+        at("estimate").textContent = publicValue(r);
+        at("actual").textContent = cartValue(r);
+        const reason = issue(r);
+        at("verdict").textContent =
+          reason === "stock"
+            ? r.available
+              ? "미리 제외하면 실제 할인을 놓칠 수 있습니다."
+              : "살 수 없는 상품을 알릴 수 있습니다."
+            : reason === "price"
+              ? "장바구니가 예상보다 " +
+                money(Math.abs(estimate(r) - r.total)) +
+                (r.total > estimate(r) ? " 비쌉니다." : " 저렴합니다.")
+              : r.available
+                ? "구매 가능 여부와 합계가 일치합니다."
+                : "두 기록 모두 구매 불가입니다.";
+        at("prompt").textContent =
+          hints[preset] ||
+          "예상 금액은 상품가·배송비·추가 요금을 더한 값입니다. 실제 장바구니 기록을 바꿀 때에는 관측한 값만 쓰세요.";
+        drawTable();
+      }
+      function render() {
+        const i = Number(at("sku").value),
+          r = { ...rows[i] };
+        for (const k of fields.slice(1)) {
+          r[k] =
+            k === "total" && r.available === 0 ? null : number(at(k).value);
+          at(k).setAttribute(
+            "aria-invalid",
+            String(r[k] !== null && !valid(k, r[k])),
+          );
+        }
+        if (r.held > r.stock) at("held").setAttribute("aria-invalid", "true");
+        if (estimate(r) > moneyMax)
+          for (const k of ["unit", "shipping", "fee"])
+            at(k).setAttribute("aria-invalid", "true");
+        let problem = "";
+        try {
+          validate(rows.map((x, j) => (i === j ? r : x)));
+        } catch (e) {
+          problem = e.message;
+        }
+        at("problem").textContent = problem;
+        at("sku").disabled =
+          at("save").disabled =
+          at("bill").hidden =
+          at("report").hidden =
+            Boolean(problem);
+        if (problem) {
+          at("headline").textContent = "상품 조건을 확인하세요";
+          at("detail").textContent = "강조한 칸을 수정하면 다시 비교합니다.";
+          at("headline").classList.add("blocked");
+          return;
+        }
+        rows[i] = r;
+        show(r);
+      }
+      function fill() {
+        const r = rows[Number(at("sku").value)];
+        for (const k of fields.slice(1)) at(k).value = r[k] ?? "";
+        at("total").disabled = !r.available;
+        render();
+      }
+      function highlight() {
+        for (const key of presets)
+          at(key).setAttribute("aria-pressed", String(key === preset));
+        at("source").textContent = source;
+      }
+      function unlock() {
+        busy = false;
+        at("open").disabled = false;
+        at("notice").textContent = "";
+      }
+      function setRows(data, name, label) {
+        generation++;
+        unlock();
+        source = label;
+        preset = name;
+        rows = data;
+        highlight();
+        at("only").checked = false;
+        at("sku").replaceChildren(
+          ...rows.map((r, i) => {
+            const el = node("option", r.sku);
+            el.value = i;
+            return el;
+          }),
+        );
+        const index = Math.max(0, rows.findIndex(issue));
+        at("sku").value = index;
+        page = Math.floor(index / pageSize);
+        fill();
+      }
+      for (const key of presets)
+        at(key).onclick = () => setRows(example(key), key, "예시");
+      at("sku").onchange = () => {
+        at("only").checked = false;
+        page = Math.floor(Number(at("sku").value) / pageSize);
+        fill();
+      };
+      at("only").onchange = () => {
+        page = 0;
+        drawTable();
+      };
+      at("prev").onclick = () => {
+        page--;
+        drawTable();
+      };
+      at("next").onclick = () => {
+        page++;
+        drawTable();
+      };
+      for (const k of fields.slice(1))
+        at(k).oninput = () => {
+          generation++;
+          unlock();
+          source = "직접 변경";
+          preset = "";
+          highlight();
+          if (k === "available") {
+            at("total").disabled = at(k).value === "0";
+            if (at("total").disabled) at("total").value = "";
+          }
+          render();
+        };
+      at("open").onclick = () => at("file").click();
+      at("file").onchange = async () => {
+        const f = at("file").files[0];
+        at("file").value = "";
+        if (!f || busy) return;
+        busy = true;
+        at("open").disabled = true;
+        const n = ++generation;
+        at("notice").textContent = "파일 확인 중";
+        try {
+          check(f.size <= 65536, "64 KiB 이하의 파일을 선택하세요.");
+          const bytes = await f.arrayBuffer();
+          if (n !== generation) return;
+          const raw = new TextDecoder("utf-8", {
+            fatal: true,
+            ignoreBOM: true,
+          }).decode(bytes);
+          setRows(parse(raw), "", "내 CSV");
+        } catch (e) {
+          if (n !== generation) return;
+          unlock();
+          at("notice").textContent =
+            (e instanceof TypeError
+              ? "UTF-8 인코딩을 확인하세요."
+              : e instanceof Error && e.name === "Error"
+                ? e.message
+                : "파일을 읽을 수 없습니다.") + " 이전 조건을 유지했습니다.";
+        }
+      };
+      function save(payload, name, type) {
+        const a = node("a", null);
+        a.href = URL.createObjectURL(new Blob([payload], { type }));
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+      at("save").onclick = () =>
+        save(csv(rows), "offerwatch-wave.csv", "text/csv;charset=utf-8");
+      at("sample").onclick = () =>
+        save(csv(example()), "example.csv", "text/csv;charset=utf-8");
+      at("kit").onclick = () => {
+        const kit =
+          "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";
+        save(
+          Uint8Array.from(atob(kit), (c) => c.charCodeAt(0)),
+          "OfferWatch-WaveTools.zip",
+          "application/zip",
+        );
+      };
+      setRows(example(), "default", "예시");
+    </script>
+  </body>
+</html>

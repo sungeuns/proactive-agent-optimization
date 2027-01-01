@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'sha256-+qfJ122hYwnMb1GJ9Hw9YcB60RhdEejAVORiE8T6el8='; script-src 'sha256-oUlfMVO4ALoyMEX8X8JFs94MSCIpb5yMTV62qAAZLEI='; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>기다리던 알림, 아직 보내도 될까요? · OfferWatch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: light;
+        --ink: #102f29;
+        --green: #006249;
+        --pale: #e3eedf;
+        --cream: #f8f7ef;
+        --rule: #c4d0c4;
+        --sub: #45605a;
+        --lime: #daf993;
+        --rust: #9b3611;
+      }
+      body {
+        margin: 0;
+        background: var(--cream);
+        color: var(--ink);
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        letter-spacing: -0.018em;
+      }
+      main {
+        width: min(1180px, 100%);
+        margin: auto;
+        padding: 0 clamp(16px, 4vw, 48px) 32px;
+      }
+      header,
+      .brand,
+      .options,
+      .check,
+      footer,
+      .topline,
+      .steps {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      header,
+      footer,
+      .topline {
+        justify-content: space-between;
+      }
+      header {
+        padding: 18px 0;
+        border-bottom: 1px solid var(--ink);
+        font-size: 14px;
+        font-weight: 650;
+      }
+      .brand {
+        font-size: 20px;
+        font-weight: 830;
+        letter-spacing: -0.055em;
+      }
+      .brand svg {
+        width: 32px;
+        height: 32px;
+      }
+      h1,
+      h2,
+      p,
+      dl,
+      dd,
+      ol {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        letter-spacing: -0.055em;
+        line-height: 1.3;
+      }
+      h1 {
+        font-size: clamp(30px, 4vw, 46px);
+        margin: 28px 0 9px;
+      }
+      h2 {
+        font-size: 21px;
+      }
+      .intro {
+        max-width: 55rem;
+        color: var(--sub);
+        font-size: 17px;
+      }
+      .options {
+        margin: 22px 0 20px;
+      }
+      button {
+        cursor: pointer;
+        border: 1px solid #72877f;
+        padding: 7px 15px;
+        border-radius: 24px;
+        background: white;
+        font: inherit;
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 700;
+        min-height: 44px;
+      }
+      button:hover {
+        background: var(--pale);
+      }
+      button[aria-pressed="true"] {
+        background: var(--green);
+        color: white;
+        border-color: var(--green);
+      }
+      :focus-visible {
+        outline: 3px solid #bd4a0c;
+        outline-offset: 3px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 0.89fr) minmax(0, 1.11fr);
+        gap: 24px 30px;
+        align-items: start;
+      }
+      .controls {
+        grid-row: 1/3;
+        padding: 20px 0;
+        border-top: 1px solid var(--ink);
+      }
+      .controls h2 {
+        margin-bottom: 16px;
+      }
+      .fields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 13px;
+      }
+      label {
+        font-weight: 730;
+      }
+      .fields label {
+        min-width: 0;
+      }
+      .full {
+        grid-column: 1/-1;
+      }
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+        font-size: 17px;
+        font-weight: 520;
+        font-variant-numeric: tabular-nums;
+      }
+      input[type="text"],
+      textarea {
+        display: block;
+        width: 100%;
+        background: white;
+        margin-top: 5px;
+        border: 1px solid #72877f;
+        padding: 9px 12px;
+        border-radius: 7px;
+      }
+      textarea {
+        min-height: 82px;
+        resize: vertical;
+      }
+      input[aria-invalid="true"],
+      textarea[aria-invalid="true"] {
+        border-color: var(--rust);
+        outline: 2px solid var(--rust);
+      }
+      small,
+      .note,
+      footer,
+      #error,
+      dt,
+      .badge {
+        font-size: 14px;
+        line-height: 1.55;
+      }
+      .note,
+      small,
+      footer {
+        color: var(--sub);
+      }
+      .note {
+        margin-top: 7px;
+      }
+      #example {
+        font-weight: 750;
+        color: var(--green);
+      }
+      .checks {
+        margin-top: 12px;
+        border-top: 1px solid var(--rule);
+        padding-top: 8px;
+      }
+      .check {
+        font-weight: 620;
+        cursor: pointer;
+        min-height: 44px;
+        gap: 11px;
+      }
+      input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--green);
+        margin: 0;
+      }
+      .verdict {
+        background: #103d34;
+        color: white;
+        padding: clamp(18px, 2.4vw, 30px);
+        border-radius: 13px;
+      }
+      .verdict strong {
+        color: var(--lime);
+      }
+      #decision {
+        margin: 10px 0 9px;
+        font-size: clamp(27px, 2.7vw, 36px);
+        letter-spacing: -0.045em;
+      }
+      #reason {
+        line-height: 1.6;
+      }
+      .badge {
+        font-weight: 750;
+      }
+      #result[data-allowed="false"] #decision {
+        color: #ffd69a;
+      }
+      #result[data-allowed="true"] #decision {
+        color: var(--lime);
+      }
+      #error {
+        color: #ffe2b7;
+        font-weight: 700;
+      }
+      #error:empty {
+        display: none;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border-top: 1px solid #7fa295;
+        padding-top: 15px;
+        gap: 12px 15px;
+        margin-top: 17px;
+      }
+      dt {
+        color: #c0dccc;
+      }
+      dd {
+        font-size: 18px;
+        font-weight: 760;
+      }
+      #return {
+        margin-top: 16px;
+        background: #225044;
+        padding: 12px 14px;
+        border-radius: 7px;
+        font-size: 15px;
+      }
+      .compare {
+        grid-column: 2;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin-top: 10px;
+        table-layout: fixed;
+        font-size: 15px;
+      }
+      th,
+      td {
+        text-align: left;
+        border-bottom: 1px solid var(--rule);
+        padding: 10px 6px;
+        vertical-align: middle;
+      }
+      thead th {
+        font-size: 14px;
+        color: var(--sub);
+        font-weight: 650;
+      }
+      td:nth-child(2),
+      th:nth-child(2) {
+        text-align: right;
+        width: 31%;
+      }
+      td:last-child,
+      thead th:last-child {
+        padding-left: 16px;
+        width: 37%;
+      }
+      tbody tr:last-child {
+        background: var(--pale);
+      }
+      td[data-state="bad"] {
+        color: var(--rust);
+        font-weight: 720;
+      }
+      td[data-state="good"] {
+        color: var(--green);
+        font-weight: 720;
+      }
+      .history {
+        margin-top: 22px;
+        border-top: 1px solid var(--ink);
+        padding-top: 20px;
+      }
+      .steps {
+        padding: 0;
+        list-style: none;
+        align-items: stretch;
+        margin-top: 12px;
+      }
+      .steps li {
+        padding: 10px 14px;
+        border-left: 3px solid var(--green);
+        background: var(--pale);
+        font-weight: 700;
+        font-size: 15px;
+        flex: auto;
+      }
+      .steps span {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .steps li[data-over="true"] {
+        border-color: var(--rust);
+        color: #803410;
+        background: #fae7d1;
+      }
+      .steps li:first-child {
+        background: #e8e8de;
+        border-color: #6c776c;
+        color: var(--ink);
+      }
+      .steps li[data-entry="true"] {
+        background: var(--lime);
+      }
+      .recovery {
+        margin-top: 20px;
+        background: white;
+        padding: clamp(16px, 2.5vw, 28px);
+        border-radius: 13px;
+        border: 1px solid var(--rule);
+      }
+      .readings {
+        display: grid;
+        list-style: none;
+        padding: 0;
+        margin: 16px 0;
+        gap: 14px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .readings li {
+        padding: 12px 14px;
+        background: var(--cream);
+        border-radius: 8px;
+      }
+      .readings li:last-child {
+        background: var(--pale);
+      }
+      .readings small {
+        display: block;
+      }
+      .readings strong {
+        display: block;
+        font-size: 18px;
+      }
+      .readings [data-state="hit"] {
+        color: var(--green);
+      }
+      .readings [data-state="miss"] {
+        color: var(--rust);
+      }
+      #old {
+        margin-top: 12px;
+      }
+      .guide {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+        padding: 22px 0;
+        margin-top: 20px;
+        border-top: 1px solid var(--rule);
+      }
+      .guide p {
+        margin-top: 7px;
+        color: var(--sub);
+      }
+      footer {
+        border-top: 1px solid var(--rule);
+        padding-top: 14px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 850px) {
+        .grid,
+        .guide,
+        .readings {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 18px;
+        }
+        .readings {
+          gap: 8px;
+        }
+        .controls,
+        .compare {
+          grid-column: 1;
+          grid-row: auto;
+        }
+        .controls {
+          order: 1;
+          padding: 14px 0 0;
+        }
+        .compare {
+          order: 2;
+        }
+        .intro {
+          font-size: 16px;
+        }
+        .options {
+          gap: 6px;
+        }
+        h1 {
+          margin-top: 20px;
+        }
+      }
+      @media (max-width: 480px) {
+        button {
+          font-size: 13px;
+          padding: 6px 11px;
+        }
+        .brand {
+          font-size: 18px;
+        }
+        header {
+          font-size: 13px;
+        }
+        table {
+          font-size: 14px;
+        }
+        th,
+        td {
+          padding: 10px 4px;
+        }
+        td:last-child,
+        thead th:last-child {
+          padding-left: 8px;
+        }
+        .fields {
+          gap: 12px 9px;
+        }
+        dd {
+          font-size: 16px;
+        }
+        .steps li {
+          flex: 1 1 45%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span class="brand"
+          ><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#006249" />
+            <path
+              fill="none"
+              stroke="#daf993"
+              stroke-width="3"
+              d="M5 11h6v10h5v-6h5v-5h5"
+            /></svg
+          >OfferWatch</span
+        >
+        <span>개인 비서 · 오프라인 실습</span>
+      </header>
+      <h1>기다리던 알림, 아직 보내도 될까요?</h1>
+      <p class="intro">
+        한 상품이 예산 안에 들어와 알림이 대기 중입니다. 차례를 기다리는 사이
+        배송비를 포함한 가격이 다시 바뀌면, 처음 잡은 할인 기회가 계속
+        이어질까요?
+      </p>
+      <noscript
+        >실습을 사용하려면 이 페이지에서 자바스크립트를 켜세요.</noscript
+      >
+      <div role="group" aria-label="가격 변경 예시 선택" class="options">
+        <button type="button" id="one">1원 초과 후 복귀</button>
+        <button type="button" id="back">같은 금액으로 복귀</button>
+        <button type="button" id="other">다른 구역만 변경</button>
+        <button type="button" id="down">추가 인하</button>
+        <button type="button" id="up">예산 내 인상</button>
+        <button type="button" id="inside">예산 안에서 왕복</button>
+        <button type="button" id="cancel">할인 취소</button>
+        <button type="button" id="none">변경 없음</button>
+      </div>
+      <div class="grid">
+        <section class="controls" aria-labelledby="edit">
+          <div class="topline">
+            <h2 id="edit">조건 바꾸기</h2>
+            <span id="example"></span>
+          </div>
+          <div class="fields">
+            <label class="full"
+              >나의 예산 (원)<input
+                id="cap"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                value="100000"
+                aria-describedby="rule error"
+            /></label>
+            <label
+              >할인 직전 (원)<input
+                id="prior"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                value="102000"
+                aria-describedby="rule error"
+            /></label>
+            <label
+              >대기 시작 (원)<input
+                id="initial"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                value="99000"
+                aria-describedby="rule error"
+            /></label>
+            <label class="full"
+              >대기 중 변경된 합계 (원)<textarea
+                id="changes"
+                rows="2"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                aria-describedby="rule error"
+              >
+100001 100000</textarea>
+            </label>
+          </div>
+          <p class="note" id="rule">
+            천 단위 쉼표 없이 양의 정수를 입력하세요. 변경 순서대로 공백이나
+            줄바꿈으로 최대 12건을 구분합니다. 다른 구역만 수정했다면 내 합계를
+            반복하고, 변경이 없으면 비워 두세요.
+          </p>
+          <div class="checks" role="group" aria-label="표시 전 확인">
+            <label class="check"
+              ><input type="checkbox" id="expired" />처음 정한 표시 기한이
+              지났습니다</label
+            >
+            <label class="check"
+              ><input type="checkbox" id="withdrawn" />알림 동의를
+              철회했습니다</label
+            >
+            <label class="check"
+              ><input type="checkbox" id="sent" />이 기회를 이미 한 번
+              알렸습니다</label
+            >
+          </div>
+        </section>
+        <section
+          class="verdict"
+          aria-label="처음 알림의 연속성 판단"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <p id="error"></p>
+          <div id="result">
+            <div class="topline">
+              <strong class="badge">연속성 확인 결과</strong
+              ><span class="badge" id="status"></span>
+            </div>
+            <h2 id="decision"></h2>
+            <p id="reason"></p>
+            <dl>
+              <div>
+                <dt>할인 직전</dt>
+                <dd id="was"></dd>
+              </div>
+              <div>
+                <dt>대기 시작</dt>
+                <dd id="first"></dd>
+              </div>
+              <div>
+                <dt>대기 중 최고액 · 시작 포함</dt>
+                <dd id="peak"></dd>
+              </div>
+              <div>
+                <dt>지금 합계</dt>
+                <dd id="now"></dd>
+              </div>
+            </dl>
+            <p id="return" hidden></p>
+          </div>
+        </section>
+        <section id="compare" class="compare" aria-labelledby="compare-title">
+          <h2 id="compare-title">같은 기록, 네 가지 판단</h2>
+          <table aria-labelledby="compare-title">
+            <thead>
+              <tr>
+                <th scope="col">판단 방식</th>
+                <th scope="col">표시 금액</th>
+                <th scope="col">평가</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">처음 가격 고정</th>
+                <td id="frozen"></td>
+                <td id="frozenGrade"></td>
+              </tr>
+              <tr>
+                <th scope="row">매장 수정 시 취소</th>
+                <td id="global"></td>
+                <td id="globalGrade"></td>
+              </tr>
+              <tr>
+                <th scope="row">현재 가격만 확인</th>
+                <td id="latest"></td>
+                <td id="latestGrade"></td>
+              </tr>
+              <tr>
+                <th scope="row">계속 예산 안인지 확인</th>
+                <td id="continuous"></td>
+                <td id="continuousGrade"></td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="note">
+            모든 방식은 대기 시작 때 새로 예산에 들어와야 하며, 동의가 유효하고
+            처음 기한이 남아 있고 아직 보내지 않은 경우만 비교합니다.
+          </p>
+        </section>
+      </div>
+      <section class="history" id="history" aria-labelledby="timeline">
+        <h2 id="timeline">내 배송 구역의 가격 순서</h2>
+        <ol class="steps" id="steps"></ol>
+        <p id="old"></p>
+      </section>
+      <section class="recovery" aria-labelledby="recovery-title">
+        <div class="topline">
+          <h2 id="recovery-title">다시 연결되면 새 할인을 찾을까요?</h2>
+          <button type="button" id="gap">재진입 뒤 인상 예시</button>
+        </div>
+        <p class="note">
+          비서가 대기 시작 금액까지 알고 이후 공지를 모두 놓쳤다고 가정합니다.
+          그때부터 한 번이라도 예산을 넘겼고 지금은 예산 안이라면 새 기회입니다.
+        </p>
+        <div id="recovery">
+          <ol class="readings" aria-label="기록에 따라 찾을 수 있는 새 기회">
+            <li>
+              대기 시작과 현재
+              <strong id="snapshot"></strong>
+              <small id="ends"></small>
+            </li>
+            <li>
+              직전의 다른 금액도 확인
+              <strong id="pair"></strong>
+              <small id="lastTwo"></small>
+            </li>
+            <li>
+              매장이 압축한 고점 확인
+              <strong id="found"></strong>
+              <small id="compressed"></small>
+            </li>
+          </ol>
+          <p id="next" aria-live="polite" aria-atomic="true"></p>
+          <p class="note">
+            매장은 뒤에 같거나 더 높은 금액이 나오면 앞의 금액을 지웁니다. 남은
+            고점에서 마지막으로 예산을 넘긴 순번을 찾아 그다음 변경을 원본에서
+            다시 확인합니다. 고점만으로는 새 알림을 보내거나 기한을 늘릴 수
+            없습니다.
+          </p>
+        </div>
+      </section>
+      <div class="guide">
+        <section>
+          <h2>같은 기회가 이어지는 조건</h2>
+          <p>
+            할인 직전 합계는 예산보다 커야 합니다. 대기 시작부터 지금까지의
+            최고액이 예산 이하면, 지금 확인한 합계를 한 번 표시할 수 있습니다.
+            예산과 정확히 같은 금액도 포함합니다.
+          </p>
+        </section>
+        <section>
+          <h2>매장이 알려 줘야 하는 정보</h2>
+          <p>
+            같은 상품과 구역의 직전 합계, 대기 시작 합계, 이후 최고액과 현재
+            합계, 원래 기한이 필요합니다. 중간 기록이 빠졌다면 보류하세요. 이
+            실습은 모든 변경을 순서대로 확인했다고 가정합니다.
+          </p>
+        </section>
+      </div>
+      <footer>
+        <span>OfferWatch · 가상 상품 한 종류, 배송 구역 한 곳</span
+        ><span
+          >입력값은 저장하거나 전송하지 않으며 실제 알림을 보내지
+          않습니다.</span
+        >
+      </footer>
+    </main>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const won = (price) => price.toLocaleString("ko-KR") + "원";
+      const presets = {
+        one: "100001 100000",
+        back: "102000 99000",
+        other: "99000",
+        down: "98000",
+        up: "100000",
+        inside: "100000 99000",
+        cancel: "102000",
+        none: "",
+        gap: "100001 98000 100000",
+      };
+      const fields = ["cap", "prior", "initial", "changes"];
+      const switches = ["expired", "withdrawn", "sent"];
+      const modes = ["frozen", "global", "latest", "continuous"];
+      function parse(raw, key) {
+        const label = {
+          cap: "예산",
+          prior: "할인 직전 합계",
+          initial: "대기 시작 합계",
+          changes: "변경 합계",
+        }[key];
+        const bad = (message) => {
+          throw Object.assign(new Error(message), { key });
+        };
+        if (raw.length > 1024) bad(label + " 입력이 너무 깁니다.");
+        const list =
+          key === "changes"
+            ? raw.trim()
+              ? raw.trim().split(/\s+/)
+              : []
+            : [raw.trim()];
+        if (list.length > 12) bad("변경 합계는 12건까지 입력하세요.");
+        if (list.some((n) => !/^[1-9][0-9]{0,11}$/.test(n)))
+          bad(label + "에 쉼표 없이 1~12자리 양의 정수를 입력하세요.");
+        return key === "changes" ? list.map(Number) : Number(list[0]);
+      }
+      function decide({
+        cap,
+        prior,
+        initial,
+        changes,
+        expired,
+        withdrawn,
+        sent,
+      }) {
+        const current = changes.at(-1) ?? initial;
+        const peak = Math.max(initial, ...changes);
+        const trigger = initial <= cap && cap < prior;
+        const active = trigger && !expired && !withdrawn && !sent;
+        const returned = trigger && peak > cap && current <= cap;
+        const prices = {
+          frozen: active ? initial : null,
+          global: active && changes.length === 0 ? initial : null,
+          latest: active && current <= cap ? current : null,
+          continuous: active && peak <= cap ? current : null,
+        };
+        return { current, peak, trigger, returned, prices };
+      }
+      function recover({ cap, initial, changes }) {
+        const path = [initial, ...changes];
+        const current = path.at(-1);
+        // Each later price displaces every earlier peak at or below it.
+        const peaks = [];
+        let previous;
+        for (const [index, price] of path.entries()) {
+          if (index && path[index - 1] !== price) previous = path[index - 1];
+          while (peaks.length && peaks.at(-1).price <= price) peaks.pop();
+          peaks.push({ index, price });
+        }
+        const snapshot = initial > cap && current <= cap;
+        const pair = snapshot || (previous > cap && current <= cap);
+        const lastOver = peaks.findLast((p) => p.price > cap);
+        const entry = current <= cap && lastOver ? lastOver.index + 1 : null;
+        return { snapshot, pair, peaks, entry, previous };
+      }
+      function renderRecovery(data, original) {
+        const { initial, cap, changes, expired, withdrawn } = data;
+        const { trigger, peak, current } = original;
+        const { snapshot, pair, peaks, entry, previous } = recover(data);
+        const found = entry !== null;
+        for (const [id, hit] of Object.entries({ snapshot, pair, found })) {
+          $(id).textContent = hit
+            ? "새 기회 발견"
+            : found
+              ? "새 기회 놓침"
+              : "새 기회 없음";
+          $(id).dataset.state = hit ? "hit" : found ? "miss" : "none";
+        }
+        const ends = changes.length ? [initial, current] : [initial];
+        $("ends").textContent = ends.map(won).join(" → ");
+        $("lastTwo").textContent =
+          previous === undefined || previous === initial
+            ? $("ends").textContent
+            : [initial, previous, current].map(won).join(" → ");
+        $("compressed").textContent = peaks
+          .map(
+            ({ index, price }) =>
+              (index ? "변경 " + index : "대기 시작") + " · " + won(price),
+          )
+          .join(" → ");
+        const old = withdrawn
+          ? "동의를 철회했으므로 닫습니다."
+          : expired
+            ? "기한이 지났으므로 닫습니다."
+            : peak > cap
+              ? "예산을 넘겼으므로 닫습니다."
+              : current !== initial
+                ? "현재 합계가 달라졌으므로 닫습니다."
+                : "원래 기한까지 유지할 수 있습니다.";
+        $("old").textContent = trigger
+          ? "대기 시작 금액이 이미 화면에 떠 있었다면 " + old
+          : "대기 시작 시점에는 처음 알림 조건이 맞지 않았습니다.";
+        const event = found
+          ? "변경 " +
+            entry +
+            "에서 새 기회가 시작됐습니다. 원본의 진입 금액은 " +
+            won(changes[entry - 1]) +
+            ", 지금 합계는 " +
+            won(current) +
+            "입니다. "
+          : current > cap
+            ? "지금은 예산을 초과합니다. "
+            : "대기 시작부터 계속 예산 안이었습니다. ";
+        const action = withdrawn
+          ? "동의를 철회해 알리지 않습니다."
+          : expired
+            ? "원래 기한이 지났습니다. 새 알림은 별도 검증 전까지 보류합니다."
+            : found
+              ? "동의와 중복 여부, 새 기회의 기한과 실제 합계를 다시 확인하세요."
+              : "새로 알릴 기회가 없습니다.";
+        $("next").textContent = event + action;
+        return entry;
+      }
+      function render(source) {
+        $("example").textContent = source ? $(source).textContent : "직접 입력";
+        for (const name of Object.keys(presets))
+          $(name).setAttribute("aria-pressed", String(source === name));
+        for (const key of fields) $(key).setAttribute("aria-invalid", "false");
+        $("error").textContent = "";
+        const data = {};
+        try {
+          for (const key of fields) data[key] = parse($(key).value, key);
+        } catch (error) {
+          if (!fields.includes(error.key)) throw error;
+          $(error.key).setAttribute("aria-invalid", "true");
+          $("error").textContent = error.message;
+          for (const key of ["result", "compare", "history", "recovery"])
+            $(key).hidden = true;
+          return;
+        }
+        for (const key of ["result", "compare", "history", "recovery"])
+          $(key).hidden = false;
+        for (const key of switches) data[key] = $(key).checked;
+        const { cap, prior, initial, changes, expired, withdrawn, sent } = data;
+        const original = decide(data);
+        const { current, peak, trigger, returned, prices } = original;
+        const entry = renderRecovery(data, original);
+        const allowed = prices.continuous !== null;
+        $("result").dataset.allowed = String(allowed);
+        $("status").textContent = "예산 " + won(cap);
+        $("decision").textContent = allowed
+          ? won(current) + " 한 번 표시"
+          : "처음 알림 보류";
+        const reason = withdrawn
+          ? "동의가 철회돼 알림을 보내지 않습니다."
+          : expired
+            ? "처음 기한이 끝났습니다. 가격이 다시 내려가도 원래 기한은 늘어나지 않습니다."
+            : sent
+              ? "이미 표시한 기회이므로 다시 알리지 않습니다."
+              : !trigger
+                ? prior <= cap
+                  ? "할인 직전에도 예산 안이어서 새로 진입한 기회가 없습니다."
+                  : "대기 시작 합계가 예산을 초과해 처음 알림이 만들어지지 않습니다."
+                : peak > cap
+                  ? "대기 중 예산을 최대 " +
+                    won(peak - cap) +
+                    " 넘었습니다. 처음 기회는 그때 끝났습니다."
+                  : "대기 시작부터 지금까지 예산을 넘지 않았습니다. 현재 합계로 알립니다.";
+        $("reason").textContent = reason;
+        $("was").textContent = won(prior);
+        $("first").textContent = won(initial);
+        $("peak").textContent = won(peak);
+        $("now").textContent = won(current);
+        $("return").hidden = !returned || withdrawn || expired;
+        $("return").textContent = returned
+          ? "지금은 다시 예산 안입니다. 장기 감시에 동의했다면 다음 기회를 따로 판단할 수 있습니다. 아래 재접속 결과에서 확인하세요."
+          : "";
+        for (const name of modes) {
+          const price = prices[name];
+          $(name).textContent = price === null ? "보류" : won(price);
+          const grade = $(name + "Grade");
+          grade.textContent =
+            price === null
+              ? allowed
+                ? "기회 누락"
+                : "보류 적합"
+              : !allowed
+                ? price !== current
+                  ? "끝난 기회 · 옛 금액"
+                  : "끝난 기회 표시"
+                : price !== current
+                  ? "옛 금액 표시"
+                  : "현재액 일치";
+          grade.dataset.state = price === prices.continuous ? "good" : "bad";
+        }
+        const steps = [prior, initial, ...changes].map((amount, i) => {
+          const el = document.createElement("li");
+          const heading = document.createElement("span");
+          el.dataset.over = String(amount > cap);
+          const entered = entry !== null && i === entry + 1;
+          el.dataset.entry = String(entered);
+          const label =
+            i === 0 ? "할인 직전" : i === 1 ? "대기 시작" : "변경 " + (i - 1);
+          heading.textContent =
+            label +
+            " · " +
+            (entered ? "새 진입" : amount > cap ? "초과" : "예산 안");
+          el.append(heading, won(amount));
+          return el;
+        });
+        $("steps").replaceChildren(...steps);
+      }
+      function select(key) {
+        $("cap").value = "100000";
+        $("prior").value = "102000";
+        $("initial").value = "99000";
+        $("changes").value = presets[key];
+        for (const name of switches) $(name).checked = false;
+        render(key);
+      }
+      for (const name of Object.keys(presets))
+        $(name).addEventListener("click", () => select(name));
+      for (const key of [...fields, ...switches])
+        $(key).addEventListener("input", () => render(null));
+      select("one");
+    </script>
+  </body>
+</html>

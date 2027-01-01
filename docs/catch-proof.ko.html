@@ -1,0 +1,2264 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'sha256-LD12pR8SjBmZsV07gFX9yFsTtoESi7aVvi+Gwqdpmw8='; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>놓친 재할인 찾기 · OfferWatch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      :root {
+        --ink: #172d41;
+        --mute: #475d71;
+        --line: #cedae4;
+        --blue: #214ac7;
+        --green: #006956;
+        --ice: #edf3fc;
+      }
+      body {
+        margin: 0;
+        background: #f3f6fa;
+        color: var(--ink);
+        font:
+          16px/1.62 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      main,
+      header {
+        width: min(1056px, 93%);
+        margin: auto;
+      }
+      header,
+      .row,
+      .switch,
+      .field,
+      .file {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header,
+      .row,
+      .file {
+        justify-content: space-between;
+      }
+      header {
+        padding: 20px 0 8px;
+        color: var(--blue);
+        font-size: 0.94rem;
+      }
+      header b {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.08rem;
+        letter-spacing: -0.02em;
+      }
+      header svg {
+        width: 32px;
+        height: 32px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.32;
+        letter-spacing: -0.04em;
+      }
+      h1 {
+        font-size: clamp(1.85rem, 4.7vw, 3.04rem);
+        margin: 14px 0 7px;
+      }
+      h2 {
+        font-size: 1.38rem;
+      }
+      h3 {
+        font-size: 1.07rem;
+      }
+      main > p,
+      .dim,
+      small,
+      footer {
+        color: var(--mute);
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        max-width: 100%;
+        min-width: 0;
+        padding: 9px 13px;
+        line-height: 1.45;
+        border-radius: 10px;
+        border: 1px solid #92a7bc;
+        background: white;
+        color: inherit;
+      }
+      button,
+      select,
+      summary,
+      input[type="checkbox"],
+      input[type="file"] {
+        cursor: pointer;
+      }
+      button,
+      summary {
+        font-weight: 650;
+        color: var(--blue);
+      }
+      button:hover {
+        background: var(--ice);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 3px solid #b9560f;
+        outline-offset: 3px;
+      }
+      .primary,
+      button[aria-pressed="true"] {
+        background: var(--blue);
+        border-color: var(--blue);
+        color: white;
+      }
+      .primary:hover {
+        background: #153ba9;
+      }
+      .switch {
+        margin: 22px 0 18px;
+        gap: 8px;
+      }
+      .switch #clear {
+        margin-left: auto;
+      }
+      .panel,
+      aside {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: clamp(16px, 3.3vw, 30px);
+      }
+      #result > :not([hidden]) + *,
+      .space {
+        margin-top: 16px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1.45fr 1fr;
+        gap: 16px;
+        align-items: stretch;
+      }
+      .grid > * {
+        min-width: 0;
+      }
+      #verdict {
+        font-size: clamp(1.42rem, 3vw, 1.85rem);
+        color: var(--green);
+        margin: 10px 0;
+      }
+      .tag {
+        color: var(--blue);
+        font-size: 0.94rem;
+        font-weight: 700;
+      }
+      #plot {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin: 15px 0 4px;
+      }
+      #plot text {
+        font: 600 13px system-ui;
+        fill: var(--mute);
+      }
+      #plot .limit {
+        fill: var(--blue);
+      }
+      aside {
+        background: #162f49;
+        color: #fff;
+        border-color: transparent;
+      }
+      aside .dim,
+      aside label {
+        color: #d1e0f2;
+      }
+      aside input {
+        color: var(--ink);
+        width: 100%;
+        font-weight: 700;
+        font-size: 1.2rem;
+      }
+      aside label {
+        display: block;
+        margin: 14px 0 6px;
+      }
+      aside button {
+        padding: 7px 10px;
+        font-weight: 600;
+        font-size: 0.93rem;
+      }
+      #quick {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .answer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        padding: 10px 0;
+        border-block-end: 1px solid #4d6276;
+      }
+      #whole {
+        color: #89f4d3;
+      }
+      #explain {
+        margin-top: 14px;
+        font-size: 0.98rem;
+      }
+      #sequence {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(103px, 1fr));
+        gap: 6px;
+        margin: 12px 0;
+      }
+      #sequence > div {
+        padding: 7px;
+        border-radius: 8px;
+        background: #f2f5f9;
+      }
+      #sequence .kept {
+        background: #e0f5ee;
+        color: #075743;
+      }
+      #sequence small {
+        display: block;
+      }
+      #sequence b {
+        font-size: 0.98rem;
+      }
+      #bands {
+        margin: 10px 0 0;
+        padding-left: 1.4em;
+      }
+      .field {
+        margin: 14px 0;
+      }
+      .field label {
+        display: grid;
+        gap: 5px;
+      }
+      .field label:first-child {
+        flex: 1 1 250px;
+      }
+      input[type="file"] {
+        width: 100%;
+        border: 1px dashed var(--blue);
+        background: var(--ice);
+        padding: 15px;
+      }
+      #order {
+        padding: 0;
+        margin: 10px 0;
+      }
+      .file {
+        border-bottom: 1px solid var(--line);
+        padding: 8px 0;
+        gap: 6px;
+      }
+      .file bdi {
+        flex: 1;
+        min-width: 60px;
+        word-break: break-all;
+      }
+      .file button {
+        padding: 7px 12px;
+      }
+      #confirm {
+        width: 1.2em;
+        height: 1.2em;
+        vertical-align: middle;
+      }
+      #run {
+        display: block;
+        margin-top: 15px;
+      }
+      #status:not(:empty) {
+        padding: 12px 0;
+        color: #923509;
+        font-weight: 650;
+      }
+      #overview {
+        border-left: 4px solid var(--blue);
+      }
+      #overview p,
+      details p,
+      footer p {
+        margin-top: 7px;
+      }
+      #choose {
+        width: 100%;
+        margin-top: 12px;
+      }
+      #clock {
+        margin-top: 16px;
+      }
+      #clock summary {
+        font-size: 1.13rem;
+      }
+      #clock label {
+        display: block;
+        margin-top: 16px;
+        font-weight: 650;
+      }
+      #clock select {
+        margin: 6px 0;
+        width: 100%;
+      }
+      #clock table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 16px;
+        text-align: left;
+        font-size: 0.96rem;
+      }
+      #clock td,
+      #clock th {
+        padding: 10px 4px;
+        border-bottom: 1px solid var(--line);
+      }
+      #clock td:last-child {
+        font-weight: 650;
+      }
+      #clock tr[data-error] {
+        background: #fff3e6;
+        color: #833606;
+      }
+      #clock tr:last-child {
+        background: #e0f5ee;
+        color: #075743;
+      }
+      #history {
+        border-top: 1px solid var(--line);
+        margin-top: 28px;
+        padding-top: 24px;
+      }
+      #history .field {
+        margin: 0 0 10px;
+      }
+      #history .field label {
+        flex: 1 1 128px;
+        gap: 0;
+      }
+      #history .field label:last-child {
+        flex: 1 1 206px;
+      }
+      #history td {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      #history thead th:not(:first-child) {
+        text-align: right;
+      }
+      #history tbody th {
+        font-weight: 500;
+      }
+      #history table {
+        table-layout: fixed;
+      }
+      #history th:first-child {
+        width: 39%;
+      }
+      @media (max-width: 420px) {
+        #history table {
+          font-size: 0.87rem;
+        }
+        #history th,
+        #history td {
+          padding: 8px 2px;
+        }
+      }
+      footer {
+        padding: 24px 0 48px;
+        font-size: 0.94rem;
+      }
+      @media (max-width: 760px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        header {
+          padding-top: 12px;
+          font-size: 0.86rem;
+        }
+        .switch button {
+          padding: 8px 10px;
+        }
+        .switch #clear {
+          margin: 0;
+        }
+        .switch {
+          gap: 6px;
+        }
+        .field {
+          align-items: stretch;
+        }
+        #plot text {
+          font-size: 16px;
+        }
+      }
+      @media (max-width: 420px) {
+        header {
+          gap: 4px;
+        }
+        .switch {
+          font-size: 0.93rem;
+        }
+        .panel,
+        aside {
+          padding: 14px;
+        }
+        .file button {
+          padding: 8px;
+        }
+        #plot text {
+          font-size: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b
+        ><svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="10" fill="currentColor" />
+          <path
+            d="M6 19h5l4-10 4 14 3-7h5"
+            fill="none"
+            stroke="white"
+            stroke-width="2.4"
+            stroke-linejoin="round"
+          /></svg
+        >OfferWatch</b
+      >기기 안에서만 분석 · 전송 없음
+    </header>
+    <main>
+      <h1>처음과 끝 가격이 같아도<br />새 할인이 있었을까요?</h1>
+      <p>
+        상품 파일을 시간순으로 비교해 개인 비서가 놓칠 수 있는 재할인 금액대를
+        찾습니다.
+      </p>
+      <div class="switch">
+        <button id="sample" aria-pressed="true">예시 보기</button>
+        <button id="own" aria-pressed="false">내 상품 파일로 분석</button>
+        <button id="show-trials" aria-controls="clock">실험 결과</button>
+        <button id="clear">비우기</button>
+      </div>
+      <noscript>이 실습은 브라우저의 JavaScript가 필요합니다.</noscript>
+      <section class="panel" id="import" hidden>
+        <h2>같은 매장의 파일 2~32개</h2>
+        <p class="dim">
+          가장 오래된 파일이 첫 번째입니다. 파일명이나 수정일로 정렬하지
+          않습니다. 매번 한 묶음을 선택하세요.
+        </p>
+        <div class="field">
+          <label
+            >파일 종류<select id="format">
+              <option value="naver">네이버 커머스 상품 목록 JSON</option>
+              <option value="shopify">Shopify 상품 CSV</option>
+            </select></label
+          >
+          <label
+            >상품가 통화<select id="currency">
+              <option>KRW</option>
+              <option>USD</option>
+              <option>EUR</option>
+              <option>JPY</option>
+              <option>MYR</option>
+            </select></label
+          >
+        </div>
+        <p id="instructions" class="dim"></p>
+        <details class="space">
+          <summary>시점별 파일이 없을 때</summary>
+          <p>
+            지금 한 장을 보관하고, 다음 가격 변동 직후 같은 범위의 상품을 다시
+            저장하세요. 두 장이면 하락을 볼 수 있고 세 장부터 중간 인상 뒤의
+            재할인을 찾을 수 있습니다. 파일에 ‘비교가’나 ‘판매가’만 있어도 과거
+            가격을 알 수 있는 것은 아닙니다.
+          </p>
+        </details>
+        <p class="dim">
+          UTF-8 원본 · 합계 64 MiB 이하 · 고객 정보, 인증 키나 주문 파일은 넣지
+          마세요.
+        </p>
+        <label for="files" class="tag">파일 묶음 선택</label
+        ><input id="files" type="file" multiple />
+        <ol id="order"></ol>
+        <label
+          ><input id="confirm" type="checkbox" /> 선택한 구간에 빠진 파일이 없고
+          실제 조회 순서가 맞습니다. 같은 매장과 통화, 단일 옵션, 일반 고객의
+          상품 한 개 가격과 동일한 배송·혜택 조건을 확인했습니다.</label
+        >
+        <button class="primary" id="run" disabled>가격 기록 비교하기</button>
+      </section>
+      <p id="status" role="status"></p>
+      <section id="result" hidden>
+        <div id="overview" class="panel" hidden>
+          <h2 id="counts"></h2>
+          <p id="findings"></p>
+          <p id="saved"></p>
+          <details class="space">
+            <summary>보류된 상품과 파일별 확인 결과</summary>
+            <div id="checks"></div>
+          </details>
+          <label for="choose" id="pick" class="tag"
+            >상품별 결과 · 놓친 가격대가 있는 상품부터 표시</label
+          >
+          <select id="choose"></select>
+        </div>
+        <div class="grid" id="focus">
+          <section class="panel">
+            <div class="tag" id="source"></div>
+            <h2 id="verdict" tabindex="-1"></h2>
+            <p id="gap"></p>
+            <svg
+              id="plot"
+              viewBox="0 0 460 160"
+              role="img"
+              aria-label="가격 관측 순서와 예시 한도. 아래 보존 기록에서 모든 값을 확인할 수 있습니다."
+            ></svg>
+            <p class="dim" id="trail"></p>
+          </section>
+          <aside>
+            <h2>비서가 확인할 수 있는 것</h2>
+            <label for="cap" id="cap-label">가상 상품가 한도</label>
+            <input
+              id="cap"
+              inputmode="decimal"
+              maxlength="20"
+              autocomplete="off"
+            />
+            <div id="quick"></div>
+            <div class="answer space">
+              <span>첫 파일과 끝 파일만</span><b id="ends"></b>
+            </div>
+            <div class="answer">
+              <span>중간 기록도 확인</span><b id="whole"></b>
+            </div>
+            <p id="explain" role="status"></p>
+          </aside>
+        </div>
+        <section class="panel" id="evidence">
+          <h2 id="keep"></h2>
+          <p class="dim" id="why"></p>
+          <div id="sequence"></div>
+          <h3>한도에 따라 달라지는 마지막 진입</h3>
+          <ul id="bands"></ul>
+          <p class="dim space">
+            초록색은 첫 장, 끝 장과 각 진입을 보여 주는 연속 두 장입니다.
+            처음부터 끝까지 비교한 뒤 계산한 결과입니다. 다른 복귀일에는 필요한
+            기록이 달라집니다. 원본은 보관하세요.
+          </p>
+        </section>
+      </section>
+      <details id="clock" class="panel">
+        <summary>
+          비서 개발자 실습 · 가격 적용 시각을 추가하면 달라질까요?
+        </summary>
+        <p>
+          별도 모의 매장입니다. 오전 9시, 오후 1시, 오후 5시에 같은 상품을
+          확인합니다. 한도는 10만 원입니다. 오후 5시에 마지막 진입 후 3시간이
+          지나지 않은 상품만 다시 검토합니다.
+        </p>
+        <label for="scenario">판매자가 보유한 가격 변경 이력</label>
+        <select id="scenario">
+          <option value="old">조회 사이에 시작된 오래된 할인</option>
+          <option value="hidden">같은 가격으로 돌아온 재할인</option>
+          <option value="fall">한도 안에서 두 번 더 내려간 가격</option>
+        </select>
+        <p id="clock-path" class="tag"></p>
+        <table aria-label="판매자 정보별 비서 판단">
+          <thead>
+            <tr>
+              <th scope="col">판매자 정보</th>
+              <th scope="col">진입 추정</th>
+              <th scope="col">비서 판단</th>
+            </tr>
+          </thead>
+          <tbody id="clock-rows"></tbody>
+        </table>
+        <p id="clock-story" role="status"></p>
+        <p class="dim">
+          전체 변경분을 빠짐없이 받은 경우를 기준으로 삼습니다. 실제 가격 적용
+          시각은 매장 기록이 있어야 알 수 있습니다. 상품 설명을 수정했거나
+          파일을 다시 저장한 시각을 대신 쓸 수 없습니다.
+        </p>
+        <section id="history">
+          <h2 tabindex="-1" id="trial-heading">
+            조회 횟수가 같을 때 어떤 정보가 유리할까요?
+          </h2>
+          <p>
+            프랑스의 2025년 경유 공시 가격으로 재생한 16가지 조건입니다. 복귀
+            시점부터 거꾸로 3시간 안에 한도 이내가 된 뒤 계속 유지된 경우를
+            찾습니다.
+          </p>
+          <div class="field">
+            <label
+              >관측 기간<select id="hours">
+                <option value="72">72시간</option>
+                <option value="144">144시간</option>
+              </select></label
+            >
+            <label
+              >조회 수<select id="reads">
+                <option value="2">2번</option>
+                <option value="7">7번</option>
+                <option value="13">13번</option>
+                <option value="25">25번</option>
+              </select></label
+            >
+            <label
+              >10리터당 가상 한도<select id="basis">
+                <option value="below">등록가보다 0.20유로 낮게</option>
+                <option value="equal">등록가와 같게</option>
+              </select></label
+            >
+          </div>
+          <p class="tag" id="trial-info" role="status"></p>
+          <table aria-label="가격 이력 재생 결과">
+            <thead>
+              <tr>
+                <th scope="col">판정 방법</th>
+                <th scope="col">정답</th>
+                <th scope="col">오인</th>
+                <th scope="col">누락</th>
+              </tr>
+            </thead>
+            <tbody id="trial-rows"></tbody>
+          </table>
+          <p>
+            정답은 최근 진입을 찾아낸 건수입니다. 오인은 오래된 진입을 새로 본
+            경우입니다. 보수적 확인은 한도를 넘은 직전 관측도 3시간 안에 있을
+            때만 검토합니다.
+          </p>
+          <p class="dim">
+            프랑스 경제부의 2025년 유가 공시 기록을 가공했습니다. 2026년 1월 5일
+            기준 · Licence Ouverte 2.0. 공시 시각을 가격 적용 시각으로
+            가정했으며, 중간에 판매가 끊긴 구간은 제외했습니다. 실제 알림이나
+            사용자 수는 측정하지 않았습니다.
+          </p>
+        </section>
+      </details>
+      <footer>
+        <strong>이 결과로 알림을 보내기 전에</strong>
+        <p>
+          파일 번호는 관측 순서입니다. 저장 사이에 생겼다가 끝난 할인이나 실제
+          시작 시각은 알 수 없습니다. 표시된 가격은 배송비를 뺀 상품가입니다.
+          할인 마감, 재고, 배송비 포함 결제액, 사용자 동의와 이미 보낸 알림을
+          비서가 다시 확인해야 합니다.
+        </p>
+        <p>
+          연구용 미리보기 · 실제 알림과 주문은 없습니다. 비우기를 누르면
+          화면에서 선택한 파일과 결과가 사라집니다.
+        </p>
+      </footer>
+    </main>
+    <script>
+      const observedTrials = {"144/13/below":[[12,70,0,67961],[12,0,0,68031],[12,0,0,68031],[0,0,12,68031],[12,0,0,68031]],"144/13/equal":[[1,80,2,67960],[1,0,2,68040],[3,0,0,68040],[0,0,3,68040],[3,0,0,68040]],"144/2/below":[[12,24408,0,43623],[12,47,0,67984],[12,0,0,68031],[0,0,12,68031],[12,0,0,68031]],"144/2/equal":[[0,0,3,68040],[0,0,3,68040],[3,0,0,68040],[0,0,3,68040],[3,0,0,68040]],"144/25/below":[[12,5,0,68026],[12,0,0,68031],[12,0,0,68031],[0,0,12,68031],[12,0,0,68031]],"144/25/equal":[[3,1,0,68039],[3,0,0,68040],[3,0,0,68040],[0,0,3,68040],[3,0,0,68040]],"144/7/below":[[12,1581,0,66450],[12,0,0,68031],[12,0,0,68031],[0,0,12,68031],[12,0,0,68031]],"144/7/equal":[[2,382,1,67658],[2,2,1,68038],[3,0,0,68040],[0,0,3,68040],[3,0,0,68040]],"72/13/below":[[146,707,0,67353],[146,0,0,68060],[146,0,0,68060],[0,0,146,68060],[146,0,0,68060]],"72/13/equal":[[23,324,0,67859],[23,0,0,68183],[23,0,0,68183],[0,0,23,68183],[23,0,0,68183]],"72/2/below":[[146,12753,0,55307],[146,115,0,67945],[146,0,0,68060],[0,0,146,68060],[146,0,0,68060]],"72/2/equal":[[0,0,23,68183],[0,0,23,68183],[23,0,0,68183],[0,0,23,68183],[23,0,0,68183]],"72/25/below":[[146,0,0,68060],[146,0,0,68060],[146,0,0,68060],[0,0,146,68060],[146,0,0,68060]],"72/25/equal":[[23,0,0,68183],[23,0,0,68183],[23,0,0,68183],[0,0,23,68183],[23,0,0,68183]],"72/7/below":[[146,1061,0,66999],[146,0,0,68060],[146,0,0,68060],[0,0,146,68060],[146,0,0,68060]],"72/7/equal":[[21,503,2,67680],[21,0,2,68183],[23,0,0,68183],[0,0,23,68183],[23,0,0,68183]]};
+"use strict";
+
+// Read two local Shopify exports. No product identifiers leave this comparison.
+const Twin = (() => {
+  const limit = 16 * 1024 * 1024;
+  const aliases = new Map([
+    ["url handle", "handle"],
+    ["published on online store", "published"],
+    ["variant sku", "sku"],
+    ["variant price", "price"],
+    ["variant compare at price", "compare-at price"],
+    ["variant inventory tracker", "inventory tracker"],
+    ["variant inventory qty", "inventory quantity"],
+    ["variant requires shipping", "requires shipping"],
+    ["image src", "product image url"],
+    ["variant barcode", "variant barcodes"],
+    ["barcode", "variant barcodes"],
+    ["variant grams", "weight value (grams)"],
+    ...[1, 2, 3].map((n) => ["option" + n + " linkedto", "option" + n + " linked to"]),
+  ]);
+  const required = [
+    "handle",
+    "sku",
+    "published",
+    "price",
+    "compare-at price",
+    "option1 name",
+    "option1 value",
+  ];
+  const dimensions = ["option1", "option2", "option3"];
+  const common = [
+    "status",
+    "published",
+    ...dimensions.flatMap((d) => [d + " name", d + " linked to"]),
+  ];
+  const packageFields = [
+    "variant barcodes",
+    "weight value (grams)",
+    "unit price total measure",
+    "unit price total measure unit",
+    "unit price base measure",
+    "unit price base measure unit",
+  ];
+  const specific = [
+    "sku",
+    "price",
+    "compare-at price",
+    "inventory tracker",
+    "inventory quantity",
+    ...packageFields,
+    ...dimensions.map((d) => d + " value"),
+  ];
+  const kinds = [
+    "sale",
+    "drop",
+    "badge",
+    "hold",
+    "unknown",
+    "new",
+    "missing",
+    "identity",
+    "bad",
+    "up",
+    "same",
+  ];
+  const fail = (message) => {
+    throw new Error(message);
+  };
+  const csvError = () => fail("CSV의 따옴표와 열 수를 확인하세요.");
+  const valid = (s) =>
+    s !== "" &&
+    s.trim() === s &&
+    s.length <= 512 &&
+    !/[\x00-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\ufffd]/u.test(s);
+
+  // One logical record at a time. A comma or CRLF inside a quoted cell is data.
+  function* records(text, delimiter = ",") {
+    if (delimiter !== "," && delimiter !== "\t") csvError();
+    if (
+      typeof text !== "string" ||
+      text.length > limit ||
+      new TextEncoder().encode(text).length > limit
+    )
+      fail("파일당 16 MiB까지 가능합니다.");
+    if (/[\0\ufffd]/u.test(text)) fail("UTF-8 원본을 사용하세요.");
+    let i = text.charCodeAt(0) === 0xfeff ? 1 : 0;
+    let count = 0;
+    while (i < text.length) {
+      const row = [];
+      const start = i;
+      while (true) {
+        if (row.length === 512) fail("CSV는 최대 512열까지 지원합니다.");
+        if (text[i] === '"') {
+          const begin = ++i;
+          for (;;) {
+            i = text.indexOf('"', i);
+            if (i < 0) csvError();
+            if (text[++i] !== '"') break;
+            i++;
+          }
+          row.push(text.slice(begin, i - 1).replaceAll('""', '"'));
+        } else {
+          const begin = i;
+          while (i < text.length && text[i] !== delimiter && text[i] !== "\r" && text[i] !== "\n") {
+            if (text[i] === '"') csvError();
+            i++;
+          }
+          row.push(text.slice(begin, i));
+        }
+        if (text[i] !== delimiter) break;
+        i++;
+      }
+      const empty = start === i;
+      if (text[i] === "\r") i++;
+      if (text[i] === "\n") i++;
+      else if (i < text.length && text[i - 1] !== "\r") csvError();
+      if (empty) continue;
+      if (++count > 50001) fail("파일당 상품 데이터 50,000행까지 가능합니다.");
+      yield row;
+    }
+  }
+
+  function amount(s, currency) {
+    const parts = /^(0|[1-9]\d{0,14})(?:\.(\d{1,2}))?$/.exec(s);
+    if (!parts) return null;
+    const [, whole, fraction = ""] = parts;
+    const cents = fraction.padEnd(2, "0");
+    const integral = currency === "KRW" || currency === "JPY";
+    if ((integral && cents !== "00") || (whole === "0" && cents === "00")) return null;
+    return integral ? whole : whole + "." + cents;
+  }
+  // Nonzero canonical amounts with fixed precision. Even >2^53 cents stay exact.
+  const less = (a, b) => a.length < b.length || (a.length === b.length && a < b);
+  // Folding may prevent a join, but never suffices to approve one.
+  const fold = (s) =>
+    s
+      .normalize("NFKC")
+      .replace(/\p{Cf}/gu, "")
+      .trim()
+      .toLowerCase();
+  const inc = (m, k) => m.set(k, (m.get(k) || 0) + 1);
+
+  function read(text, currency) {
+    const iter = records(text);
+    const cols = new Map();
+    for (let col of iter.next().value || []) {
+      col = col
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, " ")
+        .replace(/^option (\d)/, "option$1");
+      const key = aliases.get(col) || col;
+      if (/^option\d/.test(key) && !/^option[123] (name|value|linked to)$/.test(key)) {
+        fail("옵션 열 이름을 확인하세요. 세 가지 옵션까지 지원합니다.");
+      }
+      if (!key || cols.has(key)) fail("비어 있거나 중복된 열 제목을 확인하세요.");
+      cols.set(key, cols.size);
+    }
+    if (required.some((key) => !cols.has(key))) fail("Shopify 상품 CSV의 필수 열을 확인하세요.");
+    const rows = [],
+      bySku = new Map(),
+      unique = new Map(),
+      variants = new Map();
+
+    let line = 0,
+      ignored = 0,
+      group;
+    for (const record of iter) {
+      line++;
+      if (record.length !== cols.size) csvError();
+      const get = (key) => record[cols.get(key)] ?? "";
+      const handle = get("handle");
+      if (
+        get("product image url") &&
+        !specific.some((k) => get(k)) &&
+        !common.some((k) => get(k)) &&
+        !get("title")
+      ) {
+        if (group && group.handle !== handle) group = null;
+        ignored++;
+        continue;
+      }
+      // Never carry variant facts forward. Product metadata is anchored to
+      // the first option of a contiguous handle. Reject a conflicting group.
+      if (!group || group.handle !== handle) {
+        group = {
+          handle,
+          fields: Object.fromEntries(common.map((k) => [k, get(k)])),
+          invalid: !valid(handle),
+        };
+        inc(variants, fold(handle));
+      } else if (common.some((k) => get(k) && get(k) !== group.fields[k])) {
+        group.invalid = true;
+      }
+      const sku = get("sku"),
+        key = fold(sku);
+      const options = [],
+        names = new Set();
+      let invalid = !valid(sku);
+      for (const d of dimensions) {
+        const name = group.fields[d + " name"],
+          value = get(d + " value");
+        const link = group.fields[d + " linked to"];
+        if (name || value || link) {
+          if (
+            !valid(name) ||
+            !valid(value) ||
+            (link && !valid(link)) ||
+            names.has(fold(name)) ||
+            d !== dimensions[options.length]
+          )
+            invalid = true;
+          names.add(fold(name));
+          options.push([name, value, link]);
+        }
+      }
+      const optionKey = JSON.stringify([handle, ...options.map((o) => fold(o[1]))]);
+      inc(unique, optionKey);
+      const price = amount(get("price"), currency),
+        ref = get("compare-at price");
+      const list = ref ? amount(ref, currency) : null;
+      const entry = {
+        line,
+        group,
+        sku,
+        key,
+        physical: !cols.has("requires shipping") || get("requires shipping").toLowerCase() === "true",
+        options,
+        optionKey,
+        price,
+        pack: JSON.stringify(packageFields.map(get)),
+        invalid: invalid || !options.length,
+        bad: !price || (!!ref && !list),
+        discounted: !!(list && price && less(price, list)),
+        available:
+          group.fields.status.toLowerCase() === "active" &&
+          group.fields.published.toLowerCase() === "true" &&
+          get("inventory tracker").toLowerCase() === "shopify" &&
+          /^[1-9]\d{0,14}$/.test(get("inventory quantity")),
+      };
+      rows.push(entry);
+      bySku.set(key, bySku.has(key) ? null : entry);
+    }
+
+    for (const row of rows) {
+      if (
+        row.group.invalid ||
+        variants.get(fold(row.group.handle)) !== 1 ||
+        unique.get(row.optionKey) !== 1
+      )
+        row.invalid = true;
+    }
+    if (!rows.length) fail("상품 옵션 행이 있는 파일을 선택하세요.");
+    return { rows, bySku, ignored };
+  }
+
+  function classify(a, b) {
+    if (a?.invalid || b?.invalid) return "identity";
+    if (!a) return "new";
+    if (!b) return "missing";
+    if (
+      a.sku !== b.sku ||
+      a.group.handle !== b.group.handle ||
+      a.pack !== b.pack ||
+      JSON.stringify(a.options) !== JSON.stringify(b.options)
+    )
+      return "identity";
+    if (a.bad || b.bad) return "bad";
+    if (!b.available) return "hold";
+    if (!a.available) return "unknown";
+    if (less(b.price, a.price)) return b.discounted ? "sale" : "drop";
+    if (less(a.price, b.price)) return "up";
+    if (!a.discounted && b.discounted) return "badge";
+    return "same";
+  }
+
+  function compare(before, after, currency, windows = null, rates = null, voucher = false) {
+    if (!["KRW", "JPY", "USD", "EUR", "MYR"].includes(currency)) fail("가격 통화를 선택하세요.");
+    const old = read(before, currency),
+      current = read(after, currency);
+    const counts = Object.fromEntries(kinds.map((k) => [k, 0]));
+    const rows = [],
+      priorities = [],
+      costs = [];
+    function add(a, b, kind) {
+      // An optional hint can only annotate an independently verified price drop.
+      // All three prices are normalized before the exact currency comparison.
+      if (windows && (kind === "sale" || kind === "drop")) {
+        const w = windows.get(b.sku);
+        if (w && amount(w.regular, currency) === a.price && amount(w.sale, currency) === b.price) {
+          priorities.push({ before: a.line, after: b.line, end: w.end });
+        }
+      }
+      if (rates && (kind === "sale" || kind === "drop")) {
+        const rate = rates.get(b.sku);
+        if (rate && rate.price === b.price && (!rate.regular || rate.regular === a.price))
+          costs.push({ before: a.line, price: b.price, minFee: rate.minFee, basis: rate.basis });
+      }
+      // No sale stacking or implicit expansion to non-physical options.
+      const stable =
+        voucher && kind === "same" && a.physical && b.physical && !a.discounted && !b.discounted;
+      counts[kind]++;
+      rows.push({
+        before: a?.line ?? null,
+        after: b?.line ?? null,
+        kind,
+        ...(stable ? { regular: true } : {}),
+        from: a?.price ?? null,
+        to: b?.price ?? null,
+      });
+    }
+    const ambiguous = (key) => !key || old.bySku.get(key) === null || current.bySku.get(key) === null;
+    for (const b of current.rows) {
+      if (ambiguous(b.key)) add(null, b, "identity");
+      else {
+        const a = old.bySku.get(b.key);
+        add(a, b, classify(a, b));
+      }
+    }
+    for (const a of old.rows) {
+      if (ambiguous(a.key)) add(a, null, "identity");
+      else if (!current.bySku.has(a.key)) add(a, null, classify(a, null));
+    }
+    if (windows) priorities.sort((a, b) => a.end - b.end || a.before - b.before);
+    return {
+      ...(windows ? { priorities } : {}),
+      ...(rates ? { costs } : {}),
+      summary: {
+        currency,
+        before: old.rows.length,
+        after: current.rows.length,
+        ignored: old.ignored + current.ignored,
+        counts,
+        candidates: counts.sale + counts.drop,
+      },
+      rows,
+    };
+  }
+
+  // Explicit merchant-only export, completely independent of comparisons,
+  // requests, and the shopper's budget. Keep spreadsheet cells inert.
+  function project(text, currency, confirmed, local) {
+    if (confirmed !== true || !["KRW", "JPY", "USD", "EUR", "MYR"].includes(currency))
+      fail("공개 가능한 상품 파일과 통화를 확인하세요.");
+    const { rows, bySku } = read(text, currency);
+    const products = [];
+    const reasons = { identity: 0, unlisted: 0, inventory: 0, shipping: 0, price: 0, sku: 0 };
+    // First failed check only. The sum explains every rejected option.
+    for (const r of rows) {
+      if (r.invalid || bySku.get(r.key) !== r) reasons.identity++;
+      else if (
+        r.group.fields.status.toLowerCase() !== "active" ||
+        r.group.fields.published.toLowerCase() !== "true"
+      )
+        reasons.unlisted++;
+      else if (!r.available) reasons.inventory++;
+      else if (!r.physical) reasons.shipping++;
+      else if (r.bad) reasons.price++;
+      else if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,49}$/.test(r.sku)) reasons.sku++;
+      else {
+        const row = [r.sku, r.price];
+        // For comparing local exports only. Never include these fields in a public file.
+        if (local) row.push(JSON.stringify([r.group.handle, r.options, r.pack]));
+        products.push(row);
+      }
+    }
+    return { products, total: rows.length, reasons };
+  }
+  function merchant(text, currency, confirmed) {
+    return project(text, currency, confirmed, false);
+  }
+  function localSnapshot(text, currency, confirmed) {
+    return project(text, currency, confirmed, true);
+  }
+  return Object.freeze({ compare, records, merchant, localSnapshot });
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = Twin;
+
+"use strict";
+
+// One unit, one currency and no discounts outside the observed price.
+// A floor must be unavoidable. Even a plausible estimate can hide a real offer.
+const Patience = (() => {
+  const catalog = typeof module === "undefined" ? Twin : require("./twin.js");
+  const check = (ok) => {
+    if (!ok) throw new Error("등록 행 번호, 통화, 총액 상한과 최소 비용을 확인하세요.");
+  };
+  const decimals = (currency) => {
+    check(["KRW", "JPY", "USD", "EUR", "MYR"].includes(currency));
+    return currency === "KRW" || currency === "JPY" ? 0 : 2;
+  };
+  function minor(raw, places) {
+    check(typeof raw === "string");
+    const m = /^(0|[1-9]\d{0,14})(?:\.(\d{1,2}))?$/.exec(raw);
+    check(m);
+    const fraction = (m[2] || "").padEnd(2, "0");
+    check(places === 2 || fraction === "00");
+    return BigInt(m[1] + (places ? fraction : ""));
+  }
+  function display(value, places) {
+    if (!places) return String(value);
+    const s = String(value).padStart(3, "0");
+    return s.slice(0, -2) + "." + s.slice(-2);
+  }
+  function rule(currency, { ceiling, minFee = "0" }) {
+    const d = decimals(currency),
+      cap = minor(ceiling, d),
+      fee = minor(minFee, d);
+    check(cap > 0n && fee < cap);
+    function amount(price) {
+      const n = minor(price, d);
+      check(n > 0n);
+      return n;
+    }
+    const permits = (price) => amount(price) + fee <= cap;
+    // Both values bound the same total of unavoidable extras. Never add the two.
+    const permitsAt = (price, currentFloor) =>
+      permits(price) && amount(price) + minor(currentFloor, d) <= cap;
+    const minimum = (price) => display(amount(price) + fee, d);
+    function minimumAt(price, currentFloor) {
+      const other = minor(currentFloor, d);
+      return display(amount(price) + (fee > other ? fee : other), d);
+    }
+    // Call only with a fresh quote for the exact authorized option. A lower
+    // actual fee indicates the configured floor was wrong. Never invent one.
+    function verify(price, quote) {
+      try {
+        const sale = amount(price);
+        if (
+          quote.currency !== currency ||
+          quote.quantity !== 1 ||
+          quote.available !== true ||
+          amount(quote.price) !== sale
+        )
+          return false;
+        const extra = minor(quote.extra, d),
+          total = amount(quote.total);
+        return total === sale + extra && total <= cap;
+      } catch {
+        return false;
+      }
+    }
+    return Object.freeze({
+      permits,
+      permitsAt,
+      minimum,
+      minimumAt,
+      verify,
+      ceiling: display(cap, d),
+      minFee: display(fee, d),
+    });
+  }
+  function preview(before, after, currency, config) {
+    check(
+      config &&
+        Array.isArray(config.approved) &&
+        config.approved.length >= 1 &&
+        config.approved.length <= 20,
+    );
+    const { approved } = config;
+    check(new Set(approved).size === approved.length);
+    const bound = rule(currency, config);
+    const baseline = catalog.compare(before, before, currency);
+    const allowed = new Set(baseline.rows.filter((r) => r.kind === "same").map((r) => r.before));
+    const current = new Map(catalog.compare(before, after, currency).rows.map((r) => [r.before, r]));
+    const result = { eligible: approved.length, recheck: 0, over: 0, other: 0, rows: [] };
+    for (const id of approved) {
+      check(Number.isSafeInteger(id) && allowed.has(id) && current.has(id));
+      const r = current.get(id);
+      const drop = r.kind === "sale" || r.kind === "drop";
+      const kind = drop ? (bound.permits(r.to) ? "recheck" : "over") : "other";
+      result[kind]++;
+      result.rows.push({
+        before: id,
+        after: r.kind === "identity" ? null : r.after,
+        to: drop ? r.to : null,
+        minimum: drop ? bound.minimum(r.to) : null,
+        kind,
+      });
+    }
+    return result;
+  }
+  function money(currency) {
+    const places = decimals(currency);
+    return Object.freeze({
+      parse: (raw) => minor(raw, places),
+      print: (value) => display(value, places),
+    });
+  }
+  return Object.freeze({ rule, preview, money });
+})();
+if (typeof module !== "undefined") module.exports = Patience;
+
+// Local snapshot reader for Naver Commerce POST /v1/products/search.
+(() => {
+  "use strict";
+
+  const pageFields = new Set([
+    "contents",
+    "page",
+    "size",
+    "totalElements",
+    "totalPages",
+    "sort",
+    "first",
+    "last",
+  ]);
+  const originFields = new Set([
+    "originProductNo",
+    "groupProductNo",
+    "channelProducts",
+  ]);
+  // Unknown channel fields might describe a new condition on the price.
+  const channelFields = new Set([
+    "groupProductNo",
+    "originProductNo",
+    "channelProductNo",
+    "channelServiceType",
+    "injectProductNo",
+    "categoryId",
+    "name",
+    "sellerManagementCode",
+    "statusType",
+    "channelProductDisplayStatusType",
+    "salePrice",
+    "discountedPrice",
+    "mobileDiscountedPrice",
+    "stockQuantity",
+    "knowledgeShoppingProductRegistration",
+    "deliveryAttributeType",
+    "deliveryFee",
+    "returnFee",
+    "exchangeFee",
+    "multiPurchaseDiscount",
+    "multiPurchaseDiscountUnitType",
+    "sellerPurchasePoint",
+    "sellerPurchasePointUnitType",
+    "managerPurchasePoint",
+    "textReviewPoint",
+    "photoVideoReviewPoint",
+    "regularCustomerPoint",
+    "superDangolYn",
+    "freeInterest",
+    "gift",
+    "saleStartDate",
+    "saleEndDate",
+    "wholeCategoryName",
+    "wholeCategoryId",
+    "representativeImage",
+    "modelId",
+    "modelName",
+    "brandName",
+    "manufacturerName",
+    "sellerTags",
+    "regDate",
+    "modifiedDate",
+  ]);
+
+  function reject() {
+    throw new Error(
+      "네이버 상품 목록의 완전한 한 페이지와 중복 없는 상품번호를 확인하세요.",
+    );
+  }
+
+  function decode(text) {
+    if (typeof text !== "string" || text.length > 8 * 1024 * 1024) reject();
+    let page;
+    try {
+      page = JSON.parse(text.replace(/^\uFEFF/, ""));
+    } catch {
+      // Native syntax errors can quote source data.
+      reject();
+    }
+    // JSON.parse accepts repeated keys and can round prices and int64 IDs.
+    // Scan the already validated JSON, skipping strings unless they are keys.
+    const scopes = [];
+    const tokens = /("(?:[^"\\]|\\.)*")(\s*:)?|[{}[\]]|-?\d[\d.eE+-]*/g;
+    for (const [token, string, colon] of text.matchAll(tokens)) {
+      if (colon) {
+        const keys = scopes.at(-1);
+        const key = JSON.parse(string);
+        if (keys.has(key)) reject();
+        keys.add(key);
+      } else if (token === "{") {
+        if (scopes.length >= 16) reject();
+        scopes.push(new Set());
+      } else if (token === "}") {
+        scopes.pop();
+      } else if (!string && token !== "[" && token !== "]") {
+        if (
+          !/^(0|[1-9]\d*)$/.test(token) ||
+          !Number.isSafeInteger(Number(token))
+        )
+          reject();
+      }
+    }
+    return page;
+  }
+
+  function record(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+  }
+
+  function positive(value, max = Number.MAX_SAFE_INTEGER) {
+    return Number.isSafeInteger(value) && value >= 1 && value <= max;
+  }
+
+  function eligible(origin, item) {
+    return (
+      Object.keys(item).every((key) => channelFields.has(key)) &&
+      origin.groupProductNo === undefined &&
+      item.groupProductNo === undefined &&
+      item.injectProductNo === undefined &&
+      (item.modelId === undefined || positive(item.modelId)) &&
+      item.channelServiceType === "STOREFARM" &&
+      item.statusType === "SALE" &&
+      item.channelProductDisplayStatusType === "ON" &&
+      positive(item.stockQuantity, 99999999) &&
+      positive(item.salePrice, 999999990) &&
+      positive(item.discountedPrice, item.salePrice) &&
+      (item.mobileDiscountedPrice === undefined ||
+        item.mobileDiscountedPrice === item.discountedPrice) &&
+      (item.multiPurchaseDiscount === undefined ||
+        item.multiPurchaseDiscount === 0) &&
+      (item.deliveryAttributeType === undefined ||
+        item.deliveryAttributeType === "NORMAL") &&
+      (item.deliveryFee === 0 || positive(item.deliveryFee, 100000))
+    );
+  }
+
+  function parse(text) {
+    const page = decode(text);
+    if (
+      !record(page) ||
+      !Object.keys(page).every((key) => pageFields.has(key)) ||
+      page.page !== 1 ||
+      page.totalPages !== 1 ||
+      page.first !== true ||
+      page.last !== true ||
+      !positive(page.size, 500) ||
+      !positive(page.totalElements, page.size) ||
+      !Array.isArray(page.contents) ||
+      page.contents.length !== page.totalElements
+    )
+      reject();
+
+    const origins = new Set();
+    const channels = new Set();
+    const products = [];
+    for (const origin of page.contents) {
+      if (
+        !record(origin) ||
+        !Object.keys(origin).every((key) => originFields.has(key)) ||
+        !positive(origin.originProductNo) ||
+        origins.has(origin.originProductNo) ||
+        !Array.isArray(origin.channelProducts) ||
+        !origin.channelProducts.length
+      )
+        reject();
+      origins.add(origin.originProductNo);
+      for (const item of origin.channelProducts) {
+        if (
+          !record(item) ||
+          item.originProductNo !== origin.originProductNo ||
+          !positive(item.channelProductNo) ||
+          channels.has(item.channelProductNo)
+        )
+          reject();
+        channels.add(item.channelProductNo);
+        if (!eligible(origin, item)) continue;
+        const id = String(item.channelProductNo);
+        // The base fee is a comparison guard, never a checkout quote.
+        const identity = [
+          "STOREFARM",
+          origin.originProductNo,
+          id,
+          item.deliveryAttributeType ?? "-",
+          item.deliveryFee,
+          ...(item.modelId === undefined ? [] : [item.modelId]),
+        ].join("/");
+        products.push([id, String(item.discountedPrice), identity]);
+      }
+    }
+    return { total: channels.size, products };
+  }
+
+  const api = { parse };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else globalThis.CatchProofNaver = api;
+})();
+
+"use strict";
+// The input is a contiguous sequence of comparable observations, never a promise
+// about events between them. All ordinals in the library are zero based.
+const CatchProof = (() => {
+  const node = typeof module !== "undefined" && module.exports;
+  const shop = node ? require("./twin.js") : Twin;
+  const naver = node
+    ? require("./catch-proof-naver.js")
+    : globalThis.CatchProofNaver;
+  const money = (node ? require("./patience.js") : Patience).money;
+  const mib = 1024 * 1024;
+  function check(ok, message = "같은 매장의 시점별 상품 파일을 확인하세요.") {
+    if (!ok) throw Error(message);
+  }
+  function analyze(prices) {
+    const n = prices.length;
+    check(Array.isArray(prices) && n >= 2 && n <= 32);
+    const last = n - 1;
+    let high = prices[last],
+      peak = last;
+    const bands = [],
+      keep = new Set([0, last]);
+    check(typeof high === "bigint" && high > 0n);
+    for (let i = last - 1; i >= 0; i--) {
+      const p = prices[i];
+      check(typeof p === "bigint" && p > 0n);
+      if (p <= high) continue;
+      // p is the last amount above each of these limits. Even on a plateau
+      // the next observation's original ordinal is part of the evidence.
+      bands.push({ lo: high, hi: p, at: i + 1 });
+      keep.add(i);
+      keep.add(i + 1);
+      high = p;
+      peak = i;
+    }
+    const hiddenFrom = prices[0] > prices[last] ? prices[0] : prices[last];
+    const lateFrom =
+      prices[last - 1] > prices[last] ? prices[last - 1] : prices[last];
+    return {
+      prices: prices.slice(),
+      bands,
+      keep: [...keep].sort((a, b) => a - b),
+      suffix: n - peak,
+      hidden: high > hiddenFrom ? [hiddenFrom, high] : null,
+      late: prices[0] > lateFrom ? [lateFrom, prices[0]] : null,
+    };
+  }
+
+  function compare(texts, source, currency, confirmed) {
+    check(confirmed === true, "상품 조건과 파일 순서를 먼저 확인하세요.");
+    check(source === "shopify" || (source === "naver" && currency === "KRW"));
+    check(
+      Array.isArray(texts) && texts.length >= 2 && texts.length <= 32,
+      "2~32개 파일을 선택하세요.",
+    );
+    const { parse } = money(currency);
+    const series = new Map();
+    const checks = [];
+    let bytes = 0;
+    for (const [i, text] of texts.entries()) {
+      const msg = i + 1 + "번째 파일";
+      check(
+        typeof text === "string" &&
+          text.length <= 16 * mib &&
+          !/[\u0000\ufffd]/u.test(text),
+        msg + "의 UTF-8 인코딩과 크기를 확인하세요.",
+      );
+      const size = new TextEncoder().encode(text).length;
+      bytes += size;
+      check(
+        size <= (source === "naver" ? 8 : 16) * mib && bytes <= 64 * mib,
+        msg + "의 크기 또는 합계 64 MiB 제한을 확인하세요.",
+      );
+      let view;
+      try {
+        view =
+          source === "naver"
+            ? naver.parse(text)
+            : shop.localSnapshot(text, currency, true);
+      } catch {
+        throw Error(
+          msg +
+            (source === "naver"
+              ? "은 단일 페이지 상품 목록 응답이어야 합니다. 원상품·채널 번호, 중복 키와 페이지 정보를 확인하세요."
+              : "의 Shopify 열 이름·따옴표·누락된 값을 확인하세요."),
+        );
+      }
+      check(view.total <= 50000, msg + "에서 상품 5만 행을 초과했습니다.");
+      checks.push({
+        total: view.total,
+        usable: view.products.length,
+        reasons: view.reasons,
+      });
+      for (const [id, price, identity] of view.products) {
+        if (i === 0) series.set(id, { identity, prices: [] });
+        const row = series.get(id);
+        if (!row || row.identity !== identity || row.prices.length !== i)
+          continue;
+        row.prices.push(parse(price));
+      }
+    }
+    const rows = [],
+      kept = new Set();
+    let hidden = 0,
+      late = 0,
+      records = 0,
+      active = 0;
+    for (const [id, entry] of series) {
+      if (entry.prices.length !== texts.length) continue;
+      const row = analyze(entry.prices);
+      rows.push({ id, ...row });
+      if (row.bands.length) active++;
+      if (row.hidden) hidden++;
+      if (row.late) late++;
+      records += row.keep.length;
+      for (const i of row.keep) kept.add(i);
+    }
+    // Count exclusions relative to the final export. Discontinued items
+    // present only in older files cannot be treated as current offers.
+    const total = checks.at(-1).total;
+    return {
+      rows,
+      checks,
+      currency,
+      source,
+      total,
+      held: total - rows.length,
+      hidden,
+      late,
+      active,
+      records,
+      files: [...kept].sort((a, b) => a - b),
+    };
+  }
+
+  function replay(row, cap) {
+    check(typeof cap === "bigint" && cap > 0n);
+    const p = row.prices,
+      last = p.length - 1;
+    return {
+      endPoints: p[0] > cap && p[last] <= cap ? last : null,
+      all: row.bands.find((b) => b.lo <= cap && cap < b.hi)?.at ?? null,
+    };
+  }
+  return Object.freeze({ analyze, compare, replay, money });
+})();
+if (typeof module !== "undefined" && module.exports)
+  module.exports = CatchProof;
+
+"use strict";
+
+// One option, fixed currency (minor units) and continuous availability.
+// The test clock is in whole minutes. The store has an authoritative price
+// change log. No customer ceiling is passed to publish().
+const ProofClock = (() => {
+  const modes = ["file", "changed", "previous", "delta"];
+  function check(test) {
+    if (!test) throw Error("가격 변경 이력과 조회 순서를 확인하세요.");
+  }
+  function rows(input) {
+    check(Array.isArray(input) && input.length > 0 && input.length <= 10000);
+    let time = -1,
+      amount;
+    for (const row of input) {
+      check(Array.isArray(row) && row.length === 2);
+      const [at, price] = row;
+      check(
+        Number.isSafeInteger(at) &&
+          at > time &&
+          Number.isSafeInteger(price) &&
+          price > 0 &&
+          price !== amount,
+      );
+      time = at;
+      amount = price;
+    }
+  }
+  function publish(changes, visits) {
+    rows(changes);
+    check(Array.isArray(visits) && visits.length >= 2 && visits.length <= 1000);
+    check(changes[0][0] <= visits[0]);
+    const out = { file: [], changed: [], previous: [], delta: [] };
+    let end = -1,
+      prior = -1;
+    for (const now of visits) {
+      check(Number.isSafeInteger(now) && now > prior);
+      const start = end + 1;
+      while (end + 1 < changes.length && changes[end + 1][0] <= now) end++;
+      check(prior >= 0 || end === 0);
+      const [since, amount] = changes[end];
+      out.file.push([now, amount]);
+      out.changed.push([now, amount, since]);
+      out.previous.push(
+        end
+          ? [now, amount, since, changes[end - 1][1], changes[end - 1][0]]
+          : [now, amount, since],
+      );
+      out.delta.push([
+        now,
+        changes.slice(start, end + 1).map(([at, price]) => [price, at]),
+      ]);
+      prior = now;
+    }
+    return out;
+  }
+  // Replay only a trusted stream emitted by the simulation above. Each arm
+  // has its own transcript. The device resolves overlaps and keeps its cap.
+  function read(mode, packets, cap, limit) {
+    check(
+      modes.includes(mode) &&
+        Array.isArray(packets) &&
+        packets.length >= 2 &&
+        packets.length <= 1000,
+    );
+    check(
+      Number.isSafeInteger(cap) &&
+        cap > 0 &&
+        Number.isSafeInteger(limit) &&
+        limit > 0,
+    );
+    let now = -1;
+    const log = new Map();
+    for (const msg of packets) {
+      check(Array.isArray(msg) && Number.isSafeInteger(msg[0]) && msg[0] > now);
+      const prior = now;
+      now = msg[0];
+      const add = (price, at) => {
+        check(
+          Number.isSafeInteger(price) &&
+            price > 0 &&
+            Number.isSafeInteger(at) &&
+            at >= 0 &&
+            at <= now,
+        );
+        check(!log.has(at) || log.get(at) === price);
+        log.set(at, price);
+      };
+      if (mode === "delta") {
+        check(
+          msg.length === 2 &&
+            Array.isArray(msg[1]) &&
+            (prior !== -1 || msg[1].length === 1),
+        );
+        let t = prior;
+        for (const pair of msg[1]) {
+          check(Array.isArray(pair) && pair.length === 2 && pair[1] > t);
+          add(...pair);
+          t = pair[1];
+        }
+      } else if (mode === "file") {
+        check(msg.length === 2);
+        add(msg[1], now);
+      } else {
+        check(
+          msg.length === 3 ||
+            (mode === "previous" && msg.length === 5 && msg[4] < msg[2]),
+        );
+        if (msg.length === 5) add(msg[3], msg[4]);
+        add(msg[1], msg[2]);
+      }
+    }
+    let crossed = null,
+      over = false;
+    for (const [at, price] of [...log].sort(([a], [b]) => a - b)) {
+      if (price > cap) crossed = null;
+      else if (over) crossed = at;
+      over = price > cap;
+    }
+    return { crossed, recent: crossed !== null && now - crossed < limit };
+  }
+  return Object.freeze({ publish, read, modes: Object.freeze(modes) });
+})();
+if (typeof module !== "undefined" && module.exports)
+  module.exports = ProofClock;
+
+"use strict";
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const set = (id, str) => {
+    $(id).textContent = str;
+  };
+  function child(parent, tag, content) {
+    const node = document.createElement(tag);
+    node.textContent = content;
+    parent.append(node);
+    return node;
+  }
+  const proof = CatchProof;
+  let report,
+    row,
+    units,
+    files = [],
+    version = 0;
+  const raw = (n) => units.print(n);
+  const price = (n) => {
+    const [u, f] = raw(n).split(".");
+    const s = BigInt(u).toLocaleString("en-US") + (f ? "." + f : "");
+    return report.currency === "KRW" ? s + "원" : s + " " + report.currency;
+  };
+  const range = ([lo, hi]) => price(lo) + " 이상 " + price(hi) + " 미만";
+  const list = (items) => items.map((i) => i + 1).join("·");
+  const sample = () =>
+    [99000, 99000, 112000, 108000, 97000, 97000, 99000, 99000].map(
+      (discountedPrice) =>
+        JSON.stringify({
+          page: 1,
+          size: 50,
+          totalElements: 1,
+          totalPages: 1,
+          first: true,
+          last: true,
+          contents: [
+            {
+              originProductNo: 123,
+              channelProducts: [
+                {
+                  originProductNo: 123,
+                  channelProductNo: 456,
+                  channelServiceType: "STOREFARM",
+                  statusType: "SALE",
+                  channelProductDisplayStatusType: "ON",
+                  salePrice: 120000,
+                  discountedPrice,
+                  stockQuantity: 3,
+                  deliveryFee: 3000,
+                },
+              ],
+            },
+          ],
+        }),
+    );
+
+  function plot(cap) {
+    const svg = $("plot");
+    svg.replaceChildren();
+    const add = (tag, attrs, label) => {
+      const el = document.createElementNS(svg.namespaceURI, tag);
+      for (const [key, val] of Object.entries(attrs)) el.setAttribute(key, val);
+      if (label) el.textContent = label;
+      svg.append(el);
+    };
+    const p = row.prices;
+    let min = p[0],
+      max = p[0];
+    for (const n of p) {
+      if (n < min) min = n;
+      if (n > max) max = n;
+    }
+    const x = (i) => 20 + (420 * i) / (p.length - 1);
+    const y = (v) =>
+      min === max ? 76 : 122 - (92 * Number(v - min)) / Number(max - min);
+    if (cap !== null && cap >= min && cap <= max) {
+      add("rect", {
+        x: 12,
+        y: y(cap),
+        width: 436,
+        height: 134 - y(cap),
+        fill: "#e2f6ee",
+      });
+      add("path", {
+        d: "M12 " + y(cap) + "h436",
+        stroke: "#214ac7",
+        "stroke-width": 2,
+        "stroke-dasharray": "6 5",
+      });
+    }
+    add("polyline", {
+      points: p.map((v, i) => x(i) + "," + y(v)).join(" "),
+      fill: "none",
+      stroke: "#334b64",
+      "stroke-width": 3,
+    });
+    p.forEach((v, i) => {
+      const inside = cap !== null && v <= cap;
+      add("circle", {
+        cx: x(i),
+        cy: y(v),
+        r: 5.2,
+        fill: inside ? "#00715d" : "#334b64",
+        stroke: "#fff",
+        "stroke-width": 1.6,
+      });
+      if (p.length <= 11 || i === 0 || i === p.length - 1)
+        add(
+          "text",
+          { x: x(i), y: 154, "text-anchor": "middle" },
+          String(i + 1),
+        );
+    });
+    add("text", { x: 12, y: 17 }, price(max));
+    if (cap !== null && cap >= min && cap <= max && price(max).length <= 18)
+      add(
+        "text",
+        { x: 446, y: 17, class: "limit", "text-anchor": "end" },
+        "한도 " + price(cap),
+      );
+  }
+  function simulate() {
+    let cap;
+    try {
+      cap = units.parse($("cap").value.trim());
+      if (cap <= 0n) throw Error();
+    } catch {
+      plot(null);
+      set("ends", "—");
+      set("whole", "—");
+      set("explain", "통화에 맞는 양수를 쉼표 없이 입력하세요.");
+      return;
+    }
+    plot(cap);
+    const { all, endPoints } = proof.replay(row, cap);
+    const label = (i) => (i === null ? "진입 근거 없음" : i + 1 + "번째 파일");
+    set("ends", label(endPoints));
+    set("whole", label(all));
+    set(
+      "explain",
+      all === null
+        ? row.prices.at(-1) > cap
+          ? "마지막 상품가가 한도를 넘습니다."
+          : "관측 내내 한도 이내였습니다. 새로 내려온 기록이 없습니다."
+        : price(row.prices[all - 1]) +
+            "에서 " +
+            price(row.prices[all]) +
+            "으로 내려왔습니다. " +
+            (endPoints === null
+              ? "첫 가격도 한도 안이라 두 장만 보면 이 변화를 놓칩니다."
+              : endPoints !== all
+                ? "두 장만 보면 실제 관측보다 늦게 진입한 것처럼 보입니다."
+                : "두 장만 비교해도 마지막 진입을 확인할 수 있습니다."),
+    );
+  }
+  function describe(demo) {
+    row = report.rows[demo ? 0 : $("choose").selectedIndex];
+    const p = row.prices;
+    set(
+      "source",
+      demo
+        ? "가상 매장 · 네이버 상품 목록 8개"
+        : (report.source === "naver" ? "채널 상품 " : "Shopify 상품 ") + row.id,
+    );
+    set(
+      "verdict",
+      row.hidden
+        ? "두 장만 보면 재할인을 놓칩니다"
+        : row.late
+          ? "두 장만 보면 진입 시점이 늦어집니다"
+          : row.bands.length
+            ? "두 장으로 마지막 진입을 확인할 수 있습니다"
+            : "지금까지 이어진 새 인하가 없습니다",
+    );
+    const findings = [];
+    if (row.hidden)
+      findings.push("놓치는 한도는 " + range(row.hidden) + "입니다.");
+    if (row.late)
+      findings.push("시점이 늦어지는 한도는 " + range(row.late) + "입니다.");
+    set(
+      "gap",
+      findings.join(" ") ||
+        "이 관측 구간에서는 추가로 발견한 금액대가 없습니다.",
+    );
+    set(
+      "trail",
+      "처음 " +
+        price(p[0]) +
+        " · 마지막 " +
+        price(p.at(-1)) +
+        " · 가로축은 파일 순서입니다.",
+    );
+    set("cap-label", "가상 상품가 한도 (" + report.currency + ")");
+    const start = demo
+      ? 100000n
+      : (row.hidden?.[0] ?? row.late?.[0] ?? p.at(-1));
+    $("cap").value = raw(start);
+    $("quick").replaceChildren();
+    for (const v of new Set([
+      start,
+      row.bands.at(-1)?.lo,
+      row.bands.at(-1)?.hi,
+    ])) {
+      if (v === undefined) continue;
+      const b = child($("quick"), "button", price(v));
+      b.onclick = () => {
+        $("cap").value = raw(v);
+        simulate();
+      };
+    }
+    simulate();
+    set(
+      "keep",
+      "이 상품에서 근거로 남긴 기록 " +
+        row.keep.length +
+        "장 / " +
+        p.length +
+        "장",
+    );
+    set(
+      "why",
+      "첫 장과 끝 장을 포함해 " +
+        list(row.keep) +
+        "번째 파일을 골랐습니다. 최근 파일만 연속해서 쓰면 최소 " +
+        row.suffix +
+        "장이 필요합니다.",
+    );
+    $("sequence").replaceChildren();
+    p.forEach((v, i) => {
+      const d = child($("sequence"), "div", "");
+      const kept = row.keep.includes(i);
+      d.classList.toggle("kept", kept);
+      child(d, "small", i + 1 + "번" + (kept ? " · 보존" : ""));
+      child(d, "b", price(v));
+    });
+    $("bands").replaceChildren();
+    if (!row.bands.length)
+      child($("bands"), "li", "현재 유효한 진입을 확인할 수 없습니다.");
+    for (const { lo, hi, at } of row.bands)
+      child(
+        $("bands"),
+        "li",
+        range([lo, hi]) + "이면 " + (at + 1) + "번째 파일에서 확인",
+      );
+  }
+  function present(value, demo) {
+    report = value;
+    units = proof.money(report.currency);
+    $("overview").hidden = demo;
+    const n = report.rows.length;
+    $("focus").hidden = $("evidence").hidden = !n;
+    if (!demo) {
+      set(
+        "counts",
+        "최근 " +
+          report.total +
+          "개 중 " +
+          n +
+          "개 비교 · " +
+          report.held +
+          "개 보류",
+      );
+      set(
+        "findings",
+        n
+          ? "한도에 따라 진입을 확인할 수 있는 상품은 " +
+              report.active +
+              "개입니다. 첫 장과 끝 장만 보면 " +
+              report.hidden +
+              "개에서 놓치는 한도가 있고 " +
+              report.late +
+              "개에서 진입 시점이 늦어집니다. 한 상품이 두 경우에 모두 해당할 수 있습니다."
+          : "모든 파일에서 동일 상품과 판매 조건을 확인하지 못했습니다. 파일별 보류 사유를 확인하세요.",
+      );
+      set(
+        "saved",
+        n
+          ? "비교한 모든 상품의 근거를 합치면 " +
+              report.checks.length +
+              "장 중 " +
+              report.files.length +
+              "장(" +
+              list(report.files) +
+              "번)이 필요합니다."
+          : "",
+      );
+      $("checks").replaceChildren();
+      const reasons = {
+        identity: "식별·옵션",
+        unlisted: "판매 상태",
+        inventory: "재고",
+        shipping: "배송 대상",
+        price: "금액",
+        sku: "SKU",
+      };
+      for (const [i, c] of report.checks.entries()) {
+        const why = c.reasons
+          ? Object.entries(c.reasons)
+              .filter(([, count]) => count)
+              .map(([key, count]) => reasons[key] + " " + count)
+              .join(", ")
+          : c.total !== c.usable
+            ? "판매 상태, 재고, 공통 할인가, 배송비 및 지원 필드를 확인하세요."
+            : "";
+        child(
+          $("checks"),
+          "p",
+          i +
+            1 +
+            "번째 · " +
+            c.total +
+            "개 중 " +
+            c.usable +
+            "개 사용 가능" +
+            (why ? " · " + why : ""),
+        );
+      }
+      child(
+        $("checks"),
+        "p",
+        "마지막 파일 기준 보류에는 이전 파일의 누락, 식별 정보 변경과 중간 품절도 포함됩니다. 최근 목록에서 사라진 상품은 세지 않습니다.",
+      );
+      $("checks").parentElement.open = !n;
+      $("pick").hidden = $("choose").hidden = !n;
+      const rank = (r) => (r.hidden ? 0 : r.late ? 1 : r.bands.length ? 2 : 3);
+      report.rows.sort((a, b) => rank(a) - rank(b));
+      const menu = document.createDocumentFragment();
+      for (const r of report.rows)
+        child(
+          menu,
+          "option",
+          r.id + " · " + ["누락", "시점 차이", "일치", "진입 없음"][rank(r)],
+        );
+      $("choose").replaceChildren(menu);
+    }
+    if (n) describe(demo);
+    $("result").hidden = false;
+    if (!demo) $("overview").scrollIntoView({ block: "start" });
+  }
+  function invalidate() {
+    version++;
+    report = row = units = null;
+    $("result").hidden = true;
+    for (const id of [
+      "checks",
+      "choose",
+      "sequence",
+      "bands",
+      "quick",
+      "plot",
+      "source",
+      "gap",
+      "keep",
+      "why",
+      "trail",
+      "verdict",
+      "counts",
+      "findings",
+      "saved",
+      "explain",
+      "ends",
+      "whole",
+      "status",
+    ])
+      $(id).replaceChildren();
+    $("cap").value = "";
+    $("confirm").checked = false;
+    $("run").disabled = true;
+  }
+  function reorder() {
+    invalidate();
+    $("order").replaceChildren();
+    files.forEach((file, i) => {
+      const line = child($("order"), "li", String(i + 1));
+      line.className = "file";
+      child(
+        line,
+        "bdi",
+        file.name.replace(/[\u202a-\u202e\u2066-\u2069]/g, ""),
+      );
+      for (const delta of [-1, 1]) {
+        const b = child(line, "button", delta === -1 ? "↑" : "↓");
+        b.setAttribute(
+          "aria-label",
+          i + 1 + "번 파일 " + (delta === -1 ? "위로" : "아래로"),
+        );
+        b.disabled = !files[i + delta];
+        b.onclick = () => {
+          [files[i], files[i + delta]] = [files[i + delta], files[i]];
+          reorder();
+          $("order")
+            .children[i + delta].querySelector("button:not(:disabled)")
+            .focus();
+        };
+      }
+    });
+  }
+  function mode(next) {
+    files = [];
+    $("files").value = "";
+    reorder();
+    $("import").hidden = next !== "own";
+    for (const id of ["sample", "own"])
+      $(id).setAttribute("aria-pressed", String(id === next));
+    if (next === "sample")
+      present(proof.compare(sample(), "naver", "KRW", true), true);
+    if (next === "clear") set("status", "파일 선택과 결과를 비웠습니다.");
+  }
+  function format() {
+    const n = $("format").value === "naver";
+    if (n) $("currency").value = "KRW";
+    $("currency").disabled = n;
+    $("files").accept = n ? ".json" : ".csv";
+    set(
+      "instructions",
+      n
+        ? "상품 목록 조회 응답 전체가 1페이지인 기본 스마트스토어만 지원합니다. 판매 중이고 전시·재고·할인가·기본 배송비가 확인되는 상품을 봅니다. 판매가와 할인가의 차이만으로 가격 하락을 판단하지 않습니다. 파일당 8 MiB 이하."
+        : "영문 헤더가 있는 단일 재고 위치 상품 CSV를 쓰세요. SKU, 옵션, 판매 상태, Shopify 추적 재고, 가격과 비교가 열을 확인합니다. 비교가는 하락 근거로 쓰지 않습니다. 파일당 16 MiB 이하.",
+    );
+  }
+  $("files").onchange = () => {
+    files = Array.from($("files").files);
+    if (
+      files.length < 2 ||
+      files.length > 32 ||
+      files.some(
+        (f) =>
+          !f.size ||
+          f.size > ($("format").value === "naver" ? 8 : 16) * 1048576,
+      ) ||
+      files.reduce((n, f) => n + f.size, 0) > 64 * 1048576
+    ) {
+      files = [];
+      $("files").value = "";
+      reorder();
+      set(
+        "status",
+        "비어 있지 않은 파일 2~32개를 용량 제한 안에서 선택하세요.",
+      );
+      return;
+    }
+    reorder();
+  };
+  $("format").onchange = () => {
+    mode("own");
+    format();
+  };
+  $("currency").onchange = invalidate;
+  $("confirm").onchange = () => {
+    if (!$("confirm").checked) {
+      invalidate();
+      return;
+    }
+    $("run").disabled = files.length < 2;
+  };
+  $("run").onclick = async () => {
+    if (!$("confirm").checked || files.length < 2) return;
+    const now = ++version;
+    $("run").disabled = true;
+    set("status", "기기에서 파일을 읽고 있습니다.");
+    const texts = [];
+    try {
+      for (const f of files) {
+        const bytes = await f.arrayBuffer();
+        if (now !== version) return;
+        texts.push(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+      }
+    } catch {
+      if (now === version) {
+        invalidate();
+        set(
+          "status",
+          texts.length + 1 + "번째 파일을 UTF-8로 읽을 수 없습니다.",
+        );
+      }
+      return;
+    }
+    try {
+      const value = proof.compare(
+        texts,
+        $("format").value,
+        $("currency").value,
+        true,
+      );
+      set("status", "");
+      present(value, false);
+    } catch (e) {
+      invalidate();
+      set("status", e.message);
+    }
+  };
+  function showClock() {
+    const [events, story] = {
+      old: [
+        [
+          [540, 120000],
+          [810, 99000],
+        ],
+        "오후 1시 30분에 이미 가격이 내려갔습니다. 마지막 조회를 시작 시각으로 쓰면 3시간 30분 된 할인을 새로 생긴 것으로 오인합니다.",
+      ],
+      hidden: [
+        [
+          [540, 99000],
+          [820, 120000],
+          [930, 99000],
+        ],
+        "두 번의 조회 사이에 한도를 넘었습니다. 현재 가격이 적용된 시각만으로는 어느 가격에서 내려왔는지 알 수 없습니다.",
+      ],
+      fall: [
+        [
+          [540, 120000],
+          [810, 99000],
+          [900, 97000],
+          [990, 95000],
+        ],
+        "오후 1시 30분부터 계속 한도 이내였습니다. 직전 가격까지만 알아도 두 번째 인하를 첫 진입으로 잘못 판단합니다.",
+      ],
+    }[$("scenario").value];
+    const hhmm = (t) =>
+      String(Math.floor(t / 60)).padStart(2, "0") +
+      ":" +
+      String(t % 60).padStart(2, "0");
+    set(
+      "clock-path",
+      events
+        .map(([at, p]) => hhmm(at) + " " + p.toLocaleString("en-US") + "원")
+        .join(" → "),
+    );
+    const packets = ProofClock.publish(events, [540, 780, 1020]);
+    const readings = ProofClock.modes.map((m) =>
+      ProofClock.read(m, packets[m], 100000, 180),
+    );
+    const titles = [
+      "현재가와 조회 시각",
+      "가격 적용 시각 추가",
+      "직전 가격과 시각 추가",
+      "전체 변경분",
+    ];
+    $("clock-rows").replaceChildren();
+    readings.forEach(({ crossed, recent }, i) => {
+      const tr = child($("clock-rows"), "tr", "");
+      const wrong = recent !== readings.at(-1).recent;
+      if (wrong) tr.dataset.error = "";
+      child(tr, "th", titles[i]).scope = "row";
+      child(tr, "td", crossed === null ? "근거 없음" : hhmm(crossed));
+      child(
+        tr,
+        "td",
+        wrong ? (recent ? "오인" : "누락") : recent ? "재검토" : "보류",
+      );
+    });
+    set("clock-story", story);
+  }
+  $("scenario").onchange = showClock;
+  showClock();
+  function showHistory() {
+    const data =
+      observedTrials[
+        [$("hours").value, $("reads").value, $("basis").value].join("/")
+      ];
+    const num = (n) => n.toLocaleString("en-US");
+    const count = data[0].reduce((a, b) => a + b, 0);
+    set(
+      "trial-info",
+      num(count) +
+        "개 지점·주에서 최근 진입 " +
+        num(data[0][0] + data[0][2]) +
+        "건",
+    );
+    const names = [
+      "현재가와 조회 시각",
+      "적용 시각 추가",
+      "직전 가격과 시각 추가",
+      "보수적 확인",
+      "전체 변경분",
+    ];
+    $("trial-rows").replaceChildren();
+    data.forEach((values, i) => {
+      const tr = child($("trial-rows"), "tr", "");
+      child(tr, "th", names[i]).scope = "row";
+      for (const n of values.slice(0, 3)) child(tr, "td", num(n));
+    });
+  }
+  for (const id of ["hours", "reads", "basis"]) $(id).onchange = showHistory;
+  showHistory();
+  function visitTrials() {
+    $("clock").open = true;
+    $("trial-heading").focus({ preventScroll: true });
+    $("history").scrollIntoView({ block: "start" });
+  }
+  $("show-trials").onclick = visitTrials;
+  if (location.hash === "#clock" || location.hash === "#history")
+    $("clock").open = true;
+  $("cap").oninput = () => {
+    if (row) simulate();
+  };
+  $("choose").onchange = () => describe(false);
+  for (const id of ["own", "sample", "clear"]) $(id).onclick = () => mode(id);
+  window.addEventListener("pagehide", () => mode("clear"));
+  format();
+  mode("sample");
+  if (location.hash === "#history") visitTrials();
+})();
+
+    </script>
+  </body>
+</html>

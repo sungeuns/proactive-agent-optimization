@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>여러 매장의 가격 알림 · OfferWatch</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f1;color:#153630;font:16px/1.55 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+header,main,footer{width:min(1030px,93%);margin:auto}
+header,footer,.line,.legend,.choices{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid #c9d5cd;padding:16px 0}
+header strong{font-size:21px;letter-spacing:-.6px;margin-right:auto}
+footer{padding:22px 0 40px}
+small,p,footer{color:#405c55}
+small,footer,.legend{font-size:14px}
+h1,h2,p,dl,dd,figure{margin:0}
+h1{font-size:clamp(29px,4vw,46px);letter-spacing:-.055em;line-height:1.22;margin:34px 0 12px}
+h2{font-size:22px;letter-spacing:-.04em}
+button,select,input,textarea{font:inherit;color:inherit;border-radius:9px;min-width:0;max-width:100%;background:white;border:1px solid #94a9a1;min-height:44px;padding:8px 12px}
+button,select{cursor:pointer}
+button{font-weight:650}
+button:hover,button[aria-pressed=true],#kit{background:#12594d;border-color:#12594d;color:white}
+:focus-visible{outline:3px solid #a34b13;outline-offset:3px}
+.choices{margin:24px 0 16px;gap:8px}
+.choices strong{margin-right:5px}
+.choices select{margin-left:auto}
+section{background:white;border:1px solid #d4e0d9;padding:24px;border-radius:18px;margin-top:16px}
+#report{padding:0;overflow:hidden}
+#answer{background:#124b41;color:white;padding:20px 24px}
+#answer[data-status=candidate]{background:#0a5a48}
+#answer:is([data-status=missing],[data-status=unproved],[data-status=error]){background:#763808}
+#answer p{color:inherit;margin-top:5px}
+#answer h2{font-size:clamp(22px,3vw,28px)}
+dl{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:20px 24px 0}
+dt{font-size:14px;color:#405c55}
+dd{font-weight:750;letter-spacing:-.04em;font-size:clamp(19px,2.6vw,26px)}
+figure{padding:20px 24px}
+.legend{gap:10px 18px;margin-bottom:16px}
+.legend span{display:flex;align-items:center;gap:6px}
+.key{display:inline-block;width:14px;height:14px;border-radius:3px}
+.cheap{background:#188671}
+.high{background:#f4c783}
+.common{background:#443789}
+.gap{background:repeating-linear-gradient(-45deg,#e1e5e4 0 2px,#f1f4f3 2px 6px)}
+.row{display:grid;grid-template-columns:minmax(50px,14%) 1fr;align-items:center;gap:8px;margin:9px 0;font-size:14px}
+.track,.band{height:28px;position:relative;border-radius:6px;overflow:hidden}
+.band{height:13px;background:#f0edf8}
+.track i,.band i{position:absolute;height:100%}
+.axis{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#405c55}
+.axis span:last-child{text-align:right}
+#ranges{display:block;max-height:7em;overflow:auto}
+.line{justify-content:space-between}
+summary{cursor:pointer;font-weight:700}
+details p{margin:10px 0}
+pre{background:#f4f7f5;white-space:pre-wrap;overflow:auto;max-height:13em;padding:12px;border-radius:8px;word-break:break-all}
+#lab{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:18px 0}
+#lab article{background:#f4f7f5;border-radius:10px;padding:12px}
+#lab article p{font-size:15px;margin-top:6px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(168px,100%),1fr));gap:12px;margin:12px 0}
+label{display:block;font-weight:650;font-size:15px}
+input,textarea{display:block;width:100%;margin-top:4px;font-weight:400}
+textarea{resize:vertical;background:#fafbf8;font:14px/1.55 ui-monospace,monospace}
+section>p{margin:8px 0 16px}
+section>label{margin-top:14px}
+#err{color:#a02b0a;font-weight:650}
+#err:not(:empty){margin:14px 0 2px}
+@media(max-width:780px){.choices select{margin-left:0}.choices strong{width:100%}}
+@media(max-width:560px){section,#answer,figure{padding:16px}dl{padding:16px 16px 0;grid-template-columns:1fr 1fr;gap:8px}dl div:last-child{grid-column:1/-1}header small{display:none}.choices button{flex:1 1 44%}.choices select{width:100%}.line{gap:4px}.fields{grid-template-columns:1fr 1fr}h1{margin-top:24px}.legend{gap:7px 12px}}
+</style>
+</head>
+<body>
+<header><strong>OfferWatch</strong><small>가격 알림 실습 · 기기 안에서만 계산</small><button id="kit" hidden>실습 ZIP 받기</button></header>
+<main>
+<h1>두 매장 중 한 곳만 싸져도 알릴까요?</h1>
+<p>어느 매장에서 사도 괜찮은 상품을 골랐습니다. 잠시 두 곳 모두 예산을 넘었다가 다시 살 수 있게 된 순간과, 처음보다 더 저렴해진 순간을 구분해 보세요.</p>
+<div class="choices" role="group" aria-label="예시와 알림 조건">
+<strong>예시 불러오기</strong>
+<button id="overlap">동시 초과</button><button id="handoff">교대로 초과</button><button id="cheaper">더 싼 매장</button><button id="missing">기록 누락</button>
+<select id="mode" aria-label="알림 조건"><option value="return">예산 안으로 복귀</option><option value="better">등록 때보다 싼 가격</option><option value="either">둘 중 하나 충족</option></select>
+</div>
+<section id="report" aria-label="분석 결과">
+<div id="answer" role="status" aria-atomic="true"><h2 id="status"></h2><p id="reason"></p></div>
+<dl>
+<div><dt>등록 시 최저 합계</dt><dd id="previous">—</dd></div>
+<div><dt>확인 시 최저 합계</dt><dd id="best">—</dd></div>
+<div><dt>조건에 맞는 동시 초과 시간 합계</dt><dd id="windows">—</dd></div>
+</dl>
+<figure>
+<figcaption class="legend"><span><i class="key cheap"></i>예산 이내</span><span><i class="key high"></i>예산 초과</span><span><i class="key gap"></i>미확인</span><span><i class="key common"></i>동시 초과 충족</span></figcaption>
+<div id="chart"></div>
+<small id="ranges"></small>
+</figure>
+</section>
+<section aria-labelledby="settings">
+<div class="line"><h2 id="settings">내 자료로 확인하기</h2><small>예시를 누르면 입력값이 초기화됩니다.</small></div>
+<p>같은 수량과 배송 조건으로 비교할 수 있는 매장과 상품만 직접 지정하세요. 개인정보나 주문번호는 입력하지 마세요.</p>
+<label>승인한 매장과 상품 코드 (2~16쌍)<input id="approved" value="A:MUG1,B:CUP2" autocomplete="off" spellcheck="false"></label>
+<div class="fields">
+<label>예산 한도 (원)<input id="cap" type="number" min="1" value="100000"></label>
+<label>등록 시각 (ms)<input id="start" type="number" min="1" value="2000"></label>
+<label>확인 시각 (ms)<input id="end" type="number" min="1" value="10000"></label>
+<label>최소 동시 초과 (ms)<input id="minimum" type="number" min="1" value="1000"></label>
+<label>매장별 시차 ± (ms)<input id="skew" type="number" min="0" value="0"></label>
+</div>
+<small>시차만큼 가격 구간 양끝을 줄여서 판단합니다. 한 매장에서 연이어 예산을 넘긴 구간은 합쳐서 계산합니다.</small>
+<label for="csv">가격 이력 CSV</label>
+<textarea id="csv" rows="8" spellcheck="false" autocomplete="off" wrap="off">@@CSV@@</textarea>
+<div id="err" role="alert"></div>
+<small>매장, 상품 코드, 시작 시각, 종료 시각, 배송비를 포함한 합계 순서입니다. 시각은 공통 기준의 밀리초, 금액은 원 단위 양의 정수입니다. 시작은 포함하고 종료는 제외합니다. 매장별로 시간순으로 쓰고 모르는 구간은 비워 두세요.</small>
+</section>
+<section>
+<details id="market"><summary>비서가 예산을 알려 주지 않아도 되는 가격 요약 보기</summary>
+<p>마켓플레이스가 고정된 매장 목록과 배송 조건에 대해 만들 수 있는 예시입니다. 등록 시각과 예산을 바꿔도 같은 자료를 씁니다. 아래 값은 기기 안에서만 계산합니다.</p>
+<p id="explain"></p>
+<pre id="proof"></pre>
+<small>peaks의 각 쌍은 구간 종료 시각과 그 직전 최소 시간 동안 모든 매장을 통틀어 가장 낮았던 합계입니다. 더 늦고 금액도 높거나 같은 구간이 있으면 앞 구간을 생략합니다. 승인 목록과 현재 결제 합계를 별도로 확인해야 합니다.</small>
+</details>
+</section>
+<section>
+<details id="measures"><summary>격리 매장 실험에서 실제로 화면에 표시된 건수 보기</summary>
+<p>아래는 별도 실험 결과입니다. 사용자가 자리를 비운 동안 두 매장 가격을 바꾸고, 비서가 돌아왔을 때 가장 싼 매장과 합계가 마감 전에 1초 이상 보였는지 확인했습니다. 한도는 10만 원, 최소 동시 초과 시간은 100ms입니다.</p>
+<div id="lab"></div>
+<small>첫 네 방식은 기회 16회와 침묵 8회입니다. 나머지 네 방식은 매장 간 시차를 500ms로 설정하고 기회 8회와 침묵 4회를 시험했습니다. 보정에는 같은 장바구니 회신에서 받은 서버 시각을 썼습니다. 실사용자 반응과 실제 매출은 측정하지 않았습니다.</small>
+</details>
+</section>
+</main>
+<footer>과거 기록을 비교하는 실습입니다. 매장 조회, 알림 발송, 주문은 하지 않습니다. 실제 알림 전에는 최신 결제 합계와 재고, 기한, 동의를 다시 확인하세요.</footer>
+@@SCRIPTS@@
+</body>
+</html>

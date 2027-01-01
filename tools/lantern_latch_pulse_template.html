@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; style-src 'sha256-@@STYLE@@'; script-src 'sha256-@@SCRIPT@@'; base-uri 'none'; form-action 'none'">
+<title>비서가 다시 연결된 날 · OfferWatch</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f2e9;color:#182d31;font:16px/1.65 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{margin:auto;max-width:1010px;padding:32px 26px}
+header,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:16px;border-bottom:1px solid #c8ccc5}
+header b{font-size:21px;letter-spacing:-.05em}
+h1,h2,p{margin:0 0 10px}
+h1{font-size:clamp(29px,4vw,43px);line-height:1.25;letter-spacing:-.045em;margin-top:32px}
+h2{font-size:20px;letter-spacing:-.03em}
+section{border:1px solid #dce0d7;background:white;border-radius:18px;padding:24px;margin-top:22px;min-width:0}
+button{border:1px solid #9aacac;cursor:pointer;color:#213c40;background:white;min-height:44px;padding:8px 16px;font:inherit;font-weight:650;border-radius:9px}
+button[aria-pressed="true"],#get{color:white;background:#0c6351;border-color:#0c6351}
+button:hover{box-shadow:0 0 0 2px #527e78}
+:focus-visible{outline:3px solid #d15e1a;outline-offset:3px}
+nav{display:flex;gap:6px}
+table{font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse;margin:16px 0}
+td,th{text-align:center;padding:12px 4px;border-bottom:1px solid #e1e6e2}
+th:first-child{text-align:left;padding-left:8px}
+thead{font-size:14px;color:#415b59}
+span,small,.muted{color:#4c6260;font-size:14px}
+th small{display:block;font-weight:400}
+[data-today]{background:#e1f3eb;color:#084837;font-weight:700}
+[data-future]{color:#889793}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.panes div{background:#f5f5f0;padding:18px;border-radius:12px}
+.panes div:last-child{background:#e1f3eb;color:#0b4539}
+.panes b{display:block;font-size:22px;margin:3px 0}
+.panes p{margin:0}
+code{display:block;padding:12px 15px;background:#172e32;color:#fff;border-radius:8px;font:15px/1.55 monospace;margin:10px 0;overflow-wrap:anywhere;word-break:break-all}
+label{display:block;margin:20px 0 6px;font-weight:700}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.choices>div{min-width:0}
+#model .panes{margin:18px 0}
+@media(max-width:720px){.choices{grid-template-columns:1fr}}
+select{max-width:100%;width:100%;padding:10px;border:1px solid #9aacac;font:inherit;color:inherit;background:white;border-radius:8px}
+#context{margin-top:14px}
+#journeys{font-variant-numeric:tabular-nums;font-size:15px}
+#journeys p{margin:4px 0}
+#observed small{display:block;font-size:.94em}
+#observed span{display:inline-block;font-size:inherit;color:inherit;white-space:nowrap}
+#observed span+span{margin-left:.8em}
+@media(max-width:480px){
+ #observed span{display:block}
+ #observed span+span{margin-left:0}
+ #trace td,#trace th{font-size:12px}
+}
+#observed tr:last-child{background:#e1f3eb;color:#0b4539}
+#observed td,#observed th{font-variant-numeric:tabular-nums;overflow-wrap:normal}
+#observed td:first-of-type{min-width:85px}
+#observed th{max-width:110px}
+#trace table,#timing table{line-height:1.45}
+#timing table{table-layout:fixed}
+#timing th:first-child{width:40%}
+#timing th:nth-child(2){width:24%}
+#timedRows span{display:block;font-size:inherit;color:inherit;white-space:nowrap}
+#timedRows tr:last-child{background:#e1f3eb;color:#0b4539}
+#statusPair{display:flex;gap:10px;margin:12px 0}
+#statusPair span{padding:5px 10px;border-radius:6px;background:#f5f5f0;color:inherit}
+#timedText{font-weight:650}
+#savings{margin-top:15px}
+#trace th:nth-child(3){min-width:49px}
+#trace th:nth-child(4){min-width:42px}
+#insight{font-weight:650}
+#local .panes{margin:16px 0}
+#local .panes p{font-variant-numeric:tabular-nums}
+#local .panes b{font-size:clamp(20px,2.6vw,26px)}
+#local .panes small{display:block;margin-top:7px}
+#recoveredNote{font-weight:650}
+#labRun{padding:15px 0 3px;border-top:1px solid #dce0d7;margin-top:12px}
+summary{cursor:pointer;padding:12px 0;font-weight:700}
+footer{margin:18px 0}
+@media(max-width:720px){
+ main{padding:16px 10px}section{padding:15px 10px}
+ .panes{grid-template-columns:1fr}
+ nav{width:100%}button{padding:8px;flex:1}
+ #get{flex:1 0 100%;white-space:nowrap;margin-bottom:12px}
+ td,th{padding:9px 2px;font-size:clamp(11px,3.2vw,15px)}
+ th:first-child{padding-left:1px}
+ body{font-size:15px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><b>OfferWatch</b><span>판매자와 비서 · 오프라인 실습</span></header>
+<h1>99,000원으로 돌아온 커피,<br>다시 알려야 할까요?</h1>
+<p>커피와 책 한 권에 각각 10만 원까지 쓸 수 있습니다. 첫날부터 예산에 맞던 상품은 그대로 두고, 이후 새로 시작한 할인만 찾습니다.</p>
+<section>
+<div class="bar"><h2>비서가 돌아온 날</h2>
+<nav aria-label="복귀일 선택">
+<button type="button">2일째</button><button type="button">3일째</button>
+<button type="button">4일째</button><button type="button">5일째</button>
+</nav>
+</div>
+<div class="muted">배송비 포함 총액 · 원</div>
+<table aria-label="첫날부터 5일간 등록한 상품의 가격"><thead><tr><th scope="col">상품</th><th scope="col">첫날</th><th scope="col">2일</th><th scope="col">3일</th><th scope="col">4일</th><th scope="col">5일</th></tr></thead><tbody id="prices"></tbody></table>
+<div class="panes" aria-live="polite">
+<div><span>첫날과 오늘의 가격만 비교</span><b id="basic"></b><p id="why"></p></div>
+<div><span>빠진 변화를 순서대로 복구</span><b id="found"></b><p id="explain"></p></div>
+</div>
+<details><summary>중간에 끝난 할인은 어떻게 되나요?</summary>
+<p>비서는 복귀하는 시점까지 빠진 가격표를 전부 읽고 마지막에 남은 할인만 다시 확인합니다. 책은 2일째에만 예산 이내입니다. 3일째부터는 책 대신 커피를 확인합니다. 5일째는 금액이 바뀌지 않았어도 관측을 이어 갑니다.</p>
+<p>이 화면은 ZIP 안의 예시 파일을 실제 판독기로 처리해 만든 결과입니다. 개인의 수신 여부나 상점의 재고를 확인하지 않습니다.</p></details>
+</section>
+<section>
+<div class="bar"><h2>내 상품 파일로 이어서 실험하기</h2>
+<button type="button" id="get">실습 ZIP 받기</button></div>
+<p>Linux에서 Python 3.11 이상으로 실행합니다. 다운로드 폴더에서 압축을 풀지 않고 예시를 확인할 수 있습니다.</p>
+<code>python3 -I -B OfferWatch-Changes.zip demo</code>
+<p>직접 실행하려면 새 폴더에 ZIP을 풀고 <strong>START.ko.md</strong>를 여세요. 예시 CSV 5장과 개인 예산 파일, 판매자와 비서용 명령을 담았습니다. 지원하는 환경과 입력 제약은 안내서에 적었습니다.</p>
+<p class="muted">같은 상품 구성을 유지하는 한국 단일 배송비 매장이 대상입니다. 품절, 배송비 누락, 32회를 넘는 복구 공백은 보류합니다. 재고와 실제 구매 가능 금액을 확인하기 전까지 결과는 재확인 목록으로만 사용하세요.</p>
+<p>한 상품만 품절됐을 때의 처리를 보려면 아래 명령을 실행하세요. 모의 장바구니에서 가격이 맞는 책을 먼저 남기고, 커피는 재입고 뒤 총액까지 맞아야 통과합니다.</p>
+<code>python3 -I -B OfferWatch-Changes.zip cart-demo</code>
+<details><summary>할인이 한 화면에 다 들어가지 않으면?</summary>
+<p>다음 예시는 두 상품 중 하나만 먼저 처리합니다. 첫 화면을 다시 요청해도 두 번째 알림을 보내지 않습니다. 다음 목록을 요청하면 남은 상품의 금액을 다시 확인합니다.</p>
+<code>python3 -I -B OfferWatch-Changes.zip page-demo</code></details>
+</section>
+<section id="local">
+<div class="bar"><h2>기록이 짧아도 할인 시작을 찾을 수 있을까요?</h2><span>과거 가격 재생</span></div>
+<p>비서가 15번째 가격표까지 확인한 뒤 쉬었습니다. 예산은 첫 가격의 95%입니다. 다시 돌아왔을 때도 예산 안에 있는 상품에서 마지막으로 한도를 충족하기 시작한 시점을 찾습니다.</p>
+<div class="choices">
+<div><label for="historyCase">가격 자료와 복귀 간격</label>
+<select id="historyCase">
+<option value="pricecatcher-1-60">말레이시아 · 단일 상품 · 60회 뒤</option>
+<option value="pricecatcher-10-60">말레이시아 · 10개 묶음 · 60회 뒤</option>
+<option value="appliances-1-60">러시아 가전 · 단일 상품 · 60회 뒤</option>
+<option value="appliances-10-60">러시아 가전 · 10개 묶음 · 60회 뒤</option>
+<option value="appliances-1-240">러시아 가전 · 단일 상품 · 240회 뒤</option>
+<option value="appliances-10-240">러시아 가전 · 10개 묶음 · 240회 뒤</option>
+</select></div>
+<div><label for="pairLimit">상품별 가격과 관측 번호 쌍의 상한</label>
+<select id="pairLimit"><option value="2">2쌍</option><option value="4">4쌍</option><option value="8" selected>8쌍</option><option value="32">32쌍 · 진단 도구 기본값</option></select></div>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<div class="panes">
+<div><span>최근 가격 변동을 순서대로 저장</span><b id="runTotal"></b><p id="runGaps"></p><small id="runSize"></small></div>
+<div><span>더 늦은 가격이 대체한 기록은 제외</span><b id="peakTotal"></b><p id="peakGaps"></p><small id="peakSize"></small></div>
+</div>
+<p id="recoveredNote"></p></div>
+<p class="muted">보류한 상품 중 전체 이력에서 새 진입이 확인된 경우만 누락으로 셉니다. 관측 사이에 끝난 할인과 실제 알림은 집계하지 않았습니다.</p>
+<details><summary>어떤 가격을 남기고 어떻게 비교했나요?</summary>
+<p>99,000원 다음에 102,000원이 기록되면, 앞선 가격이 넘었던 모든 한도를 뒤의 가격도 넘습니다. 앞선 기록을 빼도 마지막으로 한도를 넘은 순간은 찾을 수 있습니다. 그 뒤 다시 99,000원으로 내려가면 10만 원 이하의 새 할인이 시작됩니다. 계속 하락할 때는 두 방식 모두 오래된 증거를 잃을 수 있습니다.</p>
+<p>가격이 같은 구간에서는 마지막 번호를 씁니다. 두 방식 모두 같은 수의 쌍까지 보관하고, 잘려서 판단할 수 없으면 보류합니다. 크기는 상품별 쌍과 잘린 번호만 담은 복귀 시점의 JSON 바이트 합계입니다. 통신량과 디스크 사용량은 따로 측정해야 합니다. 관측 시각이 일치하는 상품만 묶기 때문에 묶음에 따라 표본이 달라집니다.</p>
+<p class="muted">KPDN·DOSM, PriceCatcher, 2026년 6~8월 · data.gov.my/data-catalogue/pricecatcher<br>Nikolay Bazenkov, Marina Sandomirskaia, Maria Kuznetsova, 러시아 가전 가격 V2 · data.mendeley.com/datasets/wt93jy5f2x/2<br>CC BY 4.0 · creativecommons.org/licenses/by/4.0/ · 양수 가격을 선별하고 복귀 상황을 재생해 집계했습니다.</p>
+</details>
+<p id="labRun"></p>
+<code>python3 -I -B OfferWatch-Changes.zip local-demo</code>
+<p class="muted">명령은 가짜 매장으로 복귀 과정을 재현합니다. 격리 매장 실측은 상품별 요약과 별개로, 변경이 없으면 마지막 확인 시각만 갱신했습니다. 내 과거 파일로 위 요약 방식을 시험하려면 실습 ZIP의 START.ko.md에서 audit 예시를 실행하세요.</p>
+</section>
+<section id="timing">
+<div class="bar"><h2>한 상품만 먼저 끝나면 어떻게 될까요?</h2><span>상품별 마감 실측 · 18가지 상황</span></div>
+<p>두 상품의 할인이 서로 다른 시각에 끝나는 매장입니다. 비서가 돌아왔을 때 장바구니를 연 상품과 가상 화면에 표시된 금액을 비교해 보세요.</p>
+<div class="panes" id="savings">
+<div><span>모든 후보를 검산한 뒤 마감 확인</span><b id="lateCount"></b><p id="lateHits"></p></div>
+<div><span>상품별 마감 확인 후 필요한 후보만 검산</span><b id="earlyCount"></b><p id="earlyHits"></p></div>
+</div>
+<label for="timedCase">마감 상황 선택</label>
+<select id="timedCase"></select>
+<div aria-live="polite" aria-atomic="true">
+<div id="statusPair"></div>
+<table aria-label="마감 적용 방식별 장바구니와 화면"><thead><tr><th scope="col">비서의 판단 방식</th><th scope="col">장바구니</th><th scope="col">화면 표시</th></tr></thead>
+<tbody id="timedRows"></tbody></table>
+<p id="timedText"></p>
+</div>
+<details><summary>판매자가 이미 가진 마감을 쓰려면?</summary>
+<p>상품 파일에 할인 시작과 종료 시각을 시간대와 함께 넣습니다. 판매자는 실습 ZIP의 <strong>ends</strong> 명령으로 최신 가격표에 대응하는 상품별 마감을 내보냅니다. 비서는 신뢰할 수 있는 발행 번호와 마감표를 확인한 뒤, 아직 유효한 후보의 장바구니만 엽니다. 마감이 없는 상품은 보류합니다.</p>
+<p>아래 데모는 정오에 다시 연결한 비서입니다. 11시에 끝난 커피는 건너뛰고 18시까지 할인하는 책만 확인합니다.</p>
+<code>python3 -I -B OfferWatch-Changes.zip time-demo</code>
+<p>위 표는 WooCommerce 격리 매장에서 판매 시각을 초 단위로 바꾸고 비회원 장바구니와 가상 화면을 측정한 결과입니다. 첫 줄은 현재가 HTML과 상품별 마감을, 나머지는 변경 이력을 사용합니다. 이미 끝난 할인은 발행된 기한과 최신 기한 중 하나라도 지난 경우입니다. 비어 있는 칸은 ‘없음’으로 표시합니다. 실제 사용자의 열람은 확인하지 않았습니다.</p>
+</details>
+</section>
+<section id="screen">
+<div class="bar"><h2>어떤 할인이 화면에 떴을까요?</h2><span>격리 매장 실측 · 17가지 상황</span></div>
+<p>배송비를 더해 10만 원 안으로 들어온 상품을 찾았습니다. WooCommerce 장바구니와 대조한 뒤, 행사 종료 전에 가상 화면에서 한 번 확인한 상품만 셌습니다.</p>
+<div class="panes">
+<div><span>현재가 HTML · 현재가 JSON</span><b id="baseScore"></b><p>처음과 끝만 알면 놓치는 할인이 있습니다.</p></div>
+<div><span>이력 HTML · 공백에만 이력을 받는 JSON</span><b id="gapScore"></b><p>할인이 끝났다가 다시 시작된 시점도 남습니다.</p></div>
+</div>
+<label for="scenario">상황 선택</label>
+<select id="scenario"></select>
+<div aria-live="polite" aria-atomic="true" id="trace">
+<p id="context"></p>
+<div id="journeys"></div>
+<table aria-label="가상 화면의 상품과 복귀 시 전송량">
+<thead><tr><th scope="col">받은 자료</th><th scope="col">확인된 화면</th><th scope="col">시작 회차<br>일치</th><th scope="col">복귀 시<br>본문</th></tr></thead>
+<tbody id="observed"></tbody></table>
+<p id="insight"></p>
+</div>
+<details><summary>측정 숫자를 읽는 법</summary>
+<p>상품 A와 B는 각각 별도 배송비 4,000원을 적용한 단품입니다. 화살표는 매장이 저장한 순서입니다. 비서는 첫 회차에 등록하고 마지막 회차에 한 번 돌아옵니다. 혼합 JSON은 한 회차만 지났으면 현재가, 그 이상이면 변경 이력을 받습니다.</p>
+<p>표의 시간은 금액과 상품이 맞는 화면을 연속 관찰한 길이입니다. 420ms 이상을 요구했습니다. ‘시작 회차 일치’는 유효한 기회 중 정확히 표시하고 최초 진입 회차도 맞춘 수입니다. 전송량은 복귀할 때 받은 gzip 본문만 셌습니다. 첫 등록, 헤더와 장바구니 조회는 제외했습니다.</p>
+<p>같은 17개 상황을 네 번 비교했습니다. 방식별로 표시하면 안 되는 상품 21건은 모두 조용했습니다. 실험용 판독기와 가상 화면을 썼습니다. 실제 고객의 수신이나 구매를 측정한 결과는 아닙니다.</p></details>
+</section>
+<section id="cost">
+<div class="bar"><h2>우리 방식에서 얼마나 달라질까요?</h2><span>과거 가격 기록 재생 · 실제 발송 없음</span></div>
+<p>지금 어떤 상품을 장바구니에서 다시 확인하는지 고르세요. 같은 가격 기록을 놓고 비서가 예산에 새로 들어온 상품만 확인했을 때와 비교합니다.</p>
+<div class="choices">
+<div><label for="cadence">접속 주기</label><select id="cadence"><option value="daily">매일</option><option value="gap" selected>매일, 중간에 7일 부재</option><option value="weekly">매주 한 번</option></select></div>
+<div><label for="baseline">지금 확인하는 상품</label><select id="baseline"><option value="all">관심 상품 전체</option><option value="conditional">바뀐 가격표 안의 상품 전체</option><option value="changed">가격이 달라진 상품</option><option value="dropped">가격이 내려간 상품</option><option value="current" selected>현재가로 찾은 새 할인</option></select></div>
+</div>
+<div id="model" aria-live="polite">
+<div class="panes">
+<div><span>지금 방식의 예상 검산 횟수</span><b id="old"></b><p id="oldNote"></p></div>
+<div><span>공백에 이력을 읽는 비서</span><b id="new"></b><p id="difference"></p></div>
+</div>
+<p id="extra"></p>
+<p id="capacity"></p>
+</div>
+<details><summary>이 수치가 우리 매장에도 적용될까요?</summary>
+<p>2014·2015년 Amazon Marketplace 공개 가격 기록에서 상품과 판매자 조합 10,319개를 각각 22일 관찰한 결과입니다. 배송비를 더한 최초 금액보다 5% 이상 저렴해지는 구간 1,420건을 기준으로 삼았습니다. 같은 판매자와 등록일의 상품들을 한 비서가 확인하고 첫 장바구니 검산이 항상 성공한다고 가정합니다.</p>
+<p>예산을 미리 확인하면 배송비를 포함해도 한도에 새로 들어온 상품만 검산하면 됩니다. 이미 이 필터를 쓴다면 매일 확인할 때의 검산 횟수는 같습니다. 실제로 든 비용과 사람의 수신·열람·구매는 여기서 알 수 없습니다.</p>
+<p class="muted">자료 제공 · Le Chen, Alan Mislove, Christo Wilson, New Offers, 2016. 집계 결과만 포함했습니다.</p></details>
+</section>
+<footer class="muted">이 페이지와 예시 도구는 자료를 외부로 보내거나 실제 알림을 띄우거나 주문하지 않습니다.</footer>
+</main>
+<script>
+"use strict";
+const states=@@REPLAY@@;
+const kit="@@KIT@@";
+const el=k=>document.getElementById(k);
+const labels={COFFEE:"커피",BOOK:"책"};
+const buttons=[...document.querySelectorAll("nav button")];
+function render(day){
+ const current=states[day-1];
+ const basic=[];
+ const body=el("prices");
+ body.replaceChildren();
+ for(const [key,label] of Object.entries(labels)){
+  if(states[0].prices[key]>100000 && current.prices[key]<=100000) basic.push(label);
+  const tr=body.insertRow();
+  const name=document.createElement("th");
+  name.scope="row";
+  name.textContent=label;
+  tr.append(name);
+  states.forEach(s=>tr.insertCell().textContent=s.prices[key].toLocaleString("ko-KR"));
+ }
+ for(const row of body.closest("table").rows){
+  [...row.cells].forEach((cell,i)=>{
+    cell.toggleAttribute("data-today",i===day);
+    cell.toggleAttribute("data-future",i>day);
+  });
+ }
+ buttons.forEach((btn,i)=>btn.setAttribute("aria-pressed",String(i+2===day)));
+ el("basic").textContent=basic.length?basic.join(", ")+" 확인":"새 할인 없음";
+ el("why").textContent=day===2?"책이 102,000원에서 99,000원으로 내려왔습니다.":"커피가 첫날과 오늘 모두 예산 안에 있어 중간에 10만 원을 넘은 사실을 알 수 없습니다.";
+ const [id,work]=Object.entries(current.work)[0];
+ el("found").textContent=labels[id]+" "+work.total.toLocaleString("ko-KR")+"원 확인";
+ el("explain").textContent=work.origin+"일째부터 시작된 할인입니다. "+(day===2?"커피는 100,001원으로 예산을 초과했습니다.":"커피가 예산을 넘었다가 돌아왔습니다. 책 할인은 끝났습니다.");
+}
+buttons.forEach((btn,i)=>btn.addEventListener("click",()=>render(i+2)));
+el("get").addEventListener("click",()=>{
+ const raw=Uint8Array.from(atob(kit),s=>s.charCodeAt(0));
+ const link=document.createElement("a");
+ link.download="OfferWatch-Changes.zip";
+ link.href=URL.createObjectURL(new Blob([raw],{type:"application/zip"}));
+ document.body.append(link);
+ link.click();
+ link.remove();
+ setTimeout(()=>URL.revokeObjectURL(link.href),20000);
+});
+const recovery=@@RECOVERY@@;
+const fmtCount=n=>n.toLocaleString("ko-KR");
+function compareHistory(){
+ const row=recovery.cases[el("historyCase").value];
+ const [recent,peaks]=row.limits[el("pairLimit").value];
+ for(const [prefix,[hits,held,missed,size]] of [["run",recent],["peak",peaks]]){
+  el(prefix+"Total").textContent=fmtCount(hits)+" / "+fmtCount(row.starts)+"건 복구";
+  el(prefix+"Gaps").textContent="보류 "+fmtCount(held)+"건 · 실제 진입 누락 "+fmtCount(missed)+"건";
+  el(prefix+"Size").textContent="기록 합계 "+fmtCount(size)+" B";
+ }
+ const added=peaks[0]-recent[0];
+ el("recoveredNote").textContent=fmtCount(row.n)+"개 상품 이력에서 "+(added?"시작 시점을 "+fmtCount(added)+"건 더 찾았습니다.":"두 방식이 찾은 시작 건수가 같습니다.");
+}
+for(const id of ["historyCase","pairLimit"])el(id).addEventListener("change",compareHistory);
+compareHistory();
+const run=recovery.live;
+el("labRun").textContent="격리한 WooCommerce 매장에서 "+run.observations+"번 관측했습니다. 최초 가격표와 두 번의 변화를 남기고, 조건이 같은 "+run.heartbeats+"회는 변경 칸을 쓰지 않았습니다. 재시작한 비서는 장바구니 "+run.carts+"개를 확인하고 두 가격을 가상 화면 "+run.notifications+"장에 "+run.visible_ms[0]+"ms 동안 함께 표시했습니다.";
+const trials=@@SCREENS@@;
+const stories={
+ split:["A 재진입과 B 첫 할인","A는 예산을 넘었다가 돌아왔습니다. B도 마지막 회차보다 한 회차 먼저 할인됐습니다."],
+ return:["같은 가격으로 돌아온 A","첫 가격과 마지막 가격이 같아도 중간에 10만 원을 넘었습니다. A의 할인은 새로 시작됐습니다."],
+ both_return:["두 상품 모두 재진입","두 할인 모두 끝났다가 다시 시작됐습니다. 한 번의 알림에 두 상품을 담았습니다."],
+ mixed:["두 상품 중 A만 품절","가격표를 읽은 직후 A가 품절됐습니다. B는 아직 살 수 있어 B만 표시했습니다."],
+ single:["A만 첫 할인","한 번만 바뀐 가격은 현재가만으로도 정확히 알 수 있습니다."],
+ pair:["동시에 첫 할인","두 상품 모두 유효합니다. 한 장에 두 가격을 함께 표시했습니다."],
+ later:["할인 도중 A 가격 변경","네 방식 모두 최종 금액을 표시했습니다. 현재가만 보면 시작 회차를 늦게 잡습니다."],
+ reverse:["B만 다시 할인","B가 원래 가격으로 돌아왔습니다. 복귀 전 예산을 넘은 적이 있습니다."],
+ closed:["복귀 전에 끝난 할인","두 상품 모두 한때 할인됐지만 돌아왔을 때는 예산을 넘겼습니다."],
+ same:["계속 예산 안에 머문 두 상품","중간에 총액이 바뀌어도 예산을 넘은 적이 없어 새로운 할인이 없습니다."],
+ only_second:["A가 끝나고 B가 시작","중간에 시작한 A의 할인은 종료됐습니다. B만 표시했습니다."],
+ at_cap:["A가 정확히 10만 원","예산 한도와 같은 금액도 포함합니다."],
+ stock:["할인 직후 A 품절","가격표에서 A를 찾았지만 장바구니에 담기지 않았습니다."],
+ price:["할인 직후 A 가격 인상","가격표에 반영되지 않은 인상을 장바구니에서 발견했습니다."],
+ withdraw:["관심 등록 철회","사용자가 등록을 철회해 기기에서 후보를 지웠습니다."],
+ denied:["알림 권한 없음","가격이 맞아도 권한이 없어서 알림을 보내지 않았습니다."],
+ expired:["표시 직전 기한 만료","장바구니 확인 뒤 행사 기한이 지나서 표시를 중단했습니다."]
+};
+const kinds=["현재가 HTML","현재가 JSON","이력 HTML","혼합 JSON"];
+const reason={empty:"후보 없음",held:"보류",withdrawn:"철회",denied:"권한 없음",expired:"기한 만료"};
+const won=n=>n===null?"품절":n.toLocaleString("ko-KR")+"원";
+const skus=["A","B"];
+const choices=el("scenario");
+for(const [key,[name]] of Object.entries(stories))choices.add(new Option(name,key));
+const total=fn=>Object.values(trials).reduce((n,x)=>n+fn(x),0);
+const score=i=>"각 "+total(x=>x.arms[i].display.length)+" / "+total(x=>x.eligible)+"건";
+el("baseScore").textContent=score(0);
+el("gapScore").textContent=score(3);
+function showTrace(){
+ const key=choices.value;
+ const t=trials[key];
+ el("context").textContent="표시해야 할 상품 "+t.eligible+"건 · 매장 기록 "+t.boards.length+"회";
+ el("journeys").replaceChildren(...skus.map((id,i)=>{
+  const p=document.createElement("p");
+  p.textContent=id+"　"+t.boards.map(row=>won(row[i])).join(" → ")+"　|　장바구니 "+won(t.carts[i]);
+  return p;
+ }));
+ const body=el("observed");
+ body.replaceChildren();
+ t.arms.forEach((arm,i)=>{
+  const row=body.insertRow();
+  const name=document.createElement("th");
+  name.scope="row";
+  name.textContent=kinds[i];
+  row.append(name);
+  const cell=row.insertCell();
+  if(arm.display.length){
+   for(const [item,price] of arm.display){
+    const line=document.createElement("span");
+    line.textContent=skus[item]+" "+won(price);
+    cell.append(line);
+   }
+   const length=document.createElement("small");
+   length.textContent=arm.display[0][2]+"ms";
+   cell.append(length);
+  }else cell.textContent=reason[arm.status];
+  row.insertCell().textContent=t.eligible?arm.origin+" / "+t.eligible:"—";
+  row.insertCell().textContent=arm.gzip+" B";
+ });
+ el("insight").textContent=stories[key][1];
+}
+choices.addEventListener("change",showTrace);
+showTrace();
+const timeCases=@@DEADLINES@@;
+const casesByEnd={
+ first_ends:["A만 먼저 종료","A는 기한이 지났습니다. 가장 빠른 마감 하나를 두 상품에 함께 적용하면 B까지 놓칩니다."],
+ second_ends:["B만 먼저 종료","B를 건너뛰어도 A는 여전히 확인할 수 있습니다."],
+ return_first:["A 재진입 뒤 B 종료","A가 예산을 넘었다가 원래 가격으로 돌아왔습니다. 현재가만 읽으면 A의 새 할인을 놓칩니다."],
+ return_second:["B 재진입 뒤 A 종료","기록을 복원하면 B의 새 할인이 보입니다. A의 마감을 함께 적용하면 B가 가려집니다."],
+ unpublished_cut:["가격표 발행 후 A 마감 단축","원래 마감표만 보면 A가 유효합니다. 장바구니에서 더 이른 종료를 확인해 A를 제외했습니다."],
+ unpublished_extension:["가격표 발행 후 A 기한 연장","최신 판매 기한이 늦춰져도 발행 시 약속한 A의 기한이 지났습니다. 다음 발행까지 보류합니다."],
+ pair:["동시 할인, 둘 다 유효","두 상품 모두 예산 안으로 들어왔고 장바구니의 금액이 맞습니다."],
+ both_end:["둘 다 종료","두 상품 모두 기한이 지났습니다. 먼저 비교하면 장바구니를 열 필요가 없습니다."],
+ only_expired:["새 할인만 이미 종료","새로 할인된 A는 이미 끝났고 B는 예산을 넘습니다."],
+ only_live:["유효한 상품만 새로 할인","새로 예산 안에 들어온 B만 확인합니다. A는 원래 확인할 후보가 아닙니다."],
+ return:["둘 다 다시 할인","처음과 끝의 가격은 같습니다. 두 상품이 예산을 초과했던 중간 기록이 있어야 합니다."],
+ split:["A 재진입과 B 첫 할인 뒤 A 종료","A 할인은 끝났고 B만 남았습니다. 두 상품의 마감을 따로 확인해야 합니다."],
+ unchanged:["가격 변화 없음","처음부터 예산 안이었으므로 새 할인이 없습니다."],
+ closed:["두 상품 모두 예산 초과","한때 가격이 내렸지만 복귀일에는 둘 다 예산을 넘습니다."],
+ price:["A의 실제 결제액 인상","A의 기한은 남아 있으나 장바구니 합계가 105,000원으로 올랐습니다."],
+ stock:["A만 품절","장바구니에 담을 수 있는 B만 표시했습니다."],
+ withdraw:["관심 등록 철회","비서가 관심 정보를 지웠습니다. 장바구니도 열지 않습니다."],
+ denied:["권한 거부","알림 권한이 없어 장바구니도 열지 않습니다."]
+};
+const timedPicker=el("timedCase");
+for(const [key,[title]] of Object.entries(casesByEnd))timedPicker.add(new Option(title,key));
+const approaches=["현재가와 상품별 마감","이력과 공통 마감","이력과 검산 후 마감 확인","이력과 검산 전 마감 확인"];
+for(const [prefix,i] of [["late",2],["early",3]]){
+ const sum=get=>Object.values(timeCases).reduce((a,r)=>a+get(r.arms[i],r),0);
+ el(prefix+"Count").textContent="장바구니 "+sum(v=>v.checked.length)+"회";
+ el(prefix+"Hits").textContent="만료 상품 조회 "+sum(v=>v.expired)+"회 · 제때 표시 "+sum(v=>v.items.length)+"/"+sum((v,r)=>r.eligible)+"건";
+}
+function renderTimed(){
+ const data=timeCases[timedPicker.value];
+ el("statusPair").replaceChildren(...data.ends.map(([before,after],i)=>{
+  const status=document.createElement("span");
+  status.textContent=skus[i]+"　"+(before===after?(before?"기한 남음":"기한 지남"):before?"단축 후 종료":"원래 기한 지남");
+  return status;
+ }));
+ const target=el("timedRows");
+ target.replaceChildren();
+ data.arms.forEach((arm,i)=>{
+  const tr=target.insertRow();
+  const th=document.createElement("th");
+  th.scope="row";
+  th.textContent=approaches[i];
+  tr.append(th);
+  tr.insertCell().textContent=arm.checked.map(j=>skus[j]).join(" · ")||"없음";
+  const shown=tr.insertCell();
+  if(!arm.items.length) shown.textContent="없음";
+  for(const [index,amount] of arm.items){
+   const v=document.createElement("span");
+   v.textContent=skus[index]+" "+won(amount);
+   shown.append(v);
+  }
+ });
+ el("timedText").textContent=casesByEnd[timedPicker.value][1];
+}
+timedPicker.addEventListener("change",renderTimed);
+renderTimed();
+const costs=@@GROUPS@@;
+const number=n=>n.toLocaleString("ko-KR");
+function showCosts(){
+ const v=costs[el("cadence").value];
+ const method=el("baseline").value;
+ const prior=v[method];
+ const count=v.hybrid;
+ const more=count-v.current;
+ el("old").textContent=number(prior)+"회";
+ el("new").textContent=number(count)+"회";
+ el("oldNote").textContent=method==="current"?"처음과 복귀 시점의 총액을 예산과 비교합니다.":"검산 대상 중에는 새 할인이 아닌 상품도 있을 수 있습니다.";
+ el("difference").textContent=prior===count?"검산 횟수가 같습니다.":prior>count?
+  number(prior-count)+"회 줄어듭니다. 기존 횟수의 "+(count*100/prior).toFixed(1)+"%입니다.":
+  number(count-prior)+"건을 더 찾아 그만큼 더 검산합니다.";
+ const comparison=method==="current"?"":"현재가에 예산 필터를 적용한 경우와 비교하면 "+(more?"새 할인을 "+number(more)+"건 더 찾습니다. ":"추가로 찾는 할인은 없습니다. ");
+ el("extra").textContent=comparison+(count<v.episodes?"전체 할인 "+number(v.episodes)+"건 중 복귀 전에 끝난 "+number(v.episodes-count)+"건은 놓칩니다.":"매일 한 번씩 확인하면 기록에 남은 할인 "+number(v.episodes)+"건을 모두 찾습니다.");
+ el("capacity").textContent="두 상품씩 나누면 전체 "+number(v.notices_2)+"장입니다. 매장과 등록일별로 매번 첫 장만 보여 주면 "+number(v.overflow_2)+"개 상품이 보이지 않습니다.";
+}
+for(const key of ["cadence","baseline"]) el(key).addEventListener("change",showCosts);
+showCosts();
+render(5);
+</script>
+</body>
+</html>

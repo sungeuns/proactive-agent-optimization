@@ -10,6 +10,7 @@ from collections import Counter
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from threading import Lock
+from typing import NamedTuple
 
 EVENT = "offer.changed"
 MERCHANT = "demo"
@@ -219,6 +220,19 @@ class Merchant(Database):
                 raise KeyError("unknown sku")
             return json.loads(row[0])
 
+    def revisions(self, skus):
+        """Read one coherent regional ledger, including withdrawn offers."""
+        with self.transaction() as db:
+            return [
+                json.loads(row[0])
+                for row in db.execute(
+                    "SELECT snapshot FROM offers WHERE sku IN ("
+                    + ",".join("?" for _ in skus)
+                    + ")",
+                    skus,
+                )
+            ]
+
     def change(self, offer):
         check_offer(offer)
         sku, version = offer["sku"], offer["version"]
@@ -330,6 +344,14 @@ class Merchant(Database):
             ).fetchone()[0]
 
 
+class Grant(NamedTuple):
+    """Local authorization for one member of a fixed public-offer cohort."""
+
+    ceiling: int
+    approved: bool
+    kind: str = "price"
+
+
 class Agent(Database):
     schema = """
     CREATE TABLE IF NOT EXISTS endpoint(singleton INTEGER PRIMARY KEY, port INTEGER);
@@ -341,21 +363,40 @@ class Agent(Database):
     CREATE TABLE IF NOT EXISTS observed(sub TEXT, eid TEXT, PRIMARY KEY(sub,eid));
     CREATE TABLE IF NOT EXISTS inbox(
         sub TEXT PRIMARY KEY, received INTEGER, evidence TEXT);
+    CREATE TABLE IF NOT EXISTS members(
+        id TEXT PRIMARY KEY, topic TEXT NOT NULL, ceiling INTEGER NOT NULL,
+        kind TEXT NOT NULL, state TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS by_topic ON members(topic,state,ceiling);
+    CREATE TABLE IF NOT EXISTS recovery(sub TEXT PRIMARY KEY, spent INTEGER NOT NULL);
     """
 
     def propose(self, offer, callback, *, approved, ceiling, kind, expires):
+        request = Grant(ceiling, approved, kind)
+        sid, _ = self._create(offer, callback, expires, (request,), grouped=False)
+        return sid
+
+    def propose_group(self, offer, callback, expires, requests):
+        return self._create(offer, callback, expires, tuple(requests), grouped=True)
+
+    def _create(self, offer, callback, expires, requests, *, grouped):
         check_offer(offer)
-        require(approved is True, "explicit grant required")
-        require(kind in ("price", "restock") and integer(ceiling))
         require(integer(expires) and self.clock() < expires <= self.clock() + LEASE)
         require(offer["valid_until"] > self.clock(), "stale baseline")
-        if kind == "restock":
-            require(not offer["stock"], "restock needs an unavailable baseline")
-        else:
-            require(offer["total"] > ceiling, "price already qualifies")
+        require(1 <= len(requests) <= 1000)
+        for request in requests:
+            require(
+                isinstance(request, Grant) and request.approved is True,
+                "explicit grant required",
+            )
+            require(request.kind in ("price", "restock") and integer(request.ceiling))
+            if request.kind == "restock":
+                require(not offer["stock"], "restock needs an unavailable baseline")
+            else:
+                require(offer["total"] > request.ceiling, "price already qualifies")
         grant = secrets.token_hex(16)
         secret = "whsec_" + base64.b64encode(secrets.token_bytes(32)).decode()
         sid = identifier(grant, offer["sku"], callback)
+        members = []
         with self.transaction() as db:
             db.execute(
                 "INSERT INTO watches VALUES(?,?,?,?,?,?,?,?,?,'pending')",
@@ -365,13 +406,21 @@ class Agent(Database):
                     secret,
                     offer["sku"],
                     offer["currency"],
-                    ceiling,
-                    kind,
+                    0 if grouped else requests[0].ceiling,
+                    "group" if grouped else requests[0].kind,
                     expires,
                     offer["version"],
                 ),
             )
-        return sid
+            if grouped:
+                for request in requests:
+                    member = "local_" + secrets.token_hex(16)
+                    db.execute(
+                        "INSERT INTO members VALUES(?,?,?,?,'open')",
+                        (member, sid, request.ceiling, request.kind),
+                    )
+                    members.append(member)
+        return sid, members
 
     def watch(self, sid):
         with self.transaction() as db:
@@ -387,6 +436,73 @@ class Agent(Database):
                           AND state IN ('pending','active')""",
                 (sid,),
             )
+            db.execute(
+                "UPDATE members SET state='revoked' WHERE topic=? AND state='open'",
+                (sid,),
+            )
+
+    def pending_groups(self):
+        with self.transaction() as db:
+            return [
+                r[0]
+                for r in db.execute(
+                    "SELECT id FROM watches WHERE kind='group' AND state='pending'"
+                )
+            ]
+
+    def withdraw(self, member):
+        """Return a subscription for remote cleanup only when nobody still needs it."""
+        with self.transaction() as db:
+            row = db.execute(
+                "SELECT topic FROM members WHERE id=?", (member,)
+            ).fetchone()
+            require(row is not None, "unknown member")
+            sid = row[0]
+            db.execute(
+                "UPDATE members SET state='revoked' WHERE id=? AND state='open'",
+                (member,),
+            )
+            if db.execute(
+                "SELECT 1 FROM members WHERE topic=? AND state='open'", (sid,)
+            ).fetchone():
+                return None
+            db.execute(
+                "UPDATE watches SET state='revoked' WHERE id=? AND state IN ('pending','active')",
+                (sid,),
+            )
+            return sid
+
+    def approve_recovery(self, sid, *, approved):
+        """Allow at most one additional read for this grant's lifetime."""
+        require(approved is True, "separate approval required")
+        with self.transaction() as db:
+            added = db.execute(
+                """INSERT OR IGNORE INTO recovery(sub,spent)
+                   SELECT id,0 FROM watches WHERE id=? AND state='active'
+                   AND kind IN ('price','restock') AND expires>?""",
+                (sid, self.clock()),
+            )
+            require(added.rowcount == 1, "unavailable or previously approved grant")
+
+    def cancel_recovery(self, sid):
+        """Disarm the extra read without ending the event subscription."""
+        with self.transaction() as db:
+            db.execute("UPDATE recovery SET spent=1 WHERE sub=?", (sid,))
+
+    def claim_recovery(self, limit):
+        require(integer(limit))
+        with self.transaction() as db:
+            rows = db.execute(
+                """SELECT w.id,w.sku,w.version FROM recovery r JOIN watches w ON w.id=r.sub
+                   WHERE r.spent=0 AND w.state='active' AND w.expires>?
+                   ORDER BY r.rowid LIMIT ?""",
+                (self.clock(), limit + 1),
+            ).fetchall()
+            claimed = rows[:limit]
+            db.executemany(
+                "UPDATE recovery SET spent=1 WHERE sub=?", [(r["id"],) for r in claimed]
+            )
+            return claimed, len(rows) > limit
 
     def note_change(self, sid, version):
         """Remember scoped, authenticated hints even if the reader is behind."""
@@ -429,6 +545,7 @@ class Agent(Database):
                 minimum = max(minimum, latest[0])
             version = snapshot["version"]
             if version < minimum:
+                require(not activate, "announced revision unavailable during setup")
                 return "behind"
             if version <= w["version"]:
                 return "duplicate"
@@ -440,15 +557,46 @@ class Agent(Database):
             if (
                 not snapshot["stock"]
                 or snapshot["currency"] != w["currency"]
-                or snapshot["total"] > w["ceiling"]
                 or now >= snapshot["valid_until"]
             ):
                 return "ineligible"
-            evidence = dict(snapshot, event_id=event_id, kind=w["kind"])
-            db.execute(
-                "INSERT INTO inbox VALUES(?,?,?)", (sid, now, encode(evidence).decode())
-            )
-            db.execute("UPDATE watches SET state='complete' WHERE id=?", (sid,))
+            # A topic carries no permission of its own. Its members, cursor and
+            # inbox entries share the same transaction and the same public quote.
+            grouped = w["kind"] == "group"
+            if grouped:
+                matches = db.execute(
+                    """SELECT id,kind FROM members
+                       WHERE topic=? AND state='open' AND ceiling>=?""",
+                    (sid, snapshot["total"]),
+                ).fetchall()
+            else:
+                matches = [w] if snapshot["total"] <= w["ceiling"] else []
+            if not matches:
+                return "ineligible"
+            for recipient in matches:
+                evidence = dict(snapshot, event_id=event_id, kind=recipient["kind"])
+                db.execute(
+                    "INSERT INTO inbox VALUES(?,?,?)",
+                    (recipient["id"], now, encode(evidence).decode()),
+                )
+                if grouped:
+                    db.execute(
+                        "UPDATE members SET state='complete' WHERE id=?",
+                        (recipient["id"],),
+                    )
+            if (
+                not grouped
+                or not db.execute(
+                    "SELECT 1 FROM members WHERE topic=? AND state='open'", (sid,)
+                ).fetchone()
+            ):
+                db.execute("UPDATE watches SET state='complete' WHERE id=?", (sid,))
+            if self.clock() >= min(w["expires"], snapshot["valid_until"]):
+                # Even a single receipt can cross a deadline during serialization.
+                # Roll back the inbox writes and the event cursor together.
+                db.rollback()
+                require(not activate, "expired during setup")
+                return "inactive"
             return "recorded"
 
     def receipts(self):

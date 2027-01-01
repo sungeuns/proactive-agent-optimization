@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'sha256-@HASH@'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>놓친 재할인 찾기 · OfferWatch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      :root {
+        --ink: #172d41;
+        --mute: #475d71;
+        --line: #cedae4;
+        --blue: #214ac7;
+        --green: #006956;
+        --ice: #edf3fc;
+      }
+      body {
+        margin: 0;
+        background: #f3f6fa;
+        color: var(--ink);
+        font:
+          16px/1.62 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      main,
+      header {
+        width: min(1056px, 93%);
+        margin: auto;
+      }
+      header,
+      .row,
+      .switch,
+      .field,
+      .file {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header,
+      .row,
+      .file {
+        justify-content: space-between;
+      }
+      header {
+        padding: 20px 0 8px;
+        color: var(--blue);
+        font-size: 0.94rem;
+      }
+      header b {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.08rem;
+        letter-spacing: -0.02em;
+      }
+      header svg {
+        width: 32px;
+        height: 32px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.32;
+        letter-spacing: -0.04em;
+      }
+      h1 {
+        font-size: clamp(1.85rem, 4.7vw, 3.04rem);
+        margin: 14px 0 7px;
+      }
+      h2 {
+        font-size: 1.38rem;
+      }
+      h3 {
+        font-size: 1.07rem;
+      }
+      main > p,
+      .dim,
+      small,
+      footer {
+        color: var(--mute);
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        max-width: 100%;
+        min-width: 0;
+        padding: 9px 13px;
+        line-height: 1.45;
+        border-radius: 10px;
+        border: 1px solid #92a7bc;
+        background: white;
+        color: inherit;
+      }
+      button,
+      select,
+      summary,
+      input[type="checkbox"],
+      input[type="file"] {
+        cursor: pointer;
+      }
+      button,
+      summary {
+        font-weight: 650;
+        color: var(--blue);
+      }
+      button:hover {
+        background: var(--ice);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 3px solid #b9560f;
+        outline-offset: 3px;
+      }
+      .primary,
+      button[aria-pressed="true"] {
+        background: var(--blue);
+        border-color: var(--blue);
+        color: white;
+      }
+      .primary:hover {
+        background: #153ba9;
+      }
+      .switch {
+        margin: 22px 0 18px;
+        gap: 8px;
+      }
+      .switch #clear {
+        margin-left: auto;
+      }
+      .panel,
+      aside {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: clamp(16px, 3.3vw, 30px);
+      }
+      #result > :not([hidden]) + *,
+      .space {
+        margin-top: 16px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1.45fr 1fr;
+        gap: 16px;
+        align-items: stretch;
+      }
+      .grid > * {
+        min-width: 0;
+      }
+      #verdict {
+        font-size: clamp(1.42rem, 3vw, 1.85rem);
+        color: var(--green);
+        margin: 10px 0;
+      }
+      .tag {
+        color: var(--blue);
+        font-size: 0.94rem;
+        font-weight: 700;
+      }
+      #plot {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin: 15px 0 4px;
+      }
+      #plot text {
+        font: 600 13px system-ui;
+        fill: var(--mute);
+      }
+      #plot .limit {
+        fill: var(--blue);
+      }
+      aside {
+        background: #162f49;
+        color: #fff;
+        border-color: transparent;
+      }
+      aside .dim,
+      aside label {
+        color: #d1e0f2;
+      }
+      aside input {
+        color: var(--ink);
+        width: 100%;
+        font-weight: 700;
+        font-size: 1.2rem;
+      }
+      aside label {
+        display: block;
+        margin: 14px 0 6px;
+      }
+      aside button {
+        padding: 7px 10px;
+        font-weight: 600;
+        font-size: 0.93rem;
+      }
+      #quick {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .answer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        padding: 10px 0;
+        border-block-end: 1px solid #4d6276;
+      }
+      #whole {
+        color: #89f4d3;
+      }
+      #explain {
+        margin-top: 14px;
+        font-size: 0.98rem;
+      }
+      #sequence {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(103px, 1fr));
+        gap: 6px;
+        margin: 12px 0;
+      }
+      #sequence > div {
+        padding: 7px;
+        border-radius: 8px;
+        background: #f2f5f9;
+      }
+      #sequence .kept {
+        background: #e0f5ee;
+        color: #075743;
+      }
+      #sequence small {
+        display: block;
+      }
+      #sequence b {
+        font-size: 0.98rem;
+      }
+      #bands {
+        margin: 10px 0 0;
+        padding-left: 1.4em;
+      }
+      .field {
+        margin: 14px 0;
+      }
+      .field label {
+        display: grid;
+        gap: 5px;
+      }
+      .field label:first-child {
+        flex: 1 1 250px;
+      }
+      input[type="file"] {
+        width: 100%;
+        border: 1px dashed var(--blue);
+        background: var(--ice);
+        padding: 15px;
+      }
+      #order {
+        padding: 0;
+        margin: 10px 0;
+      }
+      .file {
+        border-bottom: 1px solid var(--line);
+        padding: 8px 0;
+        gap: 6px;
+      }
+      .file bdi {
+        flex: 1;
+        min-width: 60px;
+        word-break: break-all;
+      }
+      .file button {
+        padding: 7px 12px;
+      }
+      #confirm {
+        width: 1.2em;
+        height: 1.2em;
+        vertical-align: middle;
+      }
+      #run {
+        display: block;
+        margin-top: 15px;
+      }
+      #status:not(:empty) {
+        padding: 12px 0;
+        color: #923509;
+        font-weight: 650;
+      }
+      #overview {
+        border-left: 4px solid var(--blue);
+      }
+      #overview p,
+      details p,
+      footer p {
+        margin-top: 7px;
+      }
+      #choose {
+        width: 100%;
+        margin-top: 12px;
+      }
+      #clock {
+        margin-top: 16px;
+      }
+      #clock summary {
+        font-size: 1.13rem;
+      }
+      #clock label {
+        display: block;
+        margin-top: 16px;
+        font-weight: 650;
+      }
+      #clock select {
+        margin: 6px 0;
+        width: 100%;
+      }
+      #clock table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 16px;
+        text-align: left;
+        font-size: 0.96rem;
+      }
+      #clock td,
+      #clock th {
+        padding: 10px 4px;
+        border-bottom: 1px solid var(--line);
+      }
+      #clock td:last-child {
+        font-weight: 650;
+      }
+      #clock tr[data-error] {
+        background: #fff3e6;
+        color: #833606;
+      }
+      #clock tr:last-child {
+        background: #e0f5ee;
+        color: #075743;
+      }
+      #history {
+        border-top: 1px solid var(--line);
+        margin-top: 28px;
+        padding-top: 24px;
+      }
+      #history .field {
+        margin: 0 0 10px;
+      }
+      #history .field label {
+        flex: 1 1 128px;
+        gap: 0;
+      }
+      #history .field label:last-child {
+        flex: 1 1 206px;
+      }
+      #history td {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      #history thead th:not(:first-child) {
+        text-align: right;
+      }
+      #history tbody th {
+        font-weight: 500;
+      }
+      #history table {
+        table-layout: fixed;
+      }
+      #history th:first-child {
+        width: 39%;
+      }
+      @media (max-width: 420px) {
+        #history table {
+          font-size: 0.87rem;
+        }
+        #history th,
+        #history td {
+          padding: 8px 2px;
+        }
+      }
+      footer {
+        padding: 24px 0 48px;
+        font-size: 0.94rem;
+      }
+      @media (max-width: 760px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        header {
+          padding-top: 12px;
+          font-size: 0.86rem;
+        }
+        .switch button {
+          padding: 8px 10px;
+        }
+        .switch #clear {
+          margin: 0;
+        }
+        .switch {
+          gap: 6px;
+        }
+        .field {
+          align-items: stretch;
+        }
+        #plot text {
+          font-size: 16px;
+        }
+      }
+      @media (max-width: 420px) {
+        header {
+          gap: 4px;
+        }
+        .switch {
+          font-size: 0.93rem;
+        }
+        .panel,
+        aside {
+          padding: 14px;
+        }
+        .file button {
+          padding: 8px;
+        }
+        #plot text {
+          font-size: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b
+        ><svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="10" fill="currentColor" />
+          <path
+            d="M6 19h5l4-10 4 14 3-7h5"
+            fill="none"
+            stroke="white"
+            stroke-width="2.4"
+            stroke-linejoin="round"
+          /></svg
+        >OfferWatch</b
+      >기기 안에서만 분석 · 전송 없음
+    </header>
+    <main>
+      <h1>처음과 끝 가격이 같아도<br />새 할인이 있었을까요?</h1>
+      <p>
+        상품 파일을 시간순으로 비교해 개인 비서가 놓칠 수 있는 재할인 금액대를
+        찾습니다.
+      </p>
+      <div class="switch">
+        <button id="sample" aria-pressed="true">예시 보기</button>
+        <button id="own" aria-pressed="false">내 상품 파일로 분석</button>
+        <button id="show-trials" aria-controls="clock">실험 결과</button>
+        <button id="clear">비우기</button>
+      </div>
+      <noscript>이 실습은 브라우저의 JavaScript가 필요합니다.</noscript>
+      <section class="panel" id="import" hidden>
+        <h2>같은 매장의 파일 2~32개</h2>
+        <p class="dim">
+          가장 오래된 파일이 첫 번째입니다. 파일명이나 수정일로 정렬하지
+          않습니다. 매번 한 묶음을 선택하세요.
+        </p>
+        <div class="field">
+          <label
+            >파일 종류<select id="format">
+              <option value="naver">네이버 커머스 상품 목록 JSON</option>
+              <option value="shopify">Shopify 상품 CSV</option>
+            </select></label
+          >
+          <label
+            >상품가 통화<select id="currency">
+              <option>KRW</option>
+              <option>USD</option>
+              <option>EUR</option>
+              <option>JPY</option>
+              <option>MYR</option>
+            </select></label
+          >
+        </div>
+        <p id="instructions" class="dim"></p>
+        <details class="space">
+          <summary>시점별 파일이 없을 때</summary>
+          <p>
+            지금 한 장을 보관하고, 다음 가격 변동 직후 같은 범위의 상품을 다시
+            저장하세요. 두 장이면 하락을 볼 수 있고 세 장부터 중간 인상 뒤의
+            재할인을 찾을 수 있습니다. 파일에 ‘비교가’나 ‘판매가’만 있어도 과거
+            가격을 알 수 있는 것은 아닙니다.
+          </p>
+        </details>
+        <p class="dim">
+          UTF-8 원본 · 합계 64 MiB 이하 · 고객 정보, 인증 키나 주문 파일은 넣지
+          마세요.
+        </p>
+        <label for="files" class="tag">파일 묶음 선택</label
+        ><input id="files" type="file" multiple />
+        <ol id="order"></ol>
+        <label
+          ><input id="confirm" type="checkbox" /> 선택한 구간에 빠진 파일이 없고
+          실제 조회 순서가 맞습니다. 같은 매장과 통화, 단일 옵션, 일반 고객의
+          상품 한 개 가격과 동일한 배송·혜택 조건을 확인했습니다.</label
+        >
+        <button class="primary" id="run" disabled>가격 기록 비교하기</button>
+      </section>
+      <p id="status" role="status"></p>
+      <section id="result" hidden>
+        <div id="overview" class="panel" hidden>
+          <h2 id="counts"></h2>
+          <p id="findings"></p>
+          <p id="saved"></p>
+          <details class="space">
+            <summary>보류된 상품과 파일별 확인 결과</summary>
+            <div id="checks"></div>
+          </details>
+          <label for="choose" id="pick" class="tag"
+            >상품별 결과 · 놓친 가격대가 있는 상품부터 표시</label
+          >
+          <select id="choose"></select>
+        </div>
+        <div class="grid" id="focus">
+          <section class="panel">
+            <div class="tag" id="source"></div>
+            <h2 id="verdict" tabindex="-1"></h2>
+            <p id="gap"></p>
+            <svg
+              id="plot"
+              viewBox="0 0 460 160"
+              role="img"
+              aria-label="가격 관측 순서와 예시 한도. 아래 보존 기록에서 모든 값을 확인할 수 있습니다."
+            ></svg>
+            <p class="dim" id="trail"></p>
+          </section>
+          <aside>
+            <h2>비서가 확인할 수 있는 것</h2>
+            <label for="cap" id="cap-label">가상 상품가 한도</label>
+            <input
+              id="cap"
+              inputmode="decimal"
+              maxlength="20"
+              autocomplete="off"
+            />
+            <div id="quick"></div>
+            <div class="answer space">
+              <span>첫 파일과 끝 파일만</span><b id="ends"></b>
+            </div>
+            <div class="answer">
+              <span>중간 기록도 확인</span><b id="whole"></b>
+            </div>
+            <p id="explain" role="status"></p>
+          </aside>
+        </div>
+        <section class="panel" id="evidence">
+          <h2 id="keep"></h2>
+          <p class="dim" id="why"></p>
+          <div id="sequence"></div>
+          <h3>한도에 따라 달라지는 마지막 진입</h3>
+          <ul id="bands"></ul>
+          <p class="dim space">
+            초록색은 첫 장, 끝 장과 각 진입을 보여 주는 연속 두 장입니다.
+            처음부터 끝까지 비교한 뒤 계산한 결과입니다. 다른 복귀일에는 필요한
+            기록이 달라집니다. 원본은 보관하세요.
+          </p>
+        </section>
+      </section>
+      <details id="clock" class="panel">
+        <summary>
+          비서 개발자 실습 · 가격 적용 시각을 추가하면 달라질까요?
+        </summary>
+        <p>
+          별도 모의 매장입니다. 오전 9시, 오후 1시, 오후 5시에 같은 상품을
+          확인합니다. 한도는 10만 원입니다. 오후 5시에 마지막 진입 후 3시간이
+          지나지 않은 상품만 다시 검토합니다.
+        </p>
+        <label for="scenario">판매자가 보유한 가격 변경 이력</label>
+        <select id="scenario">
+          <option value="old">조회 사이에 시작된 오래된 할인</option>
+          <option value="hidden">같은 가격으로 돌아온 재할인</option>
+          <option value="fall">한도 안에서 두 번 더 내려간 가격</option>
+        </select>
+        <p id="clock-path" class="tag"></p>
+        <table aria-label="판매자 정보별 비서 판단">
+          <thead>
+            <tr>
+              <th scope="col">판매자 정보</th>
+              <th scope="col">진입 추정</th>
+              <th scope="col">비서 판단</th>
+            </tr>
+          </thead>
+          <tbody id="clock-rows"></tbody>
+        </table>
+        <p id="clock-story" role="status"></p>
+        <p class="dim">
+          전체 변경분을 빠짐없이 받은 경우를 기준으로 삼습니다. 실제 가격 적용
+          시각은 매장 기록이 있어야 알 수 있습니다. 상품 설명을 수정했거나
+          파일을 다시 저장한 시각을 대신 쓸 수 없습니다.
+        </p>
+        <section id="history">
+          <h2 tabindex="-1" id="trial-heading">
+            조회 횟수가 같을 때 어떤 정보가 유리할까요?
+          </h2>
+          <p>
+            프랑스의 2025년 경유 공시 가격으로 재생한 16가지 조건입니다. 복귀
+            시점부터 거꾸로 3시간 안에 한도 이내가 된 뒤 계속 유지된 경우를
+            찾습니다.
+          </p>
+          <div class="field">
+            <label
+              >관측 기간<select id="hours">
+                <option value="72">72시간</option>
+                <option value="144">144시간</option>
+              </select></label
+            >
+            <label
+              >조회 수<select id="reads">
+                <option value="2">2번</option>
+                <option value="7">7번</option>
+                <option value="13">13번</option>
+                <option value="25">25번</option>
+              </select></label
+            >
+            <label
+              >10리터당 가상 한도<select id="basis">
+                <option value="below">등록가보다 0.20유로 낮게</option>
+                <option value="equal">등록가와 같게</option>
+              </select></label
+            >
+          </div>
+          <p class="tag" id="trial-info" role="status"></p>
+          <table aria-label="가격 이력 재생 결과">
+            <thead>
+              <tr>
+                <th scope="col">판정 방법</th>
+                <th scope="col">정답</th>
+                <th scope="col">오인</th>
+                <th scope="col">누락</th>
+              </tr>
+            </thead>
+            <tbody id="trial-rows"></tbody>
+          </table>
+          <p>
+            정답은 최근 진입을 찾아낸 건수입니다. 오인은 오래된 진입을 새로 본
+            경우입니다. 보수적 확인은 한도를 넘은 직전 관측도 3시간 안에 있을
+            때만 검토합니다.
+          </p>
+          <p class="dim">
+            프랑스 경제부의 2025년 유가 공시 기록을 가공했습니다. 2026년 1월 5일
+            기준 · Licence Ouverte 2.0. 공시 시각을 가격 적용 시각으로
+            가정했으며, 중간에 판매가 끊긴 구간은 제외했습니다. 실제 알림이나
+            사용자 수는 측정하지 않았습니다.
+          </p>
+        </section>
+      </details>
+      <footer>
+        <strong>이 결과로 알림을 보내기 전에</strong>
+        <p>
+          파일 번호는 관측 순서입니다. 저장 사이에 생겼다가 끝난 할인이나 실제
+          시작 시각은 알 수 없습니다. 표시된 가격은 배송비를 뺀 상품가입니다.
+          할인 마감, 재고, 배송비 포함 결제액, 사용자 동의와 이미 보낸 알림을
+          비서가 다시 확인해야 합니다.
+        </p>
+        <p>
+          연구용 미리보기 · 실제 알림과 주문은 없습니다. 비우기를 누르면
+          화면에서 선택한 파일과 결과가 사라집니다.
+        </p>
+      </footer>
+    </main>
+    <script>
+      @SCRIPT@
+    </script>
+  </body>
+</html>

@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>할인 알림 비교실 · OfferWatch</title>
+    <script defer src="lantern-circle-data.js"></script>
+    <script defer src="lantern-circle.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #152d35;
+        --green: #006958;
+        --muted: #52656d;
+        --line: #d8e2de;
+        --red: #ab3921;
+      }
+      body {
+        margin: 0;
+        background: #f2f5f1;
+        color: var(--ink);
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      main {
+        max-width: 1060px;
+        margin: auto;
+        padding: 24px;
+      }
+      header,
+      .h,
+      .switch {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        font-weight: 760;
+        margin: 0 0 23px;
+      }
+      header span {
+        background: #deece2;
+        color: #175e47;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+      }
+      .logo {
+        letter-spacing: -0.6px;
+        font-size: 20px;
+      }
+      header b {
+        color: var(--green);
+        margin-right: 6px;
+      }
+      section {
+        padding: clamp(16px, 3.5vw, 36px);
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        margin: 0 0 22px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        line-height: 1.27;
+        letter-spacing: -0.055em;
+      }
+      h1 {
+        font-size: clamp(26px, 4vw, 40px);
+      }
+      h2 {
+        font-size: clamp(23px, 3vw, 31px);
+      }
+      h3 {
+        font-size: 18px;
+      }
+      .kicker {
+        color: var(--green);
+        font-weight: 780;
+        font-size: 14px;
+        margin-bottom: 8px;
+      }
+      .legend,
+      .sub,
+      footer,
+      details {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .sub {
+        font-size: 16px;
+        margin: 12px 0 22px;
+      }
+      .meters {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin: 16px 0;
+      }
+      .card {
+        background: #eef5f1;
+        border-radius: 14px;
+        padding: 16px 20px;
+      }
+      .card b {
+        display: block;
+        color: var(--green);
+        font-size: clamp(22px, 3.5vw, 30px);
+        line-height: 1.3;
+        letter-spacing: -0.04em;
+        margin: 4px 0 2px;
+      }
+      .card small {
+        font-size: 14px;
+        color: #43595a;
+      }
+      .card.primary {
+        background: #10493f;
+        color: white;
+      }
+      .primary b {
+        color: #cefb99;
+      }
+      .primary small {
+        color: #dbefe7;
+      }
+      select,
+      button,
+      textarea {
+        font: inherit;
+        color: inherit;
+        background: white;
+        border: 1px solid #9aada9;
+        border-radius: 10px;
+        padding: 9px 12px;
+        min-width: 0;
+        max-width: 100%;
+      }
+      select,
+      button,
+      summary {
+        cursor: pointer;
+      }
+      select:focus-visible,
+      button:focus-visible,
+      textarea:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #287bcb;
+        outline-offset: 2px;
+      }
+      .h {
+        margin: 22px 0 14px;
+      }
+      label {
+        font-weight: 700;
+      }
+      select {
+        margin-left: 6px;
+        font-size: 15px;
+      }
+      .switch {
+        justify-content: flex-start;
+        gap: 9px;
+      }
+      button {
+        padding: 9px 17px;
+        font-size: 15px;
+        font-weight: 730;
+      }
+      button:hover {
+        background: #ecf4ef;
+      }
+      button.run {
+        color: white;
+        border-color: #005a49;
+        background: var(--green);
+      }
+      button.run:hover {
+        background: #06463b;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1.75fr repeat(4, 1fr);
+        align-items: center;
+        gap: 8px;
+        border-top: 1px solid var(--line);
+        padding: 12px 14px;
+      }
+      .grid span:not(:first-child) {
+        text-align: right;
+      }
+      .grid.head {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .grid.active {
+        color: #005643;
+        font-weight: bold;
+        background: #e9f5eb;
+      }
+      .grid span:first-child {
+        font-weight: 680;
+      }
+      .why {
+        border-left: 4px solid #258573;
+        padding: 12px 16px;
+        background: #f4f7f6;
+        margin: 12px 0;
+      }
+      textarea {
+        width: 100%;
+        white-space: pre;
+        font:
+          13px/1.65 ui-monospace,
+          monospace;
+        resize: vertical;
+        display: block;
+        margin: 10px 0 12px;
+        background: #f6f9f8;
+      }
+      details {
+        margin-top: 14px;
+      }
+      summary {
+        color: var(--green);
+        font-weight: bold;
+      }
+      details p {
+        margin: 8px 0;
+      }
+      .alert,
+      #err {
+        color: var(--red);
+        font-weight: bold;
+      }
+      #err {
+        margin-top: 12px;
+      }
+      #pairs {
+        margin-top: 16px;
+      }
+      #summary {
+        font-size: 18px;
+        font-weight: 740;
+      }
+      #segments {
+        display: flex;
+        gap: 2px;
+        height: 12px;
+        margin: 13px 0;
+        overflow: hidden;
+        border-radius: 8px;
+      }
+      .match {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin: 8px 0 16px;
+      }
+      .match div {
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      .match strong {
+        display: block;
+        font-size: 21px;
+      }
+      .match span {
+        font-size: 14px;
+      }
+      #pairs p {
+        margin: 8px 0;
+      }
+      footer {
+        text-align: center;
+        margin: 18px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 660px) {
+        main {
+          padding: 12px;
+        }
+        section {
+          border-radius: 16px;
+          margin-bottom: 14px;
+        }
+        header {
+          margin: 4px 1px 12px;
+        }
+        .logo {
+          font-size: 18px;
+        }
+        .meters {
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+        }
+        .card {
+          padding: 13px;
+        }
+        .primary {
+          grid-column: 1/-1;
+        }
+        .grid {
+          font-size: 13px;
+          grid-template-columns: 1.5fr repeat(4, 1fr);
+          padding: 11px 2px;
+          gap: 4px;
+          word-break: normal;
+        }
+        .grid.head {
+          font-size: 12px;
+        }
+        .grid span:first-child {
+          word-break: keep-all;
+        }
+        .match {
+          grid-template-columns: 1fr 1fr;
+        }
+        label {
+          width: 100%;
+        }
+        select {
+          width: 100%;
+          margin: 4px 0 0;
+        }
+        .switch button {
+          flex: auto;
+          padding: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="logo"><b>◉</b> OfferWatch</div>
+        <span>오프라인 · 외부 전송 없음</span>
+      </header>
+      <noscript>이 비교실은 자바스크립트를 켜면 동작합니다.</noscript>
+      <section>
+        <p class="kicker">01　격리 매장 실험　/　WooCommerce</p>
+        <h1>할인이 생기면 누구를 깨울까요?</h1>
+        <p class="sub">
+          매장이 차 20종의 할인 조건을 바꿨습니다. 에이전트 한 곳에서 100개의
+          관심 조건을 확인했습니다. 예산에 처음 들어온 조합만 개인 카트로
+          검산했습니다.
+        </p>
+        <div class="meters">
+          <div class="card primary">
+            기한 내 정확한 표시<b id="success"></b
+            ><small>개인 예산을 다시 대조한 경우</small>
+          </div>
+          <div class="card">
+            개인 에이전트 실행<b id="wakes"></b
+            ><small>매번 확인 → 예산 대조</small>
+          </div>
+          <div class="card">
+            매장 요청<b id="http"></b><small>등록과 최종 확인 포함</small>
+          </div>
+        </div>
+        <div class="h">
+          <label>상황<select id="scenario"></select></label>
+          <label
+            >매장 공지<select id="fmt">
+              <option value="json">JSON</option>
+              <option value="html">한국어 HTML</option>
+            </select></label
+          >
+        </div>
+        <div class="grid head">
+          <span>실행 기준</span><span>후보</span><span>실행</span
+          ><span>HTTP</span><span>표시</span>
+        </div>
+        <div id="table"></div>
+        <div class="why" id="reason" aria-live="polite"></div>
+        <p class="legend" id="cost"></p>
+        <details>
+          <summary>무엇을 세었나요?</summary>
+          <p>
+            후보는 색인이 돌려준 위임 수, 실행은 개인 에이전트가 상태를 열어
+            공지를 확인한 횟수입니다. HTTP에는 등록·공지·비회원 카트 요청을
+            포함했습니다. 표시는 실제 할인 기간에 금액과 수량이 맞는 가상 화면이
+            500ms 이상 이어진 경우입니다.
+          </p>
+          <p>
+            ‘매번 확인’에는 개인별 최대 3회, 나머지에는 1회의 실행을
+            허용했습니다. ‘구간만 비교’는 천 원 구간의 상단까지 허용하고, ‘개인
+            예산 대조’는 실행 전에 실제 한도를 한 번 더 확인합니다. ‘정확한 금액
+            색인’은 호스트의 색인에도 정확한 예산을 저장합니다.
+          </p>
+          <p>
+            각 상황에서 100건 중 최대 1건에만 새 기회가 생깁니다. 고정된 문법의
+            두 형식을 전용 코드로 읽었습니다. 실제 고객이 보거나 구매했는지는 알
+            수 없습니다.
+          </p>
+        </details>
+      </section>
+      <section>
+        <p class="kicker">02　기존 알림 보존 검사　/　CSV</p>
+        <h2>더 많이 알리면서도 놓친 사람이 있나요?</h2>
+        <p class="sub">
+          같은 사람과 행사를 한 줄에 놓고 비교합니다. 예시 7행은 검사용 가상
+          기록입니다. 현장에서는 이름과 계정, 상품, 주소를 뺀 시험 기록만
+          넣으세요.
+        </p>
+        <label for="csv">비교할 기록</label>
+        <textarea
+          rows="6"
+          id="csv"
+          autocomplete="off"
+          spellcheck="false"
+        ></textarea>
+        <div class="switch">
+          <button id="run" class="run">짝지어 비교</button
+          ><button id="sample">예시 복원</button
+          ><button id="clear">비우기</button>
+        </div>
+        <p role="alert" id="err" hidden></p>
+        <div id="pairs" aria-live="polite">
+          <p id="summary"></p>
+          <div id="segments" aria-hidden="true"></div>
+          <div class="match"></div>
+          <p id="advice"></p>
+          <p class="legend" id="diagnosis"></p>
+        </div>
+        <details>
+          <summary>입력 양식과 판정 기준</summary>
+          <p>
+            첫 줄의 열 이름과 순서를 유지합니다. 각 줄은 w와 숫자 8자리로 된
+            고유 번호, 알림 자격(1 또는 0), 시작과 종료 시각(ms), 검증한
+            결제액(원)을 담습니다. 자격이 0이면 결제액은 비웁니다.
+          </p>
+          <p>
+            이어서 기존 방식과 새 방식 순서로 각각 관측 완료(1 또는 0), 표시
+            횟수, 첫 표시 시각(ms), 표시 금액(원), 대상·수량·권한 일치(1 또는
+            0)를 적습니다. 표시가 없으면 횟수 다음 세 칸을 비웁니다.
+          </p>
+          <p>
+            두 쪽의 관측이 모두 완전하고 시작 이상, 종료 미만에 딱 한 번 정확히
+            표시한 경우를 비교합니다. 잘못된 표시는 불완전한 관측에서도 별도로
+            셉니다. 숫자는 부호·공백 없이 쓰고 따옴표는 넣지 마세요. 브라우저
+            입력은 최대 2MiB입니다.
+          </p>
+        </details>
+      </section>
+      <footer>
+        OfferWatch · 한 기기 안에서만 계산합니다. 작업을 마치면 입력을 비우세요.
+      </footer>
+    </main>
+  </body>
+</html>

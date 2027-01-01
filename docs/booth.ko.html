@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Booth · 할인 알림 요청 계산기</title>
+  <style>:root {
+  --ink: #142b36;
+  --muted: #51636b;
+  --mint: #087668;
+  --line: #dbe4e3;
+  --paper: #f4f7f6;
+  --gold: #a4490c;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    16px/1.5 system-ui,
+    "Noto Sans KR",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body,
+p,
+h1,
+h2,
+h3,
+dl,
+dd {
+  margin: 0;
+}
+.wrap {
+  width: min(1080px, 92%);
+  margin: auto;
+}
+header {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.head,
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.head {
+  height: 64px;
+}
+.head strong {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 24px;
+  letter-spacing: -0.05em;
+}
+svg {
+  width: 29px;
+  color: var(--mint);
+}
+.head span,
+.tag {
+  color: var(--mint);
+  font-size: 14px;
+  font-weight: 700;
+}
+.head span {
+  border-radius: 20px;
+  background: #ecf8f2;
+  padding: 4px 12px;
+}
+.intro {
+  padding: 34px 0 24px;
+}
+h1,
+h2,
+h3 {
+  letter-spacing: -0.04em;
+}
+h1 {
+  font-size: clamp(26px, 3vw, 37px);
+  line-height: 1.27;
+  margin: 8px 0 10px;
+}
+h2 {
+  font-size: 21px;
+}
+h3 {
+  font-size: 17px;
+}
+.intro p:last-child,
+.note,
+.legend,
+dt,
+footer p,
+details p {
+  color: var(--muted);
+}
+.panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 36fr) 64fr;
+  gap: 18px;
+}
+.options,
+.chart,
+.proof {
+  padding: 24px;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  accent-color: var(--mint);
+}
+button,
+summary,
+select,
+input[type="checkbox"],
+input[type="range"] {
+  cursor: pointer;
+}
+button {
+  background: none;
+  border: 0;
+  font-weight: 700;
+  color: var(--mint);
+  padding: 4px;
+}
+button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+button:hover:enabled,
+summary:hover {
+  text-decoration: underline;
+}
+:focus-visible {
+  outline: 3px solid #3467c9;
+  outline-offset: 2px;
+}
+label {
+  display: block;
+  font-weight: 600;
+  margin-top: 14px;
+  font-size: 15px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1.22fr 1fr;
+  gap: 10px;
+}
+select,
+input[type="number"] {
+  border: 1px solid #bfcecc;
+  background: #f9fbfa;
+  border-radius: 9px;
+  width: 100%;
+  padding: 10px 8px;
+  font-size: 16px;
+  margin-top: 5px;
+  font-weight: 500;
+}
+input[type="range"] {
+  width: 100%;
+  margin: 3px 0 2px;
+  display: block;
+  height: 26px;
+}
+#fraction {
+  color: var(--mint);
+  font-size: 18px;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+input[type="checkbox"] {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+}
+.note,
+.legend,
+details,
+footer p {
+  font-size: 14px;
+}
+.note,
+details p {
+  margin-top: 6px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  background: #163640;
+  color: white;
+  padding: 25px 28px;
+}
+.metrics div + div {
+  border-left: 1px solid #486169;
+  padding-left: 28px;
+}
+.metrics span,
+.sim span {
+  font-size: 15px;
+  font-weight: 600;
+}
+.metrics strong,
+.sim strong {
+  font-size: clamp(32px, 4vw, 46px);
+  display: block;
+  line-height: 1.25;
+  margin-top: 6px;
+  letter-spacing: -0.04em;
+}
+#multiple {
+  color: #9ef2d3;
+}
+#bars {
+  display: grid;
+  gap: 3px;
+  margin: 15px 0 9px;
+}
+#bars button {
+  border-radius: 9px;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 96px 1fr 88px;
+  gap: 12px;
+  padding: 9px 8px;
+  font-size: 15px;
+  text-align: right;
+}
+#bars button:hover,
+#bars button[aria-pressed="true"] {
+  background: #ecf5f1;
+  text-decoration: none;
+}
+#bars button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--mint);
+}
+#bars button.fail {
+  color: var(--gold);
+}
+#bars time {
+  text-align: left;
+  color: var(--ink);
+  font-weight: 500;
+}
+.track {
+  height: 14px;
+  background: #eaf0ef;
+  position: relative;
+  border-radius: 4px;
+}
+.track i {
+  display: block;
+  height: 100%;
+  background: var(--mint);
+  border-radius: 4px;
+}
+.fail .track i {
+  background: #bd5a18;
+}
+.track::after {
+  content: "";
+  position: absolute;
+  left: var(--gate);
+  width: 2px;
+  top: -4px;
+  bottom: -4px;
+  background: #142b36;
+  box-shadow: 0 0 0 1px #ffffffb3;
+}
+.chart .note {
+  padding-bottom: 15px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.counts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 14px 0;
+}
+dt {
+  font-size: 14px;
+}
+dd {
+  font-weight: 700;
+  font-size: clamp(16px, 1.6vw, 21px);
+  letter-spacing: -0.04em;
+}
+summary {
+  color: var(--mint);
+  font-weight: 600;
+}
+.limit,
+.proof {
+  margin-top: 18px;
+}
+.limit {
+  background: #e1f5ed;
+  border-color: #b6e2d1;
+  color: #11584e;
+  padding: 18px 24px;
+}
+.limit.fail {
+  background: #fff4e8;
+  border-color: #f0d5b7;
+  color: #8a430e;
+}
+.limit h2 {
+  font-size: 18px;
+  margin-bottom: 5px;
+}
+.proof {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 28px;
+}
+.proof h2 {
+  margin-top: 5px;
+}
+.sim {
+  padding: 20px;
+  border-radius: 14px;
+  background: #edf2f8;
+  color: #193e61;
+  align-content: center;
+}
+.sim p {
+  margin-top: 10px;
+  font-size: 15px;
+}
+footer {
+  margin: 28px 0 48px;
+}
+footer p {
+  margin-top: 10px;
+}
+@media (max-width: 895px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 18px;
+  }
+  .options > .row,
+  .options .note,
+  .options input[type="range"],
+  .options > label[for="fallback"] {
+    grid-column: 1/-1;
+  }
+  .options .check {
+    align-self: center;
+  }
+  .options #condition {
+    grid-row: 4;
+  }
+  .options > label:has(#mode) {
+    grid-column: 1/-1;
+  }
+  .proof {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 620px) {
+  .wrap {
+    width: 94%;
+  }
+  .intro {
+    padding: 25px 6px 18px;
+  }
+  .intro p:last-child,
+  .limit p {
+    font-size: 15px;
+  }
+  .grid {
+    display: flex;
+    flex-direction: column;
+  }
+  .results {
+    order: -1;
+  }
+  .panel {
+    border-radius: 14px;
+  }
+  .options {
+    display: block;
+  }
+  .pair {
+    grid-template-columns: 1.22fr 1fr;
+  }
+  .options,
+  .chart,
+  .proof,
+  .metrics,
+  .limit {
+    padding: 16px;
+  }
+  .counts {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+  }
+  .metrics div + div {
+    padding-left: 14px;
+  }
+  .metrics span,
+  .legend {
+    font-size: 13px;
+  }
+  .metrics strong {
+    font-size: 29px;
+  }
+  #bars button {
+    padding: 9px 2px;
+    grid-template-columns: 78px 1fr 73px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .proof {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  h2 {
+    font-size: 19px;
+  }
+}
+.jump {
+  display: none;
+}
+@media (max-width: 895px) {
+  .jump {
+    display: flex;
+    grid-column: 1/-1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .jump a {
+    color: var(--mint);
+    padding: 8px 4px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .options .jump {
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  .wrap > .jump {
+    padding: 0 6px 6px;
+  }
+  #preview {
+    font-size: 17px;
+  }
+  .intro {
+    padding-bottom: 8px;
+  }
+}
+@media (min-width: 621px) {
+  .wrap > .jump {
+    display: none;
+  }
+}
+#pairs {
+  margin-top: 22px;
+}
+#pairs h2 {
+  margin-bottom: 10px;
+}
+#pairs textarea {
+  display: block;
+  width: 100%;
+  margin: 14px 0;
+  height: 168px;
+  min-height: 100px;
+  resize: vertical;
+  padding: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font:
+    14px/1.5 ui-monospace,
+    monospace;
+  white-space: pre;
+  overflow: auto;
+}
+#pairReport {
+  padding: 14px;
+  background: #ecf6f3;
+  border-radius: 12px;
+  margin: 10px 0;
+}
+#pairReport[data-hold="true"] {
+  background: #fff4e6;
+  color: #833506;
+}
+#pairs button {
+  margin-right: 6px;
+}
+#pairs {
+  padding: clamp(16px, 3vw, 24px);
+}
+#pairs .tag {
+  margin: 0 0 6px;
+}
+#pairs .note {
+  margin-top: 10px;
+}
+#pairCheck {
+  background: var(--mint);
+  color: white;
+  padding: 9px 14px;
+  border-radius: 10px;
+}
+</style>
+</head>
+<body>
+<header><div class="wrap head">
+  <strong><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M3 8h26M6 15h18M9 22h9M12 29h3" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>Booth</strong>
+  <span>오프라인 계산기</span>
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <p class="tag">REES46 전자기기 · 27일씩 5개 기간</p>
+    <h1>다섯 기간 모두 요청을 10분의 1로 줄일 수 있을까?</h1>
+    <p>6시간마다 직접 조회할 때와 판매자가 가격 변화를 알려줄 때의 요청 수를 비교합니다. 할인과 알림은 가상 조건입니다.</p>
+  </div>
+  <noscript>이 계산기는 브라우저에서 자바스크립트를 켜야 작동합니다.</noscript>
+  <div class="jump"><span id="selection"></span><a href="#options">조건 변경 ↓</a></div>
+  <div class="grid" id="calculator">
+    <section id="options" class="panel options">
+      <div class="row"><h2>비교 조건</h2><button id="reset">초기화</button></div>
+      <div class="pair">
+        <label>가상 인하율<select id="markdown"><option value="0">0% · 원래 단가</option><option value="5">5%</option><option value="10" selected>10%</option><option value="15">15%</option><option value="20">20%</option></select></label>
+        <label>참여율<select id="rate"><option value="10">10%</option><option value="100">100%</option></select></label>
+      </div>
+      <label>공개 공지 한도<select id="rule"><option value="drop2">등록기 최고 총액 미만</option><option value="five2">최고 총액의 95% 이하</option></select></label>
+      <label>첫 표시 후 전송<select id="mode"><option value="inline">기존 응답에 표시 확인 동봉</option><option value="keep">종료일까지 계속 전송</option><option value="separate">별도 요청으로 표시 확인</option></select></label>
+      <p id="condition" class="note"></p>
+      <label class="row" for="fallback">3요청으로 돌아가는 카트 비율 <b id="fraction"></b></label>
+      <input type="range" id="fallback" min="0" max="100" value="0">
+      <p class="note">지원하는 카트는 1요청입니다. 개인·판매자·학습에 같은 비율을 적용합니다.</p>
+      <label>기간당 추가 요청 수<input id="extra" type="number" min="0" max="999999" step="1" value="0"></label>
+      <label class="check"><input id="common" type="checkbox">직접 조회에도 같은 비용 추가</label>
+      <div class="jump"><span id="preview"></span><a href="#results">결과 보기</a></div>
+    </section>
+    <section id="results" class="panel results">
+      <div class="metrics" aria-live="polite">
+        <div><span>직접 조회 ÷ 판매자 공지</span><strong id="multiple"></strong></div>
+        <div><span>10배 이상인 기간</span><strong id="pass"></strong></div>
+      </div>
+      <div class="chart">
+        <div class="row"><h2>기간별 비교</h2><span class="legend">세로선은 10배</span></div>
+        <div id="bars"></div>
+        <p class="note">시작일을 누르면 해당 기간의 비용과 기회를 볼 수 있습니다.</p>
+        <div class="row"><h3 id="period"></h3><button id="all">합계 보기</button></div>
+        <dl class="counts">
+          <div><dt>직접 조회</dt><dd id="poll"></dd></div>
+          <div><dt>판매자 공지</dt><dd id="events"></dd></div>
+          <div><dt>첫 적격</dt><dd id="first"></dd></div>
+          <div><dt>둘째 적격</dt><dd id="second"></dd></div>
+        </dl>
+        <details><summary>요청 수 계산 내역</summary><p id="formula"></p></details>
+      </div>
+    </section>
+  </div>
+  <section id="limit" class="panel limit"><h2>다섯 기간 모두 10배를 유지하는 조건</h2><p id="margin"></p></section>
+  <section class="panel proof" id="receipt">
+    <div>
+      <p class="tag">첫 알림을 놓친 경우 · 모의 비교</p>
+      <h2>보냈다는 기록만으로 전송을 멈추면?</h2>
+      <p class="note">위에서 선택한 기간에 첫 적격 전송이 전부 유실된다고 가정합니다. 이 비교는 위의 정상 전송 비용 계산과 분리됩니다.</p>
+      <label>한 번짜리 등록 종료 시점<select id="stop"><option value="confirmed">기기에서 표시를 확인한 뒤</option><option value="sent">판매자가 전송한 즉시</option></select></label>
+    </div>
+    <div class="sim"><span>다시 알릴 수 있는 등록</span><strong id="recover"></strong><p id="loss"></p></div>
+  </section>
+  <section id="pairs" class="panel">
+    <p class="tag">WooCommerce · 내 매장의 경로 비교</p>
+    <h2>카트 단계를 줄여도 같은 가격일까요?</h2>
+    <p>두 임시 매장에서는 3,456건 중 340건의 총액이 달라졌고 192건은 합계만 같았습니다. 아래는 그중 세 쌍입니다. 위 요청 비용 모형과 별도로 검산합니다.</p>
+    <p class="note">공개 가능한 시험 상품만 사용하세요. 같은 권역과 통화, 회차, 상품의 비회원 단품을 한 쌍으로 비교합니다. 전체 경로는 full, 주소 설정부터는 address, 조회와 상품 추가는 read, 상품 추가만은 single입니다.</p>
+    <textarea id="csv" rows="7" aria-label="단품 견적 대조 CSV" maxlength="2000000" spellcheck="false" autocomplete="off"></textarea>
+    <button id="pairCheck" type="button">금액 검산</button><button id="pairSample" type="button">예시 복원</button>
+    <p id="pairReport" role="status"></p>
+    <p class="note">권역 코드, 회차, 상품 코드, 경로, 단가, 배송비, 기타비, 총액 순서입니다. 카드나 주문, 개인 주소 정보는 넣지 마세요. 입력 자료는 브라우저에서만 사용합니다.</p>
+  </section>
+  <footer>
+    <h3>계산에 쓰인 조건</h3>
+    <p>첫 열흘간 이틀 이상 열람한 미구매 상품을 대상으로 마지막 열람일의 배송 포함 금액보다 5% 이상 저렴한 기회를 찾습니다. 이후 17일 중 가운데 7일만 단가를 인하합니다. 공개 한도 안에서 현재 총액 이하였던 앞선 관측이 두 건 미만이면 발행합니다. 같은 행사 중 두 시각이 첫째와 둘째로 집계될 수 있습니다.</p>
+    <p>양쪽 모두 사용자·기간당 등록 1회와 첫 성공 시 개인 카트 비용을 냅니다. 같은 사용자·시각의 상품을 묶어 전송하거나 읽습니다. 각 카트는 한 상품에만 적용하고 다른 상품의 요금은 가져오지 않습니다. 발행은 끝까지 유지하고 표시를 확인한 등록만 전송에서 제외할 수 있습니다.</p>
+    <p>비율은 직접 조회 ÷ 판매자 공지입니다. 미지원 카트 비율은 역할별 기대값이며 비용은 소수점 첫째 자리까지 표시합니다. 숫자 반올림 전 값으로 10배를 판정합니다. 실제 매장의 속도·사용자 동의·전달 성공은 측정하지 않았습니다. 이 파일은 집계만 담고 있으며 외부로 요청을 보내지 않습니다.</p>
+  </footer>
+</main>
+<script type="application/json" id="windows">{"2020-09-25":{"0":{"10":{"drop2":{"users":90,"pairs":104,"reads":6058,"learn":12,"first":2,"second":1,"posts":3,"carts":14,"attempts":3,"bundles":3,"retained":2,"after_first":2,"receipts":2,"recovered":1,"false_misses":1},"five2":{"users":90,"pairs":104,"reads":6058,"learn":12,"first":2,"second":1,"posts":3,"carts":14,"attempts":3,"bundles":3,"retained":2,"after_first":2,"receipts":2,"recovered":1,"false_misses":1}},"100":{"drop2":{"users":855,"pairs":990,"reads":57936,"learn":119,"first":7,"second":4,"posts":11,"carts":104,"attempts":11,"bundles":11,"retained":7,"after_first":7,"receipts":7,"recovered":4,"false_misses":4},"five2":{"users":855,"pairs":990,"reads":57936,"learn":119,"first":7,"second":4,"posts":11,"carts":104,"attempts":11,"bundles":11,"retained":7,"after_first":7,"receipts":7,"recovered":4,"false_misses":4}}},"5":{"10":{"drop2":{"users":90,"pairs":104,"reads":4242,"learn":14,"first":69,"second":58,"posts":136,"carts":76,"attempts":150,"bundles":143,"retained":92,"after_first":90,"receipts":67,"recovered":58,"false_misses":58},"five2":{"users":90,"pairs":104,"reads":4242,"learn":14,"first":69,"second":58,"posts":113,"carts":76,"attempts":127,"bundles":120,"retained":69,"after_first":67,"receipts":67,"recovered":58,"false_misses":58}},"100":{"drop2":{"users":855,"pairs":990,"reads":40491,"learn":128,"first":634,"second":542,"posts":997,"carts":563,"attempts":1390,"bundles":1310,"retained":848,"after_first":812,"receipts":601,"recovered":542,"false_misses":542},"five2":{"users":855,"pairs":990,"reads":40491,"learn":128,"first":634,"second":542,"posts":825,"carts":563,"attempts":1176,"bundles":1099,"retained":634,"after_first":601,"receipts":601,"recovered":542,"false_misses":542}}},"10":{"10":{"drop2":{"users":90,"pairs":104,"reads":3844,"learn":2,"first":81,"second":69,"posts":136,"carts":76,"attempts":150,"bundles":143,"retained":81,"after_first":79,"receipts":79,"recovered":69,"false_misses":69},"five2":{"users":90,"pairs":104,"reads":3844,"learn":2,"first":81,"second":69,"posts":136,"carts":76,"attempts":150,"bundles":143,"retained":81,"after_first":79,"receipts":79,"recovered":69,"false_misses":69}},"100":{"drop2":{"users":855,"pairs":990,"reads":37098,"learn":18,"first":744,"second":630,"posts":985,"carts":563,"attempts":1378,"bundles":1298,"retained":748,"after_first":713,"receipts":709,"recovered":630,"false_misses":630},"five2":{"users":855,"pairs":990,"reads":37098,"learn":18,"first":744,"second":630,"posts":981,"carts":563,"attempts":1374,"bundles":1294,"retained":744,"after_first":709,"receipts":709,"recovered":630,"false_misses":630}}},"15":{"10":{"drop2":{"users":90,"pairs":104,"reads":3844,"learn":2,"first":81,"second":69,"posts":139,"carts":76,"attempts":153,"bundles":146,"retained":84,"after_first":82,"receipts":79,"recovered":69,"false_misses":69},"five2":{"users":90,"pairs":104,"reads":3844,"learn":2,"first":81,"second":69,"posts":136,"carts":76,"attempts":150,"bundles":143,"retained":81,"after_first":79,"receipts":79,"recovered":69,"false_misses":69}},"100":{"drop2":{"users":855,"pairs":990,"reads":37233,"learn":22,"first":740,"second":626,"posts":1011,"carts":563,"attempts":1404,"bundles":1323,"retained":778,"after_first":742,"receipts":705,"recovered":626,"false_misses":626},"five2":{"users":855,"pairs":990,"reads":37233,"learn":22,"first":740,"second":626,"posts":973,"carts":563,"attempts":1366,"bundles":1286,"retained":740,"after_first":705,"receipts":705,"recovered":626,"false_misses":626}}},"20":{"10":{"drop2":{"users":90,"pairs":104,"reads":3777,"learn":0,"first":83,"second":70,"posts":139,"carts":76,"attempts":153,"bundles":146,"retained":83,"after_first":81,"receipts":81,"recovered":70,"false_misses":70},"five2":{"users":90,"pairs":104,"reads":3777,"learn":0,"first":83,"second":70,"posts":139,"carts":76,"attempts":153,"bundles":146,"retained":83,"after_first":81,"receipts":81,"recovered":70,"false_misses":70}},"100":{"drop2":{"users":855,"pairs":990,"reads":36536,"learn":1,"first":761,"second":641,"posts":1011,"carts":563,"attempts":1404,"bundles":1323,"retained":763,"after_first":728,"receipts":726,"recovered":641,"false_misses":641},"five2":{"users":855,"pairs":990,"reads":36536,"learn":1,"first":761,"second":641,"posts":1009,"carts":563,"attempts":1402,"bundles":1321,"retained":761,"after_first":726,"receipts":726,"recovered":641,"false_misses":641}}}},"2020-10-23":{"0":{"10":{"drop2":{"users":102,"pairs":112,"reads":6936,"learn":12,"first":0,"second":0,"posts":0,"carts":12,"attempts":0,"bundles":0,"retained":0,"after_first":0,"receipts":0,"recovered":0,"false_misses":0},"five2":{"users":102,"pairs":112,"reads":6936,"learn":12,"first":0,"second":0,"posts":0,"carts":12,"attempts":0,"bundles":0,"retained":0,"after_first":0,"receipts":0,"recovered":0,"false_misses":0}},"100":{"drop2":{"users":1049,"pairs":1207,"reads":71219,"learn":115,"first":3,"second":3,"posts":6,"carts":105,"attempts":6,"bundles":6,"retained":3,"after_first":3,"receipts":3,"recovered":3,"false_misses":3},"five2":{"users":1049,"pairs":1207,"reads":71219,"learn":115,"first":3,"second":3,"posts":6,"carts":105,"attempts":6,"bundles":6,"retained":3,"after_first":3,"receipts":3,"recovered":3,"false_misses":3}}},"5":{"10":{"drop2":{"users":102,"pairs":112,"reads":4790,"learn":13,"first":72,"second":59,"posts":149,"carts":83,"attempts":153,"bundles":152,"retained":94,"after_first":94,"receipts":72,"recovered":59,"false_misses":59},"five2":{"users":102,"pairs":112,"reads":4790,"learn":13,"first":72,"second":59,"posts":127,"carts":83,"attempts":131,"bundles":130,"retained":72,"after_first":72,"receipts":72,"recovered":59,"false_misses":59}},"100":{"drop2":{"users":1049,"pairs":1207,"reads":47937,"learn":125,"first":814,"second":691,"posts":1295,"carts":731,"attempts":1707,"bundles":1628,"retained":1016,"after_first":981,"receipts":779,"recovered":691,"false_misses":691},"five2":{"users":1049,"pairs":1207,"reads":47937,"learn":125,"first":814,"second":691,"posts":1119,"carts":731,"attempts":1505,"bundles":1427,"retained":814,"after_first":779,"receipts":779,"recovered":691,"false_misses":691}}},"10":{"10":{"drop2":{"users":102,"pairs":112,"reads":4512,"learn":3,"first":82,"second":67,"posts":149,"carts":83,"attempts":153,"bundles":152,"retained":86,"after_first":86,"receipts":82,"recovered":67,"false_misses":67},"five2":{"users":102,"pairs":112,"reads":4512,"learn":3,"first":82,"second":67,"posts":145,"carts":83,"attempts":149,"bundles":148,"retained":82,"after_first":82,"receipts":82,"recovered":67,"false_misses":67}},"100":{"drop2":{"users":1049,"pairs":1207,"reads":44788,"learn":22,"first":917,"second":767,"posts":1281,"carts":731,"attempts":1693,"bundles":1614,"retained":926,"after_first":891,"receipts":882,"recovered":767,"false_misses":767},"five2":{"users":1049,"pairs":1207,"reads":44788,"learn":22,"first":917,"second":767,"posts":1272,"carts":731,"attempts":1684,"bundles":1605,"retained":917,"after_first":882,"receipts":882,"recovered":767,"false_misses":767}}},"15":{"10":{"drop2":{"users":102,"pairs":112,"reads":4468,"learn":2,"first":83,"second":69,"posts":151,"carts":83,"attempts":155,"bundles":154,"retained":86,"after_first":86,"receipts":83,"recovered":69,"false_misses":69},"five2":{"users":102,"pairs":112,"reads":4468,"learn":2,"first":83,"second":69,"posts":148,"carts":83,"attempts":152,"bundles":151,"retained":83,"after_first":83,"receipts":83,"recovered":69,"false_misses":69}},"100":{"drop2":{"users":1049,"pairs":1207,"reads":44960,"learn":29,"first":910,"second":766,"posts":1310,"carts":731,"attempts":1722,"bundles":1643,"retained":956,"after_first":921,"receipts":875,"recovered":766,"false_misses":766},"five2":{"users":1049,"pairs":1207,"reads":44960,"learn":29,"first":910,"second":766,"posts":1264,"carts":731,"attempts":1676,"bundles":1597,"retained":910,"after_first":875,"receipts":875,"recovered":766,"false_misses":766}}},"20":{"10":{"drop2":{"users":102,"pairs":112,"reads":4419,"learn":0,"first":85,"second":70,"posts":151,"carts":83,"attempts":155,"bundles":154,"retained":85,"after_first":85,"receipts":85,"recovered":70,"false_misses":70},"five2":{"users":102,"pairs":112,"reads":4419,"learn":0,"first":85,"second":70,"posts":151,"carts":83,"attempts":155,"bundles":154,"retained":85,"after_first":85,"receipts":85,"recovered":70,"false_misses":70}},"100":{"drop2":{"users":1049,"pairs":1207,"reads":44082,"learn":0,"first":939,"second":783,"posts":1310,"carts":731,"attempts":1722,"bundles":1643,"retained":939,"after_first":904,"receipts":904,"recovered":783,"false_misses":783},"five2":{"users":1049,"pairs":1207,"reads":44082,"learn":0,"first":939,"second":783,"posts":1310,"carts":731,"attempts":1722,"bundles":1643,"retained":939,"after_first":904,"receipts":904,"recovered":783,"false_misses":783}}}},"2020-11-20":{"0":{"10":{"drop2":{"users":96,"pairs":117,"reads":6528,"learn":9,"first":0,"second":0,"posts":0,"carts":9,"attempts":0,"bundles":0,"retained":0,"after_first":0,"receipts":0,"recovered":0,"false_misses":0},"five2":{"users":96,"pairs":117,"reads":6528,"learn":9,"first":0,"second":0,"posts":0,"carts":9,"attempts":0,"bundles":0,"retained":0,"after_first":0,"receipts":0,"recovered":0,"false_misses":0}},"100":{"drop2":{"users":1007,"pairs":1199,"reads":68399,"learn":103,"first":2,"second":2,"posts":4,"carts":90,"attempts":4,"bundles":4,"retained":2,"after_first":2,"receipts":2,"recovered":2,"false_misses":2},"five2":{"users":1007,"pairs":1199,"reads":68399,"learn":103,"first":2,"second":2,"posts":4,"carts":90,"attempts":4,"bundles":4,"retained":2,"after_first":2,"receipts":2,"recovered":2,"false_misses":2}}},"5":{"10":{"drop2":{"users":96,"pairs":117,"reads":4248,"learn":10,"first":85,"second":68,"posts":155,"carts":89,"attempts":167,"bundles":160,"retained":99,"after_first":96,"receipts":82,"recovered":68,"false_misses":68},"five2":{"users":96,"pairs":117,"reads":4248,"learn":10,"first":85,"second":68,"posts":141,"carts":89,"attempts":153,"bundles":146,"retained":85,"after_first":82,"receipts":82,"recovered":68,"false_misses":68}},"100":{"drop2":{"users":1007,"pairs":1199,"reads":47659,"learn":109,"first":774,"second":620,"posts":1111,"carts":647,"attempts":1570,"bundles":1469,"retained":950,"after_first":894,"receipts":725,"recovered":620,"false_misses":620},"five2":{"users":1007,"pairs":1199,"reads":47659,"learn":109,"first":774,"second":620,"posts":964,"carts":647,"attempts":1394,"bundles":1300,"retained":774,"after_first":725,"receipts":725,"recovered":620,"false_misses":620}}},"10":{"10":{"drop2":{"users":96,"pairs":117,"reads":4091,"learn":3,"first":92,"second":71,"posts":155,"carts":89,"attempts":167,"bundles":160,"retained":96,"after_first":93,"receipts":89,"recovered":71,"false_misses":71},"five2":{"users":96,"pairs":117,"reads":4091,"learn":3,"first":92,"second":71,"posts":151,"carts":89,"attempts":163,"bundles":156,"retained":92,"after_first":89,"receipts":89,"recovered":71,"false_misses":71}},"100":{"drop2":{"users":1007,"pairs":1199,"reads":44784,"learn":13,"first":870,"second":689,"posts":1106,"carts":647,"attempts":1565,"bundles":1464,"retained":876,"after_first":822,"receipts":816,"recovered":689,"false_misses":689},"five2":{"users":1007,"pairs":1199,"reads":44784,"learn":13,"first":870,"second":689,"posts":1100,"carts":647,"attempts":1559,"bundles":1458,"retained":870,"after_first":816,"receipts":816,"recovered":689,"false_misses":689}}},"15":{"10":{"drop2":{"users":96,"pairs":117,"reads":4054,"learn":2,"first":93,"second":72,"posts":156,"carts":89,"attempts":168,"bundles":161,"retained":96,"after_first":93,"receipts":90,"recovered":72,"false_misses":72},"five2":{"users":96,"pairs":117,"reads":4054,"learn":2,"first":93,"second":72,"posts":153,"carts":89,"attempts":165,"bundles":158,"retained":93,"after_first":90,"receipts":90,"recovered":72,"false_misses":72}},"100":{"drop2":{"users":1007,"pairs":1199,"reads":45048,"learn":21,"first":862,"second":686,"posts":1121,"carts":647,"attempts":1580,"bundles":1479,"retained":894,"after_first":840,"receipts":808,"recovered":686,"false_misses":686},"five2":{"users":1007,"pairs":1199,"reads":45048,"learn":21,"first":862,"second":686,"posts":1091,"carts":647,"attempts":1548,"bundles":1447,"retained":862,"after_first":808,"receipts":808,"recovered":686,"false_misses":686}}},"20":{"10":{"drop2":{"users":96,"pairs":117,"reads":3996,"learn":0,"first":95,"second":73,"posts":156,"carts":89,"attempts":168,"bundles":161,"retained":95,"after_first":92,"receipts":92,"recovered":73,"false_misses":73},"five2":{"users":96,"pairs":117,"reads":3996,"learn":0,"first":95,"second":73,"posts":156,"carts":89,"attempts":168,"bundles":161,"retained":95,"after_first":92,"receipts":92,"recovered":73,"false_misses":73}},"100":{"drop2":{"users":1007,"pairs":1199,"reads":44378,"learn":0,"first":883,"second":697,"posts":1121,"carts":647,"attempts":1580,"bundles":1479,"retained":883,"after_first":829,"receipts":829,"recovered":697,"false_misses":697},"five2":{"users":1007,"pairs":1199,"reads":44378,"learn":0,"first":883,"second":697,"posts":1121,"carts":647,"attempts":1580,"bundles":1479,"retained":883,"after_first":829,"receipts":829,"recovered":697,"false_misses":697}}}},"2020-12-18":{"0":{"10":{"drop2":{"users":99,"pairs":116,"reads":6732,"learn":18,"first":0,"second":0,"posts":0,"carts":18,"attempts":0,"bundles":0,"retained":0,"after_first":0,"receipts":0,"recovered":0,"false_misses":0},"five2":{"users":99,"pairs":116,"reads":6732,"learn":18,"first":0,"second":0,"posts":0,"carts":18,"attempts":0,"bundles":0,"retained":0,"after_first":0,"receipts":0,"recovered":0,"false_misses":0}},"100":{"drop2":{"users":986,"pairs":1200,"reads":66944,"learn":121,"first":3,"second":2,"posts":5,"carts":105,"attempts":5,"bundles":5,"retained":3,"after_first":3,"receipts":3,"recovered":2,"false_misses":2},"five2":{"users":986,"pairs":1200,"reads":66944,"learn":121,"first":3,"second":2,"posts":5,"carts":105,"attempts":5,"bundles":5,"retained":3,"after_first":3,"receipts":3,"recovered":2,"false_misses":2}}},"5":{"10":{"drop2":{"users":99,"pairs":116,"reads":4697,"learn":18,"first":74,"second":67,"posts":154,"carts":84,"attempts":170,"bundles":156,"retained":103,"after_first":96,"receipts":68,"recovered":67,"false_misses":67},"five2":{"users":99,"pairs":116,"reads":4697,"learn":18,"first":74,"second":67,"posts":125,"carts":84,"attempts":141,"bundles":128,"retained":74,"after_first":68,"receipts":68,"recovered":67,"false_misses":67}},"100":{"drop2":{"users":986,"pairs":1200,"reads":45013,"learn":126,"first":836,"second":722,"posts":1163,"carts":657,"attempts":1767,"bundles":1609,"retained":1045,"after_first":971,"receipts":765,"recovered":722,"false_misses":722},"five2":{"users":986,"pairs":1200,"reads":45013,"learn":126,"first":836,"second":722,"posts":992,"carts":657,"attempts":1558,"bundles":1403,"retained":836,"after_first":765,"receipts":765,"recovered":722,"false_misses":722}}},"10":{"10":{"drop2":{"users":99,"pairs":116,"reads":4246,"learn":1,"first":91,"second":77,"posts":152,"carts":84,"attempts":168,"bundles":154,"retained":91,"after_first":84,"receipts":84,"recovered":77,"false_misses":77},"five2":{"users":99,"pairs":116,"reads":4246,"learn":1,"first":91,"second":77,"posts":152,"carts":84,"attempts":168,"bundles":154,"retained":91,"after_first":84,"receipts":84,"recovered":77,"false_misses":77}},"100":{"drop2":{"users":986,"pairs":1200,"reads":41745,"learn":17,"first":945,"second":800,"posts":1152,"carts":657,"attempts":1745,"bundles":1587,"retained":945,"after_first":872,"receipts":872,"recovered":800,"false_misses":800},"five2":{"users":986,"pairs":1200,"reads":41745,"learn":17,"first":945,"second":800,"posts":1152,"carts":657,"attempts":1745,"bundles":1587,"retained":945,"after_first":872,"receipts":872,"recovered":800,"false_misses":800}}},"15":{"10":{"drop2":{"users":99,"pairs":116,"reads":4246,"learn":1,"first":91,"second":77,"posts":154,"carts":84,"attempts":170,"bundles":156,"retained":93,"after_first":86,"receipts":84,"recovered":77,"false_misses":77},"five2":{"users":99,"pairs":116,"reads":4246,"learn":1,"first":91,"second":77,"posts":152,"carts":84,"attempts":168,"bundles":154,"retained":91,"after_first":84,"receipts":84,"recovered":77,"false_misses":77}},"100":{"drop2":{"users":986,"pairs":1200,"reads":41917,"learn":23,"first":939,"second":796,"posts":1173,"carts":657,"attempts":1777,"bundles":1619,"retained":981,"after_first":908,"receipts":866,"recovered":796,"false_misses":796},"five2":{"users":986,"pairs":1200,"reads":41917,"learn":23,"first":939,"second":796,"posts":1142,"carts":657,"attempts":1735,"bundles":1577,"retained":939,"after_first":866,"receipts":866,"recovered":796,"false_misses":796}}},"20":{"10":{"drop2":{"users":99,"pairs":116,"reads":4207,"learn":0,"first":92,"second":78,"posts":154,"carts":84,"attempts":170,"bundles":156,"retained":92,"after_first":85,"receipts":85,"recovered":78,"false_misses":78},"five2":{"users":99,"pairs":116,"reads":4207,"learn":0,"first":92,"second":78,"posts":154,"carts":84,"attempts":170,"bundles":156,"retained":92,"after_first":85,"receipts":85,"recovered":78,"false_misses":78}},"100":{"drop2":{"users":986,"pairs":1200,"reads":41193,"learn":0,"first":962,"second":815,"posts":1173,"carts":657,"attempts":1777,"bundles":1619,"retained":962,"after_first":889,"receipts":889,"recovered":815,"false_misses":815},"five2":{"users":986,"pairs":1200,"reads":41193,"learn":0,"first":962,"second":815,"posts":1173,"carts":657,"attempts":1777,"bundles":1619,"retained":962,"after_first":889,"receipts":889,"recovered":815,"false_misses":815}}}},"2021-01-15":{"0":{"10":{"drop2":{"users":118,"pairs":149,"reads":8024,"learn":9,"first":0,"second":0,"posts":0,"carts":8,"attempts":0,"bundles":0,"retained":0,"after_first":0,"receipts":0,"recovered":0,"false_misses":0},"five2":{"users":118,"pairs":149,"reads":8024,"learn":9,"first":0,"second":0,"posts":0,"carts":8,"attempts":0,"bundles":0,"retained":0,"after_first":0,"receipts":0,"recovered":0,"false_misses":0}},"100":{"drop2":{"users":1210,"pairs":1471,"reads":82188,"learn":78,"first":3,"second":1,"posts":4,"carts":73,"attempts":4,"bundles":4,"retained":3,"after_first":3,"receipts":3,"recovered":1,"false_misses":1},"five2":{"users":1210,"pairs":1471,"reads":82188,"learn":78,"first":3,"second":1,"posts":4,"carts":73,"attempts":4,"bundles":4,"retained":3,"after_first":3,"receipts":3,"recovered":1,"false_misses":1}}},"5":{"10":{"drop2":{"users":118,"pairs":149,"reads":5086,"learn":10,"first":111,"second":99,"posts":186,"carts":100,"attempts":227,"bundles":212,"retained":128,"after_first":123,"receipts":106,"recovered":99,"false_misses":99},"five2":{"users":118,"pairs":149,"reads":5086,"learn":10,"first":111,"second":99,"posts":171,"carts":100,"attempts":210,"bundles":195,"retained":111,"after_first":106,"receipts":106,"recovered":99,"false_misses":99}},"100":{"drop2":{"users":1210,"pairs":1471,"reads":49903,"learn":81,"first":1155,"second":1048,"posts":1239,"carts":685,"attempts":2338,"bundles":2127,"retained":1290,"after_first":1199,"receipts":1065,"recovered":1048,"false_misses":1048},"five2":{"users":1210,"pairs":1471,"reads":49903,"learn":81,"first":1155,"second":1048,"posts":1120,"carts":685,"attempts":2203,"bundles":1993,"retained":1155,"after_first":1065,"receipts":1065,"recovered":1048,"false_misses":1048}}},"10":{"10":{"drop2":{"users":118,"pairs":149,"reads":4847,"learn":2,"first":119,"second":106,"posts":184,"carts":100,"attempts":225,"bundles":210,"retained":119,"after_first":114,"receipts":114,"recovered":106,"false_misses":106},"five2":{"users":118,"pairs":149,"reads":4847,"learn":2,"first":119,"second":106,"posts":184,"carts":100,"attempts":225,"bundles":210,"retained":119,"after_first":114,"receipts":114,"recovered":106,"false_misses":106}},"100":{"drop2":{"users":1210,"pairs":1471,"reads":47569,"learn":8,"first":1228,"second":1101,"posts":1234,"carts":685,"attempts":2333,"bundles":2122,"retained":1232,"after_first":1141,"receipts":1137,"recovered":1101,"false_misses":1101},"five2":{"users":1210,"pairs":1471,"reads":47569,"learn":8,"first":1228,"second":1101,"posts":1230,"carts":685,"attempts":2329,"bundles":2118,"retained":1228,"after_first":1137,"receipts":1137,"recovered":1101,"false_misses":1101}}},"15":{"10":{"drop2":{"users":118,"pairs":149,"reads":4880,"learn":3,"first":118,"second":105,"posts":188,"carts":100,"attempts":229,"bundles":214,"retained":124,"after_first":119,"receipts":113,"recovered":105,"false_misses":105},"five2":{"users":118,"pairs":149,"reads":4880,"learn":3,"first":118,"second":105,"posts":182,"carts":100,"attempts":223,"bundles":208,"retained":118,"after_first":113,"receipts":113,"recovered":105,"false_misses":105}},"100":{"drop2":{"users":1210,"pairs":1471,"reads":47601,"learn":9,"first":1227,"second":1101,"posts":1244,"carts":685,"attempts":2343,"bundles":2132,"retained":1242,"after_first":1151,"receipts":1136,"recovered":1101,"false_misses":1101},"five2":{"users":1210,"pairs":1471,"reads":47601,"learn":9,"first":1227,"second":1101,"posts":1229,"carts":685,"attempts":2328,"bundles":2117,"retained":1227,"after_first":1136,"receipts":1136,"recovered":1101,"false_misses":1101}}},"20":{"10":{"drop2":{"users":118,"pairs":149,"reads":4771,"learn":0,"first":121,"second":108,"posts":188,"carts":100,"attempts":229,"bundles":214,"retained":121,"after_first":116,"receipts":116,"recovered":108,"false_misses":108},"five2":{"users":118,"pairs":149,"reads":4771,"learn":0,"first":121,"second":108,"posts":188,"carts":100,"attempts":229,"bundles":214,"retained":121,"after_first":116,"receipts":116,"recovered":108,"false_misses":108}},"100":{"drop2":{"users":1210,"pairs":1471,"reads":47352,"learn":0,"first":1236,"second":1107,"posts":1244,"carts":685,"attempts":2343,"bundles":2132,"retained":1236,"after_first":1145,"receipts":1145,"recovered":1107,"false_misses":1107},"five2":{"users":1210,"pairs":1471,"reads":47352,"learn":0,"first":1236,"second":1107,"posts":1244,"carts":685,"attempts":2343,"bundles":2132,"retained":1236,"after_first":1145,"receipts":1145,"recovered":1107,"false_misses":1107}}}}}</script>
+<script type="application/json" id="cartSample">"scope,rev,sku,mode,unit,ship,fee,total\nA.63122,1,X03,full,9703,241,0,9944\nA.63122,1,X03,single,9703,241,0,9944\nA.63122,2,X03,full,9703,256,0,9959\nA.63122,2,X03,single,9703,301,0,10004\nA.63122,3,X03,full,9703,300,1,10004\nA.63122,3,X03,single,9703,301,0,10004\n"</script>
+<script>"use strict";
+// Flat, de-identified guest observations only. No quoting, formulas or free text.
+(() => {
+  const header = "scope,rev,sku,mode,unit,ship,fee,total";
+  const valid = (x) => /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/.test(x);
+  function check(ok, line) {
+    if (!ok)
+      throw Error(
+        (line ? line + "행의 " : "") +
+          "열 이름과 식별자, 금액 합계, 경로 중복을 확인하세요.",
+      );
+  }
+  function audit(source) {
+    check(typeof source === "string" && source.length <= 2000000);
+    const lines = source
+      .replace(/^\uFEFF/, "")
+      .replace(/\r\n/g, "\n")
+      .replace(/\n$/, "")
+      .split("\n");
+    check(lines.length >= 2 && lines.length <= 40001 && lines[0] === header, 1);
+    const map = new Map(),
+      modes = new Set();
+    for (let i = 1; i < lines.length; i++) {
+      const row = lines[i].split(","),
+        [scope, rev, sku, mode] = row;
+      check(
+        row.length === 8 &&
+          valid(scope) &&
+          valid(sku) &&
+          /^[1-9][0-9]{0,14}$/.test(rev) &&
+          ["full", "single", "read", "address"].includes(mode),
+        i + 1,
+      );
+      check(
+        row
+          .slice(4)
+          .every((x) => /^(0|[1-9][0-9]{0,12})$/.test(x) && Number(x) <= 1e12),
+        i + 1,
+      );
+      const amounts = row.slice(4).map(Number);
+      check(amounts[0] + amounts[1] + amounts[2] === amounts[3], i + 1);
+      const key = [scope, rev, sku].join("/");
+      if (!map.has(key)) map.set(key, new Map());
+      check(!map.get(key).has(mode), i + 1);
+      map.get(key).set(mode, { amounts, line: i + 1 });
+      if (mode !== "full") modes.add(mode);
+    }
+    check(modes.size > 0);
+    const result = [];
+    for (const mode of [...modes].sort()) {
+      let missing = 0,
+        wrong = 0,
+        split = 0,
+        first = null;
+      for (const group of map.values()) {
+        const a = group.get("full"),
+          b = group.get(mode);
+        if (!a || !b) missing++;
+        else if (a.amounts[3] !== b.amounts[3]) wrong++;
+        else if (a.amounts.some((v, i) => v !== b.amounts[i])) split++;
+        else continue;
+        first ??= group.values().next().value.line;
+      }
+      result.push({
+        mode,
+        groups: map.size,
+        matched: map.size - missing - wrong - split,
+        missing,
+        wrong,
+        split,
+        first,
+      });
+    }
+    return result;
+  }
+  if (typeof module === "undefined") {
+    window.BoothPairs = Object.freeze({ audit });
+    return;
+  }
+  module.exports = { audit };
+  if (require.main !== module) return;
+  try {
+    const fs = require("node:fs");
+    check(process.argv.length === 3);
+    const file = fs.lstatSync(process.argv[2]);
+    check(file.isFile() && file.size <= 2000000);
+    console.log(
+      JSON.stringify(audit(fs.readFileSync(process.argv[2], "utf8"))),
+    );
+  } catch (e) {
+    console.error("CSV 입력을 확인하세요.");
+    process.exitCode = 1;
+  }
+})();
+</script>
+<script>"use strict";
+
+(() => {
+  const el = (id) => document.getElementById(id);
+  const model = JSON.parse(el("windows").textContent);
+  const dates = Object.keys(model);
+  const set = (id, value) => {
+    el(id).textContent = value;
+  };
+  const fmt = (n) => n.toLocaleString("ko-KR", { maximumFractionDigits: 1 });
+  const requests = (n) => fmt(n / 100) + "회";
+  const ratio = (n) => (n.poll / n.publish).toFixed(2) + "배";
+  const notes = {
+    keep: "표시 결과와 관계없이 이후 공지도 전달합니다.",
+    inline:
+      "기존 HTTP 요청을 화면 표시까지 유지해 그 응답으로 등록을 종료합니다. 추가 요청은 없습니다.",
+    separate:
+      "표시 결과를 사용자·시각별 1요청으로 보내 해당 등록을 종료합니다.",
+  };
+  let selected = null;
+
+  // One unit is one hundredth of an external request. No rounded ratios
+  // participate in decisions, including near the mixed-fallback threshold.
+  function calculate(c, mode, fallback, extra, common) {
+    const price = 100 + 2 * fallback;
+    const wires = mode === "keep" ? c.bundles : c.after_first;
+    const receipts = mode === "separate" ? c.receipts : 0;
+    const poll =
+      100 * (c.users + c.reads + (common ? extra : 0)) +
+      price * (c.first + c.learn);
+    const publish =
+      100 * (c.users + wires + receipts + extra) + price * (c.first + c.carts);
+    const slack = poll - 10 * publish;
+    const loss = 2 * (10 * (c.first + c.carts) - (c.first + c.learn));
+    return {
+      ...c,
+      poll,
+      publish,
+      wires,
+      receipts,
+      slack,
+      limit:
+        loss === 0 ? (slack < 0 ? -1 : 100) : (slack + fallback * loss) / loss,
+    };
+  }
+
+  function showRecovery(current) {
+    const ok = el("stop").value === "confirmed";
+    set("recover", fmt(ok ? current.recovered : 0) + "건");
+    set(
+      "loss",
+      (ok
+        ? "첫 전송이 유실되어도 두 번째 적격 공지는 남습니다."
+        : "표시 전에 종료해 " +
+          fmt(current.false_misses) +
+          "건의 두 번째 기회를 잃습니다.") +
+        " 두 번째 적격이 없는 등록은 " +
+        fmt(current.first - current.second) +
+        "건입니다.",
+    );
+  }
+
+  function margin(rows, common) {
+    const limit = Math.min(100, ...rows.map((c) => c.limit));
+    const slack = Math.min(...rows.map((c) => c.slack));
+    const available =
+      limit < 0
+        ? "모든 카트가 1요청이어도 현재 조건으로는 어렵습니다."
+        : "현재 추가 비용에서 3요청 카트는 최대 " +
+          fmt(Math.floor(limit * 10) / 10) +
+          "%까지 가능합니다.";
+    const target = common ? "양쪽에 각각" : "공지 쪽에";
+    const overhead = Math.floor(slack / (common ? 900 : 1000));
+    const text =
+      slack >= 0
+        ? "선택한 카트 비율에서는 기간당 " +
+          target +
+          " " +
+          fmt(overhead) +
+          "회를 더 쓸 수 있습니다."
+        : "가장 부족한 기간은 공지 비용을 " +
+          fmt(Math.ceil(-slack / 1000)) +
+          "회 이상 줄여야 합니다.";
+    set("margin", available + " " + text);
+    el("limit").classList.toggle("fail", slack < 0);
+  }
+
+  const bars = dates.map((date) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    const time = document.createElement("time");
+    time.dateTime = date;
+    time.textContent = date;
+    const track = document.createElement("span");
+    track.className = "track";
+    track.append(document.createElement("i"));
+    b.append(time, track, document.createElement("b"));
+    b.addEventListener("click", () => {
+      selected = date;
+      render();
+    });
+    el("bars").append(b);
+    return b;
+  });
+
+  function render() {
+    const mode = el("mode").value;
+    const fallback = Number(el("fallback").value);
+    const extra = Math.max(
+      0,
+      Math.min(999999, Math.trunc(Number(el("extra").value) || 0)),
+    );
+    const common = el("common").checked;
+    const rows = dates.map((date) =>
+      calculate(
+        model[date][el("markdown").value][el("rate").value][el("rule").value],
+        mode,
+        fallback,
+        extra,
+        common,
+      ),
+    );
+    const total = {};
+    for (const row of rows) {
+      for (const k of Object.keys(row)) total[k] = (total[k] || 0) + row[k];
+    }
+    const count = rows.filter((c) => c.slack >= 0).length;
+    set("condition", notes[mode]);
+    set("fraction", fallback + "%");
+    set("multiple", ratio(total));
+    set("pass", count + " / 5");
+    set(
+      "selection",
+      "인하 " + el("markdown").value + "% · 참여 " + el("rate").value + "%",
+    );
+    set("preview", ratio(total) + " · " + count + "/5 통과");
+    const axis = Math.max(
+      14,
+      Math.ceil(Math.max(...rows.map((c) => c.poll / c.publish))),
+    );
+    el("bars").style.setProperty("--gate", 1000 / axis + "%");
+    rows.forEach((row, i) => {
+      const pass = row.slack >= 0;
+      const b = bars[i];
+      b.classList.toggle("fail", !pass);
+      b.setAttribute("aria-pressed", String(selected === dates[i]));
+      b.querySelector("i").style.width =
+        (100 * row.poll) / row.publish / axis + "%";
+      b.querySelector("b").textContent = (pass ? "✓ " : "↓ ") + ratio(row);
+      b.setAttribute(
+        "aria-label",
+        dates[i] + " " + ratio(row) + (pass ? " 통과" : " 미달"),
+      );
+    });
+    const row = selected ? rows[dates.indexOf(selected)] : total;
+    const add = extra * (selected ? 1 : dates.length);
+    const price = ((100 + 2 * fallback) / 100).toFixed(2);
+    set("period", selected ? selected + " 시작" : "다섯 기간 합계");
+    el("all").disabled = !selected;
+    set("poll", requests(row.poll));
+    set("events", requests(row.publish));
+    set("first", fmt(row.first) + "건");
+    set("second", fmt(row.second) + "건");
+    set(
+      "formula",
+      "공통으로 등록 " +
+        fmt(row.users) +
+        "회와 개인 카트 " +
+        fmt(row.first) +
+        "건이 듭니다. 직접 조회는 읽기 " +
+        fmt(row.reads) +
+        "회와 실패 학습 카트 " +
+        fmt(row.learn) +
+        "건, 공지는 전송 " +
+        fmt(row.wires) +
+        "회와 판매자 카트 " +
+        fmt(row.carts) +
+        "건, 별도 응답 " +
+        fmt(row.receipts) +
+        "회가 듭니다. 카트당 기대 요청은 " +
+        price +
+        "회입니다. 추가 비용은 " +
+        (common ? "양쪽 각각 " : "공지에만 ") +
+        fmt(add) +
+        "회입니다.",
+    );
+    margin(rows, common);
+    showRecovery(row);
+  }
+
+  for (const id of [
+    "mode",
+    "rule",
+    "rate",
+    "markdown",
+    "fallback",
+    "common",
+    "extra",
+    "stop",
+  ]) {
+    el(id).addEventListener("input", render);
+  }
+  el("extra").addEventListener("change", () => {
+    el("extra").value = Math.max(
+      0,
+      Math.min(999999, Math.trunc(Number(el("extra").value) || 0)),
+    );
+    render();
+  });
+  el("all").onclick = () => {
+    selected = null;
+    render();
+  };
+  el("reset").onclick = () => {
+    for (const id of ["mode", "rule", "rate", "stop"]) el(id).selectedIndex = 0;
+    el("markdown").value = "10";
+    el("fallback").value = el("extra").value = "0";
+    el("common").checked = false;
+    selected = null;
+    render();
+  };
+  render();
+})();
+
+(() => {
+  const el = (id) => document.getElementById(id);
+  const csv = el("csv");
+  const report = el("pairReport");
+  const note = (value, hold = false) => {
+    report.textContent = value;
+    report.dataset.hold = String(hold);
+  };
+  function compare() {
+    try {
+      const rows = window.BoothPairs.audit(csv.value);
+      const first = rows.find((r) => r.first !== null);
+      note(
+        rows
+          .map(
+            (r) =>
+              r.mode +
+              " · " +
+              r.groups +
+              "쌍 중 일치 " +
+              r.matched +
+              "건, 총액 차이 " +
+              r.wrong +
+              "건, 구성만 다름 " +
+              r.split +
+              "건, 짝 누락 " +
+              r.missing +
+              "건. " +
+              (r.first
+                ? "첫 문제 묶음은 " + r.first + "행에서 시작합니다. "
+                : "입력한 관측만 일치합니다. "),
+          )
+          .join(" ") +
+          (first
+            ? "해당 경로는 보류하고 전수 확인하세요."
+            : "실행 단계를 생략하기 전 플러그인 의존성과 부수 효과를 따로 점검하세요."),
+        !!first,
+      );
+    } catch {
+      note(
+        "검산을 중단했습니다. CSV의 열 이름, 숫자, 중복, 합계를 확인하세요.",
+        true,
+      );
+    }
+  }
+  el("pairSample").onclick = () => {
+    csv.value = JSON.parse(el("cartSample").textContent);
+    compare();
+  };
+  el("pairCheck").onclick = compare;
+  csv.oninput = () => note("변경한 자료를 다시 검산하세요.");
+  el("pairSample").click();
+})();
+</script>
+</body></html>

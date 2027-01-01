@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>OfferWatch · Timing</title>
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="timing.css">
+</head>
+<body id="top">
+<header>
+  <a class="brand back" href="index.html">
+    <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+      <rect width="36" height="36" rx="11" fill="#204cdf"/>
+      <circle cx="18" cy="18" r="10" fill="none" stroke="white" stroke-width="2.3"/>
+      <path d="M18 11v7l5 3" stroke="white" fill="none" stroke-linecap="round" stroke-width="2.4"/>
+      <circle cx="27" cy="10" r="4.2" fill="#ffdc67" stroke="#204cdf" stroke-width="2"/>
+    </svg>
+    <span>OfferWatch</span>
+  </a>
+  <nav><a href="#own" data-ko="내 일정 검사">Check my dates</a></nav>
+  <button id="lang" lang="ko">한국어</button>
+</header>
+<main>
+  <div class="mast">
+    <div class="tag" data-ko="예약 조회 실험  /  가상 매장">Timing lab  /  Simulated store</div>
+    <h1 data-ko="2분 할인, 언제 확인할까요?">Can four checks catch a two-minute sale?</h1>
+    <p data-ko="퀸 매트리스가 배송비 포함 70만 원 이하가 되면 한 번만 알려 주세요. 같은 요청에 같은 조회 예산을 주고 판매자가 행사 일정을 표시하는 방식만 바꿉니다.">Tell me once if the queen mattress falls to ₩700,000 delivered. Keep the same watch and read budget. Change how the seller publishes the schedule.</p>
+  </div>
+  <div class="bench">
+    <section class="settings" aria-labelledby="setup">
+      <h2 id="setup" data-ko="실험 조건">Conditions</h2>
+      <label for="scenario" data-ko="매장 상황">Store</label>
+      <select id="scenario">
+        <option value="sale" data-ko="예정대로 할인">On time</option>
+        <option value="withdrawn" data-ko="할인 시작 10초 뒤 철회">Withdrawn after 10 seconds</option>
+        <option value="stale" data-ko="표시 가격과 결제액 불일치">Listing disagrees with checkout</option>
+        <option value="revoked" data-ko="시작 10초 뒤 알림 취소">Permission revoked after 10 seconds</option>
+        <option value="cancelled" data-ko="행사 취소">Cancelled promotion</option>
+        <option value="interest" data-ko="관심만 표시 · 권한 없음">Interest only · no permission</option>
+      </select>
+      <label for="reader" data-ko="일정을 읽는 방법">Schedule reader</label>
+      <select id="reader">
+        <option value="script" data-ko="JSON-LD 일정만 인식">Structured dates only</option>
+        <option value="both" data-ko="화면 문구와 JSON-LD 모두 인식">Visible and structured dates</option>
+        <option value="blind" data-ko="기존 문구만 인식 · 새 문구 무시">Old label only · misses new label</option>
+      </select>
+      <label for="move" data-ko="조회 시각 조정">Check placement</label>
+      <select id="move">
+        <option value="near" data-ko="가장 가까운 정기 조회 이동">Move the nearest slot</option>
+        <option value="far" data-ko="가장 먼 정기 조회 이동">Move the farthest slot</option>
+      </select>
+      <label for="lag"><span data-ko="가격 반영 지연">Activation lag</span> <output id="lag-value" for="lag"></output></label>
+      <input id="lag" type="range" min="0" max="120" value="0" step="1">
+      <label for="wait"><span data-ko="시작 후 조회까지">Wait before check</span> <output id="wait-value" for="wait"></output></label>
+      <input id="wait" type="range" min="0" max="119" value="0" step="1">
+      <label for="display"><span data-ko="조회 후 표시까지">Time to display</span> <output id="display-value" for="display"></output></label>
+      <input id="display" type="range" min="0" max="60" value="15" step="1">
+      <label for="verify" data-ko="표시 1초 전 결제 확인">Final check one second before display</label>
+      <select id="verify">
+        <option value="off" data-ko="사용 안 함">Off</option>
+        <option value="separate" data-ko="독립 결제액 · 1회 배정">Independent checkout · reserve one</option>
+        <option value="same" data-ko="같은 상품 정보 · 1회 배정">Same listing · reserve one</option>
+      </select>
+      <button id="reset" data-ko="초기화">Reset</button>
+      <a id="compact" href="#sale-title"></a>
+    </section>
+    <section class="compare" aria-labelledby="sale-title">
+      <div class="head"><h2 id="sale-title" data-ko="같은 행사, 두 가지 페이지">One sale, two pages</h2><span>08:58 – 09:00 KST</span></div>
+      <p class="meta" data-ko="정기 조회는 03시, 09시, 15시, 21시입니다. 행사 전 안내문을 한 번 읽고 이후 최대 네 번 현재 가격을 조회합니다.">Checks start at 03:00, 09:00, 15:00 and 21:00. Both agents see one setup page and may make up to four fresh checks.</p>
+      <div class="plot">
+        <div class="legend"><span data-ko="결제 가능">Purchasable</span><span data-ko="조회">Check</span><span data-ko="표시">Display</span></div>
+        <svg id="timeline" viewBox="0 0 540 167" role="img" aria-label="A and B"></svg>
+      </div>
+      <div id="result" role="status">
+        <div class="line"><b>A</b><div><strong data-ko="화면 문구만">Visible text</strong><p id="a-text"></p></div><span id="a-score"></span></div>
+        <div class="line"><b>B</b><div><strong data-ko="같은 문구 + JSON-LD">Same text + JSON-LD</strong><p id="b-text"></p></div><span id="b-score"></span></div>
+        <p id="explain"></p>
+      </div>
+      <div class="sweep"><div><strong data-ko="시작 시각 360개로 다시 비교">Across 360 start times</strong><p data-ko="06시부터 11시 59분까지 1분씩 옮겨 유효한 알림을 셉니다.">Count correct alerts at one-minute starts from 06:00 through 11:59.</p></div><b id="sweep"></b></div>
+    </section>
+  </div>
+  <details id="own">
+    <summary data-ko="내 상품의 행사 일정을 읽을 수 있을까요?">Can the agent read my dates?</summary>
+    <p data-ko="신뢰하는 판매자의 공개 Product JSON-LD 한 건만 붙여 넣으세요. 개인정보와 인증 정보는 제거하세요. 일정만 검사하며 위 모의실험에는 사용하지 않습니다.">Paste one public Product JSON-LD block from a trusted seller. Remove credentials and private data. This checks the interval separately from the simulation above.</p>
+    <div class="fields">
+      <label><span data-ko="옵션 코드">SKU</span><input id="sku" value="Q" maxlength="64"></label>
+      <label><span data-ko="통화">Currency</span><select id="currency"><option>KRW</option><option>USD</option></select></label>
+      <label><span data-ko="관측 시각 · 시간대 포함">Observation with offset</span><input id="at" value="2030-01-01T00:00:00+09:00"></label>
+    </div>
+    <textarea id="raw" rows="11" spellcheck="false" aria-label="Product JSON-LD"></textarea>
+    <button class="primary" id="check" data-ko="일정 확인">Check dates</button>
+    <p id="dates" role="status"></p>
+  </details>
+  <p class="foot" data-ko="브라우저 안에서만 실행합니다. 실제 예약, 구매, 알림은 발생하지 않습니다. 행사 시각은 조회할 때를 정하는 단서입니다. 알림을 보내려면 사용자의 허가와 최신 결제 조건을 별도로 확인해야 합니다.">Offline only. No timers, orders or alerts are created. Dates can guide a future check. Display requires separate permission and verified current terms.</p>
+</main>
+<script src="audit-core.js"></script>
+<script src="offer.js"></script>
+<script src="window.js"></script>
+<script src="opening.js"></script>
+<script src="timing-ui.js"></script>
+</body>
+</html>

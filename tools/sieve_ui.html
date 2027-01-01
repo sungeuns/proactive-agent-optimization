@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src 'none';base-uri 'none';form-action 'none'">
+<title>할인 공지와 단품 견적 실험 · OfferWatch</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<header>
+  <div class="frame top">
+    <a href="#simulation" class="logo" aria-label="OfferWatch 단품 견적 실험">
+      <svg width="32" height="32" aria-hidden="true" viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#11493e"/><path d="M6 11 13 19 18 14 25 21" fill="none" stroke="#bff1d2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="21" r="3.3" fill="#ffbc7a"/></svg>
+      OfferWatch <span>Sieve</span>
+    </a>
+    <nav aria-label="본문"><a href="#simulation">가격 실험</a><a href="#history">4개월 결과</a></nav>
+  </div>
+</header>
+<main class="frame">
+  <section id="simulation" aria-labelledby="heading">
+    <div class="eyebrow">판매자 도구　/　오프라인 실험</div>
+    <h1 id="heading">할인 공지를 그대로 유지하려면<br>견적은 몇 번 필요할까요?</h1>
+    <p class="lead">같은 가격 이력으로 네 가지 방식을 비교합니다. 각 공지의 상품, 시점, 총액까지 대조합니다.</p>
+    <div id="panel" class="panel">
+      <div class="line">
+        <h2 id="context">단품 견적 비교</h2>
+        <div class="buttons">
+          <button id="storeA" type="button">매장 A</button>
+          <button id="storeB" type="button">매장 B</button>
+          <button id="restore" type="button">예시 복원</button>
+          <button id="stale" type="button">오류 예시</button>
+        </div>
+      </div>
+      <p class="hint" id="labInfo" hidden></p>
+      <p id="issue" role="alert" hidden></p>
+      <div id="valid" hidden>
+        <div class="stats" id="stats"></div>
+        <div class="match" id="match" role="status"></div>
+        <div class="split">
+          <div class="graph">
+            <div class="line">
+              <label class="selector">상품 <select id="sku"></select></label>
+              <div class="legend"><span>공지</span><span>미발행</span><span>공개 상한</span></div>
+            </div>
+            <svg id="plot" role="img" aria-label="회차별 총액과 공지 여부" xmlns="http://www.w3.org/2000/svg"></svg>
+            <div class="scrub">
+              <button type="button" id="prev" aria-label="이전 회차">←</button>
+              <input id="tick" aria-label="확인할 회차" type="range" min="1" value="1">
+              <button type="button" id="next" aria-label="다음 회차">→</button>
+            </div>
+          </div>
+          <aside aria-live="polite">
+            <div class="line"><b id="step"></b><span id="sent"></span></div>
+            <strong id="gross"></strong>
+            <dl>
+              <dt>공개 상한</dt><dd id="cap"></dd>
+              <dt>상품 단가</dt><dd id="unit"></dd>
+              <dt>추가 요금</dt><dd id="charge"></dd>
+              <dt>요금 버전</dt><dd id="token"></dd>
+            </dl>
+            <p id="why"></p>
+          </aside>
+        </div>
+        <p class="hint">그래프는 검증용 실비를 더한 총액입니다. 공지 여부를 판정할 때는 견적을 요청한 경우에만 실비를 받습니다.</p>
+        <div class="line lower">
+          <small>저장 파일에 방식별 견적 수와 공지 목록이 포함됩니다.</small>
+          <button id="save" type="button" class="primary">검증 결과 저장 ↓</button>
+        </div>
+      </div>
+      <details id="editor">
+        <summary>내 가격 이력으로 시험하기</summary>
+        <p>공개 가능한 단품 자료만 넣어 주세요. 개인 예산이나 고객 정보는 필요 없습니다. 파일을 서버로 보내지 않습니다.</p>
+        <p><code>scope</code>는 매장과 배송 권역입니다. <code>caps</code>에는 상품 코드와 공개 할인 상한을, <code>ticks</code>에는 매 회차 같은 순서로 모든 상품을 담습니다. 금액은 같은 통화의 최소 단위인 정수로 입력합니다.</p>
+        <p>각 행은 <code>[상품, 단가, 추가 요금 하한, 추가 요금 상한, 요금 버전, 검증용 실비]</code> 순서입니다. 실비는 단가 이외 모든 요금의 합입니다. 같은 버전이면 상품과 회차가 달라도 실비가 같아야 합니다. 상품별로 보장할 때는 서로 다른 버전 이름을 쓰세요. 보장이 없으면 <code>null</code>을 씁니다.</p>
+        <textarea id="raw" rows="10" maxlength="2000000" autocomplete="off" spellcheck="false" aria-label="단품 가격 이력 JSON"></textarea>
+        <div class="line">
+          <button id="apply" type="button" class="primary">입력 검증 및 적용</button>
+          <span id="editStatus" role="status"></span>
+        </div>
+      </details>
+    </div>
+    <div class="explain">
+      <article><h3>어떤 가격을 공지하나요?</h3><p>공개 상한 이내에서, 지금과 같거나 더 낮은 총액이 이전에 두 번 미만일 때 공지합니다. 같은 금액도 두 번까지 기회가 남습니다. 개인 알림 허용 횟수는 별도로 정합니다.</p></article>
+      <article><h3>언제 견적을 생략하나요?</h3><p>최소 요금을 더해도 공지가 불가능하거나 요금이 확정되면 생략합니다. 요금 버전이 같을 때 같은 상품 안에서만, 또는 여러 상품에 걸쳐 재사용하는 경우를 비교합니다. 오류 예시는 요금 변경 뒤 버전을 그대로 둔 경우입니다.</p></article>
+    </div>
+  </section>
+  <section id="history" aria-labelledby="research">
+    <div class="eyebrow">REES46　/　화장품 열람 자료</div>
+    <h2 id="research">실제 열람 이력에 적용하면</h2>
+    <p class="lead">2019년 11월부터 2020년 2월까지의 자료로 계산한 별도 실험입니다. 위 예시를 수정해도 이 집계는 바뀌지 않습니다.</p>
+    <div class="panel">
+      <div class="controls">
+        <label>관측 기간<select id="month">
+          <option value="all">4개월 전체</option><option value="2019-Nov">2019년 11월</option><option value="2019-Dec">2019년 12월</option><option value="2020-Jan">2020년 1월</option><option value="2020-Feb">2020년 2월</option>
+        </select></label>
+        <label>판매자의 견적 방식<select id="method">
+          <option value="required_reuse">필수비 하한과 상품별 요금 재사용</option>
+          <option value="freight_reuse">배송비 하한과 상품별 요금 재사용</option>
+          <option value="unit_reuse">단가 하한과 상품별 요금 재사용</option>
+          <option value="required_reset">필수비 하한과 누락 시 요금 폐기</option>
+          <option value="required_rank">필수비 하한만 적용, 재사용 안 함</option>
+          <option value="revision">상품별 요금 재사용만 적용</option>
+          <option value="full">모든 유효 단가에 새 견적 요청</option>
+        </select></label>
+        <label>구독용 기준가 수집<select id="extra">
+          <option value="none">이미 보유</option>
+          <option value="products">상품·월마다 1회 추가</option>
+          <option value="days">유효 상품·일마다 1회 추가</option>
+        </select></label>
+        <label>정기 조회의 요금 정보<select id="baseline">
+          <option value="poll">첫 확인 후 재사용</option>
+          <option value="known">이미 알고 있음</option>
+        </select></label>
+      </div>
+      <div class="compare" aria-live="polite">
+        <div><small>정기 조회 ÷ 구독</small><strong id="ratio"></strong></div>
+        <div>
+          <div class="line"><span>묶음 정기 조회</span><b id="poll"></b></div><div class="bar"><div id="pollBar"></div></div>
+          <div class="line"><span>할인 구독</span><b id="total"></b></div><div class="bar"><div id="totalBar"></div></div>
+        </div>
+      </div>
+      <p id="gate"></p><p id="bill"></p>
+      <p id="missing" class="hint"></p>
+      <details>
+        <summary>조건과 한계 살펴보기</summary>
+        <p>첫 열흘 중 이틀 이상 열람하고 구매하지 않은 상품을 대상으로 10% 참여를 가정했습니다. 가상 등록은 총 8,697건입니다. 공개 상한은 첫 열흘의 유효한 일별 배송 포함 총액 중 최고액의 95%를 내림한 값입니다. 그다음 17일을 6시간씩 나누고, 누락이나 단가 충돌 때 공지하지 않았습니다.</p>
+        <p>둘째 주를 제외하고 단가 2,000 미만이면 배송비 250, 모든 단가에 필수 추가비 100을 가정했습니다. 상품별 요금은 기간과 단가 구간 안에서만 재사용했습니다. 요금이 공백 중 바뀔 수 있다면 ‘누락 시 요금 폐기’를 비교하세요.</p>
+        <p>등록, 전송과 정기 조회를 같은 사람의 같은 시점에 최대 16개씩 묶었습니다. 개인 확인은 상품마다 새 견적을 냅니다. 견적당 3요청으로 계산했으며 알림 도달, 매출, 실제 청구액이나 처리 시간은 측정하지 않았습니다. 4개월의 결과가 모든 달에 보장되지는 않습니다.</p>
+      </details>
+    </div>
+  </section>
+</main>
+<footer class="frame">OfferWatch　/　공개 조건만 사용하는 오프라인 모의 실험입니다. 등록·견적 요청·알림 발송을 실행하지 않습니다.</footer>
+<script type="application/json" id="evidence">{{DATA}}</script>
+<script>{{MODEL}}</script>
+<script>{{JS}}</script>
+</body>
+</html>

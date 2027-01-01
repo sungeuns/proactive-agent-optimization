@@ -1,0 +1,1050 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <title>저장 응답이 끊기면 다시 시도해도 될까? · 오퍼워치</title>
+    <style>
+      :root {
+        --ink: #103e35;
+        --muted: #48655d;
+        --green: #00644a;
+        --line: #d8e4dc;
+        --paper: #fff;
+        --mint: #e6f4e7;
+        --lime: #cbfa99;
+        --rust: #94411a;
+        --sand: #f5f5ee;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--sand);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      header,
+      main,
+      footer {
+        width: min(1110px, 100% - 48px);
+        margin: auto;
+      }
+      header,
+      .brand,
+      .tag,
+      .top,
+      .title,
+      .value,
+      .stats,
+      .axis {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      header,
+      .top,
+      .value,
+      .stats,
+      .axis {
+        justify-content: space-between;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        padding: 19px 0;
+      }
+      .brand {
+        font-size: 19px;
+        font-weight: 760;
+      }
+      .tag {
+        font-size: 13px;
+      }
+      .tag:before {
+        content: "";
+        background: var(--green);
+        border-radius: 50%;
+        width: 9px;
+        height: 9px;
+      }
+      .top {
+        margin: 25px 0 20px;
+      }
+      .top > div {
+        flex: 1 1 540px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.32;
+        letter-spacing: -0.032em;
+      }
+      h1 {
+        text-wrap: balance;
+        font-size: clamp(27px, 3.3vw, 39px);
+      }
+      h2 {
+        font-size: 22px;
+      }
+      h3 {
+        font-size: 18px;
+      }
+      .lead {
+        font-size: 16px;
+        max-width: 710px;
+      }
+      p,
+      small,
+      footer {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      p {
+        margin-top: 8px;
+      }
+      small {
+        font-size: 13px;
+      }
+      label {
+        font-weight: 700;
+        font-size: 14px;
+        min-width: 0;
+      }
+      select,
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        max-width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        font-weight: 630;
+        border: 1px solid #b1c8ba;
+        background: white;
+        border-radius: 10px;
+        font-size: 15px;
+      }
+      select {
+        display: block;
+        margin-top: 6px;
+        padding: 8px 11px;
+        width: 100%;
+      }
+      button {
+        padding: 10px 8px;
+      }
+      button:hover,
+      button[aria-pressed="true"] {
+        border-color: var(--green);
+        background: var(--mint);
+      }
+      :focus-visible {
+        outline: 3px solid #155ea6;
+        outline-offset: 3px;
+      }
+      section {
+        background: var(--paper);
+        padding: 22px;
+        border-radius: 19px;
+        border: 1px solid var(--line);
+        min-width: 0;
+      }
+      .title {
+        margin-bottom: 8px;
+      }
+      .title b {
+        display: inline-grid;
+        place-items: center;
+        border-radius: 9px;
+        min-width: 34px;
+        height: 31px;
+        font-size: 15px;
+        background: var(--mint);
+        color: var(--green);
+      }
+      .controls,
+      .flow,
+      .grid,
+      .mini,
+      .outcome {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .controls {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin: 16px 0;
+      }
+      .flow {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 9px;
+        margin-top: 16px;
+      }
+      .flow button {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 13px 10px;
+        text-align: left;
+        border-color: var(--line);
+      }
+      .flow button span {
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        width: 25px;
+        height: 25px;
+        font-size: 13px;
+        background: #f3f5f1;
+        flex-shrink: 0;
+      }
+      .flow button small {
+        display: block;
+        font-weight: 480;
+        font-size: 12px;
+      }
+      .flow button[aria-pressed="true"] {
+        color: white;
+        background: var(--green);
+        border-color: var(--green);
+      }
+      .flow button[aria-pressed="true"] span {
+        background: var(--lime);
+        color: var(--ink);
+      }
+      .flow button[aria-pressed="true"] small {
+        color: #e9ffda;
+      }
+      .flow .done span {
+        background: var(--mint);
+        color: var(--green);
+      }
+      .flow button:hover {
+        border-color: var(--green);
+      }
+      .outcome {
+        background: var(--ink);
+        padding: 20px 21px;
+        gap: 24px;
+        border-radius: 15px;
+        grid-template-columns: 1.3fr 1fr;
+        align-items: center;
+      }
+      .outcome p,
+      .outcome small {
+        color: #d4e8dd;
+      }
+      .outcome h3 {
+        font-size: clamp(21px, 2.2vw, 27px);
+        color: var(--lime);
+      }
+      .outcome p {
+        font-size: 15px;
+      }
+      .outcome .value {
+        color: white;
+        align-items: baseline;
+        border-bottom: 1px solid #457268;
+        padding: 6px 0;
+      }
+      .value b {
+        font-size: 19px;
+        color: var(--lime);
+      }
+      .outcome > div:last-child {
+        border-left: 1px solid #457268;
+        padding-left: 22px;
+      }
+      .outcome .value:last-child {
+        border-bottom: 0;
+      }
+      .outcome footer {
+        color: white;
+      }
+      .why {
+        background: #f0f5ee;
+        padding: 12px 14px;
+        border-radius: 11px;
+        color: var(--ink);
+        margin-top: 13px;
+      }
+      .grid {
+        margin-top: 15px;
+        align-items: start;
+      }
+      .grid > section > label {
+        display: block;
+        margin: 15px 0;
+      }
+      .mini {
+        margin: 16px 0 4px;
+        gap: 10px;
+      }
+      .mini div {
+        padding: 11px 13px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      .mini div:last-child {
+        background: var(--mint);
+      }
+      .mini b {
+        display: block;
+        font-size: 24px;
+        line-height: 1.3;
+        letter-spacing: -0.03em;
+      }
+      .mini small {
+        display: block;
+      }
+      hr {
+        margin: 18px 0;
+        border: 0;
+        border-top: 1px solid var(--line);
+      }
+      .stats {
+        padding-top: 14px;
+        gap: 7px;
+      }
+      .stats strong {
+        font-size: 22px;
+      }
+      .stats .bad {
+        color: var(--rust);
+        font-size: 14px;
+        font-weight: 650;
+      }
+      .slots {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+        margin-top: 10px;
+      }
+      .slots span {
+        font-size: 13px;
+        background: var(--mint);
+        color: var(--green);
+        font-weight: 710;
+        text-align: center;
+        border-radius: 8px;
+        padding: 7px 0;
+      }
+      .slots span.off {
+        background: #f8ede4;
+        color: var(--rust);
+      }
+      details {
+        margin-top: 18px;
+      }
+      summary {
+        font-size: 15px;
+        font-weight: 690;
+        cursor: pointer;
+      }
+      details p {
+        font-size: 14px;
+      }
+      code,
+      pre {
+        font:
+          13px/1.55 ui-monospace,
+          monospace;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      pre {
+        padding: 12px;
+        background: #eef2eb;
+        border-radius: 10px;
+        color: var(--ink);
+      }
+      .data {
+        margin-top: 15px;
+      }
+      .data summary {
+        font-size: 16px;
+      }
+      .data details {
+        margin: 0;
+      }
+      .data details + details {
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+        margin-top: 14px;
+      }
+      table {
+        width: 100%;
+        font-size: 14px;
+        border-collapse: collapse;
+        margin-top: 10px;
+      }
+      th,
+      td {
+        padding: 7px 5px;
+        border-bottom: 1px solid var(--line);
+        text-align: right;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      footer {
+        padding: 15px 0 30px;
+        font-size: 13px;
+      }
+      @media (max-width: 940px) {
+        .flow button {
+          flex-direction: column;
+          gap: 4px;
+          text-align: center;
+          justify-content: center;
+        }
+        .top label {
+          flex-basis: 100%;
+        }
+      }
+      @media (max-width: 780px) {
+        .grid,
+        .outcome {
+          grid-template-columns: 1fr;
+        }
+        .outcome {
+          gap: 12px;
+        }
+        .outcome > div:last-child {
+          border-left: 0;
+          border-top: 1px solid #457268;
+          padding: 9px 0 0;
+        }
+        .controls {
+          grid-template-columns: 1fr 1fr;
+        }
+        .controls label:last-child {
+          grid-column: 1/-1;
+        }
+      }
+      @media (max-width: 590px) {
+        header,
+        main,
+        footer {
+          width: calc(100% - 26px);
+        }
+        header {
+          padding: 13px 0;
+        }
+        .tag {
+          font-size: 12px;
+          gap: 6px;
+        }
+        .top {
+          margin: 17px 0;
+        }
+        .lead {
+          font-size: 15px;
+        }
+        section {
+          padding: 15px 13px;
+          border-radius: 16px;
+        }
+        h2 {
+          font-size: 19px;
+        }
+        .title {
+          gap: 7px;
+          align-items: flex-start;
+          flex-wrap: nowrap;
+        }
+        .title b {
+          height: 25px;
+          min-width: 28px;
+          font-size: 13px;
+        }
+        .flow {
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+          gap: 6px;
+          margin: 12px 0;
+        }
+        .flow button {
+          grid-column: span 2;
+          gap: 2px;
+          padding: 8px 2px;
+          font-size: 13px;
+        }
+        .flow button:nth-child(n + 4) {
+          grid-column: span 3;
+        }
+        .flow button span {
+          font-size: 11px;
+          width: 20px;
+          height: 20px;
+        }
+        .flow button small {
+          font-size: 11px;
+        }
+        .controls {
+          gap: 11px;
+          margin: 12px 0;
+        }
+        label,
+        select {
+          font-size: 14px;
+        }
+        select {
+          margin-top: 4px;
+          padding: 8px 6px;
+        }
+        .outcome {
+          padding: 16px 13px;
+        }
+        .outcome p {
+          font-size: 14px;
+        }
+        .value {
+          gap: 6px;
+        }
+        .value b {
+          font-size: 17px;
+        }
+        .outcome small {
+          font-size: 13px;
+        }
+        .mini {
+          gap: 7px;
+        }
+        .mini div {
+          padding: 10px;
+        }
+        .mini b {
+          font-size: 21px;
+        }
+        table {
+          font-size: 13px;
+        }
+        th,
+        td {
+          padding: 6px 3px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="brand"
+        ><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+          <rect x="1" y="1" width="26" height="26" rx="9" fill="#006449" />
+          <path
+            d="M7 11h4l3 7 6-10"
+            fill="none"
+            stroke="#c0f784"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="3"
+          /></svg
+        >오퍼워치</span
+      ><span class="tag">판매자 도입 실험</span>
+    </header>
+    <main>
+      <div class="top">
+        <div>
+          <h1>저장 응답이 끊기면 다시 시도해도 될까요?</h1>
+          <p class="lead">
+            비서가 재할인 상품 5개를 로컬 시험 수신함에 담는 도중 멈췄어요. 중단
+            위치를 바꿔 비서가 아는 것과 실제로 남은 기록을 비교해 보세요.
+          </p>
+        </div>
+        <label
+          >매장의 정상가 이력 갱신<select id="group">
+            <option value="partial">일부 지연 · 8개 중 5개</option>
+            <option value="total">전체 지연 · 8개 중 8개</option>
+          </select></label
+        >
+      </div>
+      <noscript>저장된 실험 자료를 보려면 자바스크립트를 켜 주세요.</noscript>
+      <section>
+        <div class="title">
+          <b>01</b>
+          <h2>어디에서 멈췄나요?</h2>
+        </div>
+        <p>
+          비서가 마지막으로 쓴 단계와 저장 전후를 고르세요. 실제 작업자를
+          종료하고 새 프로세스에서 복구한 기록이에요.
+        </p>
+        <div class="flow" id="steps" role="group" aria-label="중단 단계"></div>
+        <div class="controls">
+          <label
+            >해당 단계의 중단 시점<select id="edge">
+              <option value="before">저장 확정 직전</option>
+              <option value="after" selected>저장 확정 직후</option>
+            </select></label
+          >
+          <label
+            >비서가 다시 켜진 시점<select id="late">
+              <option value="0">시한 전</option>
+              <option value="1">만료 정각</option>
+            </select></label
+          >
+          <label
+            >수신함을 다시 확인할 수 있나요?<select id="lookup">
+              <option value="1">예 · 저장 결과 대조</option>
+              <option value="0">아니요 · 불확실하면 보류</option>
+            </select></label
+          >
+        </div>
+        <div class="outcome" aria-live="polite">
+          <div>
+            <h3 id="verdict"></h3>
+            <p id="reason"></p>
+          </div>
+          <div>
+            <div class="value">
+              <small>비서가 확인한 대상</small><b id="known"></b>
+            </div>
+            <div class="value">
+              <small>실제 수신함 · 복구 전후</small><b id="actual"></b>
+            </div>
+            <div class="value">
+              <small>재시작 뒤 추가된 대상</small><b id="added"></b>
+            </div>
+          </div>
+        </div>
+        <p class="why" id="hint"></p>
+        <p id="proof"></p>
+        <details>
+          <summary>수신기 중단과 응답 유실의 차이</summary>
+          <p>
+            같은 자료로 수신기를 잠시 멈추거나, 저장한 뒤 답만 버리는 실험도
+            진행했어요. 조회 없이는 두 번 더 확인을 요청해도 모두 보류했어요.
+          </p>
+          <div class="mini">
+            <div><small>수신기 중단</small><b id="down"></b></div>
+            <div><small>저장 후 응답 유실</small><b id="lost"></b></div>
+          </div>
+          <p id="failure"></p>
+        </details>
+      </section>
+      <div class="grid">
+        <section>
+          <div class="title">
+            <b>02</b>
+            <h2>상품마다 무엇을 기억할까요?</h2>
+          </div>
+          <p>
+            두 번째 가격표에서 103~105번은 다시 정상가를 거쳐 할인됐고,
+            106·107번은 직전 할인이 이어졌어요. 가장 싼 다섯 상품까지 담을 수
+            있어요.
+          </p>
+          <label
+            >비서의 장부 기록 방식<select id="strategy">
+              <option value="witness">이미 사용한 정상가 관측 시각</option>
+              <option value="page">매장 판번호가 바뀌면 다시 허용</option>
+              <option value="once">한 상품에 처음 한 번만</option>
+              <option value="missed">첫 판 전체 유실 · 관심 등록 시각만</option>
+              <option value="restart_from_prior_revision">
+                첫 판 유실 · 이전 판 시각부터 새로 시작
+              </option>
+            </select></label
+          >
+          <div class="stats">
+            <strong id="hit"></strong><span class="bad" id="outside"></span>
+          </div>
+          <div class="slots" id="slots"></div>
+          <p id="explain" class="why"></p>
+          <p id="first"></p>
+          <hr />
+          <h3>판매자가 제공할 최소 정보</h3>
+          <p>
+            가격표에는 판번호와 유효기한을, 상품마다 마지막 정상가와 그 관측
+            시각을 넣어 보세요. 비서는 이미 사용한 근거를 기기에 기록하고,
+            사용자 예산과 관심 목록은 판매자에게 보내지 않아도 돼요.
+          </p>
+          <p>
+            단, 최근 정상가 한 건만 남기면 같은 상품의 과거 기회가 사라져요.
+            놓친 할인까지 보여 주려는 매장은 별도 가격 이력이 필요해요.
+          </p>
+        </section>
+        <section>
+          <div class="title">
+            <b>03</b>
+            <h2>보정이 먼저 도착한다면?</h2>
+          </div>
+          <p>
+            기본 가격표와 늦게 갱신된 정상가 자료를 한 번에 한 개씩 받았어요. 둘
+            중 한쪽만 오거나 순서가 뒤집힌 사례도 있어요.
+          </p>
+          <label>두 번째 판의 도착 순서<select id="sequence"></select></label>
+          <div class="mini">
+            <div><small>먼저 온 보정 폐기</small><b id="drop"></b></div>
+            <div><small>같은 판 보정 보관</small><b id="keep"></b></div>
+          </div>
+          <p id="sequenceHint"></p>
+          <hr />
+          <h3>얼마나 기다려도 될까요?</h3>
+          <label>예약 후 보정이 온 시점<select id="delay"></select></label>
+          <div class="mini">
+            <div><small>확인된 상품부터 확정</small><b id="early"></b></div>
+            <div><small>보정을 기다린 뒤 확정</small><b id="wait"></b></div>
+          </div>
+          <p class="why" id="tail"></p>
+          <p>
+            처리 시간은 이전 매장 시험에서 보정 요청부터 크롬 알림 승인까지 걸린
+            값을 적용한 가정이에요. 이번 실험은 재검산 후보 저장까지만 다뤄요.
+          </p>
+        </section>
+      </div>
+      <section class="data">
+        <details>
+          <summary>실제 실행 시간과 실험의 한계</summary>
+          <p>
+            실제 우커머스 임시 매장 2곳에서 저장한 합성 상품 8개의 가격표와
+            보정을 다시 사용했어요. 각 매장에서 다섯 단계의 쓰기 직전과 직후, 두
+            복구 시점에 걸쳐 20번씩 새 장부로 실험했어요. 아래는 두 매장의
+            합계예요.
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>측정 구간</th>
+                <th>횟수</th>
+                <th>중앙값</th>
+                <th>상위 5% 경계</th>
+              </tr>
+            </thead>
+            <tbody id="timings"></tbody>
+          </table>
+          <p>
+            단위는 밀리초예요. 새 프로세스 전체 시간에 복구 로직이 포함돼요.
+            임시 메모리 파일시스템의 SQLite 파일 두 개에서 측정했어요. 가격표에
+            적용한 가상 시각과 별도로 측정한 값이에요.
+          </p>
+          <p>
+            중단점, 장부 전략, 도착 순서, 대기 시간은 각각 별도 실험이에요.
+            선택을 조합한 실험 결과로 해석하면 안 돼요. 이전 작업자가 확실히
+            종료됐고 수신함이 지속되며 판매자의 판번호와 시각을 신뢰할 수 있다고
+            가정했어요.
+          </p>
+          <p>
+            기기 전원 장애나 외부 수신기, 실고객 전송과 열람은 확인하지
+            않았어요. 이 파일은 외부에 요청하거나 알림을 보내지 않아요.
+          </p>
+        </details>
+        <details>
+          <summary>선택한 결과의 근거 보기</summary>
+          <p>
+            저장된 파일
+            <code>results/measured/catch-renew-cursor.json</code>에서 현재
+            선택한 행을 보여 줘요. 보고서는
+            <code>research/catch-renew-cursor.ko.md</code>예요.
+          </p>
+          <p>
+            중단 기록의 값은 재시작 전 수신함 묶음 수, 비서의 미확인 여부, 대조
+            뒤 상태, 최종 일치 수, 복구 전 확보한 가격표 행 수 순서예요. 조회를
+            끄면 화면에는 대조 전 상태를 보여 줘요.
+          </p>
+          <pre id="evidence"></pre>
+        </details>
+      </section>
+    </main>
+    <footer>오퍼워치 · 비서 재시작 실험 · 저장된 결과만 사용</footer>
+    <!-- prettier-ignore -->
+    <script id="records" type="application/json">{"columns":["matched","missed","outside","used_again"],"groups":{"partial":{"controls":{"first_overwritten":3,"first_remaining":2,"missed":[[0,5,0,0],[3,2,2,0]],"once":[[5,0,0,0],[2,3,0,0]],"page":[[5,0,0,0],[3,2,2,2]],"restart_from_prior_revision":[[0,5,0,0],[5,0,0,0]],"witness":[[5,0,0,0],[5,0,0,0]]},"delay":{"cases":{"5000":{"early":2,"offset":5000,"wait":5,"wait_with_recorded_tail":5},"8000":{"early":2,"offset":8000,"wait":5,"wait_with_recorded_tail":0},"9000":{"early":2,"offset":9000,"wait":5,"wait_with_recorded_tail":0},"9599":{"early":2,"offset":9599,"wait":5,"wait_with_recorded_tail":0},"9600":{"early":2,"offset":9600,"wait":0,"wait_with_recorded_tail":0},"9601":{"early":2,"offset":9601,"wait":0,"wait_with_recorded_tail":0},"absent":{"early":2,"offset":9599,"wait":2,"wait_with_recorded_tail":0},"recorded":{"early":2,"offset":69,"wait":5,"wait_with_recorded_tail":5}},"tail":1665},"failures":{"lost_reply":[[5,"proven",5],[5,"proven",5]],"receiver_down":[[0,"stored",5],[0,"expired",0]]},"order":{"A":[0,0],"AA":[0,0],"AAA":[0,0],"AAAA":[0,0],"AAAB":[2,5],"AAB":[2,5],"AABA":[5,5],"AABB":[2,5],"AB":[2,5],"ABA":[5,5],"ABAA":[5,5],"ABAB":[5,5],"ABB":[2,5],"ABBA":[5,5],"ABBB":[2,5],"B":[2,2],"BA":[5,5],"BAA":[5,5],"BAAA":[5,5],"BAAB":[5,5],"BAB":[5,5],"BABA":[5,5],"BABB":[5,5],"BB":[2,2],"BBA":[5,5],"BBAA":[5,5],"BBAB":[5,5],"BBB":[2,2],"BBBA":[5,5],"BBBB":[2,2]},"stops":{"ack:after":[[1,false,"closed",5,8],[1,false,"closed",5,8]],"ack:before":[[1,true,"proven",5,8],[1,true,"proven",5,8]],"base:after":[[0,false,"stored",5,3],[0,false,"expired",0,3]],"base:before":[[0,false,"stored",5,0],[0,false,"expired",0,0]],"inbox:after":[[1,true,"proven",5,8],[1,true,"proven",5,8]],"inbox:before":[[0,true,"stored",5,8],[0,true,"expired",0,8]],"intent:after":[[0,true,"stored",5,8],[0,true,"expired",0,8]],"intent:before":[[0,false,"stored",5,8],[0,false,"expired",0,8]],"patch:after":[[0,false,"stored",5,8],[0,false,"expired",0,8]],"patch:before":[[0,false,"stored",5,3],[0,false,"expired",0,3]]}},"total":{"controls":{"first_overwritten":3,"first_remaining":2,"missed":[[0,5,0,0],[3,2,2,0]],"once":[[5,0,0,0],[2,3,0,0]],"page":[[5,0,0,0],[3,2,2,2]],"restart_from_prior_revision":[[0,5,0,0],[5,0,0,0]],"witness":[[5,0,0,0],[5,0,0,0]]},"delay":{"cases":{"5000":{"early":5,"offset":5000,"wait":5,"wait_with_recorded_tail":5},"8000":{"early":5,"offset":8000,"wait":5,"wait_with_recorded_tail":5},"9000":{"early":5,"offset":9000,"wait":5,"wait_with_recorded_tail":0},"9599":{"early":5,"offset":9599,"wait":5,"wait_with_recorded_tail":0},"9600":{"early":0,"offset":9600,"wait":0,"wait_with_recorded_tail":0},"9601":{"early":0,"offset":9601,"wait":0,"wait_with_recorded_tail":0},"absent":{"early":0,"offset":9599,"wait":0,"wait_with_recorded_tail":0},"recorded":{"early":5,"offset":68,"wait":5,"wait_with_recorded_tail":5}},"tail":1551},"failures":{"lost_reply":[[5,"proven",5],[5,"proven",5]],"receiver_down":[[0,"stored",5],[0,"expired",0]]},"order":{"A":[0,0],"AA":[0,0],"AAA":[0,0],"AAAA":[0,0],"AAAB":[0,5],"AAB":[0,5],"AABA":[5,5],"AABB":[0,5],"AB":[0,5],"ABA":[5,5],"ABAA":[5,5],"ABAB":[5,5],"ABB":[0,5],"ABBA":[5,5],"ABBB":[0,5],"B":[0,0],"BA":[5,5],"BAA":[5,5],"BAAA":[5,5],"BAAB":[5,5],"BAB":[5,5],"BABA":[5,5],"BABB":[5,5],"BB":[0,0],"BBA":[5,5],"BBAA":[5,5],"BBAB":[5,5],"BBB":[0,0],"BBBA":[5,5],"BBBB":[0,0]},"stops":{"ack:after":[[1,false,"closed",5,8],[1,false,"closed",5,8]],"ack:before":[[1,true,"proven",5,8],[1,true,"proven",5,8]],"base:after":[[0,false,"stored",5,0],[0,false,"expired",0,0]],"base:before":[[0,false,"stored",5,0],[0,false,"expired",0,0]],"inbox:after":[[1,true,"proven",5,8],[1,true,"proven",5,8]],"inbox:before":[[0,true,"stored",5,8],[0,true,"expired",0,8]],"intent:after":[[0,true,"stored",5,8],[0,true,"expired",0,8]],"intent:before":[[0,false,"stored",5,8],[0,false,"expired",0,8]],"patch:after":[[0,false,"stored",5,8],[0,false,"expired",0,8]],"patch:before":[[0,false,"stored",5,0],[0,false,"expired",0,0]]}}},"runtime":{"python":"3.14.6","sqlite":"3.53.1"},"sources":{"research/catch-renew-cursor-plan.ko.md":"1a1efc3c6b7e0cacc9e1cbd2d99f379c4b9302b0980cff40b91496b7dd505441","results/measured/catch-renew-saves-partial.json":"8768ca69adfe0d5f0f803003b01068f4e61b9e86eb40c11bb7ff17df4bc74fd2","results/measured/catch-renew-saves-total.json":"3d4906eb8a310190473254221686a2b3a3ee9c119b9fcc65557327d69cb02f67","tools/offerwatch_renew_cursor.py":"adfe61be115ebd2dff90da88a05efce030e547ce05fb5647173343e9ca5b40f0"},"wall_us":{"ingest_duplicate":{"max":397,"p50":291,"p95":347,"samples":[397,297,280,296,280,287,294,287,300,288,303,286,284,273,272,272,277,274,318,277,309,273,269,278,279,281,315,294,303,285,290,291,292,347,290,294,292,292,367,291,294,289,294,395,291,306,395,330,269,275,268,282,297,288,296,288,288,328,318,277,276,283,275,276,288,282,298,289,289,288,293,297,308,297,333,296,288,291,341,302,287,297,294,311,304,333,296,289,288,296,293,292]},"ingest_stored":{"max":449,"p50":297,"p95":336,"samples":[336,314,416,294,313,307,320,305,285,301,308,279,318,284,325,297,331,298,294,298,294,296,289,276,300,298,301,276,298,303,289,264,286,277,306,285,301,290,305,299,297,283,312,304,297,351,296,307,296,297,294,298,407,278,449,269,291,278,284,284,273,280,368,331,315,281,327,285,291,292,301,292,309,291,282,281,302,281,333,280,304,282,313,281,309,281,310,288,303,291,298,293,306,290,298,291,305,294,306,291,299,300,325,307]},"killed":{"max":75043,"p50":57071,"p95":66459,"samples":[56344,58407,55334,55798,56210,55456,56622,55907,57071,59033,56534,55680,57733,56636,57927,56434,57124,56116,56461,56697,66459,56250,57318,55099,55589,54609,70623,64989,63041,61384,63563,56283,66223,58823,60577,62990,61378,60597,65661,75043]},"local_accept":{"max":934,"p50":822,"p95":898,"samples":[862,848,934,808,833,826,811,817,826,841,818,819,852,838,773,822,874,846,802,838,793,827,898,848,820,795,786,783,914,816,822,799,822,846,812,822,831,821,815,820,823,869,841,825,814,863,822,822]},"restart":{"max":83358,"p50":64723,"p95":74201,"samples":[65722,63545,64723,63587,64080,66241,64361,63122,64052,66294,64462,62811,63382,64012,63546,63053,63345,66913,62915,63449,73450,64845,64826,63036,62852,64898,70388,74201,74934,69907,69302,62990,72010,64584,73362,71218,69325,68891,68995,83358]},"resume_logic":{"max":19107,"p50":15992,"p95":18320,"samples":[16724,15643,16155,15722,16313,16230,15884,15403,16251,16314,15992,15720,15903,15274,15358,15409,15835,15813,15171,15631,16885,15539,16333,15600,15675,15360,17719,18320,19107,18073,16420,15582,16432,15949,18626,17635,16915,17215,17044,16651]}}}</script>
+    <script id="model">
+      const stages = {
+        base: "가격표",
+        patch: "보정",
+        intent: "저장 의도",
+        inbox: "수신함",
+        ack: "저장 확인",
+      };
+      const notes = {
+        witness:
+          "이미 쓴 관측 시각보다 뒤에 정상가를 다시 확인한 경우만 받아요. 반복 할인은 살리고 106·107번의 기존 할인은 제외했어요.",
+        page: "판번호는 자료가 갱신됐다는 뜻이에요. 앞서 사용한 106·107번의 정상가 근거를 다시 쓰면서 새 할인 두 건이 밀려났어요.",
+        once: "106·107번의 중복은 막았지만 103~105번에 다시 생긴 새 할인도 놓쳤어요.",
+        missed:
+          "106·107번을 처음 담았지만 이번 판에서 새로 시작한 할인은 아니에요. 이 두 건은 중복과 구별해요.",
+        restart_from_prior_revision:
+          "직전 판번호에 해당하는 시각을 별도로 알고 그 뒤부터 다시 시작했어요. 첫 판에서 놓친 상품은 여전히 복원하지 못했어요.",
+      };
+      const count = (n) => n + " / 5개";
+      const positions = {
+        base: "기본 가격표",
+        patch: "정상가 보정",
+        intent: "수신함에 담겠다는 기록",
+        inbox: "수신함의 후보 묶음",
+        ack: "비서의 수신 확인",
+      };
+      function recovery(g, stage, edge, late, lookup) {
+        const key = stage + ":" + edge,
+          raw = g.stops[key][late];
+        const [present, pending, action, matched, retained] = raw,
+          held = pending && !lookup;
+        const before = 5 * present,
+          after = held ? before : matched;
+        let verdict, reason;
+        if (held) {
+          verdict = "다시 담지 않고 보류해요";
+          reason =
+            "비서에는 저장하려던 기록만 있어요. 수신함에 이미 들어갔는지 확인할 수 없어서 다시 시도하지 않아요.";
+        } else if (action === "proven") {
+          verdict = "이미 저장된 다섯 건을 확인했어요";
+          reason =
+            "수신함에서 같은 판의 상품과 시각이 일치했어요. 비서의 확인 기록만 보완했어요.";
+        } else if (action === "closed") {
+          verdict = "비서의 확인까지 끝났어요";
+          reason =
+            "수신함과 비서 양쪽에 기록이 남아 추가로 담을 필요가 없어요.";
+        } else if (action === "expired") {
+          verdict = "가격표가 만료돼 멈췄어요";
+          reason =
+            "시한 안에 수신함에 남은 후보가 없어요. 지나간 가격표는 쓰지 않고 다음 판을 기다려요.";
+        } else {
+          verdict = pending
+            ? "수신함이 비어 있어 복구했어요"
+            : "유효한 자료로 다섯 건을 복구했어요";
+          reason = pending
+            ? "기존 작업자가 종료됐고, 같은 판의 기록이 없음을 확인한 뒤 시한 안에 한 묶음만 담았어요."
+            : "아직 수신함 쓰기를 시도하지 않았어요. 같은 가격표와 보정을 다시 받아 시한 안에 한 묶음을 담았어요.";
+        }
+        const hint =
+          positions[stage] +
+          " 저장 " +
+          (edge === "before" ? "직전" : "직후") +
+          "에 중단 · " +
+          (late ? "가격표 만료 정각" : "보정 시각 250ms 뒤") +
+          "에 재시작 · 비서에 남은 확정 자료 " +
+          retained +
+          "/8개";
+        const proof = held
+          ? "실제 수신함 수치는 별도 장부에서 확인한 실험 기록이에요. 비서는 이 기록을 볼 수 없어요."
+          : pending
+            ? "수신함 읽기가 지연되거나 과거 기록이 사라질 수 있으면 같은 판단을 내리기 어려워요."
+            : "이 중단점에서는 수신함을 다시 조회하지 않아도 비서의 상태를 판정할 수 있었어요.";
+        const failure = (k) => {
+          const [prior, , final] = g.failures[k][late];
+          return lookup ? prior + " → " + final + "개" : "비서 미확인";
+        };
+        return {
+          key,
+          raw,
+          fields: {
+            verdict,
+            reason,
+            hint,
+            proof,
+            known: held ? "미확인" : count(matched),
+            actual: before + " → " + after + "개",
+            added: after - before + "개",
+            down: failure("receiver_down"),
+            lost: failure("lost_reply"),
+            failure: lookup
+              ? "시험 수신함의 대조 전후 후보 수예요. 만료 뒤에도 이미 저장된 기록은 확인할 수 있어요."
+              : "두 경우 모두 결과를 조회할 수 없어서 추가로 담지 않았어요. 실제로는 수신기가 멈추면 0개, 응답만 유실되면 5개가 남았어요.",
+          },
+        };
+      }
+      function policy(g, key) {
+        const [first, row] = g.controls[key],
+          [hit, miss, outside, reuse] = row;
+        return {
+          hit,
+          fields: {
+            hit: "이번 대상 " + count(hit),
+            outside:
+              "놓침 " +
+              miss +
+              " · 조건 밖 " +
+              outside +
+              " · 그중 중복 " +
+              reuse,
+            explain: notes[key],
+            first:
+              "첫 판에서 맞힌 대상 " +
+              first[0] +
+              "/5개. 다음 판에는 첫 정상가 근거 " +
+              g.controls.first_remaining +
+              "개만 남고 " +
+              g.controls.first_overwritten +
+              "개는 새 관측으로 바뀌었어요.",
+          },
+        };
+      }
+      function order(g, key) {
+        const pair = g.order[key],
+          totals = [0, 1].map(
+            (i) => Object.values(g.order).filter((v) => v[i] === 5).length,
+          );
+        const note = !key.includes("B")
+          ? "보정에는 단가가 없어 기본 가격표도 필요해요."
+          : !key.includes("A")
+            ? "보정이 끝내 오지 않아 지연된 상품을 제외했어요."
+            : pair[0] !== pair[1]
+              ? "모든 보정이 가격표보다 먼저 왔어요. 먼저 온 보정을 버리면 일부 근거가 사라져요."
+              : "가격표 다음에 보정이 와서 두 방식 모두 복원했어요.";
+        return {
+          drop: count(pair[0]),
+          keep: count(pair[1]),
+          sequenceHint:
+            note +
+            " 30가지 순서에서 모두 맞힌 경우는 " +
+            totals[0] +
+            "가지와 " +
+            totals[1] +
+            "가지예요.",
+        };
+      }
+      function delay(g, key) {
+        const {
+          early,
+          wait,
+          wait_with_recorded_tail: tail,
+        } = g.delay.cases[key];
+        return {
+          early: count(early),
+          wait: count(wait),
+          tail:
+            "가격표는 예약 후 9,600ms에 만료돼요. 기다린 뒤 후속 처리 " +
+            g.delay.tail.toLocaleString("ko-KR") +
+            "ms까지 남겨 둔다면 " +
+            tail +
+            "개가 시한 안에 들어와요.",
+        };
+      }
+    </script>
+    <script>
+      const el = (id) => document.getElementById(id),
+        data = JSON.parse(el("records").textContent);
+      const put = (fields) => {
+        for (const [key, value] of Object.entries(fields))
+          el(key).textContent = value;
+      };
+      for (const [index, [key, name]] of Object.entries(stages).entries()) {
+        const button = document.createElement("button"),
+          circle = document.createElement("span"),
+          label = document.createElement("div"),
+          state = document.createElement("small");
+        circle.textContent = index + 1;
+        label.textContent = name;
+        label.append(state);
+        button.type = "button";
+        button.id = "step-" + key;
+        button.value = key;
+        button.append(circle, label);
+        button.onclick = () => {
+          active = key;
+          render();
+        };
+        el("steps").append(button);
+      }
+      for (const key of Object.keys(data.groups.partial.order).sort(
+        (a, b) => a.length - b.length || a.localeCompare(b),
+      ))
+        el("sequence").add(
+          new Option(
+            [...key].map((c) => (c === "A" ? "보정" : "가격표")).join(" → "),
+            key,
+          ),
+        );
+      el("sequence").value = "AB";
+      for (const [key, name] of [
+        ["recorded", "기존 시험의 도착 시점"],
+        ["5000", "5초"],
+        ["8000", "8초"],
+        ["9000", "9초"],
+        ["9599", "만료 1ms 전"],
+        ["9600", "만료 정각"],
+        ["9601", "만료 1ms 후"],
+        ["absent", "보정 유실 · 만료 1ms 전 확정"],
+      ])
+        el("delay").add(new Option(name, key));
+      el("delay").value = "8000";
+      for (const [key, title] of Object.entries({
+        ingest_stored: "새 자료 저장",
+        ingest_duplicate: "중복 자료",
+        local_accept: "수신과 확인",
+        killed: "중단 작업자",
+        restart: "새 프로세스",
+        resume_logic: "그중 복구 로직",
+      })) {
+        const row = el("timings").insertRow(),
+          r = data.wall_us[key];
+        for (const n of [
+          title,
+          r.samples.length,
+          (r.p50 / 1000).toFixed(3),
+          (r.p95 / 1000).toFixed(3),
+        ])
+          row.insertCell().textContent = n;
+      }
+      let active = "inbox";
+      function render() {
+        const group = el("group").value,
+          g = data.groups[group],
+          edge = el("edge").value,
+          late = Number(el("late").value),
+          lookup = el("lookup").value === "1";
+        const strategy = el("strategy").value,
+          seq = el("sequence").value,
+          when = el("delay").value;
+        const stopResult = recovery(g, active, edge, late, lookup),
+          choice = policy(g, strategy);
+        const index = Object.keys(stages).indexOf(active);
+        Array.from(el("steps").children).forEach((btn, i) => {
+          btn.setAttribute("aria-pressed", String(i === index));
+          btn.className = i < index ? "done" : "";
+          btn.querySelector("small").textContent =
+            i === index
+              ? edge === "before"
+                ? "직전 중단"
+                : "직후 중단"
+              : i < index
+                ? "확정"
+                : "도달 전";
+        });
+        put({
+          ...stopResult.fields,
+          ...choice.fields,
+          ...order(g, seq),
+          ...delay(g, when),
+        });
+        el("slots").replaceChildren(
+          ...Array.from({ length: 5 }, (_, i) => {
+            const tag = document.createElement("span"),
+              hit = i < choice.hit;
+            tag.className = hit ? "" : "off";
+            tag.textContent = hit ? "일치" : "놓침";
+            return tag;
+          }),
+        );
+        el("evidence").textContent = Object.entries({
+          ["groups." + group + ".stops." + stopResult.key + "[" + late + "]"]:
+            stopResult.raw,
+          ["controls." + strategy + "[1]"]: g.controls[strategy][1],
+          ["order." + seq]: g.order[seq],
+          ["delay.cases." + when]: g.delay.cases[when],
+        })
+          .map(([key, row]) => key + "\n" + JSON.stringify(row))
+          .join("\n\n");
+      }
+      for (const select of document.querySelectorAll("select"))
+        select.onchange = render;
+      render();
+    </script>
+  </body>
+</html>

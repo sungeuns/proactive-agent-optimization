@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'none'">
+<title>오늘의 가격표 · OfferWatch</title>
+<style>@STYLE@</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#145b45"/><path d="m6 10 4 13 6-9 6 9 4-13" stroke="#d9fc83" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="7.5" r="2" fill="#fff"/></svg>OfferWatch</div><span class="local">●　오프라인 실습</span></div></header>
+<main class="wrap">
+<nav class="viewTabs" aria-label="실습 선택"><a href="#today" id="todayTab">오늘 가격표</a><a href="#when" id="whenTab">할인 일정</a><a href="#carry" id="carryTab">가격 변동 알림</a><a href="#meet" id="meetTab">예약 확인</a><a href="#mixed" id="mixedTab">상품 피드</a><a href="#frontier" id="frontierTab">배송비 포함</a><a href="#bounds" id="boundsTab">매장 연결</a></nav>
+@BOUNDS_PANEL@
+@FRONTIER_PANEL@
+@MIXED_PANEL@
+@MEET_PANEL@
+@CARRY_PANEL@
+@WHEN_PANEL@
+<div id="today">
+<div class="hero">
+<div><h1>상품 CSV 한 장으로 만드는 가격표</h1>
+<p>매장은 오늘 가격만 준비하고, 에이전트는 관심 상품의 배송비까지 확인합니다.</p></div>
+<div class="switch" role="group" aria-label="자료 선택"><button id="demo" aria-pressed="true">예시 매장</button><button id="openShop" aria-pressed="false">내 CSV 사용</button></div>
+</div>
+<noscript>이 실습에는 자바스크립트가 필요합니다.</noscript>
+<section id="settings" class="paper" hidden>
+<h2>내 Shopify 상품 파일</h2>
+<p>기본 시장과 재고 위치 한 곳의 UTF-8 상품 파일만 사용하세요. 파일당 16 MiB·50,000행까지 읽습니다.</p>
+<div class="three">
+<label class="wide">상품 CSV<input id="csv" type="file" accept=".csv,text/csv"></label>
+<label>매장 코드<input id="store" maxlength="50" placeholder="my-shop" autocomplete="off"></label>
+<label>SKU 버전<input id="edition" value="one" maxlength="50" autocomplete="off"></label>
+<label>시장<select id="market"><option value="KR-KRW">한국 · KRW</option><option value="US-USD">미국 · USD</option><option value="JP-JPY">일본 · JPY</option><option value="DE-EUR">독일 · EUR</option><option value="MY-MYR">말레이시아 · MYR</option></select></label>
+<label>실제 관측 시각 · 기기 현지 기준<input id="observed" type="datetime-local" autocomplete="off"></label>
+<label>관측 후 유효 시간<select id="life"><option value="3600">1시간</option><option value="21600">6시간</option><option value="86400">24시간</option></select></label>
+</div>
+<small>코드는 영문과 숫자로 시작하고 점, 밑줄, 붙임표를 쓸 수 있습니다. 상품 코드를 재사용하거나 옵션이 달라지면 버전을 바꾸세요.</small>
+<label class="check"><input id="empty" type="checkbox" autocomplete="off">모든 상품이 비공개 또는 재고 미확인인 경우에만 빈 가격표를 허용합니다. 기존 가격표를 대체할 때 선택하세요.</label>
+<div class="action">
+<label class="check"><input id="confirm" type="checkbox" autocomplete="off">고객·주문 정보가 없고 한 매장의 실제 상품, 재고 위치 한 곳과 관측 시각을 확인했습니다.</label>
+<button id="build" class="primary" disabled>가격표 만들기</button>
+</div>
+</section>
+<div class="note"><span id="status" role="status"></span><button class="reset" id="clear">입력 지우기</button></div>
+<div class="cols" id="output" hidden>
+<section class="paper">
+<div class="eyebrow">01　판매자</div>
+<div class="line"><h2>오늘의 공개 상품</h2><span id="source"></span></div>
+<div class="metrics">
+<div><span>가격표에 포함</span><strong><b id="count"></b>개</strong></div>
+<div><span>보류</span><strong id="held"></strong></div>
+<div><span>전체 압축 본문</span><strong id="common"></strong></div>
+</div>
+<div class="line"><label for="parts">가격표 나누기</label><select id="parts"><option value="1">한 파일로</option><option value="4">4개 그룹</option><option value="16">16개 그룹</option><option value="64">64개 그룹</option><option value="256">256개 그룹</option></select></div>
+<div id="blocks" aria-hidden="true"></div>
+<details id="preflight"><summary id="preflightTitle">변동 알림 크기 확인</summary><div class="scroll"><table><thead><tr><th>그룹 수</th><th>최대 본문</th><th>최소 상품</th><th>용량 초과</th></tr></thead><tbody id="fitRows"></tbody></table></div><p class="muted" id="fitNote"></p><small>현재 가격을 모두 넣은 그룹 기준, 본문 3,072 B까지입니다. 상품이 적은 그룹은 구매 관심사를 드러낼 수 있습니다. 상품이 5개 이상이어도 익명성을 보장하지 않습니다.</small></details>
+<p id="groupNote" class="muted"></p>
+<details><summary>내보내는 SKU와 가격 확인</summary>
+<div class="scroll"><table><thead><tr><th>SKU</th><th>판매가</th><th>그룹</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="line"><button id="prev">이전</button><span id="page"></span><button id="next">다음</button></div>
+<small id="why"></small></details>
+<div class="release">
+<label class="check"><input type="checkbox" id="approve" autocomplete="off">표시된 매장 정보와 모든 대상 SKU·현재 가격의 공개를 승인합니다.</label>
+<div class="buttons"><button id="zip" class="primary" disabled>가격표 ZIP 저장 ↓</button><button id="fixed" disabled>고정 폭 파일 ↓</button></div>
+<small id="publish"></small>
+</div>
+</section>
+<section class="agent">
+<div class="eyebrow">02　개인 에이전트</div>
+<div class="line"><h2>내 한도에 들어올까요?</h2></div>
+<label for="sku">관심 상품</label><select id="sku"></select>
+<div class="pair">
+<label>총액 상한<input id="cap" type="text" inputmode="decimal" autocomplete="off"></label>
+<label>필수 추가 비용<input id="extra" type="text" inputmode="decimal" autocomplete="off"></label>
+</div>
+<div id="bill" aria-live="polite"><span id="formula"></span><strong id="verdict"></strong></div>
+<div class="line"><span>이 상품의 그룹</span><strong id="target"></strong></div>
+<div class="line"><span>압축한 그룹 본문</span><strong id="bodyBytes"></strong></div>
+<p id="advice"></p>
+<small>여기서는 입력한 비용으로만 계산합니다. 알림 전에 실제 재고와 배송비, 최신 장바구니 총액을 확인해야 합니다. 한도와 추가 비용은 다운로드에 포함되지 않습니다.</small>
+</section>
+</div>
+<section class="guide"><h2>어떤 파일을 쓰면 될까요?</h2>
+<div class="hints"><div><h3>작은 매장부터</h3><p>그룹을 하나로 두고 ZIP을 풀면 파일 정보와 압축 가격표 한 장이 나옵니다. 파일 수가 적고 어떤 상품에 관심이 있는지 요청으로 드러나지 않습니다.</p></div>
+<div><h3>상품 수가 많다면</h3><p>그룹을 나누면 필요한 파일만 받을 수 있습니다. 한 그룹에 상품이 적으면 관심 상품을 추정하기 쉬워집니다. 부분 조회는 따로 동의를 받으세요.</p></div>
+<div><h3>한 파일만 올릴 수 있다면</h3><p>고정 폭 파일을 시험하세요. 서버가 바이트 범위를 지원해야 일부만 읽을 수 있습니다. 작은 매장에서는 전체 압축 파일이 더 작을 수 있습니다.</p></div></div>
+</section>
+</div>
+<footer>이 기기에서만 처리합니다. 외부 전송, 자동 게시, 알림 발송과 주문은 없습니다. 입력을 지워도 내려받은 파일은 남습니다.</footer>
+</main>
+<script>@TWIN@</script>
+<script>@PATIENCE@</script>
+<script>@AISLE@</script>
+<script>@ARCHIVE@</script>
+<script>const SAMPLE_CSV = @SAMPLE@;</script>
+<script>@LAUNCH@</script>
+<script>@WHEN@</script>
+<script>@FRONTIER@</script>
+<script>@BOUNDS@</script>
+<script>@MIXED@</script>
+<script>@MEND@</script>
+<script>@CARRY@</script>
+<script>@MEET@</script>
+<script>@UI@</script>
+<script>@MEET_UI@</script>
+<script>@CARRY_UI@</script>
+<script>@BOUNDS_UI@</script>
+<script>@FRONTIER_UI@</script>
+<script>@MIXED_UI@</script>
+<script>@WHEN_UI@</script>
+</body>
+</html>

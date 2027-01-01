@@ -1,0 +1,2895 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <title>가격 확인을 함께하면 얼마나 줄어들까? · OfferWatch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #123c34;
+        --green: #00664d;
+        --muted: #496660;
+        --line: #d8e2d9;
+        --lime: #c0f784;
+        --rust: #8c380e;
+      }
+      body {
+        margin: 0;
+        background: #f5f6f0;
+        color: var(--ink);
+        font:
+          16px/1.58 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      header,
+      main,
+      footer {
+        width: min(1080px, 100% - 48px);
+        margin: auto;
+      }
+      header,
+      .brand,
+      .tag,
+      .row,
+      .choices,
+      .fields,
+      .legend {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header,
+      .row {
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 24px 0 18px;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-weight: 800;
+        font-size: 19px;
+        letter-spacing: -0.5px;
+      }
+      .tag {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .tag:before,
+      .legend i {
+        content: "";
+        height: 9px;
+        width: 9px;
+        background: var(--green);
+        border-radius: 50%;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        line-height: 1.3;
+        letter-spacing: -0.045em;
+      }
+      h1 {
+        font-size: clamp(27px, 4.2vw, 43px);
+        margin: 28px 0 10px;
+      }
+      h2 {
+        font-size: 21px;
+        margin-bottom: 10px;
+      }
+      small,
+      p,
+      footer {
+        color: var(--muted);
+      }
+      small,
+      .note,
+      footer {
+        font-size: 14px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: var(--ink);
+        background: #fff;
+        border: 1px solid #b9cfc5;
+        border-radius: 10px;
+        min-height: 44px;
+        min-width: 0;
+        padding: 8px 11px;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button {
+        font-weight: 700;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #2b63b2;
+        outline-offset: 3px;
+      }
+      .fields {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin: 23px 0 16px;
+        gap: 14px;
+      }
+      label {
+        font-size: 14px;
+        font-weight: 700;
+      }
+      select {
+        display: block;
+        font-size: 15px;
+        margin-top: 5px;
+        width: 100%;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+        gap: 16px;
+      }
+      article,
+      section {
+        min-width: 0;
+        border-radius: 20px;
+        border: 1px solid var(--line);
+        padding: 22px;
+        background: #fff;
+      }
+      .matrix table {
+        width: 100%;
+        text-align: center;
+        border-spacing: 6px;
+        table-layout: fixed;
+        font-size: 14px;
+        margin: 4px -3px;
+      }
+      th {
+        font-size: 13px;
+        color: var(--muted);
+        padding: 2px 0;
+      }
+      th:first-child {
+        width: 16%;
+      }
+      td {
+        padding: 0;
+      }
+      .cell {
+        width: 100%;
+        font-size: 13px;
+        display: grid;
+        place-content: center;
+        gap: 1px;
+        padding: 6px 0;
+        min-height: 64px;
+        line-height: 1.32;
+        color: var(--rust);
+        background: #fff0de;
+        border: 2px solid transparent;
+      }
+      .cell.signal {
+        background: #d9f4e8;
+        color: #00543f;
+      }
+      .cell b {
+        font-size: 16px;
+      }
+      .cell:hover {
+        box-shadow: inset 0 0 0 1px currentColor;
+      }
+      .cell[aria-pressed="true"] {
+        border-color: var(--ink);
+        box-shadow: inset 0 0 0 2px white;
+      }
+      .cell.signal[aria-pressed="true"] {
+        background: var(--lime);
+      }
+      .legend {
+        font-size: 13px;
+        flex-wrap: wrap;
+      }
+      .legend i.orange {
+        background: #b55517;
+      }
+      .note {
+        font-size: 13px;
+      }
+      .outcome {
+        background: #113e35;
+        color: white;
+        border-color: #113e35;
+        display: flex;
+        flex-direction: column;
+      }
+      .outcome .note,
+      .outcome small {
+        color: #cee0d7;
+      }
+      .outcome h2 {
+        font-size: clamp(22px, 2.5vw, 29px);
+        color: var(--lime);
+        margin: 10px 0 5px;
+      }
+      .bar {
+        height: 14px;
+        background: #30594f;
+        border-radius: 6px;
+        overflow: hidden;
+        display: flex;
+        margin: 6px 0;
+      }
+      .bar span {
+        height: 100%;
+        display: block;
+        background: var(--lime);
+      }
+      .bar #bar-p {
+        background: #ffc38c;
+      }
+      .bar #bar-feed {
+        background: #76c1a1;
+      }
+      .breakdown {
+        margin-top: 18px;
+      }
+      .breakdown .row {
+        font-size: 14px;
+      }
+      .breakdown b {
+        font-size: 19px;
+      }
+      .outcome hr {
+        border: 0;
+        width: 100%;
+        border-top: 1px solid #42695e;
+        margin: 16px 0;
+      }
+      .outcome .grid {
+        font-size: 13px;
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        gap: 5px 18px;
+      }
+      .grid span:not(:nth-child(3n + 1)) {
+        text-align: right;
+      }
+      section {
+        margin-top: 16px;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin: 12px 0;
+      }
+      .metrics div {
+        background: #f2f5ef;
+        border-radius: 13px;
+        padding: 14px;
+      }
+      .metrics b {
+        display: block;
+        font-size: clamp(21px, 2.3vw, 27px);
+        letter-spacing: -0.035em;
+      }
+      .metrics small {
+        font-size: 13px;
+      }
+      .rule {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        gap: 12px;
+        background: #e7efe4;
+        border-radius: 13px;
+        padding: 13px 16px;
+        margin-top: 18px;
+        font-size: 14px;
+      }
+      .rule strong {
+        color: var(--green);
+        font-size: 15px;
+      }
+      details {
+        margin-top: 16px;
+        font-size: 14px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 700;
+        min-height: 36px;
+      }
+      details p {
+        margin: 7px 0;
+      }
+      footer {
+        padding: 18px 0 32px;
+        font-size: 13px;
+      }
+      .examples {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 18px;
+      }
+      .examples span {
+        font-weight: 700;
+        color: var(--green);
+        font-size: 14px;
+      }
+      .examples button {
+        font-size: 14px;
+        background: white;
+        border: 1px solid #81aa9b;
+      }
+      .examples button:hover,
+      .examples button[aria-pressed="true"] {
+        background: var(--ink);
+        color: white;
+      }
+      #formatNote {
+        margin: -4px 0 14px;
+        font-size: 14px;
+      }
+      #ratio {
+        font-weight: 700;
+        font-size: 16px;
+        line-height: 1.5;
+        margin-bottom: 6px;
+        color: #fff;
+      }
+      .fields label {
+        min-width: 0;
+      }
+      #impact {
+        margin-top: 9px;
+      }
+      @media (max-width: 890px) {
+        .fields {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .matrix table {
+          max-width: 650px;
+          margin: 8px auto;
+        }
+        .cell {
+          min-height: 58px;
+        }
+        .outcome .grid {
+          gap: 4px 16px;
+        }
+      }
+      @media (max-width: 600px) {
+        main,
+        header,
+        footer {
+          width: calc(100% - 26px);
+        }
+        header {
+          padding: 16px 0;
+        }
+        h1 {
+          margin: 19px 0 7px;
+        }
+        h2 {
+          font-size: 19px;
+        }
+        p {
+          font-size: 14px;
+        }
+        article,
+        section {
+          padding: 14px;
+          border-radius: 15px;
+        }
+        .fields {
+          grid-template-columns: 1fr 1fr;
+          gap: 9px;
+        }
+        .examples {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .examples span {
+          grid-column: 1/-1;
+        }
+        .examples button {
+          padding: 6px;
+          font-size: 13px;
+        }
+        select {
+          padding: 7px;
+          font-size: 14px;
+        }
+        .rule {
+          grid-template-columns: 1fr;
+          gap: 2px;
+          padding: 12px;
+        }
+        .matrix table {
+          border-spacing: 3px;
+        }
+        .cell {
+          min-height: 52px;
+          font-size: 12px;
+        }
+        .cell b {
+          font-size: 14px;
+        }
+        th {
+          font-size: 11px;
+        }
+        .metrics {
+          gap: 5px;
+        }
+        .metrics div {
+          padding: 9px 6px;
+        }
+        .metrics b {
+          font-size: clamp(15px, 4vw, 21px);
+        }
+        .metrics small {
+          font-size: 11px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#00664d" />
+          <path
+            d="M8 21V16M16 21V8M24 21V12"
+            stroke="#c0f784"
+            stroke-width="4"
+            stroke-linecap="round"
+          /></svg
+        >OfferWatch
+      </div>
+      <span class="tag">오프라인 실험실</span>
+    </header>
+    <main>
+      <h1>가격 확인을 함께하면 어느 쪽이 가벼울까요?</h1>
+      <p>
+        주기적으로 확인할 때와 매장의 재할인 신호를 받아 다시 확인할 때의
+        전송량을 비교해요.
+      </p>
+      <div class="examples">
+        <span>번호 차분으로 7판마다 비교하기</span>
+        <button type="button" id="dense">비서 64개 · 상품 256개</button>
+        <button type="button" id="solo">비서 1개 · 상품 4개</button>
+      </div>
+      <div class="rule">
+        <strong id="threshold"></strong><span id="contrast"></span>
+      </div>
+      <noscript>표를 보려면 자바스크립트를 켜 주세요.</noscript>
+      <div class="fields">
+        <label
+          >주기 확인 간격<select id="period">
+            <option value="14">14판마다</option>
+            <option value="7">7판마다</option>
+          </select></label
+        >
+        <label
+          >신호 후 검산 시점<select id="delay">
+            <option value="1">즉시</option>
+            <option value="2">2판마다 묶어서</option>
+            <option value="4">4판마다 묶어서</option>
+            <option value="7">7판마다 묶어서</option>
+            <option value="14">14판마다 묶어서</option>
+          </select></label
+        >
+        <label
+          >공유 범위<select id="sharing">
+            <option value="pool">신호와 검산</option>
+            <option value="feed_only">신호만</option>
+          </select></label
+        >
+        <label
+          >신호 형식<select id="format">
+            <option value="old">가격 JSON</option>
+            <option value="delta">번호 차분</option>
+          </select></label
+        >
+      </div>
+      <p id="formatNote"></p>
+      <div class="layout">
+        <article class="matrix">
+          <h2>전송량이 적은 쪽과 절약률</h2>
+          <p class="note">
+            관심 상품 수와 함께 쓰는 비서 수가 만나는 칸을 눌러 보세요.
+          </p>
+          <table
+            aria-label="비서당 상품 수와 호스트당 비서 수에 따른 예상 전송량 비교"
+          >
+            <thead>
+              <tr>
+                <th scope="col">상품 ↓</th>
+                <th scope="col">비서 1</th>
+                <th scope="col">비서 4</th>
+                <th scope="col">비서 16</th>
+                <th scope="col">비서 64</th>
+              </tr>
+            </thead>
+            <tbody id="matrix"></tbody>
+          </table>
+          <div class="legend">
+            <i></i>신호 방식 유리<i class="orange"></i>주기 방식 유리
+          </div>
+        </article>
+        <article class="outcome" aria-live="polite">
+          <p id="selected" class="note"></p>
+          <h2 id="headline"></h2>
+          <p id="ratio"></p>
+          <p id="wins" class="note"></p>
+          <div class="breakdown">
+            <div class="row"><span>주기 확인</span><b id="periodic"></b></div>
+            <div class="bar" aria-hidden="true"><span id="bar-p"></span></div>
+          </div>
+          <div class="breakdown">
+            <div class="row"><span>신호 후 확인</span><b id="trigger"></b></div>
+            <div class="bar" aria-hidden="true">
+              <span id="bar-feed"></span><span id="bar-check"></span>
+            </div>
+            <small id="parts"></small>
+          </div>
+          <hr />
+          <div class="grid">
+            <span>비서당 평균</span><span>주기</span><span>신호</span
+            ><span>검산 호출 수</span><span id="periodicCalls"></span
+            ><span id="eventCalls"></span><span>호출당 상품 수</span
+            ><span id="periodicRows"></span><span id="eventRows"></span>
+          </div>
+        </article>
+      </div>
+      <section aria-labelledby="capture">
+        <h2 id="capture">재할인 기회를 얼마나 찾았을까요?</h2>
+        <p id="scope" class="note"></p>
+        <div class="metrics" aria-live="polite">
+          <div><small>주기 확인</small><b id="pRate"></b></div>
+          <div><small>신호 후 확인</small><b id="eRate"></b></div>
+          <div><small>신호의 적중 차이</small><b id="difference"></b></div>
+        </div>
+        <p id="wait"></p>
+        <p class="note" id="impact"></p>
+      </section>
+      <details>
+        <summary>계산 기준과 한계</summary>
+        <p>
+          공개 가격표 206판을 8개 시장과 두 기간으로 나눴어요. 기간·시장마다
+          가상 비서 64개에 관심 목록을 무작위로 배정했어요. 한 판은 한 번 수집된
+          가격표로, 판 사이의 시간은 일정하지 않아요.
+        </p>
+        <p>
+          전송량은 비서 한 개가 한 기간에 쓸 평균 바이트(B)예요. 같은
+          시각·시장의 상품 번호를 최대 100개씩 묶어 요청 JSON과 gzip 응답을
+          쟀어요. 검산을 공유할 때는 같은 상품을 한 번만 확인해요. 비서별 검산을
+          선택해도 각자 목록 안에서 묶을 수 있어요.
+        </p>
+        <p>
+          검산 호출과 시장별 신호 응답마다 512 B를 더했어요. 기존 가격 JSON은 매
+          판 수신하고, 번호 차분은 검산 간격에 맞춰 묶어 받아요. 마지막에 남은
+          판도 수신 비용에 포함하지만 검산을 더 하지는 않아요. 등록·서버
+          처리·호스트 내부 통신 비용은 제외했어요.
+        </p>
+        <p>
+          번호 차분은 각 판의 수집 시작·종료 시각과 함께 상품 번호의 증가분,
+          마지막 정상가를 확인한 판까지의 거리를 보냅니다. 가격은 생략해도 검산
+          시 현재 가격과 정상가 근거를 다시 확인해요. 비서가 이어지는 판 기록을
+          갖고 있다고 가정했으며 기록 복구 비용은 제외했어요.
+        </p>
+        <p>
+          정상가를 거쳐 다시 할인한 뒤 종료까지 확인한 구간만 기회로 셉니다.
+          방문 시작 위치를 모두 바꿔 평균을 냈어요. 대기 중 자료가 끝난 신호는
+          추가로 확인하지 않았어요. 실제 만료 전에 알림을 표시했는지는 알 수
+          없어요.
+        </p>
+      </details>
+    </main>
+    <footer>
+      SteamCozy 보관 자료 · 2026년 7~9월 및 10~11월 · 가상 관심 목록 · 네트워크
+      연결과 알림 발송 없음
+    </footer>
+    <script id="cohort-data" type="application/json">
+      {
+        "4": {
+          "count": 403,
+          "grade": {
+            "e1": 403,
+            "e14": 5558,
+            "e2": 806,
+            "e4": 1610,
+            "e7": 2810,
+            "p14": 5558,
+            "p7": 2810
+          },
+          "stopped": { "1": 0, "14": 1447, "2": 56, "4": 173, "7": 405 },
+          "pool": {
+            "1": {
+              "p7": {
+                "bytes": 54499730,
+                "d": 7168,
+                "charge": 54499730,
+                "calls": 90318,
+                "rows": 232969,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 54499730,
+                "d": 14336,
+                "charge": 54499730,
+                "calls": 90318,
+                "rows": 232969,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 147228818,
+                "d": 1024,
+                "charge": 380114,
+                "calls": 652,
+                "rows": 667,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e2": {
+                "bytes": 294425017,
+                "d": 2048,
+                "charge": 727609,
+                "calls": 1248,
+                "rows": 1278,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e4": {
+                "bytes": 588801202,
+                "d": 4096,
+                "charge": 1406386,
+                "calls": 2411,
+                "rows": 2495,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e7": {
+                "bytes": 1030293425,
+                "d": 7168,
+                "charge": 2352497,
+                "calls": 4028,
+                "rows": 4264,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e14": {
+                "bytes": 2060089945,
+                "d": 14336,
+                "charge": 4208089,
+                "calls": 7192,
+                "rows": 7891,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "d1": { "bytes": 88441106, "wins": { "7": 0, "14": 0 } },
+              "d2": { "bytes": 119662841, "wins": { "7": 0, "14": 0 } },
+              "d4": { "bytes": 178925682, "wins": { "7": 0, "14": 0 } },
+              "d7": { "bytes": 266683185, "wins": { "7": 0, "14": 0 } },
+              "d14": { "bytes": 468442649, "wins": { "7": 0, "14": 0 } }
+            },
+            "4": {
+              "p7": {
+                "bytes": 18465364,
+                "d": 7168,
+                "charge": 18465364,
+                "calls": 25680,
+                "rows": 232929,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 18465364,
+                "d": 14336,
+                "charge": 18465364,
+                "calls": 25680,
+                "rows": 232929,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 37058314,
+                "d": 1024,
+                "charge": 346138,
+                "calls": 591,
+                "rows": 667,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e2": {
+                "bytes": 74085684,
+                "d": 2048,
+                "charge": 661332,
+                "calls": 1129,
+                "rows": 1278,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e4": {
+                "bytes": 148083866,
+                "d": 4096,
+                "charge": 1235162,
+                "calls": 2103,
+                "rows": 2495,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e7": {
+                "bytes": 258939418,
+                "d": 7168,
+                "charge": 1954186,
+                "calls": 3311,
+                "rows": 4264,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e14": {
+                "bytes": 517062383,
+                "d": 14336,
+                "charge": 3091919,
+                "calls": 5182,
+                "rows": 7891,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "d1": { "bytes": 22361386, "wins": { "7": 0, "14": 0 } },
+              "d2": { "bytes": 30395140, "wins": { "7": 0, "14": 0 } },
+              "d4": { "bytes": 45614986, "wins": { "7": 0, "14": 0 } },
+              "d7": { "bytes": 68036858, "wins": { "7": 0, "14": 0 } },
+              "d14": { "bytes": 119150559, "wins": { "7": 0, "14": 0 } }
+            },
+            "16": {
+              "p7": {
+                "bytes": 7464789,
+                "d": 7168,
+                "charge": 7464789,
+                "calls": 6528,
+                "rows": 232332,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 7464789,
+                "d": 14336,
+                "charge": 7464789,
+                "calls": 6528,
+                "rows": 232332,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 9449711,
+                "d": 1024,
+                "charge": 271667,
+                "calls": 458,
+                "rows": 665,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e2": {
+                "bytes": 18872999,
+                "d": 2048,
+                "charge": 516911,
+                "calls": 871,
+                "rows": 1275,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e4": {
+                "bytes": 37582992,
+                "d": 4096,
+                "charge": 870816,
+                "calls": 1451,
+                "rows": 2490,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e7": {
+                "bytes": 65421020,
+                "d": 7168,
+                "charge": 1174712,
+                "calls": 1917,
+                "rows": 4256,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e14": {
+                "bytes": 129972907,
+                "d": 14336,
+                "charge": 1480291,
+                "calls": 2310,
+                "rows": 7876,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "d1": { "bytes": 5775479, "wins": { "7": 0, "14": 0 } },
+              "d2": { "bytes": 7950363, "wins": { "7": 0, "14": 0 } },
+              "d4": { "bytes": 11965772, "wins": { "7": 0, "14": 0 } },
+              "d7": { "bytes": 17695380, "wins": { "7": 0, "14": 0 } },
+              "d14": { "bytes": 30494951, "wins": { "7": 0, "14": 0 } }
+            },
+            "64": {
+              "p7": {
+                "bytes": 5408303,
+                "d": 7168,
+                "charge": 5408303,
+                "calls": 3134,
+                "rows": 230047,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 5408303,
+                "d": 14336,
+                "charge": 5408303,
+                "calls": 3134,
+                "rows": 230047,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 2448921,
+                "d": 1024,
+                "charge": 154410,
+                "calls": 250,
+                "rows": 660,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e2": {
+                "bytes": 4877115,
+                "d": 2048,
+                "charge": 288093,
+                "calls": 465,
+                "rows": 1265,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e4": {
+                "bytes": 9582312,
+                "d": 4096,
+                "charge": 404268,
+                "calls": 625,
+                "rows": 2470,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e7": {
+                "bytes": 16540308,
+                "d": 7168,
+                "charge": 478731,
+                "calls": 692,
+                "rows": 4221,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e14": {
+                "bytes": 32724141,
+                "d": 14336,
+                "charge": 600987,
+                "calls": 779,
+                "rows": 7806,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "d1": { "bytes": 1530363, "wins": { "7": 0, "14": 0 } },
+              "d2": { "bytes": 2146456, "wins": { "7": 0, "14": 0 } },
+              "d4": { "bytes": 3178007, "wins": { "7": 6, "14": 0 } },
+              "d7": { "bytes": 4608898, "wins": { "7": 12, "14": 0 } },
+              "d14": { "bytes": 7854652, "wins": { "7": 16, "14": 0 } }
+            }
+          },
+          "feed_only": {
+            "1": {
+              "p7": {
+                "bytes": 54499730,
+                "d": 7168,
+                "charge": 54499730,
+                "calls": 90318,
+                "rows": 232969,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 54499730,
+                "d": 14336,
+                "charge": 54499730,
+                "calls": 90318,
+                "rows": 232969,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 147228818,
+                "d": 1024,
+                "charge": 380114,
+                "calls": 652,
+                "rows": 667,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e2": {
+                "bytes": 294425017,
+                "d": 2048,
+                "charge": 727609,
+                "calls": 1248,
+                "rows": 1278,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e4": {
+                "bytes": 588801202,
+                "d": 4096,
+                "charge": 1406386,
+                "calls": 2411,
+                "rows": 2495,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e7": {
+                "bytes": 1030293425,
+                "d": 7168,
+                "charge": 2352497,
+                "calls": 4028,
+                "rows": 4264,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e14": {
+                "bytes": 2060089945,
+                "d": 14336,
+                "charge": 4208089,
+                "calls": 7192,
+                "rows": 7891,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "d1": { "bytes": 88441106, "wins": { "7": 0, "14": 0 } },
+              "d2": { "bytes": 119662841, "wins": { "7": 0, "14": 0 } },
+              "d4": { "bytes": 178925682, "wins": { "7": 0, "14": 0 } },
+              "d7": { "bytes": 266683185, "wins": { "7": 0, "14": 0 } },
+              "d14": { "bytes": 468442649, "wins": { "7": 0, "14": 0 } }
+            },
+            "4": {
+              "p7": {
+                "bytes": 54499730,
+                "d": 7168,
+                "charge": 54499730,
+                "calls": 90318,
+                "rows": 232969,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 54499730,
+                "d": 14336,
+                "charge": 54499730,
+                "calls": 90318,
+                "rows": 232969,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 37092290,
+                "d": 1024,
+                "charge": 380114,
+                "calls": 652,
+                "rows": 667,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e2": {
+                "bytes": 74151961,
+                "d": 2048,
+                "charge": 727609,
+                "calls": 1248,
+                "rows": 1278,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e4": {
+                "bytes": 148255090,
+                "d": 4096,
+                "charge": 1406386,
+                "calls": 2411,
+                "rows": 2495,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e7": {
+                "bytes": 259337729,
+                "d": 7168,
+                "charge": 2352497,
+                "calls": 4028,
+                "rows": 4264,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e14": {
+                "bytes": 518178553,
+                "d": 14336,
+                "charge": 4208089,
+                "calls": 7192,
+                "rows": 7891,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "d1": { "bytes": 22395362, "wins": { "7": 0, "14": 0 } },
+              "d2": { "bytes": 30461417, "wins": { "7": 0, "14": 0 } },
+              "d4": { "bytes": 45786210, "wins": { "7": 0, "14": 0 } },
+              "d7": { "bytes": 68435169, "wins": { "7": 0, "14": 0 } },
+              "d14": { "bytes": 120266729, "wins": { "7": 8, "14": 0 } }
+            },
+            "16": {
+              "p7": {
+                "bytes": 54499730,
+                "d": 7168,
+                "charge": 54499730,
+                "calls": 90318,
+                "rows": 232969,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 54499730,
+                "d": 14336,
+                "charge": 54499730,
+                "calls": 90318,
+                "rows": 232969,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 9558158,
+                "d": 1024,
+                "charge": 380114,
+                "calls": 652,
+                "rows": 667,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e2": {
+                "bytes": 19083697,
+                "d": 2048,
+                "charge": 727609,
+                "calls": 1248,
+                "rows": 1278,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e4": {
+                "bytes": 38118562,
+                "d": 4096,
+                "charge": 1406386,
+                "calls": 2411,
+                "rows": 2495,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e7": {
+                "bytes": 66598805,
+                "d": 7168,
+                "charge": 2352497,
+                "calls": 4028,
+                "rows": 4264,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e14": {
+                "bytes": 132700705,
+                "d": 14336,
+                "charge": 4208089,
+                "calls": 7192,
+                "rows": 7891,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "d1": { "bytes": 5883926, "wins": { "7": 16, "14": 0 } },
+              "d2": { "bytes": 8161061, "wins": { "7": 16, "14": 3 } },
+              "d4": { "bytes": 12501342, "wins": { "7": 16, "14": 16 } },
+              "d7": { "bytes": 18873165, "wins": { "7": 16, "14": 16 } },
+              "d14": { "bytes": 33222749, "wins": { "7": 16, "14": 16 } }
+            },
+            "64": {
+              "p7": {
+                "bytes": 54499730,
+                "d": 7168,
+                "charge": 54499730,
+                "calls": 90318,
+                "rows": 232969,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 54499730,
+                "d": 14336,
+                "charge": 54499730,
+                "calls": 90318,
+                "rows": 232969,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 2674625,
+                "d": 1024,
+                "charge": 380114,
+                "calls": 652,
+                "rows": 667,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e2": {
+                "bytes": 5316631,
+                "d": 2048,
+                "charge": 727609,
+                "calls": 1248,
+                "rows": 1278,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e4": {
+                "bytes": 10584430,
+                "d": 4096,
+                "charge": 1406386,
+                "calls": 2411,
+                "rows": 2495,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e7": {
+                "bytes": 18414074,
+                "d": 7168,
+                "charge": 2352497,
+                "calls": 4028,
+                "rows": 4264,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e14": {
+                "bytes": 36331243,
+                "d": 14336,
+                "charge": 4208089,
+                "calls": 7192,
+                "rows": 7891,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "d1": { "bytes": 1756067, "wins": { "7": 16, "14": 16 } },
+              "d2": { "bytes": 2585972, "wins": { "7": 16, "14": 16 } },
+              "d4": { "bytes": 4180125, "wins": { "7": 16, "14": 16 } },
+              "d7": { "bytes": 6482664, "wins": { "7": 16, "14": 16 } },
+              "d14": { "bytes": 11461754, "wins": { "7": 16, "14": 16 } }
+            }
+          }
+        },
+        "16": {
+          "count": 1601,
+          "grade": {
+            "e1": 1601,
+            "e14": 22109,
+            "e2": 3202,
+            "e4": 6402,
+            "e7": 11193,
+            "p14": 22109,
+            "p7": 11193
+          },
+          "stopped": { "1": 0, "14": 5746, "2": 207, "4": 644, "7": 1489 },
+          "pool": {
+            "1": {
+              "p7": {
+                "bytes": 73844865,
+                "d": 7168,
+                "charge": 73844865,
+                "calls": 102630,
+                "rows": 933508,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 73844865,
+                "d": 14336,
+                "charge": 73844865,
+                "calls": 102630,
+                "rows": 933508,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 148266529,
+                "d": 1024,
+                "charge": 1417825,
+                "calls": 2422,
+                "rows": 2702,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e2": {
+                "bytes": 296412535,
+                "d": 2048,
+                "charge": 2715127,
+                "calls": 4637,
+                "rows": 5197,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e4": {
+                "bytes": 592492100,
+                "d": 4096,
+                "charge": 5097284,
+                "calls": 8684,
+                "rows": 10164,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e7": {
+                "bytes": 1036007826,
+                "d": 7168,
+                "charge": 8066898,
+                "calls": 13673,
+                "rows": 17425,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e14": {
+                "bytes": 2068496451,
+                "d": 14336,
+                "charge": 12614595,
+                "calls": 21139,
+                "rows": 32082,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "d1": { "bytes": 89478817, "wins": { "7": 0, "14": 0 } },
+              "d2": { "bytes": 121650359, "wins": { "7": 0, "14": 0 } },
+              "d4": { "bytes": 182616580, "wins": { "7": 0, "14": 0 } },
+              "d7": { "bytes": 272397586, "wins": { "7": 0, "14": 0 } },
+              "d14": { "bytes": 476849155, "wins": { "7": 0, "14": 0 } }
+            },
+            "4": {
+              "p7": {
+                "bytes": 29888574,
+                "d": 7168,
+                "charge": 29888574,
+                "calls": 26112,
+                "rows": 931501,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 29888574,
+                "d": 14336,
+                "charge": 29888574,
+                "calls": 26112,
+                "rows": 931501,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 37796492,
+                "d": 1024,
+                "charge": 1084316,
+                "calls": 1826,
+                "rows": 2694,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e2": {
+                "bytes": 75486519,
+                "d": 2048,
+                "charge": 2062167,
+                "calls": 3470,
+                "rows": 5181,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e4": {
+                "bytes": 150342864,
+                "d": 4096,
+                "charge": 3494160,
+                "calls": 5816,
+                "rows": 10132,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e7": {
+                "bytes": 261727259,
+                "d": 7168,
+                "charge": 4742027,
+                "calls": 7729,
+                "rows": 17369,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e14": {
+                "bytes": 519900734,
+                "d": 14336,
+                "charge": 5930270,
+                "calls": 9234,
+                "rows": 31973,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "d1": { "bytes": 23099564, "wins": { "7": 0, "14": 0 } },
+              "d2": { "bytes": 31795975, "wins": { "7": 0, "14": 0 } },
+              "d4": { "bytes": 47873984, "wins": { "7": 0, "14": 0 } },
+              "d7": { "bytes": 70824699, "wins": { "7": 0, "14": 0 } },
+              "d14": { "bytes": 121988910, "wins": { "7": 0, "14": 0 } }
+            },
+            "16": {
+              "p7": {
+                "bytes": 21705083,
+                "d": 7168,
+                "charge": 21705083,
+                "calls": 12573,
+                "rows": 924032,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 21705083,
+                "d": 14336,
+                "charge": 21705083,
+                "calls": 12573,
+                "rows": 924032,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 9796289,
+                "d": 1024,
+                "charge": 618245,
+                "calls": 1000,
+                "rows": 2669,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e2": {
+                "bytes": 19514449,
+                "d": 2048,
+                "charge": 1158361,
+                "calls": 1868,
+                "rows": 5134,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e4": {
+                "bytes": 38352537,
+                "d": 4096,
+                "charge": 1640361,
+                "calls": 2536,
+                "rows": 10041,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e7": {
+                "bytes": 66209826,
+                "d": 7168,
+                "charge": 1963518,
+                "calls": 2843,
+                "rows": 17212,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e14": {
+                "bytes": 130919255,
+                "d": 14336,
+                "charge": 2426639,
+                "calls": 3138,
+                "rows": 31688,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "d1": { "bytes": 6122057, "wins": { "7": 0, "14": 0 } },
+              "d2": { "bytes": 8591813, "wins": { "7": 0, "14": 0 } },
+              "d4": { "bytes": 12735317, "wins": { "7": 7, "14": 0 } },
+              "d7": { "bytes": 18484186, "wins": { "7": 12, "14": 0 } },
+              "d14": { "bytes": 31441299, "wins": { "7": 16, "14": 0 } }
+            },
+            "64": {
+              "p7": {
+                "bytes": 19308200,
+                "d": 7168,
+                "charge": 19308200,
+                "calls": 9767,
+                "rows": 891733,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 19308200,
+                "d": 14336,
+                "charge": 19308200,
+                "calls": 9767,
+                "rows": 891733,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 2564434,
+                "d": 1024,
+                "charge": 269923,
+                "calls": 391,
+                "rows": 2556,
+                "wins": { "7": 11, "14": 0 }
+              },
+              "e2": {
+                "bytes": 5075721,
+                "d": 2048,
+                "charge": 486699,
+                "calls": 694,
+                "rows": 4915,
+                "wins": { "7": 11, "14": 0 }
+              },
+              "e4": {
+                "bytes": 9837422,
+                "d": 4096,
+                "charge": 659378,
+                "calls": 839,
+                "rows": 9611,
+                "wins": { "7": 11, "14": 0 }
+              },
+              "e7": {
+                "bytes": 16907455,
+                "d": 7168,
+                "charge": 845878,
+                "calls": 937,
+                "rows": 16474,
+                "wins": { "7": 12, "14": 0 }
+              },
+              "e14": {
+                "bytes": 33321631,
+                "d": 14336,
+                "charge": 1198477,
+                "calls": 1089,
+                "rows": 30315,
+                "wins": { "7": 12, "14": 0 }
+              },
+              "d1": { "bytes": 1645876, "wins": { "7": 16, "14": 0 } },
+              "d2": { "bytes": 2345062, "wins": { "7": 16, "14": 16 } },
+              "d4": { "bytes": 3433117, "wins": { "7": 16, "14": 16 } },
+              "d7": { "bytes": 4976045, "wins": { "7": 16, "14": 16 } },
+              "d14": { "bytes": 8452142, "wins": { "7": 16, "14": 16 } }
+            }
+          },
+          "feed_only": {
+            "1": {
+              "p7": {
+                "bytes": 73844865,
+                "d": 7168,
+                "charge": 73844865,
+                "calls": 102630,
+                "rows": 933508,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 73844865,
+                "d": 14336,
+                "charge": 73844865,
+                "calls": 102630,
+                "rows": 933508,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 148266529,
+                "d": 1024,
+                "charge": 1417825,
+                "calls": 2422,
+                "rows": 2702,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e2": {
+                "bytes": 296412535,
+                "d": 2048,
+                "charge": 2715127,
+                "calls": 4637,
+                "rows": 5197,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e4": {
+                "bytes": 592492100,
+                "d": 4096,
+                "charge": 5097284,
+                "calls": 8684,
+                "rows": 10164,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e7": {
+                "bytes": 1036007826,
+                "d": 7168,
+                "charge": 8066898,
+                "calls": 13673,
+                "rows": 17425,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e14": {
+                "bytes": 2068496451,
+                "d": 14336,
+                "charge": 12614595,
+                "calls": 21139,
+                "rows": 32082,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "d1": { "bytes": 89478817, "wins": { "7": 0, "14": 0 } },
+              "d2": { "bytes": 121650359, "wins": { "7": 0, "14": 0 } },
+              "d4": { "bytes": 182616580, "wins": { "7": 0, "14": 0 } },
+              "d7": { "bytes": 272397586, "wins": { "7": 0, "14": 0 } },
+              "d14": { "bytes": 476849155, "wins": { "7": 0, "14": 0 } }
+            },
+            "4": {
+              "p7": {
+                "bytes": 73844865,
+                "d": 7168,
+                "charge": 73844865,
+                "calls": 102630,
+                "rows": 933508,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 73844865,
+                "d": 14336,
+                "charge": 73844865,
+                "calls": 102630,
+                "rows": 933508,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 38130001,
+                "d": 1024,
+                "charge": 1417825,
+                "calls": 2422,
+                "rows": 2702,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e2": {
+                "bytes": 76139479,
+                "d": 2048,
+                "charge": 2715127,
+                "calls": 4637,
+                "rows": 5197,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e4": {
+                "bytes": 151945988,
+                "d": 4096,
+                "charge": 5097284,
+                "calls": 8684,
+                "rows": 10164,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e7": {
+                "bytes": 265052130,
+                "d": 7168,
+                "charge": 8066898,
+                "calls": 13673,
+                "rows": 17425,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e14": {
+                "bytes": 526585059,
+                "d": 14336,
+                "charge": 12614595,
+                "calls": 21139,
+                "rows": 32082,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "d1": { "bytes": 23433073, "wins": { "7": 0, "14": 0 } },
+              "d2": { "bytes": 32448935, "wins": { "7": 0, "14": 0 } },
+              "d4": { "bytes": 49477108, "wins": { "7": 0, "14": 0 } },
+              "d7": { "bytes": 74149570, "wins": { "7": 8, "14": 0 } },
+              "d14": { "bytes": 128673235, "wins": { "7": 8, "14": 0 } }
+            },
+            "16": {
+              "p7": {
+                "bytes": 73844865,
+                "d": 7168,
+                "charge": 73844865,
+                "calls": 102630,
+                "rows": 933508,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 73844865,
+                "d": 14336,
+                "charge": 73844865,
+                "calls": 102630,
+                "rows": 933508,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 10595869,
+                "d": 1024,
+                "charge": 1417825,
+                "calls": 2422,
+                "rows": 2702,
+                "wins": { "7": 8, "14": 0 }
+              },
+              "e2": {
+                "bytes": 21071215,
+                "d": 2048,
+                "charge": 2715127,
+                "calls": 4637,
+                "rows": 5197,
+                "wins": { "7": 8, "14": 0 }
+              },
+              "e4": {
+                "bytes": 41809460,
+                "d": 4096,
+                "charge": 5097284,
+                "calls": 8684,
+                "rows": 10164,
+                "wins": { "7": 8, "14": 0 }
+              },
+              "e7": {
+                "bytes": 72313206,
+                "d": 7168,
+                "charge": 8066898,
+                "calls": 13673,
+                "rows": 17425,
+                "wins": { "7": 8, "14": 0 }
+              },
+              "e14": {
+                "bytes": 141107211,
+                "d": 14336,
+                "charge": 12614595,
+                "calls": 21139,
+                "rows": 32082,
+                "wins": { "7": 8, "14": 0 }
+              },
+              "d1": { "bytes": 6921637, "wins": { "7": 16, "14": 0 } },
+              "d2": { "bytes": 10148579, "wins": { "7": 16, "14": 15 } },
+              "d4": { "bytes": 16192240, "wins": { "7": 16, "14": 16 } },
+              "d7": { "bytes": 24587566, "wins": { "7": 16, "14": 16 } },
+              "d14": { "bytes": 41629255, "wins": { "7": 16, "14": 16 } }
+            },
+            "64": {
+              "p7": {
+                "bytes": 73844865,
+                "d": 7168,
+                "charge": 73844865,
+                "calls": 102630,
+                "rows": 933508,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 73844865,
+                "d": 14336,
+                "charge": 73844865,
+                "calls": 102630,
+                "rows": 933508,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 3712336,
+                "d": 1024,
+                "charge": 1417825,
+                "calls": 2422,
+                "rows": 2702,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e2": {
+                "bytes": 7304149,
+                "d": 2048,
+                "charge": 2715127,
+                "calls": 4637,
+                "rows": 5197,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e4": {
+                "bytes": 14275328,
+                "d": 4096,
+                "charge": 5097284,
+                "calls": 8684,
+                "rows": 10164,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e7": {
+                "bytes": 24128475,
+                "d": 7168,
+                "charge": 8066898,
+                "calls": 13673,
+                "rows": 17425,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e14": {
+                "bytes": 44737749,
+                "d": 14336,
+                "charge": 12614595,
+                "calls": 21139,
+                "rows": 32082,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "d1": { "bytes": 2793778, "wins": { "7": 16, "14": 16 } },
+              "d2": { "bytes": 4573490, "wins": { "7": 16, "14": 16 } },
+              "d4": { "bytes": 7871023, "wins": { "7": 16, "14": 16 } },
+              "d7": { "bytes": 12197065, "wins": { "7": 16, "14": 16 } },
+              "d14": { "bytes": 19868260, "wins": { "7": 16, "14": 16 } }
+            }
+          }
+        },
+        "64": {
+          "count": 6516,
+          "grade": {
+            "e1": 6516,
+            "e14": 89826,
+            "e2": 13032,
+            "e4": 26054,
+            "e7": 45534,
+            "p14": 89826,
+            "p7": 45534
+          },
+          "stopped": { "1": 0, "14": 23099, "2": 842, "4": 2629, "7": 6069 },
+          "pool": {
+            "1": {
+              "p7": {
+                "bytes": 119807268,
+                "d": 7168,
+                "charge": 119807268,
+                "calls": 104438,
+                "rows": 3743957,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 119807268,
+                "d": 14336,
+                "charge": 119807268,
+                "calls": 104438,
+                "rows": 3743957,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 151239667,
+                "d": 1024,
+                "charge": 4390963,
+                "calls": 7394,
+                "rows": 10927,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e2": {
+                "bytes": 302017684,
+                "d": 2048,
+                "charge": 8320276,
+                "calls": 13996,
+                "rows": 21012,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e4": {
+                "bytes": 601386858,
+                "d": 4096,
+                "charge": 13992042,
+                "calls": 23266,
+                "rows": 41079,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e7": {
+                "bytes": 1046896780,
+                "d": 7168,
+                "charge": 18955852,
+                "calls": 30857,
+                "rows": 70420,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e14": {
+                "bytes": 2079557929,
+                "d": 14336,
+                "charge": 23676073,
+                "calls": 36786,
+                "rows": 129879,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "d1": { "bytes": 92451955, "wins": { "7": 0, "14": 0 } },
+              "d2": { "bytes": 127255508, "wins": { "7": 0, "14": 0 } },
+              "d4": { "bytes": 191511338, "wins": { "7": 0, "14": 0 } },
+              "d7": { "bytes": 283286540, "wins": { "7": 0, "14": 0 } },
+              "d14": { "bytes": 487910633, "wins": { "7": 0, "14": 0 } }
+            },
+            "4": {
+              "p7": {
+                "bytes": 87222748,
+                "d": 7168,
+                "charge": 87222748,
+                "calls": 50545,
+                "rows": 3713999,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 87222748,
+                "d": 14336,
+                "charge": 87222748,
+                "calls": 50545,
+                "rows": 3713999,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 39177111,
+                "d": 1024,
+                "charge": 2464935,
+                "calls": 3981,
+                "rows": 10819,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e2": {
+                "bytes": 77998779,
+                "d": 2048,
+                "charge": 4574427,
+                "calls": 7358,
+                "rows": 20801,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e4": {
+                "bytes": 153314222,
+                "d": 4096,
+                "charge": 6465518,
+                "calls": 9958,
+                "rows": 40662,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e7": {
+                "bytes": 264750742,
+                "d": 7168,
+                "charge": 7765510,
+                "calls": 11190,
+                "rows": 69699,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e14": {
+                "bytes": 523652049,
+                "d": 14336,
+                "charge": 9681585,
+                "calls": 12457,
+                "rows": 128510,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "d1": { "bytes": 24480183, "wins": { "7": 0, "14": 0 } },
+              "d2": { "bytes": 34308235, "wins": { "7": 0, "14": 0 } },
+              "d4": { "bytes": 50845342, "wins": { "7": 8, "14": 0 } },
+              "d7": { "bytes": 73848182, "wins": { "7": 12, "14": 0 } },
+              "d14": { "bytes": 125740225, "wins": { "7": 16, "14": 0 } }
+            },
+            "16": {
+              "p7": {
+                "bytes": 77632315,
+                "d": 7168,
+                "charge": 77632315,
+                "calls": 39184,
+                "rows": 3589841,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 77632315,
+                "d": 14336,
+                "charge": 77632315,
+                "calls": 39184,
+                "rows": 3589841,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 10284311,
+                "d": 1024,
+                "charge": 1106267,
+                "calls": 1605,
+                "rows": 10401,
+                "wins": { "7": 11, "14": 0 }
+              },
+              "e2": {
+                "bytes": 20321852,
+                "d": 2048,
+                "charge": 1965764,
+                "calls": 2797,
+                "rows": 20003,
+                "wins": { "7": 12, "14": 0 }
+              },
+              "e4": {
+                "bytes": 39350409,
+                "d": 4096,
+                "charge": 2638233,
+                "calls": 3334,
+                "rows": 39107,
+                "wins": { "7": 12, "14": 0 }
+              },
+              "e7": {
+                "bytes": 67634787,
+                "d": 7168,
+                "charge": 3388479,
+                "calls": 3716,
+                "rows": 67036,
+                "wins": { "7": 12, "14": 0 }
+              },
+              "e14": {
+                "bytes": 133259204,
+                "d": 14336,
+                "charge": 4766588,
+                "calls": 4226,
+                "rows": 123617,
+                "wins": { "7": 12, "14": 0 }
+              },
+              "d1": { "bytes": 6610079, "wins": { "7": 16, "14": 0 } },
+              "d2": { "bytes": 9399216, "wins": { "7": 16, "14": 16 } },
+              "d4": { "bytes": 13733189, "wins": { "7": 16, "14": 16 } },
+              "d7": { "bytes": 19909147, "wins": { "7": 16, "14": 16 } },
+              "d14": { "bytes": 33781248, "wins": { "7": 16, "14": 16 } }
+            },
+            "64": {
+              "p7": {
+                "bytes": 65990066,
+                "d": 7168,
+                "charge": 65990066,
+                "calls": 32307,
+                "rows": 3151355,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 65990066,
+                "d": 14336,
+                "charge": 65990066,
+                "calls": 32307,
+                "rows": 3151355,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 2772149,
+                "d": 1024,
+                "charge": 477638,
+                "calls": 557,
+                "rows": 8927,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e2": {
+                "bytes": 5400213,
+                "d": 2048,
+                "charge": 811191,
+                "calls": 880,
+                "rows": 17160,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e4": {
+                "bytes": 10416039,
+                "d": 4096,
+                "charge": 1237995,
+                "calls": 1103,
+                "rows": 33540,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e7": {
+                "bytes": 17929727,
+                "d": 7168,
+                "charge": 1868150,
+                "calls": 1431,
+                "rows": 57466,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e14": {
+                "bytes": 35215634,
+                "d": 14336,
+                "charge": 3092480,
+                "calls": 1972,
+                "rows": 105841,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "d1": { "bytes": 1853591, "wins": { "7": 16, "14": 16 } },
+              "d2": { "bytes": 2669554, "wins": { "7": 16, "14": 16 } },
+              "d4": { "bytes": 4011734, "wins": { "7": 16, "14": 16 } },
+              "d7": { "bytes": 5998317, "wins": { "7": 16, "14": 16 } },
+              "d14": { "bytes": 10346145, "wins": { "7": 16, "14": 16 } }
+            }
+          },
+          "feed_only": {
+            "1": {
+              "p7": {
+                "bytes": 119807268,
+                "d": 7168,
+                "charge": 119807268,
+                "calls": 104438,
+                "rows": 3743957,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 119807268,
+                "d": 14336,
+                "charge": 119807268,
+                "calls": 104438,
+                "rows": 3743957,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 151239667,
+                "d": 1024,
+                "charge": 4390963,
+                "calls": 7394,
+                "rows": 10927,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e2": {
+                "bytes": 302017684,
+                "d": 2048,
+                "charge": 8320276,
+                "calls": 13996,
+                "rows": 21012,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e4": {
+                "bytes": 601386858,
+                "d": 4096,
+                "charge": 13992042,
+                "calls": 23266,
+                "rows": 41079,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e7": {
+                "bytes": 1046896780,
+                "d": 7168,
+                "charge": 18955852,
+                "calls": 30857,
+                "rows": 70420,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e14": {
+                "bytes": 2079557929,
+                "d": 14336,
+                "charge": 23676073,
+                "calls": 36786,
+                "rows": 129879,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "d1": { "bytes": 92451955, "wins": { "7": 0, "14": 0 } },
+              "d2": { "bytes": 127255508, "wins": { "7": 0, "14": 0 } },
+              "d4": { "bytes": 191511338, "wins": { "7": 0, "14": 0 } },
+              "d7": { "bytes": 283286540, "wins": { "7": 0, "14": 0 } },
+              "d14": { "bytes": 487910633, "wins": { "7": 0, "14": 0 } }
+            },
+            "4": {
+              "p7": {
+                "bytes": 119807268,
+                "d": 7168,
+                "charge": 119807268,
+                "calls": 104438,
+                "rows": 3743957,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 119807268,
+                "d": 14336,
+                "charge": 119807268,
+                "calls": 104438,
+                "rows": 3743957,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 41103139,
+                "d": 1024,
+                "charge": 4390963,
+                "calls": 7394,
+                "rows": 10927,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e2": {
+                "bytes": 81744628,
+                "d": 2048,
+                "charge": 8320276,
+                "calls": 13996,
+                "rows": 21012,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e4": {
+                "bytes": 160840746,
+                "d": 4096,
+                "charge": 13992042,
+                "calls": 23266,
+                "rows": 41079,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e7": {
+                "bytes": 275941084,
+                "d": 7168,
+                "charge": 18955852,
+                "calls": 30857,
+                "rows": 70420,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e14": {
+                "bytes": 537646537,
+                "d": 14336,
+                "charge": 23676073,
+                "calls": 36786,
+                "rows": 129879,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "d1": { "bytes": 26406211, "wins": { "7": 0, "14": 0 } },
+              "d2": { "bytes": 38054084, "wins": { "7": 0, "14": 0 } },
+              "d4": { "bytes": 58371866, "wins": { "7": 16, "14": 0 } },
+              "d7": { "bytes": 85038524, "wins": { "7": 16, "14": 0 } },
+              "d14": { "bytes": 139734713, "wins": { "7": 16, "14": 0 } }
+            },
+            "16": {
+              "p7": {
+                "bytes": 119807268,
+                "d": 7168,
+                "charge": 119807268,
+                "calls": 104438,
+                "rows": 3743957,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 119807268,
+                "d": 14336,
+                "charge": 119807268,
+                "calls": 104438,
+                "rows": 3743957,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 13569007,
+                "d": 1024,
+                "charge": 4390963,
+                "calls": 7394,
+                "rows": 10927,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "e2": {
+                "bytes": 26676364,
+                "d": 2048,
+                "charge": 8320276,
+                "calls": 13996,
+                "rows": 21012,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "e4": {
+                "bytes": 50704218,
+                "d": 4096,
+                "charge": 13992042,
+                "calls": 23266,
+                "rows": 41079,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "e7": {
+                "bytes": 83202160,
+                "d": 7168,
+                "charge": 18955852,
+                "calls": 30857,
+                "rows": 70420,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "e14": {
+                "bytes": 152168689,
+                "d": 14336,
+                "charge": 23676073,
+                "calls": 36786,
+                "rows": 129879,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "d1": { "bytes": 9894775, "wins": { "7": 16, "14": 8 } },
+              "d2": { "bytes": 15753728, "wins": { "7": 16, "14": 8 } },
+              "d4": { "bytes": 25086998, "wins": { "7": 16, "14": 16 } },
+              "d7": { "bytes": 35476520, "wins": { "7": 16, "14": 16 } },
+              "d14": { "bytes": 52690733, "wins": { "7": 16, "14": 16 } }
+            },
+            "64": {
+              "p7": {
+                "bytes": 119807268,
+                "d": 7168,
+                "charge": 119807268,
+                "calls": 104438,
+                "rows": 3743957,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 119807268,
+                "d": 14336,
+                "charge": 119807268,
+                "calls": 104438,
+                "rows": 3743957,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 6685474,
+                "d": 1024,
+                "charge": 4390963,
+                "calls": 7394,
+                "rows": 10927,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e2": {
+                "bytes": 12909298,
+                "d": 2048,
+                "charge": 8320276,
+                "calls": 13996,
+                "rows": 21012,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e4": {
+                "bytes": 23170086,
+                "d": 4096,
+                "charge": 13992042,
+                "calls": 23266,
+                "rows": 41079,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e7": {
+                "bytes": 35017429,
+                "d": 7168,
+                "charge": 18955852,
+                "calls": 30857,
+                "rows": 70420,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e14": {
+                "bytes": 55799227,
+                "d": 14336,
+                "charge": 23676073,
+                "calls": 36786,
+                "rows": 129879,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "d1": { "bytes": 5766916, "wins": { "7": 16, "14": 16 } },
+              "d2": { "bytes": 10178639, "wins": { "7": 16, "14": 16 } },
+              "d4": { "bytes": 16765781, "wins": { "7": 16, "14": 16 } },
+              "d7": { "bytes": 23086019, "wins": { "7": 16, "14": 16 } },
+              "d14": { "bytes": 30929738, "wins": { "7": 16, "14": 16 } }
+            }
+          }
+        },
+        "256": {
+          "count": 26098,
+          "grade": {
+            "e1": 26098,
+            "e14": 359006,
+            "e2": 52196,
+            "e4": 104326,
+            "e7": 182203,
+            "p14": 359006,
+            "p7": 182203
+          },
+          "stopped": { "1": 0, "14": 91804, "2": 3333, "4": 10385, "7": 24003 },
+          "pool": {
+            "1": {
+              "p7": {
+                "bytes": 350747966,
+                "d": 7168,
+                "charge": 350747966,
+                "calls": 202873,
+                "rows": 14954161,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 350747966,
+                "d": 14336,
+                "charge": 350747966,
+                "calls": 202873,
+                "rows": 14954161,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 156777609,
+                "d": 1024,
+                "charge": 9928905,
+                "calls": 16050,
+                "rows": 43197,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e2": {
+                "bytes": 312082065,
+                "d": 2048,
+                "charge": 18384657,
+                "calls": 29591,
+                "rows": 83061,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e4": {
+                "bytes": 613314119,
+                "d": 4096,
+                "charge": 25919303,
+                "calls": 39936,
+                "rows": 162403,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e7": {
+                "bytes": 1059089877,
+                "d": 7168,
+                "charge": 31148949,
+                "calls": 44915,
+                "rows": 278376,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e14": {
+                "bytes": 2094803402,
+                "d": 14336,
+                "charge": 38921546,
+                "calls": 50184,
+                "rows": 512954,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "d1": { "bytes": 97989897, "wins": { "7": 0, "14": 0 } },
+              "d2": { "bytes": 137319889, "wins": { "7": 0, "14": 0 } },
+              "d4": { "bytes": 203438599, "wins": { "7": 8, "14": 0 } },
+              "d7": { "bytes": 295479637, "wins": { "7": 14, "14": 0 } },
+              "d14": { "bytes": 503156106, "wins": { "7": 16, "14": 0 } }
+            },
+            "4": {
+              "p7": {
+                "bytes": 312366000,
+                "d": 7168,
+                "charge": 312366000,
+                "calls": 157439,
+                "rows": 14457820,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 312366000,
+                "d": 14336,
+                "charge": 312366000,
+                "calls": 157439,
+                "rows": 14457820,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 41110131,
+                "d": 1024,
+                "charge": 4397955,
+                "calls": 6375,
+                "rows": 41519,
+                "wins": { "7": 11, "14": 0 }
+              },
+              "e2": {
+                "bytes": 81182427,
+                "d": 2048,
+                "charge": 7758075,
+                "calls": 11008,
+                "rows": 79820,
+                "wins": { "7": 11, "14": 0 }
+              },
+              "e4": {
+                "bytes": 157287232,
+                "d": 4096,
+                "charge": 10438528,
+                "calls": 13145,
+                "rows": 156061,
+                "wins": { "7": 12, "14": 0 }
+              },
+              "e7": {
+                "bytes": 270415471,
+                "d": 7168,
+                "charge": 13430239,
+                "calls": 14664,
+                "rows": 267494,
+                "wins": { "7": 12, "14": 0 }
+              },
+              "e14": {
+                "bytes": 532892360,
+                "d": 14336,
+                "charge": 18921896,
+                "calls": 16694,
+                "rows": 492769,
+                "wins": { "7": 13, "14": 0 }
+              },
+              "d1": { "bytes": 26413203, "wins": { "7": 16, "14": 0 } },
+              "d2": { "bytes": 37491883, "wins": { "7": 16, "14": 16 } },
+              "d4": { "bytes": 54818352, "wins": { "7": 16, "14": 16 } },
+              "d7": { "bytes": 79512911, "wins": { "7": 16, "14": 16 } },
+              "d14": { "bytes": 134980536, "wins": { "7": 16, "14": 16 } }
+            },
+            "16": {
+              "p7": {
+                "bytes": 265229024,
+                "d": 7168,
+                "charge": 265229024,
+                "calls": 129888,
+                "rows": 12672318,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 265229024,
+                "d": 14336,
+                "charge": 265229024,
+                "calls": 129888,
+                "rows": 12672318,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 11107307,
+                "d": 1024,
+                "charge": 1929263,
+                "calls": 2266,
+                "rows": 35592,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e2": {
+                "bytes": 21608019,
+                "d": 2048,
+                "charge": 3251931,
+                "calls": 3542,
+                "rows": 68406,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e4": {
+                "bytes": 41635244,
+                "d": 4096,
+                "charge": 4923068,
+                "calls": 4375,
+                "rows": 133726,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e7": {
+                "bytes": 71625330,
+                "d": 7168,
+                "charge": 7379022,
+                "calls": 5581,
+                "rows": 229144,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e14": {
+                "bytes": 140781386,
+                "d": 14336,
+                "charge": 12288770,
+                "calls": 7796,
+                "rows": 422051,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "d1": { "bytes": 7433075, "wins": { "7": 16, "14": 16 } },
+              "d2": { "bytes": 10685383, "wins": { "7": 16, "14": 16 } },
+              "d4": { "bytes": 16018024, "wins": { "7": 16, "14": 16 } },
+              "d7": { "bytes": 23899690, "wins": { "7": 16, "14": 16 } },
+              "d14": { "bytes": 41303430, "wins": { "7": 16, "14": 16 } }
+            },
+            "64": {
+              "p7": {
+                "bytes": 165624327,
+                "d": 7168,
+                "charge": 165624327,
+                "calls": 81222,
+                "rows": 8041136,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 165624327,
+                "d": 14336,
+                "charge": 165624327,
+                "calls": 81222,
+                "rows": 8041136,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 3114107,
+                "d": 1024,
+                "charge": 819596,
+                "calls": 791,
+                "rows": 21007,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e2": {
+                "bytes": 5971970,
+                "d": 2048,
+                "charge": 1382948,
+                "calls": 1180,
+                "rows": 40302,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e4": {
+                "bytes": 11519901,
+                "d": 4096,
+                "charge": 2341857,
+                "calls": 1651,
+                "rows": 78700,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e7": {
+                "bytes": 19787934,
+                "d": 7168,
+                "charge": 3726357,
+                "calls": 2286,
+                "rows": 134677,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e14": {
+                "bytes": 38586072,
+                "d": 14336,
+                "charge": 6462918,
+                "calls": 3388,
+                "rows": 247769,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "d1": { "bytes": 2195549, "wins": { "7": 16, "14": 16 } },
+              "d2": { "bytes": 3241311, "wins": { "7": 16, "14": 16 } },
+              "d4": { "bytes": 5115596, "wins": { "7": 16, "14": 16 } },
+              "d7": { "bytes": 7856524, "wins": { "7": 16, "14": 16 } },
+              "d14": { "bytes": 13716583, "wins": { "7": 16, "14": 16 } }
+            }
+          },
+          "feed_only": {
+            "1": {
+              "p7": {
+                "bytes": 350747966,
+                "d": 7168,
+                "charge": 350747966,
+                "calls": 202873,
+                "rows": 14954161,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 350747966,
+                "d": 14336,
+                "charge": 350747966,
+                "calls": 202873,
+                "rows": 14954161,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 156777609,
+                "d": 1024,
+                "charge": 9928905,
+                "calls": 16050,
+                "rows": 43197,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e2": {
+                "bytes": 312082065,
+                "d": 2048,
+                "charge": 18384657,
+                "calls": 29591,
+                "rows": 83061,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e4": {
+                "bytes": 613314119,
+                "d": 4096,
+                "charge": 25919303,
+                "calls": 39936,
+                "rows": 162403,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e7": {
+                "bytes": 1059089877,
+                "d": 7168,
+                "charge": 31148949,
+                "calls": 44915,
+                "rows": 278376,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "e14": {
+                "bytes": 2094803402,
+                "d": 14336,
+                "charge": 38921546,
+                "calls": 50184,
+                "rows": 512954,
+                "wins": { "7": 0, "14": 0 }
+              },
+              "d1": { "bytes": 97989897, "wins": { "7": 0, "14": 0 } },
+              "d2": { "bytes": 137319889, "wins": { "7": 0, "14": 0 } },
+              "d4": { "bytes": 203438599, "wins": { "7": 8, "14": 0 } },
+              "d7": { "bytes": 295479637, "wins": { "7": 14, "14": 0 } },
+              "d14": { "bytes": 503156106, "wins": { "7": 16, "14": 0 } }
+            },
+            "4": {
+              "p7": {
+                "bytes": 350747966,
+                "d": 7168,
+                "charge": 350747966,
+                "calls": 202873,
+                "rows": 14954161,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 350747966,
+                "d": 14336,
+                "charge": 350747966,
+                "calls": 202873,
+                "rows": 14954161,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 46641081,
+                "d": 1024,
+                "charge": 9928905,
+                "calls": 16050,
+                "rows": 43197,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "e2": {
+                "bytes": 91809009,
+                "d": 2048,
+                "charge": 18384657,
+                "calls": 29591,
+                "rows": 83061,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "e4": {
+                "bytes": 172768007,
+                "d": 4096,
+                "charge": 25919303,
+                "calls": 39936,
+                "rows": 162403,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "e7": {
+                "bytes": 288134181,
+                "d": 7168,
+                "charge": 31148949,
+                "calls": 44915,
+                "rows": 278376,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "e14": {
+                "bytes": 552892010,
+                "d": 14336,
+                "charge": 38921546,
+                "calls": 50184,
+                "rows": 512954,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "d1": { "bytes": 31944153, "wins": { "7": 16, "14": 0 } },
+              "d2": { "bytes": 48118465, "wins": { "7": 16, "14": 8 } },
+              "d4": { "bytes": 70299127, "wins": { "7": 16, "14": 16 } },
+              "d7": { "bytes": 97231621, "wins": { "7": 16, "14": 16 } },
+              "d14": { "bytes": 154980186, "wins": { "7": 16, "14": 16 } }
+            },
+            "16": {
+              "p7": {
+                "bytes": 350747966,
+                "d": 7168,
+                "charge": 350747966,
+                "calls": 202873,
+                "rows": 14954161,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 350747966,
+                "d": 14336,
+                "charge": 350747966,
+                "calls": 202873,
+                "rows": 14954161,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 19106949,
+                "d": 1024,
+                "charge": 9928905,
+                "calls": 16050,
+                "rows": 43197,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e2": {
+                "bytes": 36740745,
+                "d": 2048,
+                "charge": 18384657,
+                "calls": 29591,
+                "rows": 83061,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e4": {
+                "bytes": 62631479,
+                "d": 4096,
+                "charge": 25919303,
+                "calls": 39936,
+                "rows": 162403,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e7": {
+                "bytes": 95395257,
+                "d": 7168,
+                "charge": 31148949,
+                "calls": 44915,
+                "rows": 278376,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e14": {
+                "bytes": 167414162,
+                "d": 14336,
+                "charge": 38921546,
+                "calls": 50184,
+                "rows": 512954,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "d1": { "bytes": 15432717, "wins": { "7": 16, "14": 16 } },
+              "d2": { "bytes": 25818109, "wins": { "7": 16, "14": 16 } },
+              "d4": { "bytes": 37014259, "wins": { "7": 16, "14": 16 } },
+              "d7": { "bytes": 47669617, "wins": { "7": 16, "14": 16 } },
+              "d14": { "bytes": 67936206, "wins": { "7": 16, "14": 16 } }
+            },
+            "64": {
+              "p7": {
+                "bytes": 350747966,
+                "d": 7168,
+                "charge": 350747966,
+                "calls": 202873,
+                "rows": 14954161,
+                "wins": { "7": 16, "14": 0 }
+              },
+              "p14": {
+                "bytes": 350747966,
+                "d": 14336,
+                "charge": 350747966,
+                "calls": 202873,
+                "rows": 14954161,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e1": {
+                "bytes": 12223416,
+                "d": 1024,
+                "charge": 9928905,
+                "calls": 16050,
+                "rows": 43197,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e2": {
+                "bytes": 22973679,
+                "d": 2048,
+                "charge": 18384657,
+                "calls": 29591,
+                "rows": 83061,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e4": {
+                "bytes": 35097347,
+                "d": 4096,
+                "charge": 25919303,
+                "calls": 39936,
+                "rows": 162403,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e7": {
+                "bytes": 47210526,
+                "d": 7168,
+                "charge": 31148949,
+                "calls": 44915,
+                "rows": 278376,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "e14": {
+                "bytes": 71044700,
+                "d": 14336,
+                "charge": 38921546,
+                "calls": 50184,
+                "rows": 512954,
+                "wins": { "7": 16, "14": 16 }
+              },
+              "d1": { "bytes": 11304858, "wins": { "7": 16, "14": 16 } },
+              "d2": { "bytes": 20243020, "wins": { "7": 16, "14": 16 } },
+              "d4": { "bytes": 28693042, "wins": { "7": 16, "14": 16 } },
+              "d7": { "bytes": 35279116, "wins": { "7": 16, "14": 16 } },
+              "d14": { "bytes": 46175211, "wins": { "7": 16, "14": 16 } }
+            }
+          }
+        }
+      }
+    </script>
+    <script id="model">
+      function compare(data, w, n, period, delay, sharing, format = "old") {
+        const agent = data[w],
+          group = agent[sharing][n],
+          periodic = group["p" + period],
+          original = group["e" + delay],
+          event =
+            format === "delta"
+              ? { ...original, ...group["d" + delay] }
+              : original;
+        const num = (v) => Math.round(v).toLocaleString("ko-KR");
+        const bytes = (v) => num(v) + " B";
+        const pc = periodic.bytes / periodic.d,
+          ec = event.bytes / event.d;
+        const saving = 100 * (1 - Math.min(pc, ec) / Math.max(pc, ec));
+        const winner = pc > ec ? "신호" : ec > pc ? "주기" : "동일";
+        const count = agent.count;
+        const pp = agent.grade["p" + period] / period;
+        const ep = agent.grade["e" + delay] / delay;
+        const gap = (100 * (ep - pp)) / count;
+        const lost = count - ep;
+        const feed = (event.bytes - event.charge) / event.d;
+        return {
+          winner,
+          ratio: "주기 전송량 ÷ 신호 전송량 = " + (pc / ec).toFixed(2) + "배",
+          impact:
+            format === "delta"
+              ? "같은 시점에 검산하면 기존 가격 JSON은 " +
+                bytes(original.bytes / original.d) +
+                ", 번호 차분은 " +
+                bytes(ec) +
+                "예요. " +
+                (delay === 1
+                  ? "두 형식 모두 매 판 수신해요."
+                  : "형식과 수신 주기가 함께 달라져요.")
+              : "시장별 가격 JSON은 매 판 수신해요. 검산 간격을 늘려도 신호 수신 비용은 그대로예요.",
+          percent: saving.toFixed(1) + "%",
+          periodic: bytes(pc),
+          trigger: bytes(ec),
+          selected: "관심 상품 " + w + "개 · 호스트당 비서 " + n + "개",
+          headline:
+            winner === "동일"
+              ? "전송량이 같아요"
+              : winner + " 방식이 " + saving.toFixed(1) + "% 가벼워요",
+          wins:
+            "16개 기간·시장 조합 중 " +
+            event.wins[period] +
+            "곳에서 신호가 동률이거나 더 가벼워요.",
+          parts:
+            "신호 수신 " +
+            bytes(feed) +
+            " · 검산 " +
+            bytes(event.charge / event.d),
+          periodicCalls: (periodic.calls / periodic.d).toFixed(2),
+          eventCalls: (event.calls / event.d).toFixed(2),
+          periodicRows: (periodic.rows / periodic.calls).toFixed(2),
+          eventRows: (event.rows / event.calls).toFixed(2),
+          scope:
+            "가상 비서 1,024개 · 종료를 확인한 재할인 " +
+            num(count) +
+            "건 기준",
+          pRate: ((100 * pp) / count).toFixed(3) + "%",
+          eRate: ((100 * ep) / count).toFixed(3) + "%",
+          difference: (gap > 0 ? "+" : "") + gap.toFixed(2) + "%p",
+          wait:
+            delay === 1
+              ? "신호가 도착한 판에 바로 검산하면 이 표본의 모든 기회를 찾았어요."
+              : delay +
+                "판씩 묶으면 즉시 검산보다 평균 " +
+                lost.toLocaleString("ko-KR", {
+                  minimumFractionDigits: 1,
+                  maximumFractionDigits: 1,
+                }) +
+                "건을 놓쳐요. 자료 종료나 공백으로 미처 확인하지 못한 신호는 평균 " +
+                (agent.stopped[delay] / delay).toLocaleString("ko-KR", {
+                  maximumFractionDigits: 1,
+                }) +
+                "건이에요.",
+          pc,
+          ec,
+          feed,
+        };
+      }
+    </script>
+    <script>
+      "use strict";
+      const node = (id) => document.getElementById(id);
+      const data = JSON.parse(node("cohort-data").textContent);
+      const settings = ["period", "delay", "sharing", "format"];
+      let selected = [256, 64];
+      const controls = [];
+      function render() {
+        const period = Number(node("period").value);
+        const delay = Number(node("delay").value);
+        const sharing = node("sharing").value;
+        const format = node("format").value;
+        node("formatNote").textContent =
+          format === "old"
+            ? "가격 JSON은 할인가와 정상가, 관측 시각을 매 판 보내요."
+            : "번호 차분은 상품 번호와 정상가 관측 위치를 묶어 보내요. 가격은 검산할 때 다시 읽어요.";
+        for (const id of ["dense", "solo"]) {
+          const [w, n] = id === "dense" ? [256, 64] : [4, 1];
+          node(id).setAttribute(
+            "aria-pressed",
+            String(
+              selected[0] === w &&
+                selected[1] === n &&
+                period === 7 &&
+                delay === 7 &&
+                sharing === "pool" &&
+                format === "delta",
+            ),
+          );
+        }
+        node("threshold").textContent = "기존 가정 · 상품당 4,096 B";
+        node("contrast").textContent =
+          period +
+          "판 주기 대비 가격 JSON 즉시 검산이 " +
+          (period === 14 ? "8~11" : "4~6") +
+          "개부터 유리했어요. 아래에서는 같은 시각의 상품을 묶어서 전송량을 다시 쟀어요.";
+        for (const { button, what, amount, w, n } of controls) {
+          const r = compare(data, w, n, period, delay, sharing, format);
+          const active = w === selected[0] && n === selected[1];
+          what.textContent = r.winner;
+          amount.textContent = r.percent;
+          button.setAttribute(
+            "aria-label",
+            "상품 " +
+              w +
+              "개, 비서 " +
+              n +
+              "개, " +
+              r.winner +
+              " 방식 " +
+              r.percent +
+              " 절약",
+          );
+          button.classList.toggle("signal", r.winner === "신호");
+          button.setAttribute("aria-pressed", String(active));
+          if (!active) continue;
+          for (const [key, value] of Object.entries(r)) {
+            if (node(key)) node(key).textContent = value;
+          }
+          const max = Math.max(r.pc, r.ec);
+          for (const [k, v] of [
+            ["p", r.pc],
+            ["feed", r.feed],
+            ["check", r.ec - r.feed],
+          ]) {
+            node("bar-" + k).style.width = (100 * v) / max + "%";
+          }
+        }
+      }
+      for (const w of [4, 16, 64, 256]) {
+        const tr = node("matrix").insertRow();
+        const th = document.createElement("th");
+        th.scope = "row";
+        th.textContent = w + "개";
+        tr.append(th);
+        for (const n of [1, 4, 16, 64]) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.id = "pick-" + w + "-" + n;
+          button.className = "cell";
+          const what = document.createElement("span"),
+            amount = document.createElement("b");
+          button.append(what, amount);
+          tr.insertCell().append(button);
+          button.addEventListener("click", () => {
+            selected = [w, n];
+            render();
+          });
+          controls.push({ button, what, amount, w, n });
+        }
+      }
+      for (const id of ["dense", "solo"]) {
+        node(id).addEventListener("click", () => {
+          selected = id === "dense" ? [256, 64] : [4, 1];
+          node("period").value = node("delay").value = "7";
+          node("sharing").value = "pool";
+          node("format").value = "delta";
+          render();
+        });
+      }
+      for (const id of settings) node(id).addEventListener("change", render);
+      render();
+    </script>
+  </body>
+</html>

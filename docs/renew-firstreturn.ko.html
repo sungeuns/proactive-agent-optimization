@@ -1,0 +1,2426 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>할인 알림 복구 실험 · OfferWatch</title>
+    <style>
+      :root {
+        --paper: #f7f8f4;
+        --ink: #142e30;
+        --muted: #4d6465;
+        --deep: #103536;
+        --light: #c0dfd7;
+        --line: #d6e1db;
+        --gold: #ffda79;
+        --mint: #98f2c4;
+        --gain: #006c4c;
+        --loss: #a44120;
+        --berry: #a73349;
+        --sky: #d6eafa;
+        font:
+          16px/1.56 system-ui,
+          "Apple SD Gothic Neo",
+          "Noto Sans KR",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink);
+        background: var(--paper);
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        letter-spacing: -0.023em;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p,
+      figure,
+      figcaption,
+      footer,
+      ul,
+      ol,
+      dl,
+      dd {
+        margin: 0;
+      }
+      body {
+        padding-inline: clamp(14px, 4vw, 55px);
+      }
+      header,
+      main,
+      footer {
+        max-width: 1090px;
+        margin: auto;
+      }
+      header,
+      footer,
+      .wide,
+      .row,
+      .inline {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      header,
+      footer,
+      .wide {
+        justify-content: space-between;
+      }
+      header {
+        min-height: 72px;
+        padding-block: 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-weight: 830;
+        font-size: 1.15rem;
+        letter-spacing: -0.045em;
+      }
+      .brand span {
+        padding-left: 12px;
+        border-left: 1px solid var(--line);
+        color: var(--muted);
+        font-weight: 680;
+        font-size: 0.95rem;
+        letter-spacing: 0;
+      }
+      .pill {
+        border-radius: 20px;
+        background: #dceedf;
+        color: #205338;
+        font-size: 0.85rem;
+        font-weight: 700;
+        padding: 5px 12px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        letter-spacing: inherit;
+        accent-color: var(--gain);
+        cursor: pointer;
+      }
+      button,
+      select {
+        min-height: 44px;
+        background: white;
+        border-radius: 10px;
+        padding: 8px 14px;
+        border: 1px solid #aac2ba;
+        font-size: 0.93rem;
+        font-weight: 680;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      button:enabled:hover,
+      select:hover {
+        border-color: var(--gain);
+        background: #ecf8f1;
+      }
+      :focus-visible {
+        outline: 3px solid #ba5400;
+        outline-offset: 3px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      h1 {
+        font-size: clamp(2rem, 4.1vw, 3.15rem);
+        line-height: 1.2;
+        letter-spacing: -0.055em;
+      }
+      h2 {
+        font-size: 1.23rem;
+        letter-spacing: -0.038em;
+        line-height: 1.4;
+      }
+      h3 {
+        font-size: 1.05rem;
+        line-height: 1.4;
+      }
+      main {
+        display: grid;
+        gap: 22px;
+        padding: 36px 0;
+      }
+      .intro {
+        display: grid;
+        grid-template-columns: 1.25fr 1fr;
+        gap: 26px;
+        align-items: end;
+        padding-bottom: 6px;
+      }
+      .intro em {
+        font-style: normal;
+        color: var(--gain);
+      }
+      .subtle,
+      footer {
+        color: var(--muted);
+      }
+      .hint {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      label {
+        font-weight: 680;
+      }
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: white;
+        box-shadow: 0 5px 10px #0f352f04;
+      }
+      .pad {
+        padding: clamp(16px, 2.6vw, 30px);
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: 1fr minmax(200px, 1fr) auto;
+        gap: 8px 18px;
+        align-items: center;
+      }
+      .controls label {
+        display: flex;
+        align-items: baseline;
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      #clock {
+        font-size: clamp(1.4rem, 3vw, 2rem);
+        font-weight: 760;
+        line-height: 1.15;
+        letter-spacing: -0.035em;
+        color: var(--gain);
+      }
+      #cut {
+        margin: 0;
+        width: 100%;
+        height: 44px;
+      }
+      .controls p {
+        grid-column: 1/-1;
+      }
+      .slice {
+        border-top: 1px solid var(--line);
+      }
+      .lead {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+      }
+      .right {
+        background: var(--deep);
+        color: #fff;
+        border-radius: 0 0 18px 0;
+      }
+      .right .hint {
+        color: var(--light);
+      }
+      .right button {
+        background: transparent;
+        border-color: #699894;
+      }
+      .right button:enabled:hover {
+        background: #204c4b;
+        color: var(--mint);
+        border-color: var(--mint);
+      }
+      .right :focus-visible {
+        outline-color: var(--gold);
+      }
+      .bars {
+        display: grid;
+        gap: 16px;
+        margin-block: 18px 14px;
+      }
+      .bars .wide {
+        gap: 5px;
+        font-weight: 670;
+        align-items: baseline;
+      }
+      .bars strong {
+        font-size: 1.2rem;
+      }
+      .bars span small {
+        font-weight: 500;
+        font-size: 0.88rem;
+        color: var(--muted);
+      }
+      progress {
+        display: block;
+        width: 100%;
+        height: 11px;
+        appearance: none;
+        -webkit-appearance: none;
+        margin-top: 6px;
+        background: #e4ebe7;
+        border: 0;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      progress::-webkit-progress-bar {
+        background: #e4ebe7;
+      }
+      progress::-webkit-progress-value {
+        background: var(--fill, var(--gain));
+      }
+      progress::-moz-progress-bar {
+        background: var(--fill, var(--gain));
+      }
+      .twin {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      .right select {
+        width: 100%;
+        background: var(--deep);
+        border-color: #699894;
+        color: white;
+      }
+      .right select:hover {
+        border-color: var(--mint);
+      }
+      .right label {
+        display: grid;
+        gap: 7px;
+        font-size: 0.93rem;
+      }
+      .right .twin {
+        margin: 14px 0;
+      }
+      .right strong {
+        display: block;
+        font-size: clamp(2rem, 3vw, 2.5rem);
+        line-height: 1.3;
+        margin: 0 0 4px;
+        letter-spacing: -0.045em;
+      }
+      .gain {
+        color: var(--mint);
+      }
+      .loss {
+        color: #ffc4ab;
+      }
+      footer {
+        font-size: 0.88rem;
+        border-top: 1px solid var(--line);
+        padding: 18px 0 36px;
+      }
+      summary {
+        font-weight: 730;
+        cursor: pointer;
+        min-height: 42px;
+        display: list-item;
+        padding: 8px 0;
+      }
+      details {
+        padding: 8px 12px;
+      }
+      details p {
+        margin-top: 10px;
+      }
+      .foot {
+        font-size: 0.92rem;
+      }
+      .example {
+        background: #e6efe9;
+        border-left: 3px solid var(--gain);
+        border-radius: 0 12px 12px 0;
+        padding: 14px 20px;
+      }
+      .example p {
+        font-size: 0.95rem;
+      }
+      #crash-note p,
+      #size-note {
+        margin-top: 8px;
+      }
+      .example b {
+        display: block;
+        font-size: clamp(1rem, 1.9vw, 1.27rem);
+        color: var(--gain);
+        margin: 3px 0;
+      }
+      .filters {
+        display: inline-flex;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+      .filters button {
+        font-size: 0.88rem;
+        padding: 7px 11px;
+        border: 1px solid transparent;
+        color: var(--muted);
+        background: #f1f4f3;
+      }
+      .filters button[aria-pressed="true"] {
+        background: var(--deep);
+        color: white;
+      }
+      .left {
+        display: grid;
+        align-content: start;
+        gap: 4px;
+      }
+      .left .wide {
+        gap: 5px;
+      }
+      .score {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        padding: 12px 0 16px;
+        border-bottom: 1px solid #486566;
+      }
+      .score button {
+        padding: 13px 10px 15px;
+        font-size: 0.97rem;
+      }
+      .score button:disabled {
+        opacity: 0.8;
+      }
+      .score button small {
+        display: block;
+        font-weight: 500;
+      }
+      .clock-actions {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .clock-actions button {
+        padding-inline: 12px;
+      }
+      .right .wide {
+        margin: 12px 0;
+      }
+      #delta {
+        font-size: 1rem;
+        font-weight: 700;
+      }
+      .pair-status {
+        margin-top: 16px;
+        font-size: 1rem;
+        color: var(--light);
+      }
+      #story-head {
+        display: grid;
+        gap: 16px;
+      }
+      #scene {
+        width: 100%;
+      }
+      .scene-choice {
+        display: grid;
+        grid-template-columns: minmax(232px, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+      }
+      .scene-choice button {
+        white-space: nowrap;
+      }
+      .scene-price {
+        font-weight: 800;
+        font-size: clamp(0.95rem, 4vw, 1.25rem);
+        letter-spacing: -0.04em;
+        line-height: 1.35;
+      }
+      .event {
+        display: grid;
+        gap: 4px;
+        background: #eef3f0;
+        padding: 14px 18px;
+        border-radius: 12px;
+      }
+      .event b {
+        color: var(--gain);
+      }
+      .storygap {
+        display: grid;
+        gap: 20px;
+      }
+      .tune {
+        display: flex;
+        align-items: center;
+        gap: 8px 12px;
+        flex-wrap: wrap;
+      }
+      .tune input {
+        flex: 1 0 170px;
+        height: 44px;
+        margin: 0;
+      }
+      .tune output {
+        color: var(--gain);
+      }
+      .tune label {
+        flex: 0 0 auto;
+      }
+      .tune .inline {
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .tune button {
+        font-size: 0.88rem;
+        padding: 7px 10px;
+      }
+      .right .average {
+        font-size: 0.9rem;
+        margin-top: 18px;
+        color: var(--light);
+      }
+      .right .average .wide {
+        margin: 4px 0;
+      }
+      .right .average b {
+        display: block;
+        color: white;
+        font-weight: 720;
+      }
+      .trackline {
+        position: relative;
+        display: grid;
+        align-self: center;
+        background: #e8eeeb;
+        min-height: 12px;
+        border-radius: 5px;
+      }
+      .trackline::after {
+        position: absolute;
+        content: "";
+        top: -5px;
+        bottom: -5px;
+        left: clamp(0px, calc(var(--cut) - 1px), calc(100% - 2px));
+        width: 2px;
+        background: var(--ink);
+      }
+      .segment {
+        height: 12px;
+        background: var(--gain);
+        border-radius: 5px;
+      }
+      .line {
+        display: grid;
+        grid-template-columns: 162px 1fr 90px 72px 155px;
+        gap: 14px;
+        align-items: center;
+        font-size: 0.94rem;
+      }
+      .line.heading {
+        font-size: 0.85rem;
+        color: var(--muted);
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 10px;
+      }
+      .line time,
+      .line .cost,
+      .line .tag,
+      .line .align {
+        text-align: right;
+      }
+      .line .cost {
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      .line time {
+        font-weight: 720;
+      }
+      .line em {
+        color: var(--gain);
+        font-weight: 700;
+        font-style: normal;
+        font-size: 0.88rem;
+      }
+      .line[data-status="late"] em,
+      .line[data-status="bad"] em {
+        color: var(--loss);
+      }
+      .line[data-status="late"] .segment,
+      .line[data-status="bad"] .segment {
+        background: #bf5e34;
+      }
+      .line[data-status="none"] em,
+      .line[data-status="excluded"] em {
+        color: var(--muted);
+      }
+      .chart {
+        display: grid;
+        gap: 16px;
+      }
+      .ruler {
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .mark {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .mark::before {
+        content: "";
+        height: 14px;
+        width: 2px;
+        background: var(--ink);
+      }
+      .scene-footer {
+        display: grid;
+        gap: 10px;
+      }
+      @media (max-width: 1010px) {
+        .lead {
+          grid-template-columns: 1fr 1fr;
+        }
+        .controls {
+          grid-template-columns: 1fr 1fr auto;
+        }
+        .intro {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 850px) {
+        .lead,
+        .intro {
+          grid-template-columns: 1fr;
+        }
+        .intro {
+          gap: 16px;
+        }
+        .right {
+          border-radius: 0 0 18px 18px;
+        }
+        .line {
+          grid-template-columns: 1fr auto auto;
+          gap: 4px 14px;
+        }
+        .line.heading {
+          grid-template-columns: 1fr;
+          border-bottom: 0;
+          padding-bottom: 0;
+        }
+        .line.heading > span {
+          display: none;
+        }
+        .line .name {
+          grid-column: 1/2;
+        }
+        .line .cost {
+          grid-column: 1/-1;
+        }
+        .line .trackline {
+          grid-column: 1/-1;
+          grid-row: 2;
+          margin: 6px 0;
+        }
+        .scene-choice {
+          grid-template-columns: 1fr;
+        }
+        .controls {
+          grid-template-columns: 1fr auto;
+        }
+        #cut {
+          grid-row: 2;
+          grid-column: 1/-1;
+        }
+        .controls p {
+          grid-row: 3;
+        }
+        .score button {
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 6px;
+        }
+        .right strong {
+          font-size: 1.5rem;
+        }
+      }
+      @media (max-width: 540px) {
+        header {
+          min-height: 58px;
+        }
+        main {
+          padding: 22px 0;
+          gap: 16px;
+        }
+        .pad {
+          padding: 16px;
+        }
+        .controls {
+          grid-template-columns: 1fr;
+          gap: 5px;
+        }
+        .controls label {
+          justify-content: space-between;
+        }
+        .clock-actions {
+          justify-content: space-between;
+        }
+        .controls p {
+          grid-row: 4;
+        }
+        .clock-actions button {
+          flex-grow: 1;
+        }
+        select {
+          padding: 8px 5px;
+          font-size: 0.875rem;
+        }
+        .twin {
+          gap: 10px;
+        }
+        .score button {
+          display: grid;
+          gap: 2px;
+        }
+        .line {
+          font-size: 0.93rem;
+          gap: 3px 9px;
+        }
+        .line .tag {
+          font-size: 0.84rem;
+        }
+        .scene-choice .row {
+          gap: 6px;
+        }
+        .scene-choice button {
+          padding-inline: 10px;
+          font-size: 0.88rem;
+        }
+        .intro {
+          padding-bottom: 0;
+        }
+        .filters {
+          margin-top: 6px;
+        }
+      }
+      @media (max-width: 390px) {
+        .twin {
+          grid-template-columns: 1fr;
+        }
+        .filters {
+          display: grid;
+          grid-template-columns: auto auto auto;
+          width: 100%;
+          gap: 4px;
+        }
+        .filters button {
+          padding-inline: 3px;
+        }
+        .tune input {
+          flex-basis: 100%;
+        }
+        .line .name {
+          grid-column: 1/-1;
+        }
+        .line {
+          grid-template-columns: auto 1fr;
+        }
+        .line time {
+          text-align: left;
+        }
+        .example b {
+          font-size: 0.98rem;
+        }
+        .example {
+          padding: 12px;
+        }
+        .brand span {
+          display: none;
+        }
+      }
+      @media (prefers-contrast: more) {
+        :root {
+          --line: #738787;
+          --muted: #284347;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="row brand">
+        <svg aria-hidden="true" viewBox="0 0 34 34" width="32" height="32">
+          <rect x="1" y="1" width="32" height="32" rx="10" fill="#103536" />
+          <path
+            d="M7 19h5l3-9 4 15 3-10 2 4h3"
+            stroke="#98f2c4"
+            fill="none"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >OfferWatch <span>FirstReturn</span>
+      </div>
+      <span class="pill">오프라인 실험</span>
+    </header>
+    <main>
+      <section class="intro" aria-label="연구 질문">
+        <h1>다시 105,000원.<br /><em>새 할인일까요?</em></h1>
+        <div class="example">
+          <p>비서가 꺼진 사이 상품가가 이렇게 바뀐 사례입니다.</p>
+          <b>105,000원 → 120,000원 → 105,000원</b>
+          <p>
+            처음과 끝만 보면 예산 110,000원을 넘은 순간을 놓칩니다. 비서는 어떤
+            자료로 새 할인을 구별할까요?
+          </p>
+        </div>
+      </section>
+      <noscript
+        >이 실험은 기기 안에서 JavaScript로 계산합니다. 브라우저에서
+        JavaScript를 켜 주세요.</noscript
+      >
+      <section class="panel" aria-label="마감별 복구 결과">
+        <div class="controls pad">
+          <label for="cut"
+            >표시 마감 <output id="clock" for="cut"></output
+          ></label>
+          <input
+            type="range"
+            min="1"
+            step="1"
+            id="cut"
+            aria-describedby="origin"
+          />
+          <div class="clock-actions">
+            <button id="less" type="button" aria-label="마감 1밀리초 줄이기">
+              −1ms
+            </button>
+            <button id="more" type="button" aria-label="마감 1밀리초 늘리기">
+              +1ms
+            </button>
+            <button id="restore" type="button">450ms 복원</button>
+          </div>
+          <p class="hint" id="origin">
+            <b id="hyp"></b> · 0ms는 비서 재시작을 요청한 순간입니다. 그때부터
+            마감 <strong>직전까지</strong> 총액을 확인하고 화면에 띄워야
+            성공입니다.
+          </p>
+        </div>
+        <div class="lead slice">
+          <div class="left pad">
+            <div class="wide">
+              <h2>제때 알린 할인</h2>
+              <div class="filters" role="group" aria-label="할인 유형 선택">
+                <button type="button" data-state="all" aria-pressed="true">
+                  전체
+                </button>
+                <button type="button" data-state="fresh" aria-pressed="false">
+                  첫 할인
+                </button>
+                <button type="button" data-state="again" aria-pressed="false">
+                  재할인
+                </button>
+              </div>
+            </div>
+            <div id="scores" class="bars"></div>
+            <p class="hint" id="scoreNote"></p>
+          </div>
+          <div class="pad right">
+            <h2>복구 방식을 바꾸면</h2>
+            <div class="twin">
+              <label>기준 방식<select id="before"></select></label>
+              <label>비교 방식<select id="after"></select></label>
+            </div>
+            <p class="hint">같은 장면에서 한쪽만 제때 알린 경우를 셉니다.</p>
+            <div class="score">
+              <button type="button" id="gain">
+                <strong class="gain" id="plus"></strong>새로 성공<small
+                  >장면 보기 ↓</small
+                >
+              </button>
+              <button type="button" id="loss">
+                <strong class="loss" id="minus"></strong>새로 놓침<small
+                  >장면 보기 ↓</small
+                >
+              </button>
+            </div>
+            <div role="status" aria-atomic="true" class="pair-status">
+              <b id="delta"></b><br /><span id="balance"></span>
+            </div>
+            <p class="average" id="missNote"></p>
+            <div class="average">
+              <p>선택한 할인들의 응답 본문 합계</p>
+              <div class="wide">
+                <span>가격 자료만</span><b id="price-bytes"></b>
+              </div>
+              <div class="wide">
+                <span>장바구니 검산 포함</span><b id="compare-text"></b>
+              </div>
+              <p id="size-note">
+                전체 기록과 요약의 크기 차이는 주로 상품 수(101개와 1개)에서
+                옵니다. 별도로 재할인 상품 하나의 세 가격에 같은 부가 정보를
+                붙여 보니 전체 배열은 97B, 요약 JSON은 102B였습니다. 이 배열의
+                표시 시간은 측정하지 않았습니다.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="panel pad storygap" aria-labelledby="sceneTitle">
+        <div id="story-head">
+          <div class="wide">
+            <h2 id="sceneTitle">한 장면을 여섯 방식으로</h2>
+            <button id="reset" type="button">처음으로</button>
+          </div>
+          <div class="scene-choice">
+            <select aria-label="실험 장면" id="scene"></select>
+            <div class="row">
+              <button id="change" type="button">첫 할인 ↔ 재할인</button>
+              <button id="same" type="button">할인 유지 비교</button
+              ><button id="exclude" type="button">제외 사례</button>
+            </div>
+          </div>
+          <div class="event" role="status" aria-atomic="true">
+            <b id="event"></b>
+            <p
+              id="price"
+              class="scene-price"
+              aria-label="직전, 중간, 마지막으로 기록한 상품가"
+            ></p>
+            <p id="why"></p>
+          </div>
+        </div>
+        <figure class="chart">
+          <figcaption class="line heading">
+            <span>복귀 후 읽는 자료</span>
+            <div class="ruler">
+              <b>0ms</b><b class="mark" id="here"></b><b id="end"></b>
+            </div>
+            <span class="align">첫 표시</span>
+            <span class="align">결과</span>
+            <span class="align">조회 · 응답 본문</span>
+          </figcaption>
+          <div id="chart" class="chart"></div>
+        </figure>
+        <div class="scene-footer">
+          <div class="tune">
+            <label for="replay"
+              >마감 <output id="second" for="replay"></output
+            ></label>
+            <input
+              type="range"
+              min="1"
+              step="1"
+              id="replay"
+              aria-label="위와 같은 표시 마감 조절"
+            />
+            <div class="inline">
+              <button id="edge" type="button">마지막 표시 시각</button
+              ><button
+                type="button"
+                id="edgeNext"
+                aria-label="마지막 표시 시각에 1밀리초 더하기"
+              >
+                그보다 1ms 뒤</button
+              ><button id="back" type="button">450ms 복원</button>
+            </div>
+          </div>
+          <p class="hint">
+            세로선이 마감입니다. 마감 시각과 같아도 지각으로 셉니다. 미표시는 이
+            실험에서 카드가 뜨지 않았다는 뜻입니다. 조회 횟수는 가격 자료만,
+            응답 본문 크기는 장바구니 확인까지 포함합니다.
+          </p>
+          <p id="controlNote"></p>
+        </div>
+      </section>
+      <aside id="crash-note" class="example">
+        <h2>가격 변경 후에 다시 멈춘다면?</h2>
+        <p>
+          위 실험은 가격을 바꾸기 전에 비서를 종료했습니다. 같은 자료로 다시
+          실행한 204회에서 중복 카드 요청은 없었습니다.
+        </p>
+        <p>
+          별도 장애 시험 16회 중 발급 기록을 저장한 뒤 화면에 전달하기 전에 멈춘
+          6회는 카드가 빠졌습니다. 할인별로 한 칸을 쓰는 로컬 수신함에서 총액과
+          화면 인수 기록을 다시 확인해 6건을 모두 복구했습니다. 인수 기록이 남기
+          전에 화면까지 닫히면 같은 카드가 다시 보일 수 있습니다.
+        </p>
+      </aside>
+      <details class="foot">
+        <summary>상품별 요약에는 어떤 정보를 담았나요?</summary>
+        <p>
+          <b>현재가</b>는 직전에 저장한 상품가와 지금 값을 비교합니다. 이미 알린
+          할인이 계속될 수 있으면 다시 알리지 않습니다.
+        </p>
+        <p>
+          <b>전체 기록</b>은 비서가 멈춘 사이 기록한 102행을 순서대로 20행씩
+          나누거나 한꺼번에 읽습니다. 모든 장면에서 관심 상품을 먼저 한 번
+          저장하고 상품 101개를 다시 저장합니다. 화면의 순번은 이 두 번째
+          저장에서의 위치입니다.
+        </p>
+        <p>
+          <b>상품별 요약</b>은 현재가부터 거꾸로 보며 그때까지 본 값보다 더 높은
+          가격과 변경 순번만 남깁니다. 비서는 마지막으로 본 순번 뒤에
+          110,000원을 넘긴 적이 있는지 찾습니다. 요약 HTML과 JSON은 같은 사실을
+          담습니다.
+        </p>
+        <p>
+          <b>할인 유지 비교</b>와 <b>재할인 비교</b>는 같은 매장에서 60번째
+          상품을 봅니다. 요청당 지연이 40ms로 같고 처음과 마지막 가격도
+          같습니다. 중간에 상품가가 104,000원까지 내려갔는지 120,000원으로
+          올라갔는지에 따라 판단이 갈립니다.
+        </p>
+        <p>
+          각 방식은 상품가가 다시 한도에 들면 새 비회원 장바구니로 총액을
+          확인합니다. 이 실험의 한도는 수수료를 합해 110,000원입니다.
+        </p>
+      </details>
+      <p class="hint">
+        임시 WooCommerce 매장 두 곳에서 합성 상품을 101개씩 사용했습니다. 비서를
+        강제로 종료했다가 다시 켠 뒤 로컬 Chromium에서 두 프레임을 거쳐 카드가
+        보이는지 확인했습니다. 마감을 바꾸면 같은 기록을 다시 판정합니다.
+        장바구니 확인 요청은 매장에서 한 건씩 처리하므로 순서에 따라 시간 차이가
+        생깁니다. 판정에는 비서가 꺼져 있던 시간을 더하지 않았습니다. 실제 기기
+        알림이나 사람의 열람은 측정하지 않았습니다.
+      </p>
+    </main>
+    <footer>
+      <span>OfferWatch · FirstReturn</span
+      ><span>외부 연결이나 저장 없이 이 파일 안에서 계산합니다.</span>
+    </footer>
+    <script type="application/json" id="source">
+      [
+        {
+          "shop": 1,
+          "rank": 60,
+          "lag": 40,
+          "state": "stock",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": null, "bytes": 331, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": null, "bytes": 206, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": null,
+              "bytes": 2333,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": null,
+              "bytes": 2142,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": null,
+              "bytes": 570,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": null, "bytes": 275, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 1,
+          "rank": 101,
+          "lag": 40,
+          "state": "again",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": null, "bytes": 158, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": null, "bytes": 33, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": 416,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": 249,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": 233,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": 233, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 1,
+          "rank": 101,
+          "lag": 120,
+          "state": "again",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": null, "bytes": 158, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": null, "bytes": 33, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": 979,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": 412,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": 379,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": 429, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 1,
+          "rank": 1,
+          "lag": 120,
+          "state": "again",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": null, "bytes": 158, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": null, "bytes": 33, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": 986,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": 370,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": 386,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": 353, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 1,
+          "rank": 60,
+          "lag": 120,
+          "state": "again",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": null, "bytes": 158, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": null, "bytes": 33, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": 974,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": 341,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": 341,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": 357, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 1,
+          "rank": 60,
+          "lag": 40,
+          "state": "again",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": null, "bytes": 158, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": null, "bytes": 33, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": 431,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": 231,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": 231,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": 197, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 1,
+          "rank": 101,
+          "lag": 40,
+          "state": "fresh",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": 258, "bytes": 333, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": 224, "bytes": 208, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": 424,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": 274,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": 258,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": 291, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 1,
+          "rank": 60,
+          "lag": 40,
+          "state": "fresh",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": 280, "bytes": 333, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": 214, "bytes": 208, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": 380,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": 264,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": 247,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": 280, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 1,
+          "rank": 60,
+          "lag": 40,
+          "state": "same",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": null, "bytes": 158, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": null, "bytes": 33, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": null,
+              "bytes": 2160,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": null,
+              "bytes": 1969,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": null,
+              "bytes": 387,
+              "pages": 1,
+              "priceBytes": 387
+            },
+            "steps": { "ms": null, "bytes": 92, "pages": 1, "priceBytes": 92 }
+          }
+        },
+        {
+          "shop": 1,
+          "rank": 1,
+          "lag": 40,
+          "state": "fresh",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": 212, "bytes": 333, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": 245, "bytes": 208, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": 428,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": 312,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": 278,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": 295, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 1,
+          "rank": 1,
+          "lag": 120,
+          "state": "fresh",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": 387, "bytes": 333, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": 337, "bytes": 208, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": 987,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": 371,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": 387,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": 337, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 1,
+          "rank": 60,
+          "lag": 40,
+          "state": "lower",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": null, "bytes": 158, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": null, "bytes": 33, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": null,
+              "bytes": 2160,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": null,
+              "bytes": 1969,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": null,
+              "bytes": 397,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": null, "bytes": 102, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 1,
+          "rank": 60,
+          "lag": 40,
+          "state": "fee",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": null, "bytes": 333, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": null, "bytes": 208, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": null,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": null,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": null,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": null, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 1,
+          "rank": 101,
+          "lag": 120,
+          "state": "fresh",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": 450, "bytes": 333, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": 383, "bytes": 208, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": 983,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": 433,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": 417,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": 417, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 1,
+          "rank": 1,
+          "lag": 40,
+          "state": "again",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": null, "bytes": 158, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": null, "bytes": 33, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": 399,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": 199,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": 265,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": 232, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 1,
+          "rank": 60,
+          "lag": 40,
+          "state": "off",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": null, "bytes": 0, "pages": 0, "priceBytes": 0 },
+            "json": { "ms": null, "bytes": 0, "pages": 0, "priceBytes": 0 },
+            "history": { "ms": null, "bytes": 0, "pages": 0, "priceBytes": 0 },
+            "packed": { "ms": null, "bytes": 0, "pages": 0, "priceBytes": 0 },
+            "markup": { "ms": null, "bytes": 0, "pages": 0, "priceBytes": 0 },
+            "steps": { "ms": null, "bytes": 0, "pages": 0, "priceBytes": 0 }
+          }
+        },
+        {
+          "shop": 1,
+          "rank": 60,
+          "lag": 120,
+          "state": "fresh",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": 485, "bytes": 333, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": 452, "bytes": 208, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": 968,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": 468,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": 385,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": 418, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 2,
+          "rank": 60,
+          "lag": 120,
+          "state": "fresh",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": 433, "bytes": 333, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": 417, "bytes": 208, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": 984,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": 433,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": 384,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": 400, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 2,
+          "rank": 60,
+          "lag": 40,
+          "state": "off",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": null, "bytes": 0, "pages": 0, "priceBytes": 0 },
+            "json": { "ms": null, "bytes": 0, "pages": 0, "priceBytes": 0 },
+            "history": { "ms": null, "bytes": 0, "pages": 0, "priceBytes": 0 },
+            "packed": { "ms": null, "bytes": 0, "pages": 0, "priceBytes": 0 },
+            "markup": { "ms": null, "bytes": 0, "pages": 0, "priceBytes": 0 },
+            "steps": { "ms": null, "bytes": 0, "pages": 0, "priceBytes": 0 }
+          }
+        },
+        {
+          "shop": 2,
+          "rank": 1,
+          "lag": 40,
+          "state": "again",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": null, "bytes": 158, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": null, "bytes": 33, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": 389,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": 206,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": 173,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": 190, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 2,
+          "rank": 101,
+          "lag": 120,
+          "state": "fresh",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": 386, "bytes": 333, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": 336, "bytes": 208, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": 952,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": 369,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": 336,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": 369, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 2,
+          "rank": 60,
+          "lag": 40,
+          "state": "fee",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": null, "bytes": 333, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": null, "bytes": 208, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": null,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": null,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": null,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": null, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 2,
+          "rank": 60,
+          "lag": 40,
+          "state": "lower",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": null, "bytes": 158, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": null, "bytes": 33, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": null,
+              "bytes": 2160,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": null,
+              "bytes": 1969,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": null,
+              "bytes": 397,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": null, "bytes": 102, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 2,
+          "rank": 1,
+          "lag": 120,
+          "state": "fresh",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": 341, "bytes": 333, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": 374, "bytes": 208, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": 941,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": 375,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": 342,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": 358, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 2,
+          "rank": 1,
+          "lag": 40,
+          "state": "fresh",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": 195, "bytes": 333, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": 196, "bytes": 208, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": 379,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": 212,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": 179,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": 212, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 2,
+          "rank": 60,
+          "lag": 40,
+          "state": "same",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": null, "bytes": 158, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": null, "bytes": 33, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": null,
+              "bytes": 2160,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": null,
+              "bytes": 1969,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": null,
+              "bytes": 387,
+              "pages": 1,
+              "priceBytes": 387
+            },
+            "steps": { "ms": null, "bytes": 92, "pages": 1, "priceBytes": 92 }
+          }
+        },
+        {
+          "shop": 2,
+          "rank": 60,
+          "lag": 40,
+          "state": "fresh",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": 274, "bytes": 333, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": 274, "bytes": 208, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": 408,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": 241,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": 258,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": 208, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 2,
+          "rank": 101,
+          "lag": 40,
+          "state": "fresh",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": 218, "bytes": 333, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": 252, "bytes": 208, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": 418,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": 235,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": 268,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": 268, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 2,
+          "rank": 60,
+          "lag": 40,
+          "state": "again",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": null, "bytes": 158, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": null, "bytes": 33, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": 426,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": 242,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": 192,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": 226, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 2,
+          "rank": 60,
+          "lag": 120,
+          "state": "again",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": null, "bytes": 158, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": null, "bytes": 33, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": 982,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": 365,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": 365,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": 332, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 2,
+          "rank": 1,
+          "lag": 120,
+          "state": "again",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": null, "bytes": 158, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": null, "bytes": 33, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": 978,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": 461,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": 395,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": 428, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 2,
+          "rank": 101,
+          "lag": 120,
+          "state": "again",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": null, "bytes": 158, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": null, "bytes": 33, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": 993,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": 376,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": 410,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": 443, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 2,
+          "rank": 101,
+          "lag": 40,
+          "state": "again",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": null, "bytes": 158, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": null, "bytes": 33, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": 426,
+              "bytes": 2335,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": 210,
+              "bytes": 2144,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": 276,
+              "bytes": 572,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": 243, "bytes": 277, "pages": 1, "priceBytes": 102 }
+          }
+        },
+        {
+          "shop": 2,
+          "rank": 60,
+          "lag": 40,
+          "state": "stock",
+          "limit": 450,
+          "arms": {
+            "html": { "ms": null, "bytes": 331, "pages": 1, "priceBytes": 158 },
+            "json": { "ms": null, "bytes": 206, "pages": 1, "priceBytes": 33 },
+            "history": {
+              "ms": null,
+              "bytes": 2333,
+              "pages": 6,
+              "priceBytes": 2160
+            },
+            "packed": {
+              "ms": null,
+              "bytes": 2142,
+              "pages": 1,
+              "priceBytes": 1969
+            },
+            "markup": {
+              "ms": null,
+              "bytes": 570,
+              "pages": 1,
+              "priceBytes": 397
+            },
+            "steps": { "ms": null, "bytes": 275, "pages": 1, "priceBytes": 102 }
+          }
+        }
+      ]
+    </script>
+    <script id="model">
+      function eligible(r) {
+        return r.state === "fresh" || r.state === "again";
+      }
+      function hits(r, k, cut) {
+        const t = r.arms[k].ms;
+        return eligible(r) && t !== null && t < cut;
+      }
+      function verdict(r, k, cut) {
+        const shown = r.arms[k].ms !== null;
+        if (!eligible(r)) return shown ? "bad" : "excluded";
+        return hits(r, k, cut) ? "hit" : shown ? "late" : "none";
+      }
+      function tally(rows, group, key, cut) {
+        const scope = rows.filter(
+          (r) => eligible(r) && (group === "all" || group === r.state),
+        );
+        return {
+          hits: scope.filter((r) => hits(r, key, cut)).length,
+          n: scope.length,
+        };
+      }
+      function paired(rows, group, a, b, cut) {
+        const list = { gain: [], loss: [], both: [], miss: [] };
+        rows.forEach((r, i) => {
+          if (!eligible(r) || (group !== "all" && r.state !== group)) return;
+          const left = hits(r, a, cut),
+            right = hits(r, b, cut);
+          list[left ? (right ? "both" : "loss") : right ? "gain" : "miss"].push(
+            i,
+          );
+        });
+        return list;
+      }
+    </script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id),
+        make = (tag, className = "", label = "") => {
+          const el = document.createElement(tag);
+          if (className) el.className = className;
+          if (label !== "") el.textContent = label;
+          return el;
+        },
+        text = (id, s) => ($(id).textContent = s),
+        fmt = (n) => n.toLocaleString("ko-KR"),
+        ms = (n) => fmt(n) + "ms";
+      const data = JSON.parse($("source").textContent),
+        methods = {
+          html: "현재가 HTML",
+          json: "현재가 JSON",
+          history: "전체 기록 20행씩",
+          packed: "전체 기록 한 번에",
+          markup: "상품별 요약 HTML",
+          steps: "상품별 요약 JSON",
+        },
+        keys = Object.keys(methods),
+        titles = {
+          fresh: "첫 할인",
+          again: "재할인",
+          same: "할인 유지",
+          lower: "추가 인하",
+          fee: "한도 초과",
+          stock: "품절",
+          off: "관심 철회",
+        },
+        prices = {
+          fresh: "120,000원 → 120,000원 → 105,000원",
+          again: "105,000원 → 120,000원 → 105,000원",
+          same: "105,000원 → 104,000원 → 105,000원",
+          lower: "105,000원 → 105,000원 → 104,000원",
+        },
+        why = {
+          fresh:
+            "처음 한도 안에 들었습니다. 수수료 5,000원을 더한 총액 110,000원을 알려야 합니다.",
+          again:
+            "전에 알린 할인이 끝났다가 다시 시작됐습니다. 총액 110,000원을 한 번 더 알려야 합니다.",
+          same: "이전 알림이 유효합니다. 중간에 가격이 한도를 넘지 않아 새 알림을 보내지 않습니다.",
+          lower:
+            "가격이 더 내려가도 같은 할인 구간에 머물렀습니다. 새로 알릴 조건에 들지 않습니다.",
+          fee: "수수료 5,001원을 더하면 총액이 110,001원입니다. 한도를 1원 초과해 알리지 않습니다.",
+          stock:
+            "상품가가 낮아졌지만 재고가 없습니다. 장바구니에서 구매할 수 없어 알리지 않습니다.",
+          off: "비서를 다시 켜기 전에 관심을 철회했습니다. 복귀 후 가격을 조회하거나 알리지 않습니다.",
+        },
+        labels = {
+          hit: "마감 전",
+          late: "지각",
+          none: "미표시",
+          excluded: "제외",
+          bad: "오표시",
+        },
+        origin = data[0].limit,
+        peak = Math.max(
+          ...data.flatMap((r) => keys.map((k) => r.arms[k].ms || 0)),
+        ),
+        maxCut = Math.max(1000, Math.ceil((peak + 1) / 100) * 100),
+        init = data.findIndex(
+          (r) =>
+            r.shop === 1 &&
+            r.state === "again" &&
+            r.rank === 60 &&
+            r.lag === 40,
+        ),
+        allControls = data.flatMap((r, i) => (eligible(r) ? [] : [i]));
+      $("cut").max = maxCut;
+      $("replay").max = maxCut;
+      function last(r) {
+        return Math.max(...keys.map((k) => r.arms[k].ms || 0));
+      }
+      function bytes(key, metric = "bytes") {
+        return data.reduce(
+          (sum, r) =>
+            sum +
+            (eligible(r) && (group === "all" || r.state === group)
+              ? r.arms[key][metric]
+              : 0),
+          0,
+        );
+      }
+      let group = "all",
+        list;
+      const buttons = document.querySelectorAll("[data-state]");
+      for (const k of keys) {
+        for (const id of ["before", "after"])
+          $(id).add(new Option(methods[k], k));
+        const item = make("div");
+        item.dataset.arm = k;
+        const name = make("div", "wide");
+        const number = make("span");
+        number.append(make("strong"), make("small"));
+        name.append(make("span", "", methods[k]), number);
+        const progress = make("progress");
+        progress.setAttribute("aria-label", methods[k] + " 마감 전 표시");
+        item.append(name, progress);
+        $("scores").append(item);
+      }
+      data.forEach((r, i) =>
+        $("scene").add(
+          new Option(
+            titles[r.state] +
+              " · 매장 " +
+              r.shop +
+              " · " +
+              r.rank +
+              "번째 · " +
+              r.lag +
+              "ms",
+            String(i),
+          ),
+        ),
+      );
+      function updateScene() {
+        const i = Number($("scene").value),
+          r = data[i],
+          c = Number($("cut").value);
+        const summary = !eligible(r)
+          ? "제외 사례"
+          : list.gain.includes(i)
+            ? "비교 방식만 성공"
+            : list.loss.includes(i)
+              ? "기준 방식만 성공"
+              : list.both.includes(i)
+                ? "두 방식 모두 성공"
+                : "두 방식 모두 실패";
+        text(
+          "event",
+          summary +
+            " · " +
+            titles[r.state] +
+            " · 매장 " +
+            r.shop +
+            " · 상품 101개 중 " +
+            r.rank +
+            "번째 · 요청마다 " +
+            r.lag +
+            "ms 추가",
+        );
+        text("price", prices[r.state] || prices.fresh);
+        text("why", why[r.state]);
+        text("here", "마감 " + ms(c));
+        text("end", ms(maxCut));
+        const chart = $("chart");
+        chart.replaceChildren();
+        chart.style.setProperty("--cut", (100 * c) / maxCut + "%");
+        for (const k of keys) {
+          const obs = r.arms[k],
+            status = verdict(r, k, c);
+          const line = make("div", "line");
+          line.dataset.status = status;
+          line.dataset.arm = k;
+          const rail = make("div", "trackline");
+          rail.setAttribute("aria-hidden", "true");
+          if (obs.ms !== null) {
+            const bar = make("div", "segment");
+            bar.style.width = (100 * obs.ms) / maxCut + "%";
+            rail.append(bar);
+          }
+          line.append(
+            make("span", "name", methods[k]),
+            rail,
+            make("time", "", obs.ms === null ? "—" : ms(obs.ms)),
+            make("em", "tag", labels[status]),
+            make("span", "cost", obs.pages + "회 · " + fmt(obs.bytes) + "B"),
+          );
+          chart.append(line);
+        }
+        $("change").disabled = !eligible(r);
+        text("same", r.state === "same" ? "재할인 비교" : "할인 유지 비교");
+        $("edge").disabled = $("edgeNext").disabled = !last(r);
+      }
+      function draw() {
+        const a = $("before").value,
+          b = $("after").value,
+          c = Number($("cut").value);
+        $("before").dataset.last = a;
+        $("after").dataset.last = b;
+        text("clock", ms(c));
+        $("cut").setAttribute("aria-valuetext", fmt(c) + "밀리초 미만");
+        $("less").disabled = c === 1;
+        $("more").disabled = c === maxCut;
+        text("hyp", c === origin ? "사전 기준" : "가정한 마감");
+        for (const btn of buttons)
+          btn.setAttribute("aria-pressed", String(group === btn.dataset.state));
+        let n = 0;
+        for (const item of $("scores").children) {
+          const k = item.dataset.arm;
+          const count = tally(data, group, k, c);
+          n = count.n;
+          item.querySelector("strong").textContent = count.hits;
+          item.querySelector("small").textContent = " / " + n + "건";
+          const bar = item.querySelector("progress");
+          bar.max = n;
+          bar.value = count.hits;
+          bar.style.setProperty(
+            "--fill",
+            k === a ? "#536b93" : k === b ? "#007554" : "#7d958e",
+          );
+        }
+        text(
+          "scoreNote",
+          group === "all"
+            ? "첫 할인과 재할인을 각 12건씩 비교합니다."
+            : group === "fresh"
+              ? "120,000원에서 105,000원으로 내려간 경우입니다."
+              : "이미 알린 할인이 끝난 뒤 같은 가격으로 돌아온 경우입니다.",
+        );
+        list = paired(data, group, a, b, c);
+        $("gain").disabled = !list.gain.length;
+        $("loss").disabled = !list.loss.length;
+        for (const id of ["gain", "loss"])
+          $(id).querySelector("small").textContent = list[id].length
+            ? "장면 보기 ↓"
+            : "해당 장면 없음";
+        text("plus", list.gain.length + "건");
+        text("minus", list.loss.length + "건");
+        const misses = (k) =>
+          data.filter(
+            (r) =>
+              eligible(r) &&
+              (group === "all" || r.state === group) &&
+              r.arms[k].ms === null,
+          ).length;
+        const left = misses(a),
+          right = misses(b);
+        text(
+          "missNote",
+          "미표시 " +
+            left +
+            "건 → " +
+            right +
+            "건 · 지각 " +
+            (n - left - list.loss.length - list.both.length) +
+            "건 → " +
+            (n - right - list.gain.length - list.both.length) +
+            "건",
+        );
+        text(
+          "price-bytes",
+          fmt(bytes(a, "priceBytes")) +
+            "B → " +
+            fmt(bytes(b, "priceBytes")) +
+            "B",
+        );
+        text("compare-text", fmt(bytes(a)) + "B → " + fmt(bytes(b)) + "B");
+        $("replay").value = String(c);
+        text("second", ms(c));
+        $("replay").setAttribute("aria-valuetext", fmt(c) + "밀리초 미만");
+        const delta = list.gain.length - list.loss.length;
+        text(
+          "delta",
+          n +
+            "건 중 마감 전 표시" +
+            (delta
+              ? "가 " +
+                Math.abs(delta) +
+                "건 " +
+                (delta > 0 ? "늘었습니다." : "줄었습니다.")
+              : " 수가 같습니다."),
+        );
+        text(
+          "balance",
+          "양쪽 성공 " +
+            list.both.length +
+            "건 · 양쪽 실패 " +
+            list.miss.length +
+            "건",
+        );
+        updateScene();
+      }
+      function choose(i, jump = false) {
+        $("scene").value = String(i);
+        const r = data[i];
+        if (eligible(r) && group !== "all" && r.state !== group) group = "all";
+        draw();
+        if (jump) {
+          $("scene").focus({ preventScroll: true });
+          $("story-head").scrollIntoView({ block: "start" });
+        }
+      }
+      function cycle(ids, jump) {
+        if (ids.length)
+          choose(ids.find((i) => i > Number($("scene").value)) ?? ids[0], jump);
+      }
+      function reset() {
+        group = "all";
+        $("before").value = "json";
+        $("after").value = "steps";
+        $("cut").value = String(origin);
+        choose(init);
+      }
+      $("cut").addEventListener("input", draw);
+      $("replay").oninput = () => {
+        $("cut").value = $("replay").value;
+        draw();
+      };
+      $("edge").onclick = () => {
+        $("cut").value = String(last(data[Number($("scene").value)]));
+        draw();
+      };
+      $("edgeNext").onclick = () => {
+        $("cut").value = String(last(data[Number($("scene").value)]) + 1);
+        draw();
+      };
+      $("back").onclick = () => {
+        $("cut").value = String(origin);
+        draw();
+      };
+      $("less").onclick = () => {
+        $("cut").stepDown();
+        draw();
+      };
+      $("more").onclick = () => {
+        $("cut").stepUp();
+        draw();
+      };
+      $("restore").onclick = () => {
+        $("cut").value = String(origin);
+        draw();
+      };
+      for (const b of buttons)
+        b.onclick = () => {
+          group = b.dataset.state;
+          const current = data[Number($("scene").value)];
+          if (group !== "all" && current.state !== group)
+            choose(
+              data.findIndex(
+                (r) =>
+                  r.state === group &&
+                  r.shop === current.shop &&
+                  r.rank === current.rank &&
+                  r.lag === current.lag,
+              ),
+            );
+          else draw();
+        };
+      for (const [x, y] of [
+        ["before", "after"],
+        ["after", "before"],
+      ]) {
+        $(x).onchange = () => {
+          if ($(x).value === $(y).value) $(y).value = $(x).dataset.last;
+          draw();
+        };
+      }
+      $("scene").onchange = () => choose(Number($("scene").value));
+      $("gain").onclick = () => cycle(list.gain, true);
+      $("loss").onclick = () => cycle(list.loss, true);
+      $("same").onclick = () => {
+        const current = data[Number($("scene").value)];
+        choose(
+          data.findIndex(
+            (r) =>
+              r.shop === current.shop &&
+              r.state === (current.state === "same" ? "again" : "same") &&
+              r.rank === 60 &&
+              r.lag === 40,
+          ),
+        );
+      };
+      $("exclude").onclick = () => cycle(allControls, false);
+      $("change").onclick = () => {
+        const current = data[Number($("scene").value)];
+        choose(
+          data.findIndex(
+            (r) =>
+              eligible(r) &&
+              r.state !== current.state &&
+              r.shop === current.shop &&
+              r.rank === current.rank &&
+              r.lag === current.lag,
+          ),
+        );
+      };
+      $("reset").onclick = reset;
+      const negatives = allControls.flatMap((i) =>
+        keys.map((k) => data[i].arms[k].ms),
+      );
+      const bad = negatives.filter((t) => t !== null).length;
+      text(
+        "controlNote",
+        "알리면 안 되는 장면 " +
+          allControls.length +
+          "개를 따로 검사했습니다. 여섯 방식으로 실행한 " +
+          negatives.length +
+          "회 중 잘못 표시한 경우는 " +
+          bad +
+          "회였습니다.",
+      );
+      reset();
+    </script>
+  </body>
+</html>

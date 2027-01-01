@@ -127,6 +127,9 @@ function language(){
     link.href="bindings.html?lang="+document.documentElement.lang;
   }
   $("audit-link").href="audit.html?lang="+document.documentElement.lang;
+  $("replay-link").href="replay.html?lang="+document.documentElement.lang;
+  $("timing-link").href="timing.html?lang="+document.documentElement.lang;
+  $("offer-link").href="replay.html?lang="+document.documentElement.lang+"#offer";
   $("intent-link").href="intent.html?lang="+document.documentElement.lang;
   $("bench-link").href="bench.html?lang="+document.documentElement.lang;
   for(const [e,eng] of dict)e.textContent=ko?e.dataset.ko:eng;
@@ -146,6 +149,16 @@ function language(){
   else show();
 }
 $("lang").onclick=()=>{ko=!ko;language();};
+function showStarts(){
+  const role=$("audiences").querySelector("input:checked").value;
+  for(const link of $("trial-actions").querySelectorAll("[data-roles]")){
+    link.hidden=!link.dataset.roles.split(" ").includes(role);
+  }
+}
+$("audiences").onchange=showStarts;
+window.addEventListener("pageshow",showStarts);
+showStarts();
+$("audiences").hidden=false;
 for(const e of document.querySelectorAll(".controls input,.controls select"))e.oninput=refresh;
 $("reset").onclick=()=>{for (const [id,value] of Object.entries({period:360,duration:45,loss:1,lag:2})) $(id).value=value;refresh();};
 $("evaluate").onclick=evaluate;$("example").onclick=example;

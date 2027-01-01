@@ -1,0 +1,1010 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Offer의 시각과 재할인 기록 · OfferWatch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #132f2c;
+        --dark: #143d39;
+        --ok: #006852;
+        --warn: #954411;
+        --muted: #48635f;
+        --line: #d5e0d8;
+        --green: #def3e8;
+        --amber: #ffecd8;
+      }
+      body {
+        margin: 0;
+        background: #f2f5ef;
+        color: var(--ink);
+        font:
+          16px/1.54 system-ui,
+          sans-serif;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      main {
+        max-width: 1030px;
+        margin: auto;
+        padding: 22px 26px 40px;
+      }
+      header,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header {
+        font-size: 14px;
+        color: var(--muted);
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      header b {
+        font-size: 16px;
+        color: var(--ok);
+        letter-spacing: 0.02em;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(1.65rem, 4.5vw, 2.5rem);
+        line-height: 1.2;
+        letter-spacing: -0.055em;
+        margin: 20px 0 10px;
+      }
+      h2 {
+        font-size: clamp(1.18rem, 3vw, 1.47rem);
+        letter-spacing: -0.04em;
+        margin-bottom: 5px;
+        line-height: 1.35;
+      }
+      h2 span {
+        font-size: 14px;
+        display: inline-block;
+        vertical-align: middle;
+        background: var(--green);
+        color: var(--ok);
+        padding: 3px 8px;
+        border-radius: 7px;
+        letter-spacing: 0;
+        margin-right: 0.5rem;
+      }
+      section {
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: white;
+        padding: 22px 24px;
+        margin-top: 18px;
+      }
+      .lead,
+      section > p,
+      .fine,
+      footer {
+        color: var(--muted);
+      }
+      select {
+        appearance: auto;
+        font: inherit;
+        color: var(--ink);
+        padding: 8px 10px;
+        min-height: 47px;
+        width: 100%;
+        border-radius: 10px;
+        background: #fbfcfa;
+        border: 1px solid #9cb4a8;
+        margin-top: 5px;
+      }
+      :focus-visible {
+        outline: 3px solid #df8731;
+        outline-offset: 2px;
+      }
+      label {
+        font-weight: 660;
+        min-width: 0;
+        font-size: 15px;
+      }
+      .grid,
+      .controls,
+      .two {
+        display: grid;
+        gap: 12px;
+      }
+      .controls {
+        grid-template-columns: 1.35fr 1fr;
+        margin: 15px 0;
+      }
+      .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .two {
+        grid-template-columns: 1.25fr 1fr;
+        margin: 15px 0 0;
+      }
+      .card {
+        background: #f5f8f5;
+        border-radius: 13px;
+        padding: 14px;
+      }
+      .card strong {
+        color: var(--ink);
+      }
+      .card small {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .value {
+        display: block;
+        margin: 12px 0 5px;
+        font:
+          700 clamp(0.93rem, 1.7vw, 1.05rem)/1.45 ui-monospace,
+          monospace;
+        min-height: 48px;
+      }
+      .value span {
+        display: block;
+      }
+      .good {
+        color: var(--ok);
+      }
+      .bad {
+        color: var(--warn);
+      }
+      .hint {
+        font-size: 0.86rem;
+        line-height: 1.5;
+      }
+      .call {
+        color: #effbf7;
+        background: var(--dark);
+        border-radius: 12px;
+        padding: 13px 16px;
+        margin-top: 12px;
+        font-size: 15px;
+      }
+      .call.warm {
+        background: #fff0df;
+        color: #773607;
+      }
+      details,
+      footer {
+        font-size: 14px;
+        margin-top: 14px;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--ok);
+        font-weight: 700;
+      }
+      pre {
+        font-size: 14px;
+        line-height: 1.5;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        padding: 12px;
+        background: #fbfcf9;
+        white-space: pre-wrap;
+        word-break: break-all;
+        margin: 10px 0 8px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .stat {
+        background: #eff6f0;
+        border-radius: 10px;
+        padding: 12px;
+      }
+      .stat:nth-child(2) {
+        background: var(--amber);
+      }
+      .stat span {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .stat strong {
+        display: block;
+        font-size: 1.65rem;
+        letter-spacing: -0.05em;
+        font-variant-numeric: tabular-nums;
+      }
+      .stat:nth-child(2) strong {
+        color: var(--warn);
+      }
+      #why {
+        margin: 10px 0 4px;
+        font-weight: 600;
+      }
+      #sample {
+        font-size: 0.9rem;
+        color: var(--muted);
+        margin: 0 0 10px;
+      }
+      #tiles {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .tile {
+        padding: 5px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        text-align: center;
+        font-size: 13px;
+        background: #f8faf7;
+        color: var(--muted);
+      }
+      .tile b {
+        display: block;
+        font-size: 16px;
+      }
+      .tile.yes {
+        background: var(--green);
+        color: var(--ok);
+      }
+      .tile.false {
+        background: var(--amber);
+        color: var(--warn);
+      }
+      .tile.miss {
+        border: 1px dashed var(--warn);
+        color: var(--warn);
+      }
+      .fine {
+        font-size: 14px;
+        margin-top: 8px;
+      }
+      footer {
+        padding: 0 6px;
+      }
+      footer p + p,
+      details p + p {
+        margin-top: 6px;
+      }
+      @media (max-width: 760px) {
+        .grid,
+        .two {
+          grid-template-columns: 1fr;
+        }
+        .controls {
+          grid-template-columns: 1fr;
+          gap: 8px;
+        }
+        .value {
+          min-height: 0;
+          margin: 4px 0;
+        }
+        .value span {
+          display: inline;
+        }
+        .card {
+          padding: 11px 13px;
+        }
+        main {
+          padding: 15px 14px;
+        }
+        section {
+          padding: 16px;
+        }
+        .grid {
+          gap: 7px;
+        }
+        .lead,
+        section > p {
+          font-size: 15px;
+        }
+        .stat {
+          padding: 9px;
+        }
+        .stat strong {
+          font-size: 1.45rem;
+        }
+        .stat span {
+          font-size: 13px;
+        }
+        select {
+          font-size: 15px;
+          padding: 8px 4px;
+        }
+      }
+      @media (max-width: 390px) {
+        .value span {
+          display: block;
+        }
+        .card {
+          font-size: 15px;
+        }
+        label,
+        select {
+          font-size: 14px;
+        }
+        .stat {
+          padding: 7px;
+        }
+        .stat strong {
+          font-size: 1.3rem;
+        }
+        .tile {
+          padding: 4px 2px;
+        }
+        section {
+          padding: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b>OfferWatch / 개발자 실습</b
+        ><span>WooCommerce 11.4.1 · 격리 매장 3곳</span>
+      </header>
+      <h1>할인이 끝나는 시각과 다시 열린 할인</h1>
+      <p class="lead">
+        같은 95,000원이라도 종료 시각과 정상가를 거친 이력은 다릅니다. 실제 매장
+        코드가 만든 상품 정보에서 두 단서를 따로 확인해 보세요.
+      </p>
+
+      <section>
+        <h2><span>01</span>마감은 어느 필드에서 읽을까요?</h2>
+        <p>
+          두 번째 할인 때 103번과 104번의 마감은 같은 날 5분 차이였습니다.
+          매장을 차례로 만들었으므로 세 매장의 기준 시각은 조금씩 다릅니다.
+        </p>
+        <div class="controls">
+          <label
+            >비서가 읽을 필드<select id="field">
+              <option value="validThrough">Offer.validThrough</option>
+              <option value="priceValidUntil">Offer.priceValidUntil</option>
+              <option value="spec">현재 가격 명세의 validThrough</option>
+              <option value="list">정상가 명세의 validThrough</option>
+              <option value="validFrom">Offer.validFrom</option>
+              <option value="html">기본 가격 HTML</option>
+            </select></label
+          >
+          <label
+            >상품<select id="sku">
+              <option value="0">WX-103 · 먼저 종료</option>
+              <option value="1">WX-104 · 5분 뒤 종료</option>
+            </select></label
+          >
+        </div>
+        <div class="grid" id="zones"></div>
+        <div id="interpret" class="call" aria-live="polite"></div>
+        <details id="source">
+          <summary>서울 매장의 출력에서 직접 보기</summary>
+          <pre id="example"></pre>
+          <p class="fine">
+            선택한 상품의 실제 가격 HTML 또는 단일 Offer에서 가격·재고·시간
+            필드를 그대로 발췌했습니다. 명세 순서는 이 매장 버전의 결과입니다.
+          </p>
+        </details>
+      </section>
+
+      <section>
+        <h2><span>02</span>정상가를 거쳐 다시 할인됐을까요?</h2>
+        <p>
+          할인 전후의 가격이 모두 95,000원이어도 그 사이에 120,000원으로 돌아간
+          상품이 있습니다. 위의 마감 필드 실습과 독립적인 비교입니다.
+        </p>
+        <div class="controls">
+          <label
+            >사용할 단서<select id="method">
+              <option value="changed_start">기본 Offer의 시작 시각 변경</option>
+              <option value="lower">직전 판보다 단가 하락</option>
+              <option value="all">현재 할인 중인 모든 상품</option>
+              <option value="intermediate">중간에 기본 가격 HTML도 확인</option>
+              <option value="posthoc_intermediate_offer">
+                중간에 기본 Offer도 확인 · 사후
+              </option>
+              <option value="marked_html">
+                가격 HTML에 정상가 관측과 마감 추가
+              </option>
+              <option value="marked_offer">
+                기본 Offer에 정상가 관측 추가
+              </option>
+            </select></label
+          >
+          <label
+            >비교 상황<select id="phase">
+              <option value="primary">시작 시각을 모두 갱신한 두 회차</option>
+              <option value="same_dates">
+                직전과 시작·종료가 같은 추가 회차
+              </option>
+              <option value="controls">미시작·품절 등 실패 대조</option>
+            </select></label
+          >
+        </div>
+        <div class="two" aria-live="polite">
+          <div>
+            <div class="stats">
+              <div class="stat">
+                <span>적중</span><strong id="hit"></strong>
+              </div>
+              <div class="stat">
+                <span>오선택</span><strong id="wrong"></strong>
+              </div>
+              <div class="stat">
+                <span>누락</span><strong id="miss"></strong>
+              </div>
+            </div>
+            <p class="fine" id="denom"></p>
+          </div>
+          <div>
+            <h3 id="sample"></h3>
+            <div id="tiles"></div>
+          </div>
+        </div>
+        <p id="why"></p>
+        <p id="size" class="fine"></p>
+        <div class="call" id="advice"></div>
+        <details>
+          <summary>실험의 한계와 적용 조건</summary>
+          <p>
+            1회차에는 103–107번, 2회차에는 101–105번이 정상가를 거쳤습니다.
+            3회차에는 103–107번으로 다시 바뀌었지만 기본 가격 HTML과 Offer는 앞
+            회차와 24쌍 모두 같았습니다. 별도 대조에는 미시작, 마감 없음, 현재
+            품절, 정상가일 때 품절, 과거 이력만 있음, 미관측을 넣었습니다.
+          </p>
+          <p>
+            중간 조회는 정상가인 순간에 맞춘 추가 관측입니다. 중간 Offer까지
+            읽는 방법은 가격 HTML의 오선택을 보고 사후에 계산했습니다. 정상가
+            관측은 판매자가 저장 훅에서 확인한 금액과 시각입니다. 이전 판 확인
+            시각보다 새로운 값만 인정합니다.
+          </p>
+          <p>
+            저장 후 비회원으로 get_price_html과 WC_Structured_Data의 단일
+            Offer를 생성했습니다. 크기는 두 번째 열에서 고른 상황의 최종 판과
+            필요한 중간 판을 합한 UTF-8 조각입니다. 공통 시작 판, 전체 페이지,
+            헤더와 연결 비용은 제외했습니다.
+          </p>
+        </details>
+      </section>
+      <footer>
+        <p>
+          <b>2026년 12월 29일 UTC</b> · WordPress 7.2 · 원화 단순 상품 8개 ·
+          인터넷 연결 없이 동작합니다.
+        </p>
+        <p>
+          세 임시 매장에서 같은 조건을 반복한 후보 선택 결과입니다. 실제 매장을
+          조회하지 않습니다. 장바구니 총액, 알림 수신과 고객 열람은 측정하지
+          않았습니다.
+        </p>
+      </footer>
+    </main>
+    <script id="records" type="application/json">
+      {
+        "clocks": [
+          [
+            {
+              "html": "\u003cdel aria-hidden=\"true\">\u003cspan class=\"woocommerce-Price-amount amount\">\u003cbdi>120,000\u003cspan class=\"woocommerce-Price-currencySymbol\" translate=\"no\" dir=\"auto\">&#8361;\u003c/span>\u003c/bdi>\u003c/span>\u003c/del> \u003cspan class=\"screen-reader-text\">Original price was: 120,000&#8361;.\u003c/span>\u003cins aria-hidden=\"true\">\u003cspan class=\"woocommerce-Price-amount amount\">\u003cbdi>95,000\u003cspan class=\"woocommerce-Price-currencySymbol\" translate=\"no\" dir=\"auto\">&#8361;\u003c/span>\u003c/bdi>\u003c/span>\u003c/ins>\u003cspan class=\"screen-reader-text\">Current price is: 95,000&#8361;.\u003c/span>",
+              "offer": {
+                "price": "95000",
+                "priceCurrency": "KRW",
+                "availability": "https://schema.org/InStock",
+                "validFrom": "2026-12-30T04:48:40+09:00",
+                "validThrough": "2026-12-30T04:53:37+09:00",
+                "priceValidUntil": "2026-12-30",
+                "priceSpecification": [
+                  {
+                    "@type": "UnitPriceSpecification",
+                    "price": "95000",
+                    "priceCurrency": "KRW",
+                    "validThrough": "2026-12-30"
+                  },
+                  {
+                    "@type": "UnitPriceSpecification",
+                    "price": "120000",
+                    "priceCurrency": "KRW",
+                    "validThrough": "2027-12-31",
+                    "priceType": "https://schema.org/ListPrice"
+                  }
+                ]
+              },
+              "error": 68782
+            },
+            {
+              "html": "\u003cdel aria-hidden=\"true\">\u003cspan class=\"woocommerce-Price-amount amount\">\u003cbdi>120,000\u003cspan class=\"woocommerce-Price-currencySymbol\" translate=\"no\" dir=\"auto\">&#8361;\u003c/span>\u003c/bdi>\u003c/span>\u003c/del> \u003cspan class=\"screen-reader-text\">Original price was: 120,000&#8361;.\u003c/span>\u003cins aria-hidden=\"true\">\u003cspan class=\"woocommerce-Price-amount amount\">\u003cbdi>95,000\u003cspan class=\"woocommerce-Price-currencySymbol\" translate=\"no\" dir=\"auto\">&#8361;\u003c/span>\u003c/bdi>\u003c/span>\u003c/ins>\u003cspan class=\"screen-reader-text\">Current price is: 95,000&#8361;.\u003c/span>",
+              "offer": {
+                "price": "95000",
+                "priceCurrency": "KRW",
+                "availability": "https://schema.org/InStock",
+                "validFrom": "2026-12-30T04:48:40+09:00",
+                "validThrough": "2026-12-30T04:58:37+09:00",
+                "priceValidUntil": "2026-12-30",
+                "priceSpecification": [
+                  {
+                    "@type": "UnitPriceSpecification",
+                    "price": "95000",
+                    "priceCurrency": "KRW",
+                    "validThrough": "2026-12-30"
+                  },
+                  {
+                    "@type": "UnitPriceSpecification",
+                    "price": "120000",
+                    "priceCurrency": "KRW",
+                    "validThrough": "2027-12-31",
+                    "priceType": "https://schema.org/ListPrice"
+                  }
+                ]
+              },
+              "error": 68482
+            }
+          ],
+          [
+            {
+              "html": "\u003cdel aria-hidden=\"true\">\u003cspan class=\"woocommerce-Price-amount amount\">\u003cbdi>120,000\u003cspan class=\"woocommerce-Price-currencySymbol\" translate=\"no\" dir=\"auto\">&#8361;\u003c/span>\u003c/bdi>\u003c/span>\u003c/del> \u003cspan class=\"screen-reader-text\">Original price was: 120,000&#8361;.\u003c/span>\u003cins aria-hidden=\"true\">\u003cspan class=\"woocommerce-Price-amount amount\">\u003cbdi>95,000\u003cspan class=\"woocommerce-Price-currencySymbol\" translate=\"no\" dir=\"auto\">&#8361;\u003c/span>\u003c/bdi>\u003c/span>\u003c/ins>\u003cspan class=\"screen-reader-text\">Current price is: 95,000&#8361;.\u003c/span>",
+              "offer": {
+                "price": "95000",
+                "priceCurrency": "KRW",
+                "availability": "https://schema.org/InStock",
+                "validFrom": "2026-12-29T19:48:50+00:00",
+                "validThrough": "2026-12-29T19:53:47+00:00",
+                "priceValidUntil": "2026-12-29",
+                "priceSpecification": [
+                  {
+                    "@type": "UnitPriceSpecification",
+                    "price": "95000",
+                    "priceCurrency": "KRW",
+                    "validThrough": "2026-12-29"
+                  },
+                  {
+                    "@type": "UnitPriceSpecification",
+                    "price": "120000",
+                    "priceCurrency": "KRW",
+                    "validThrough": "2027-12-31",
+                    "priceType": "https://schema.org/ListPrice"
+                  }
+                ]
+              },
+              "error": 14772
+            },
+            {
+              "html": "\u003cdel aria-hidden=\"true\">\u003cspan class=\"woocommerce-Price-amount amount\">\u003cbdi>120,000\u003cspan class=\"woocommerce-Price-currencySymbol\" translate=\"no\" dir=\"auto\">&#8361;\u003c/span>\u003c/bdi>\u003c/span>\u003c/del> \u003cspan class=\"screen-reader-text\">Original price was: 120,000&#8361;.\u003c/span>\u003cins aria-hidden=\"true\">\u003cspan class=\"woocommerce-Price-amount amount\">\u003cbdi>95,000\u003cspan class=\"woocommerce-Price-currencySymbol\" translate=\"no\" dir=\"auto\">&#8361;\u003c/span>\u003c/bdi>\u003c/span>\u003c/ins>\u003cspan class=\"screen-reader-text\">Current price is: 95,000&#8361;.\u003c/span>",
+              "offer": {
+                "price": "95000",
+                "priceCurrency": "KRW",
+                "availability": "https://schema.org/InStock",
+                "validFrom": "2026-12-29T19:48:50+00:00",
+                "validThrough": "2026-12-29T19:58:47+00:00",
+                "priceValidUntil": "2026-12-29",
+                "priceSpecification": [
+                  {
+                    "@type": "UnitPriceSpecification",
+                    "price": "95000",
+                    "priceCurrency": "KRW",
+                    "validThrough": "2026-12-29"
+                  },
+                  {
+                    "@type": "UnitPriceSpecification",
+                    "price": "120000",
+                    "priceCurrency": "KRW",
+                    "validThrough": "2027-12-31",
+                    "priceType": "https://schema.org/ListPrice"
+                  }
+                ]
+              },
+              "error": 14472
+            }
+          ],
+          [
+            {
+              "html": "\u003cdel aria-hidden=\"true\">\u003cspan class=\"woocommerce-Price-amount amount\">\u003cbdi>120,000\u003cspan class=\"woocommerce-Price-currencySymbol\" translate=\"no\" dir=\"auto\">&#8361;\u003c/span>\u003c/bdi>\u003c/span>\u003c/del> \u003cspan class=\"screen-reader-text\">Original price was: 120,000&#8361;.\u003c/span>\u003cins aria-hidden=\"true\">\u003cspan class=\"woocommerce-Price-amount amount\">\u003cbdi>95,000\u003cspan class=\"woocommerce-Price-currencySymbol\" translate=\"no\" dir=\"auto\">&#8361;\u003c/span>\u003c/bdi>\u003c/span>\u003c/ins>\u003cspan class=\"screen-reader-text\">Current price is: 95,000&#8361;.\u003c/span>",
+              "offer": {
+                "price": "95000",
+                "priceCurrency": "KRW",
+                "availability": "https://schema.org/InStock",
+                "validFrom": "2026-12-29T14:48:59-05:00",
+                "validThrough": "2026-12-29T14:53:56-05:00",
+                "priceValidUntil": "2026-12-29",
+                "priceSpecification": [
+                  {
+                    "@type": "UnitPriceSpecification",
+                    "price": "95000",
+                    "priceCurrency": "KRW",
+                    "validThrough": "2026-12-29"
+                  },
+                  {
+                    "@type": "UnitPriceSpecification",
+                    "price": "120000",
+                    "priceCurrency": "KRW",
+                    "validThrough": "2027-12-31",
+                    "priceType": "https://schema.org/ListPrice"
+                  }
+                ]
+              },
+              "error": 32763
+            },
+            {
+              "html": "\u003cdel aria-hidden=\"true\">\u003cspan class=\"woocommerce-Price-amount amount\">\u003cbdi>120,000\u003cspan class=\"woocommerce-Price-currencySymbol\" translate=\"no\" dir=\"auto\">&#8361;\u003c/span>\u003c/bdi>\u003c/span>\u003c/del> \u003cspan class=\"screen-reader-text\">Original price was: 120,000&#8361;.\u003c/span>\u003cins aria-hidden=\"true\">\u003cspan class=\"woocommerce-Price-amount amount\">\u003cbdi>95,000\u003cspan class=\"woocommerce-Price-currencySymbol\" translate=\"no\" dir=\"auto\">&#8361;\u003c/span>\u003c/bdi>\u003c/span>\u003c/ins>\u003cspan class=\"screen-reader-text\">Current price is: 95,000&#8361;.\u003c/span>",
+              "offer": {
+                "price": "95000",
+                "priceCurrency": "KRW",
+                "availability": "https://schema.org/InStock",
+                "validFrom": "2026-12-29T14:48:59-05:00",
+                "validThrough": "2026-12-29T14:58:56-05:00",
+                "priceValidUntil": "2026-12-29",
+                "priceSpecification": [
+                  {
+                    "@type": "UnitPriceSpecification",
+                    "price": "95000",
+                    "priceCurrency": "KRW",
+                    "validThrough": "2026-12-29"
+                  },
+                  {
+                    "@type": "UnitPriceSpecification",
+                    "price": "120000",
+                    "priceCurrency": "KRW",
+                    "validThrough": "2027-12-31",
+                    "priceType": "https://schema.org/ListPrice"
+                  }
+                ]
+              },
+              "error": 32463
+            }
+          ]
+        ],
+        "scenarios": {
+          "primary": {
+            "scores": {
+              "all": [30, 18, 0],
+              "lower": [0, 0, 30],
+              "changed_start": [30, 18, 0],
+              "intermediate": [30, 0, 0],
+              "marked_html": [30, 0, 0],
+              "marked_offer": [30, 0, 0],
+              "posthoc_intermediate_offer": [30, 0, 0]
+            },
+            "bytes": {
+              "html": 25104,
+              "offer": 33984,
+              "marked_html": 32808,
+              "marked_offer": 36324,
+              "intermediate_html": 14154,
+              "intermediate_offer": 27204
+            },
+            "target": ["WX-101", "WX-102", "WX-103", "WX-104", "WX-105"],
+            "selected": {
+              "all": [
+                "WX-101",
+                "WX-102",
+                "WX-103",
+                "WX-104",
+                "WX-105",
+                "WX-106",
+                "WX-107",
+                "WX-108"
+              ],
+              "lower": [],
+              "changed_start": [
+                "WX-101",
+                "WX-102",
+                "WX-103",
+                "WX-104",
+                "WX-105",
+                "WX-106",
+                "WX-107",
+                "WX-108"
+              ],
+              "intermediate": [
+                "WX-101",
+                "WX-102",
+                "WX-103",
+                "WX-104",
+                "WX-105"
+              ],
+              "marked_html": ["WX-101", "WX-102", "WX-103", "WX-104", "WX-105"],
+              "marked_offer": [
+                "WX-101",
+                "WX-102",
+                "WX-103",
+                "WX-104",
+                "WX-105"
+              ],
+              "posthoc_intermediate_offer": [
+                "WX-101",
+                "WX-102",
+                "WX-103",
+                "WX-104",
+                "WX-105"
+              ]
+            }
+          },
+          "same_dates": {
+            "scores": {
+              "all": [15, 9, 0],
+              "lower": [0, 0, 15],
+              "changed_start": [0, 0, 15],
+              "intermediate": [15, 0, 0],
+              "marked_html": [15, 0, 0],
+              "marked_offer": [15, 0, 0],
+              "posthoc_intermediate_offer": [15, 0, 0]
+            },
+            "bytes": {
+              "html": 12552,
+              "offer": 16992,
+              "marked_html": 17046,
+              "marked_offer": 18357,
+              "intermediate_html": 7077,
+              "intermediate_offer": 13602
+            },
+            "target": ["WX-103", "WX-104", "WX-105", "WX-106", "WX-107"],
+            "selected": {
+              "all": [
+                "WX-101",
+                "WX-102",
+                "WX-103",
+                "WX-104",
+                "WX-105",
+                "WX-106",
+                "WX-107",
+                "WX-108"
+              ],
+              "lower": [],
+              "changed_start": [],
+              "intermediate": [
+                "WX-103",
+                "WX-104",
+                "WX-105",
+                "WX-106",
+                "WX-107"
+              ],
+              "marked_html": ["WX-103", "WX-104", "WX-105", "WX-106", "WX-107"],
+              "marked_offer": [
+                "WX-103",
+                "WX-104",
+                "WX-105",
+                "WX-106",
+                "WX-107"
+              ],
+              "posthoc_intermediate_offer": [
+                "WX-103",
+                "WX-104",
+                "WX-105",
+                "WX-106",
+                "WX-107"
+              ]
+            }
+          },
+          "controls": {
+            "scores": {
+              "all": [0, 21, 0],
+              "lower": [0, 0, 0],
+              "changed_start": [0, 21, 0],
+              "intermediate": [0, 9, 0],
+              "marked_html": [0, 0, 0],
+              "marked_offer": [0, 0, 0],
+              "posthoc_intermediate_offer": [0, 0, 0]
+            },
+            "bytes": {
+              "html": 11457,
+              "offer": 15933,
+              "marked_html": 14025,
+              "marked_offer": 16713,
+              "intermediate_html": 8172,
+              "intermediate_offer": 14028
+            },
+            "target": [],
+            "selected": {
+              "all": [
+                "WX-102",
+                "WX-103",
+                "WX-104",
+                "WX-105",
+                "WX-106",
+                "WX-107",
+                "WX-108"
+              ],
+              "lower": [],
+              "changed_start": [
+                "WX-102",
+                "WX-103",
+                "WX-104",
+                "WX-105",
+                "WX-106",
+                "WX-107",
+                "WX-108"
+              ],
+              "intermediate": ["WX-102", "WX-103", "WX-104"],
+              "marked_html": [],
+              "marked_offer": [],
+              "posthoc_intermediate_offer": []
+            }
+          }
+        }
+      }
+    </script>
+    <script>
+      "use strict";
+      const el = (id) => document.getElementById(id),
+        records = JSON.parse(el("records").textContent);
+      const fmt = (n) => n.toLocaleString("ko-KR");
+      const zoneLabels = ["서울", "UTC", "뉴욕"];
+      const fields = {
+        validThrough: "Offer.validThrough",
+        validFrom: "Offer.validFrom",
+        priceValidUntil: "Offer.priceValidUntil",
+        spec: "priceSpecification[0].validThrough",
+        list: "priceSpecification[1].validThrough",
+        html: "get_price_html()",
+      };
+      function element(tag, value, className) {
+        const part = document.createElement(tag);
+        if (value !== null) part.textContent = value;
+        if (className) part.className = className;
+        return part;
+      }
+      function hms(n) {
+        return [Math.floor(n / 3600), Math.floor(n / 60) % 60, n % 60]
+          .map((v) => String(v).padStart(2, "0"))
+          .join(":");
+      }
+      function timeView() {
+        const field = el("field").value,
+          sku = Number(el("sku").value);
+        const good = field === "validThrough",
+          date = field === "spec" || field === "priceValidUntil";
+        el("zones").replaceChildren();
+        records.clocks.forEach((pair, i) => {
+          const row = pair[sku],
+            offer = row.offer;
+          const value = {
+            validThrough: offer.validThrough,
+            validFrom: offer.validFrom,
+            priceValidUntil: offer.priceValidUntil,
+            spec: offer.priceSpecification[0].validThrough,
+            list: offer.priceSpecification[1].validThrough,
+            html: "마감 정보 없음",
+          }[field];
+          const card = element("article", null, "card"),
+            top = element("div", null, "row"),
+            out = element("div", null, "value " + (good ? "good" : "bad"));
+          top.append(
+            element("strong", zoneLabels[i]),
+            element("small", offer.validThrough.slice(-6)),
+          );
+          if (value.includes("T")) {
+            out.append(
+              element("span", value.slice(0, 11)),
+              element("span", value.slice(11)),
+            );
+          } else out.textContent = value;
+          let info = "실제 현지 마감 " + offer.validThrough.slice(11, 19);
+          if (good)
+            info =
+              "UTC " +
+              new Date(offer.validThrough)
+                .toISOString()
+                .slice(0, 19)
+                .replace("T", " ");
+          if (date) info = "당일 끝으로 보면 " + hms(row.error) + " 늦음";
+          card.append(top, out, element("div", info, "hint"));
+          el("zones").append(card);
+        });
+        const message = good
+          ? "이 필드에서만 두 마감을 구별했습니다. 오프셋을 포함해 변환한 시각이 저장된 종료 시각과 일치했습니다."
+          : date
+            ? "두 상품에서 같은 날짜가 나옵니다. 23시 59분 59초로 추정하면 실제 종료 뒤에도 유효하다고 오판할 수 있습니다."
+            : field === "validFrom"
+              ? "시각은 정확하지만 할인 시작을 뜻합니다. 마감은 같은 Offer의 validThrough에서 확인하세요."
+              : field === "list"
+                ? "두 번째 가격 명세는 정상가입니다. 이 날짜와 할인 종료는 관계가 없습니다."
+                : "가격 조각에서 정상가와 할인가를 읽어도 마감은 알 수 없습니다.";
+        el("interpret").className = good ? "call" : "call warm";
+        el("interpret").textContent = fields[field] + " · " + message;
+        const choice = records.clocks[0][sku];
+        el("example").textContent =
+          field === "html"
+            ? choice.html
+            : JSON.stringify(choice.offer, null, 2);
+      }
+      function replay() {
+        const phase = el("phase").value,
+          method = el("method").value;
+        const group = records.scenarios[phase],
+          [hit, wrong, miss] = group.scores[method];
+        const total = phase === "primary" ? 48 : 24,
+          truth = hit + miss;
+        el("hit").textContent = truth ? hit + " / " + truth : "해당 없음";
+        el("wrong").textContent = wrong + " / " + (total - truth);
+        el("miss").textContent = miss + "건";
+        el("denom").textContent =
+          "세 매장 합계 " +
+          total +
+          "건 중 적합 " +
+          truth +
+          "건, 부적합 " +
+          (total - truth) +
+          "건";
+        el("sample").textContent =
+          "서울 매장 한 회차 · " +
+          { primary: "2회차", same_dates: "3회차", controls: "실패 대조" }[
+            phase
+          ];
+        el("tiles").replaceChildren();
+        for (let k = 101; k <= 108; k++) {
+          const id = "WX-" + k,
+            yes = group.target.includes(id),
+            pick = group.selected[method].includes(id);
+          const state = yes ? (pick ? "yes" : "miss") : pick ? "false" : "skip";
+          const tile = element("div", null, "tile " + state);
+          tile.append(
+            element("b", String(k)),
+            element(
+              "span",
+              { yes: "적중", miss: "누락", false: "오선택", skip: "제외" }[
+                state
+              ],
+            ),
+          );
+          el("tiles").append(tile);
+        }
+        el("why").textContent = {
+          all: "계속 할인하던 상품도 모두 포함됩니다.",
+          lower: "정상가를 거쳐도 최종 금액은 직전과 같습니다.",
+          changed_start:
+            phase === "same_dates"
+              ? "두 판의 시작·종료·단가가 같아 재할인 15건을 모두 놓쳤습니다."
+              : "기간을 일괄 수정하면 계속 할인 중인 상품도 새로운 시작 시각을 갖습니다.",
+          intermediate:
+            "중간 가격은 정상가 복귀를 보여 주지만 품절 여부와 마감을 알려 주지 않습니다.",
+          posthoc_intermediate_offer:
+            "정상가라는 사실과 양쪽 재고를 확인하고 현재 마감까지 검사했습니다. 중간 조회 시점이 정확히 맞은 사후 비교입니다.",
+          marked_html:
+            "판매자 저장 기록과 마감을 가격 옆에 표시하고 이전 관측보다 새로운 정상가만 인정했습니다.",
+          marked_offer:
+            "기본 Offer의 마감과 재고를 쓰고 저장 시각과 정상가를 시험용 필드에서 읽었습니다.",
+        }[method];
+        const b = group.bytes,
+          mid =
+            method === "intermediate" ||
+            method === "posthoc_intermediate_offer";
+        const field = {
+          all: "html",
+          lower: "html",
+          changed_start: "offer",
+          intermediate: "html",
+          posthoc_intermediate_offer: "offer",
+          marked_html: "marked_html",
+          marked_offer: "marked_offer",
+        }[method];
+        const amount = b[field] + (mid ? b["intermediate_" + field] : 0);
+        el("size").textContent =
+          (mid ? "최종 판과 중간 판" : "최종 판") +
+          " " +
+          (field.includes("html") ? "가격 HTML" : "Offer") +
+          " 조각 합계 " +
+          fmt(amount) +
+          " B · 공통 시작 판 제외";
+        el("advice").textContent =
+          phase === "controls"
+            ? "재고와 만료를 먼저 확인하세요. 정상가일 때 품절이었거나 과거 이력만 남았다면 보류합니다."
+            : mid
+              ? "정상가 구간에 맞춰 볼 수 있다면 기존 Offer를 한 번 더 읽어도 충분했습니다. 중간 조회를 놓칠 수 있는 환경에서는 판매자 기록을 비교하세요."
+              : "정상가 구간을 놓쳤다면 직전 관측 이후의 정상가 시각과 금액이 필요합니다. 같은 정보가 가격 HTML과 Offer 양쪽에서 같은 결과를 냈습니다.";
+      }
+      for (const id of ["field", "sku"])
+        el(id).addEventListener("change", timeView);
+      for (const id of ["phase", "method"])
+        el(id).addEventListener("change", replay);
+      timeView();
+      replay();
+    </script>
+  </body>
+</html>

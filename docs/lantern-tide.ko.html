@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>쿠폰을 쓰면 배송비가 붙을 때 · OfferWatch</title>
+    <script defer src="lantern-tide.js"></script>
+    <style>
+      :root {
+        --ink: #123847;
+        --muted: #415f68;
+        --green: #00634e;
+        --line: #c9d7d0;
+        --rust: #913f22;
+        background: #f6f7f1;
+        color: var(--ink);
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: auto;
+        max-width: 1160px;
+        padding: 0 clamp(14px, 4vw, 42px) 24px;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      ol {
+        margin: 0;
+        padding: 0;
+      }
+      p {
+        color: var(--muted);
+      }
+      header,
+      footer,
+      .tag,
+      .heading,
+      .choice,
+      header b {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: space-between;
+      }
+      header,
+      footer {
+        padding-block: 15px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      header b {
+        font-size: 1.14rem;
+        color: var(--ink);
+      }
+      .logo {
+        background: var(--green);
+        width: 21px;
+        height: 21px;
+        border-radius: 55% 55% 3px 55%;
+        position: relative;
+      }
+      .logo::before {
+        content: "";
+        border: solid white;
+        border-width: 0 0 2px 2px;
+        position: absolute;
+        top: 4px;
+        left: 9px;
+        width: 5px;
+        height: 7px;
+      }
+      h1 {
+        font-size: clamp(1.65rem, 3.45vw, 2.45rem);
+        line-height: 1.26;
+        letter-spacing: -0.045em;
+        margin: 22px 0 8px;
+      }
+      h2 {
+        font-size: 1.1rem;
+      }
+      h3 {
+        font-size: 1rem;
+      }
+      .intro b {
+        color: var(--ink);
+      }
+      select,
+      button {
+        width: 100%;
+        min-width: 0;
+        min-height: 43px;
+        font: inherit;
+        font-size: 1rem;
+        font-weight: 650;
+        color: var(--ink);
+        background: white;
+        border: 1px solid #829c99;
+        border-radius: 10px;
+        cursor: pointer;
+        padding: 7px 9px;
+      }
+      button {
+        width: auto;
+        color: var(--green);
+        padding-inline: 14px;
+      }
+      button:hover {
+        background: #daf4e8;
+      }
+      select:disabled {
+        opacity: 1;
+        color: var(--muted);
+        background: #e9efec;
+        cursor: default;
+      }
+      select:focus-visible,
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #235bc3;
+        outline-offset: 3px;
+      }
+      label {
+        display: block;
+        font-weight: 700;
+        font-size: 0.92rem;
+        min-width: 0;
+      }
+      #settings {
+        display: grid;
+        grid-template-columns: 1.7fr 1fr 1.08fr 1.02fr 0.66fr;
+        gap: 12px;
+        margin: 20px 0 16px;
+      }
+      #settings select {
+        margin-top: 5px;
+      }
+      #summary {
+        color: var(--ink);
+        font-size: 0.94rem;
+        font-weight: 750;
+        margin-bottom: 8px;
+      }
+      #comparison {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      article {
+        border-radius: 18px;
+        padding: 16px 20px;
+        color: var(--ink);
+        background: #e0ece7;
+        border: 1px solid #c0d5ca;
+      }
+      #known {
+        color: white;
+        background: var(--ink);
+        border-color: var(--ink);
+      }
+      .tag span {
+        font-size: 0.84rem;
+        letter-spacing: 0.01em;
+      }
+      .choice {
+        justify-content: flex-start;
+        gap: 6px 14px;
+        margin: 6px 0;
+      }
+      .choice strong {
+        font-size: 1.46rem;
+      }
+      .choice span {
+        font-size: 1.02rem;
+        font-weight: 700;
+      }
+      #known .choice {
+        color: #ffdc87;
+      }
+      #unknown .choice {
+        color: var(--green);
+      }
+      #unknown[data-winner=""] .choice {
+        color: var(--rust);
+      }
+      article p {
+        color: inherit;
+        font-size: 0.93rem;
+      }
+      .hint {
+        font-size: 0.91rem;
+        margin: 10px 0 20px;
+      }
+      .heading {
+        margin-bottom: 10px;
+        gap: 5px;
+      }
+      .heading p,
+      .footnote {
+        font-size: 0.89rem;
+      }
+      .sheet {
+        background: white;
+        border-radius: 17px;
+        border: 1px solid var(--line);
+        padding: 12px 16px;
+      }
+      .legend,
+      li {
+        display: grid;
+        grid-template-columns: 1.24fr 1.15fr 1fr 1.15fr 1.12fr;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 8px;
+      }
+      .legend {
+        font-size: 0.84rem;
+        color: var(--muted);
+        font-weight: 700;
+        padding-block: 0 9px;
+      }
+      li {
+        border-top: 1px solid var(--line);
+        position: relative;
+      }
+      li[data-selected="true"] {
+        background: #e8f5ee;
+      }
+      li[data-selected="true"]::before {
+        content: "";
+        background: var(--green);
+        width: 4px;
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+      }
+      li label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      li select {
+        flex: 1;
+        max-width: 124px;
+      }
+      li b,
+      li small {
+        display: block;
+      }
+      li small {
+        font-size: 0.82rem;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      li .delta b {
+        color: var(--green);
+      }
+      li .delta [data-more="true"] {
+        color: var(--rust);
+      }
+      li[data-selected="true"] .delta small {
+        font-weight: 800;
+        color: var(--green);
+      }
+      .caption {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .footnote {
+        margin-top: 10px;
+      }
+      a {
+        font-weight: 700;
+        color: var(--green);
+        text-underline-offset: 4px;
+      }
+      @media (max-width: 1000px) {
+        #settings {
+          grid-template-columns: 1.55fr 1fr 1fr;
+        }
+        #settings label:last-child {
+          grid-column: 2/4;
+        }
+        .legend,
+        li {
+          grid-template-columns: 1.3fr 1.12fr 1fr 1.12fr 1.05fr;
+          gap: 6px;
+        }
+        li select {
+          font-size: 0.93rem;
+          padding-inline: 4px;
+        }
+        li small {
+          font-size: 0.78rem;
+        }
+        li b {
+          font-size: 0.93rem;
+        }
+      }
+      @media (max-width: 840px) {
+        .sheet {
+          background: transparent;
+          border: 0;
+          padding: 0;
+        }
+        .legend {
+          display: none;
+        }
+        ol {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 10px;
+          list-style: none;
+        }
+        li {
+          grid-template-columns: 1fr 1fr;
+          gap: 10px;
+          background: white;
+          padding: 15px;
+          border: 1px solid var(--line);
+          border-radius: 15px;
+          overflow: hidden;
+        }
+        li label {
+          grid-column: 1/-1;
+        }
+        li select {
+          max-width: none;
+        }
+        .caption {
+          position: static;
+          width: auto;
+          height: auto;
+          clip-path: none;
+          white-space: normal;
+          display: block;
+          font-size: 0.8rem;
+          color: var(--muted);
+        }
+        li .discounted {
+          grid-column: 2;
+          grid-row: 2;
+        }
+        li b {
+          font-size: 1rem;
+        }
+        li small {
+          font-size: 0.82rem;
+        }
+        #comparison {
+          gap: 8px;
+        }
+        article {
+          padding: 13px 14px;
+        }
+      }
+      @media (max-width: 670px) {
+        header {
+          padding: 12px 0;
+        }
+        h1 {
+          margin-top: 14px;
+        }
+        #settings {
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+          margin-block: 14px;
+        }
+        #settings label:first-child {
+          grid-column: 1/-1;
+        }
+        #settings label:last-child {
+          grid-column: auto;
+        }
+        select {
+          font-size: 0.93rem;
+          padding-inline: 6px;
+        }
+        #comparison,
+        ol {
+          grid-template-columns: 1fr;
+        }
+        article {
+          padding: 12px 14px;
+        }
+        .choice {
+          margin-block: 3px;
+        }
+        .choice strong {
+          font-size: 1.27rem;
+        }
+        .choice span {
+          font-size: 0.95rem;
+        }
+        .hint {
+          margin-bottom: 16px;
+        }
+        li {
+          gap: 9px 6px;
+          padding: 12px;
+        }
+        li small {
+          font-size: 0.79rem;
+        }
+        .heading {
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b><i class="logo" aria-hidden="true"></i>OfferWatch</b>
+      <span>오프라인 모의 실험 · 주문과 알림 발송 없음</span>
+    </header>
+    <main>
+      <h1>1만 원 쿠폰을 썼는데 5천 원 더 낸다면?</h1>
+      <p class="intro">
+        관심 상품에 모두 새 쿠폰이 생겼습니다. 한 개만 살 때
+        <b>10만 원 이상은 무료배송</b>, 미만은 배송비 <b>15,000원</b>입니다.
+        무료배송을 판단하는 시점을 바꿔 보세요.
+      </p>
+      <noscript>이 실습을 실행하려면 자바스크립트를 켜세요.</noscript>
+      <section id="settings" aria-label="가상 매장과 구매 조건">
+        <label
+          >알림 조건<select id="intent">
+            <option value="save">지금 쿠폰 없이 살 때보다 절약</option>
+            <option value="coupon">쿠폰 적용과 상한만 확인</option>
+          </select></label
+        >
+        <label
+          >배송 포함 상한<select id="cap">
+            <option value="105000">105,000원</option>
+            <option value="120000">120,000원</option>
+          </select></label
+        >
+        <label
+          >무료배송 판단<select id="timing">
+            <option value="after">쿠폰 적용 후</option>
+            <option value="before">쿠폰 적용 전</option>
+          </select></label
+        >
+        <label
+          >TEA-51 상품가<select id="price">
+            <option value="104200">104,200원</option>
+            <option value="110001">110,001원</option>
+          </select></label
+        >
+        <label
+          >관심 상품<select id="count">
+            <option value="2">2종</option>
+            <option value="3">3종</option>
+            <option value="4" selected>4종</option>
+          </select></label
+        >
+      </section>
+      <section
+        aria-live="polite"
+        aria-atomic="true"
+        aria-label="한 번씩 확인한 결과"
+      >
+        <h2 id="summary">같은 매장에서 두 방법 비교</h2>
+        <div id="comparison">
+          <article id="known">
+            <div class="tag">
+              <h3>판정 시점 공개</h3>
+              <span id="known-count"></span>
+            </div>
+            <div class="choice">
+              <strong id="known-choice"></strong><span id="known-total"></span>
+            </div>
+            <p id="known-note"></p>
+          </article>
+          <article id="unknown">
+            <div class="tag">
+              <h3>판정 시점 누락</h3>
+              <span id="unknown-count"></span>
+            </div>
+            <div class="choice">
+              <strong id="unknown-choice"></strong
+              ><span id="unknown-total"></span>
+            </div>
+            <p id="unknown-note"></p>
+          </article>
+        </div>
+      </section>
+      <p class="hint">
+        두 방법 모두 선호 순서대로 살펴봅니다. 시점을 모르면 적용 전과 후 중
+        한쪽이라도 가능할 때 바로 카트를 엽니다. 각 방법은 카트 하나에서 쿠폰을
+        넣기 전과 후의 총액을 확인합니다. 설정을 바꾸면 새 실험이 시작됩니다.
+      </p>
+      <section aria-labelledby="bill-title">
+        <div class="heading">
+          <h2 id="bill-title">상품별 배송 포함 총액</h2>
+          <p>순위에서 상품을 바꾸면 두 상품의 자리가 바뀝니다.</p>
+        </div>
+        <div class="sheet">
+          <div class="legend" aria-hidden="true">
+            <span>선호 순서</span><span>쿠폰 없이</span
+            ><span>무료배송 판단액</span><span>쿠폰 적용 시</span
+            ><span>순절감과 판정</span>
+          </div>
+          <ol id="items" aria-label="선호 순서에 따른 가상 계산표"></ol>
+        </div>
+        <p class="footnote">
+          각 총액 아래는 상품가와 배송비입니다. 표는 모든 조건을 알고 계산한
+          가상 명세입니다. 순절감은 같은 시점의 두 총액을 비교합니다. 실제 매장
+          접속, 주문, 알림 발송, 기기 저장은 없습니다.
+        </p>
+      </section>
+      <template id="example-row">
+        <li data-field="row">
+          <label
+            ><span class="rank"></span
+            ><select data-field="pick"></select
+          ></label>
+          <div>
+            <span class="caption">쿠폰 없이</span><b data-field="plain"></b
+            ><small data-field="base"></small>
+          </div>
+          <div>
+            <span class="caption">무료배송 판단액</span
+            ><b data-field="basis"></b><small data-field="gap"></small>
+          </div>
+          <div class="discounted">
+            <span class="caption">쿠폰 적용 시</span><b data-field="total"></b
+            ><small data-field="coupon"></small>
+          </div>
+          <div class="delta">
+            <span class="caption">순절감과 판정</span><b data-field="saving"></b
+            ><small data-field="verdict"></small>
+          </div>
+        </li>
+      </template>
+    </main>
+    <footer>
+      <a href="lantern-flock.ko.html">판매자가 보장하는 최소 금액 실습</a
+      ><button id="reset" type="button">예시로 초기화</button>
+    </footer>
+  </body>
+</html>

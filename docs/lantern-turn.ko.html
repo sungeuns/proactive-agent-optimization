@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>같은 쿠폰으로 새 기회 찾기 · OfferWatch</title>
+    <script defer src="lantern-turn.js"></script>
+    <style>
+      :root {
+        --ink: #123847;
+        --muted: #415f68;
+        --green: #00634e;
+        --line: #c9d7d0;
+        --rust: #913f22;
+        background: #f6f7f1;
+        color: var(--ink);
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: auto;
+        max-width: 1160px;
+        padding: 0 clamp(14px, 4vw, 42px) 24px;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      ol {
+        margin: 0;
+        padding: 0;
+      }
+      p {
+        color: var(--muted);
+      }
+      header,
+      footer,
+      .tag,
+      .heading,
+      .choice,
+      header b {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: space-between;
+      }
+      header,
+      footer {
+        padding-block: 15px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      header b {
+        font-size: 1.14rem;
+        color: var(--ink);
+      }
+      .logo {
+        background: var(--green);
+        width: 21px;
+        height: 21px;
+        border-radius: 55% 55% 3px 55%;
+        position: relative;
+      }
+      .logo::before {
+        content: "";
+        border: solid white;
+        border-width: 0 0 2px 2px;
+        position: absolute;
+        top: 4px;
+        left: 9px;
+        width: 5px;
+        height: 7px;
+      }
+      h1 {
+        font-size: clamp(1.65rem, 3.45vw, 2.45rem);
+        line-height: 1.26;
+        letter-spacing: -0.045em;
+        margin: 22px 0 8px;
+      }
+      h2 {
+        font-size: 1.1rem;
+      }
+      h3 {
+        font-size: 1rem;
+      }
+      .intro b {
+        color: var(--ink);
+      }
+      select,
+      button {
+        width: 100%;
+        min-width: 0;
+        min-height: 43px;
+        font: inherit;
+        font-size: 1rem;
+        font-weight: 650;
+        color: var(--ink);
+        background: white;
+        border: 1px solid #829c99;
+        border-radius: 10px;
+        cursor: pointer;
+        padding: 7px 9px;
+      }
+      button {
+        width: auto;
+        color: var(--green);
+        padding-inline: 14px;
+      }
+      button:hover {
+        background: #daf4e8;
+      }
+      select:disabled {
+        opacity: 1;
+        color: var(--muted);
+        background: #e9efec;
+        cursor: default;
+      }
+      select:focus-visible,
+      button:focus-visible,
+      textarea:focus-visible,
+      summary:focus-visible,
+      input:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #235bc3;
+        outline-offset: 3px;
+      }
+      label {
+        display: block;
+        font-weight: 700;
+        font-size: 0.92rem;
+        min-width: 0;
+      }
+      #settings,
+      .periods,
+      .selectors,
+      .results li,
+      .legend,
+      .bills li,
+      .bill-head {
+        display: grid;
+        gap: 12px;
+        align-items: center;
+      }
+      #settings {
+        grid-template-columns: 1fr 1.5fr 1.25fr;
+        margin: 16px 0 12px;
+      }
+      select {
+        margin-top: 4px;
+      }
+      .periods {
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        align-items: stretch;
+      }
+      .periods section {
+        border: 1px solid #c1d4ca;
+        background: #e0eee6;
+        border-radius: 16px;
+        padding: 14px 18px;
+      }
+      #current {
+        background: var(--ink);
+        color: white;
+        border-color: var(--ink);
+      }
+      .periods h2 {
+        font-size: 1rem;
+      }
+      .selectors {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin: 8px 0;
+      }
+      .best {
+        display: block;
+        color: var(--green);
+        font-size: 1.2rem;
+      }
+      #after-best {
+        color: #ffdc87;
+      }
+      #verdict {
+        margin: 12px 0 18px;
+        color: var(--ink);
+        font-weight: 700;
+      }
+      h2 {
+        letter-spacing: -0.02em;
+      }
+      .heading {
+        gap: 4px 10px;
+        margin: 14px 0 8px;
+      }
+      .heading p,
+      .note,
+      #repeat {
+        font-size: 0.89rem;
+        color: var(--muted);
+      }
+      ol {
+        list-style: none;
+      }
+      .sheet {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: white;
+        padding: 11px 17px;
+      }
+      .results li,
+      .legend {
+        grid-template-columns: 1.35fr 0.75fr 1.19fr 0.46fr 1.4fr;
+        padding: 10px 6px;
+      }
+      .bills li,
+      .bill-head {
+        grid-template-columns: 1fr 1fr 1.22fr 1.22fr;
+        padding: 10px 6px;
+      }
+      .sheet li {
+        border-top: 1px solid var(--line);
+      }
+      .sheet li:last-child {
+        padding-bottom: 2px;
+      }
+      .legend,
+      .bill-head {
+        padding-block: 0 8px;
+        color: var(--muted);
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+      .sheet b,
+      .sheet small {
+        display: block;
+      }
+      .sheet small {
+        font-size: 0.83rem;
+        color: var(--muted);
+      }
+      .sheet .first,
+      .sheet .carts {
+        font-size: 0.91rem;
+        color: var(--muted);
+      }
+      .outcome {
+        display: block;
+        font-size: 0.87rem;
+        font-weight: 700;
+        padding: 6px 7px;
+        border-radius: 8px;
+        text-align: center;
+        background: #eef1ed;
+        color: var(--muted);
+      }
+      [data-status="shown"] .outcome {
+        background: #d7f4e6;
+        color: var(--green);
+      }
+      [data-status="missed"] .outcome,
+      [data-status="hold"] .outcome {
+        background: #fff0d4;
+        color: #704516;
+      }
+      [data-status="wrong"] .outcome {
+        color: white;
+        background: var(--rust);
+      }
+      [data-status="wrong"] .final {
+        color: var(--rust);
+        font-weight: 700;
+      }
+      [data-status="shown"] .final,
+      [data-best="true"] b {
+        color: var(--green);
+        font-weight: 750;
+      }
+      [data-best="true"] b::after {
+        content: " · 선택";
+        font-size: 0.85rem;
+      }
+      .note {
+        margin: 11px 0 0;
+      }
+      #retry {
+        display: flex;
+        gap: 8px 14px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin: 12px 0 16px;
+      }
+      #replay {
+        background: var(--green);
+        border-color: var(--green);
+        color: white;
+      }
+      #replay:hover {
+        background: var(--ink);
+      }
+      a {
+        color: var(--green);
+        font-weight: 700;
+        text-underline-offset: 4px;
+      }
+      .caption {
+        position: absolute;
+        height: 1px;
+        width: 1px;
+        clip-path: inset(50%);
+        overflow: hidden;
+      }
+      #scale {
+        margin: 22px 0;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px;
+      }
+      #scale summary {
+        cursor: pointer;
+        font-size: 1.06rem;
+        font-weight: 750;
+      }
+      #scale label,
+      #scale p {
+        margin-top: 12px;
+      }
+      #scale output,
+      #savings {
+        color: var(--green);
+        font-weight: 750;
+      }
+      #qualifying {
+        display: block;
+        width: 100%;
+        accent-color: var(--green);
+        margin: 4px 0;
+        height: 34px;
+        cursor: pointer;
+      }
+      #scale table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: right;
+        font-size: 0.94rem;
+      }
+      #scale th:first-child {
+        text-align: left;
+        width: 40%;
+      }
+      #scale th,
+      #scale td {
+        border-bottom: 1px solid var(--line);
+        padding: 8px 3px;
+      }
+      #scale tbody tr:last-child {
+        background: #e6f5ed;
+      }
+      @media (max-width: 975px) {
+        #settings {
+          grid-template-columns: 1fr 1.34fr 1fr;
+        }
+        select {
+          font-size: 0.93rem;
+          padding-inline: 6px;
+        }
+        .sheet {
+          padding-inline: 12px;
+        }
+        .sheet li {
+          font-size: 0.92rem;
+          gap: 6px;
+        }
+        .sheet .outcome {
+          font-size: 0.82rem;
+        }
+        .periods section {
+          padding: 12px;
+        }
+      }
+      @media (max-width: 810px) {
+        #settings {
+          grid-template-columns: 1fr 1fr;
+          gap: 9px;
+        }
+        #settings label:nth-child(2) {
+          grid-column: 1/-1;
+          grid-row: 1;
+        }
+        .legend,
+        .bill-head {
+          display: none;
+        }
+        .caption {
+          display: block;
+          position: static;
+          height: auto;
+          width: auto;
+          clip-path: none;
+          font-size: 0.79rem;
+          color: var(--muted);
+        }
+        .sheet {
+          background: transparent;
+          border: 0;
+          border-radius: 0;
+          padding: 0;
+        }
+        .results,
+        .bills {
+          display: grid;
+          grid-template-columns: repeat(
+            auto-fit,
+            minmax(min(265px, 100%), 1fr)
+          );
+          gap: 10px;
+        }
+        .sheet li,
+        .sheet li:last-child {
+          background: white;
+          grid-template-columns: 1fr 1fr;
+          align-items: start;
+          border: 1px solid var(--line);
+          padding: 12px;
+          border-radius: 14px;
+          gap: 9px 5px;
+        }
+        .results .label {
+          grid-column: 1/-1;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+          color: var(--ink);
+        }
+        .results li {
+          grid-template-columns: 1fr 1.5fr;
+        }
+        .outcome {
+          padding: 2px 4px;
+          display: inline-block;
+        }
+        .periods .best {
+          font-size: 1.05rem;
+        }
+        .selectors label {
+          font-size: 0.85rem;
+        }
+        .periods {
+          gap: 9px;
+        }
+      }
+      @media (max-width: 660px) {
+        header {
+          padding: 12px 0;
+        }
+        h1 {
+          margin-top: 14px;
+        }
+        .periods {
+          grid-template-columns: 1fr;
+        }
+        .periods section {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          gap: 6px;
+        }
+        .periods h2 {
+          font-size: 0.94rem;
+        }
+        .selectors {
+          width: 100%;
+          order: 2;
+          margin: 0;
+        }
+        .periods .best {
+          font-size: 1rem;
+        }
+        .selectors select {
+          min-height: 42px;
+        }
+        .heading,
+        .heading p {
+          line-height: 1.42;
+        }
+        #settings {
+          margin-top: 13px;
+        }
+        #settings label {
+          font-size: 0.85rem;
+        }
+        #settings select {
+          font-size: 0.91rem;
+        }
+        #replay {
+          width: 100%;
+        }
+        .intro {
+          font-size: 0.94rem;
+        }
+      }
+      @media (max-width: 385px) {
+        #settings {
+          grid-template-columns: 1fr;
+        }
+        #settings label:nth-child(2) {
+          grid-row: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b><i class="logo" aria-hidden="true"></i>OfferWatch</b>
+      <span>오프라인 모의 실험 · 주문과 알림 발송 없음</span>
+    </header>
+    <main>
+      <h1>쿠폰이 그대로여도 다시 확인할까요?</h1>
+      <p class="intro">
+        쿠폰 코드와 대상 상품 <b>A(TEA-51), B(TEA-52)</b>는 그대로입니다. 개당
+        104,200원, 두 개부터 개당 5,000원 할인, 배송은 무료입니다.
+        <b>혼합 규칙과 할인받는 개수</b>만 바꿔 보세요.
+      </p>
+      <section id="settings" aria-label="개인 에이전트에 맡긴 조건">
+        <label
+          >허용한 조합과 선호 순서<select id="preset">
+            <option value="ab">AB만 · 20만 원</option>
+            <option value="aab">AAB만 · 30만 원</option>
+            <option value="rank">AB → AA · 각 20만 원</option>
+            <option value="cap">AAA → BBB · 상한 다름</option>
+            <option value="aaa">AAA만 · 30만 원</option>
+            <option value="already">AAA만 · 303,000원</option>
+            <option value="abb">ABB만 · 303,000원</option>
+            <option value="bbbb">BBBB만 · 396,800원</option>
+            <option value="abbb">ABBB만 · 396,800원</option>
+            <option value="rank3">ABB → BBB · 각 303,000원</option>
+            <option value="rank4">ABBB → AAAA · 상한 다름</option>
+          </select></label
+        >
+        <label
+          >어떤 변화에 알릴까요?<select id="consent">
+            <option value="first">처음 예산에 맞는 조합이 생길 때</option>
+            <option value="better">기존보다 선호 순위가 높아질 때만</option>
+            <option value="targets">대상 상품이 추가될 때만</option>
+          </select></label
+        >
+        <label
+          >확인 중 일어난 일<select id="event">
+            <option value="none">추가 변경 없음</option>
+            <option value="pause">첫 복귀 때 자동 공지 보류</option>
+            <option value="revoke">두 번째 복귀 전 철회</option>
+            <option value="during">카트 확인 도중 철회</option>
+            <option value="rollback">카트 직후 조건 원복</option>
+          </select></label
+        >
+      </section>
+      <noscript>이 실습을 실행하려면 자바스크립트를 켜세요.</noscript>
+      <div class="periods">
+        <section id="original">
+          <h2>등록 당시 · 첫 복귀까지 유지</h2>
+          <div class="selectors">
+            <label
+              >혼합 규칙<select
+                id="before-scope"
+                aria-label="등록 당시 · 첫 복귀까지 유지 혼합 규칙"
+              >
+                <option value="same">같은 종류만</option>
+                <option value="pool">혼합 허용</option>
+              </select></label
+            >
+            <label
+              >할인 개수<select
+                id="before-limit"
+                aria-label="등록 당시 · 첫 복귀까지 유지 할인 개수"
+              >
+                <option value="2">2개까지만</option>
+                <option value="0">모두 할인</option>
+              </select></label
+            >
+          </div>
+          <strong class="best" id="before-best"></strong>
+        </section>
+        <section id="current">
+          <h2>두 번째 복귀 · 카트 확인 전</h2>
+          <div class="selectors">
+            <label
+              >혼합 규칙<select
+                id="after-scope"
+                aria-label="두 번째 복귀 · 카트 확인 전 혼합 규칙"
+              >
+                <option value="same">같은 종류만</option>
+                <option value="pool" selected>혼합 허용</option>
+              </select></label
+            >
+            <label
+              >할인 개수<select
+                id="after-limit"
+                aria-label="두 번째 복귀 · 카트 확인 전 할인 개수"
+              >
+                <option value="2">2개까지만</option>
+                <option value="0">모두 할인</option>
+              </select></label
+            >
+          </div>
+          <strong class="best" id="after-best"></strong>
+        </section>
+      </div>
+      <p id="verdict" role="status"></p>
+      <section aria-labelledby="bill-title">
+        <div class="heading">
+          <h2 id="bill-title">내 조합별 배송 포함 총액</h2>
+          <p>각 시점에 예산을 충족한 첫 조합에 ‘선택’을 붙입니다.</p>
+        </div>
+        <div class="sheet">
+          <div class="bill-head" aria-hidden="true">
+            <span>선호 순서</span><span>정상가와 상한</span><span>등록 때</span
+            ><span>두 번째 복귀 때</span>
+          </div>
+          <ol class="bills" id="bills"></ol>
+        </div>
+      </section>
+      <section aria-labelledby="compare-title">
+        <div class="heading">
+          <h2 id="compare-title">같은 기회, 다섯 가지 확인 방식</h2>
+          <p>방법별 복귀 두 번 · 카트 최대 한 번 · 모의 표시 최대 한 건</p>
+        </div>
+        <div class="sheet" aria-live="polite" aria-atomic="true">
+          <div class="legend" aria-hidden="true">
+            <span>판정과 공지</span><span>첫 복귀</span><span>두 번째 복귀</span
+            ><span>카트</span><span>모의 표시</span>
+          </div>
+          <ol class="results">
+            <li id="targets">
+              <div class="label">
+                <b>대상 추가만 비교</b><small>자동 HTML</small>
+              </div>
+              <div class="first">
+                <span class="caption">첫 복귀</span
+                ><span id="targets-first"></span>
+              </div>
+              <div>
+                <span class="caption">두 번째 복귀</span
+                ><span id="targets-second" class="outcome"></span>
+              </div>
+              <div class="carts">
+                <span class="caption">카트</span
+                ><span id="targets-carts"></span>
+              </div>
+              <div class="final">
+                <span class="caption">모의 표시</span
+                ><span id="targets-bill"></span>
+              </div>
+            </li>
+            <li id="stale">
+              <div class="label">
+                <b>공지 미갱신</b><small>등록 때 공지 유지</small>
+              </div>
+              <div class="first">
+                <span class="caption">첫 복귀</span
+                ><span id="stale-first"></span>
+              </div>
+              <div>
+                <span class="caption">두 번째 복귀</span
+                ><span id="stale-second" class="outcome"></span>
+              </div>
+              <div class="carts">
+                <span class="caption">카트</span><span id="stale-carts"></span>
+              </div>
+              <div class="final">
+                <span class="caption">모의 표시</span
+                ><span id="stale-bill"></span>
+              </div>
+            </li>
+            <li id="manual">
+              <div class="label">
+                <b>즉시 수동 갱신</b><small>두 번째 복귀 직전 한 번</small>
+              </div>
+              <div class="first">
+                <span class="caption">첫 복귀</span
+                ><span id="manual-first"></span>
+              </div>
+              <div>
+                <span class="caption">두 번째 복귀</span
+                ><span id="manual-second" class="outcome"></span>
+              </div>
+              <div class="carts">
+                <span class="caption">카트</span><span id="manual-carts"></span>
+              </div>
+              <div class="final">
+                <span class="caption">모의 표시</span
+                ><span id="manual-bill"></span>
+              </div>
+            </li>
+            <li id="html">
+              <div class="label">
+                <b>자동 HTML</b><small>조건을 매번 반영</small>
+              </div>
+              <div class="first">
+                <span class="caption">첫 복귀</span
+                ><span id="html-first"></span>
+              </div>
+              <div>
+                <span class="caption">두 번째 복귀</span
+                ><span id="html-second" class="outcome"></span>
+              </div>
+              <div class="carts">
+                <span class="caption">카트</span><span id="html-carts"></span>
+              </div>
+              <div class="final">
+                <span class="caption">모의 표시</span
+                ><span id="html-bill"></span>
+              </div>
+            </li>
+            <li id="json">
+              <div class="label">
+                <b>자동 JSON</b><small>조건을 매번 반영</small>
+              </div>
+              <div class="first">
+                <span class="caption">첫 복귀</span
+                ><span id="json-first"></span>
+              </div>
+              <div>
+                <span class="caption">두 번째 복귀</span
+                ><span id="json-second" class="outcome"></span>
+              </div>
+              <div class="carts">
+                <span class="caption">카트</span><span id="json-carts"></span>
+              </div>
+              <div class="final">
+                <span class="caption">모의 표시</span
+                ><span id="json-bill"></span>
+              </div>
+            </li>
+          </ol>
+        </div>
+        <p class="note">
+          첫 번째 방식은 언제나 대상 상품 추가만 봅니다. 나머지 네 방식은 위에서
+          선택한 알림 조건을 따릅니다. 카트로 조합과 금액을 검증한 뒤 공지를
+          다시 읽습니다. 같은 쿠폰이라도 혼합을 금지하면 두 종류를 섞은 카트
+          전체에 할인이 적용되지 않습니다.
+        </p>
+        <div id="retry">
+          <button id="replay" type="button">같은 요청 다시 실행</button
+          ><span id="repeat" role="status"></span>
+        </div>
+        <p class="note">
+          설정을 바꾸면 새 실험이 시작됩니다. 서버와 연결하지 않고 이 화면에서만
+          계산하는 가상 모형입니다. 실제 매장 접속, 브라우저 저장, 주문, 외부
+          알림 발송은 없습니다.
+        </p>
+      </section>
+      <details id="scale">
+        <summary>
+          판매자 계산기 · 카트를 100번 대신 한 번 열면 전체 요청도 그만큼
+          줄까요?
+        </summary>
+        <p>
+          별도 모의 실험입니다. 100명이 각자 ABB를 등록하고 여덟 번 돌아옵니다.
+          마지막에 혼합이 허용되면 2개에만 할인이 적용돼 302,600원입니다. 예산이
+          303,000원인 사람만 살 수 있습니다. 나머지 예산은 30만 원입니다.
+        </p>
+        <label for="qualifying"
+          >예산을 충족한 사람 <output id="people" for="qualifying"></output
+        ></label>
+        <input
+          type="range"
+          id="qualifying"
+          min="0"
+          max="100"
+          step="1"
+          value="1"
+        />
+        <table aria-label="100명 기준 요청 횟수">
+          <thead>
+            <tr>
+              <th scope="col">확인 기준</th>
+              <th scope="col">공지</th>
+              <th scope="col">카트</th>
+              <th scope="col">전체 HTTP</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">복귀할 때마다</th>
+              <td>0</td>
+              <td>800</td>
+              <td>1,600</td>
+            </tr>
+            <tr>
+              <th scope="row">혼합 허용과 최저액</th>
+              <td id="simple-reads"></td>
+              <td>100</td>
+              <td id="simple-total"></td>
+            </tr>
+            <tr>
+              <th scope="row">할인 개수까지 반영</th>
+              <td id="full-reads"></td>
+              <td id="full-carts"></td>
+              <td id="full-total"></td>
+            </tr>
+          </tbody>
+        </table>
+        <p id="savings" role="status"></p>
+        <p class="note">
+          공지 이용 시 한 명당 등록 1회와 복귀 8회, 표시할 때 한 번 더 읽습니다.
+          카트 한 번은 HTTP 요청 두 번입니다. 이미 할인 개수까지 계산한다면 추가
+          절감은 없습니다. 서버 비용이나 실제 구매율을 추정하지 않습니다.
+        </p>
+      </details>
+      <template id="template">
+        <li>
+          <div>
+            <b data-field="combo"></b><small data-field="quantity"></small>
+          </div>
+          <div>
+            <span class="caption">정상가와 상한</span><b data-field="plain"></b
+            ><small data-field="cap"></small>
+          </div>
+          <div>
+            <span class="caption">등록 때</span><b data-field="before"></b
+            ><small data-field="before-note"></small>
+          </div>
+          <div>
+            <span class="caption">두 번째 복귀 때</span
+            ><b data-field="after"></b><small data-field="after-note"></small>
+          </div>
+        </li>
+      </template>
+    </main>
+    <footer>
+      <a href="lantern-duet.ko.html">혼합과 할인 개수 실습</a
+      ><button id="reset" type="button">예시로 초기화</button>
+    </footer>
+  </body>
+</html>

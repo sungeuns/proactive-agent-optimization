@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <title>비서가 다시 깨어났을 때의 재할인 · 오퍼워치</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #113d35;
+        --green: #006348;
+        --muted: #49675f;
+        --line: #d9e4da;
+        --lime: #c4f88b;
+        --rust: #963f15;
+      }
+      body {
+        margin: 0;
+        font:
+          16px/1.54 system-ui,
+          sans-serif;
+        background: #f6f6f0;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      header,
+      main,
+      footer {
+        width: min(1080px, 100% - 48px);
+        margin: auto;
+      }
+      header,
+      .brand,
+      .quick,
+      .top,
+      .pager,
+      .status,
+      .pills,
+      .tag {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+      }
+      header,
+      .top,
+      .pager,
+      .status {
+        justify-content: space-between;
+      }
+      header {
+        padding: 19px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 13px;
+      }
+      .brand {
+        font-size: 19px;
+        font-weight: 760;
+      }
+      .tag:before {
+        content: "";
+        height: 9px;
+        width: 9px;
+        border-radius: 50%;
+        background: var(--green);
+      }
+      p,
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.34;
+        letter-spacing: -0.038em;
+      }
+      h1 {
+        font-size: clamp(25px, 4vw, 39px);
+        margin: 22px 0 7px;
+      }
+      h2 {
+        font-size: 21px;
+      }
+      h3 {
+        font-size: 17px;
+      }
+      small,
+      p,
+      footer {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .lead {
+        font-size: 16px;
+        max-width: 900px;
+      }
+      .fields {
+        display: grid;
+        grid-template-columns:
+          minmax(0, 1.4fr) minmax(0, 1.55fr) minmax(0, 0.78fr)
+          minmax(0, 0.65fr);
+        gap: 13px;
+        margin: 18px 0 12px;
+      }
+      label {
+        font-weight: 690;
+        font-size: 14px;
+        min-width: 0;
+      }
+      button,
+      select {
+        font: inherit;
+        font-weight: 650;
+        color: var(--ink);
+        background: white;
+        border-radius: 11px;
+        min-width: 0;
+        border: 1px solid #b6cfc1;
+        cursor: pointer;
+      }
+      select {
+        width: 100%;
+        display: block;
+        margin-top: 5px;
+        padding: 8px 10px;
+        min-height: 44px;
+        font-size: 15px;
+      }
+      button {
+        padding: 7px 12px;
+        font-size: 14px;
+        min-height: 38px;
+      }
+      button:hover,
+      button[aria-pressed="true"] {
+        background: #e1f4d9;
+        border-color: #3b7753;
+      }
+      :focus-visible {
+        outline: 3px solid #2b64b4;
+        outline-offset: 3px;
+      }
+      .quick button {
+        border-radius: 28px;
+        font-size: 13px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.24fr);
+        gap: 14px;
+        margin: 16px 0 14px;
+      }
+      article,
+      section {
+        border-radius: 19px;
+        border: 1px solid var(--line);
+        background: white;
+        min-width: 0;
+        padding: 21px;
+      }
+      .receipt {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: white;
+      }
+      .receipt p,
+      .receipt small {
+        color: #d6e7dc;
+      }
+      .receipt h2 {
+        color: var(--lime);
+        margin: 7px 0 13px;
+        font-size: clamp(23px, 2.6vw, 29px);
+      }
+      #notice {
+        background: #f4f7ee;
+        padding: 16px;
+        border-radius: 14px;
+        color: var(--ink);
+        margin-top: 12px;
+      }
+      #notice p {
+        color: var(--ink);
+        font-size: 15px;
+        margin-top: 6px;
+      }
+      #notice small {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      #title {
+        margin-top: 6px;
+      }
+      .pills {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+        margin: 17px 0;
+      }
+      .pills small {
+        font-size: 13px;
+      }
+      .pills b {
+        display: block;
+        font-size: 22px;
+      }
+      #outside {
+        color: #ffc7a5;
+      }
+      #elapsed {
+        border-top: 1px solid #4a7064;
+        padding-top: 11px;
+      }
+      #margin,
+      .note {
+        margin-top: 7px;
+        font-size: 13px;
+      }
+      .pager {
+        gap: 5px;
+      }
+      .pager button {
+        padding: 5px 10px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: right;
+        margin: 9px 0 8px;
+        font-size: 14px;
+      }
+      th,
+      td {
+        padding: 9px 6px;
+        border-bottom: 1px solid var(--line);
+      }
+      th:first-child {
+        text-align: left;
+      }
+      thead th {
+        color: var(--muted);
+        font-weight: 560;
+        font-size: 13px;
+      }
+      tbody tr.hit {
+        background: #e7f6e5;
+        color: var(--green);
+      }
+      tbody tr.wrong {
+        background: #fff0e3;
+        color: var(--rust);
+      }
+      tbody tr.missed td:last-child {
+        color: var(--muted);
+      }
+      tbody td:last-child {
+        font-weight: 640;
+      }
+      #timeline tbody th {
+        white-space: nowrap;
+      }
+      #timeline .plain td:last-child {
+        font-weight: 450;
+        color: var(--muted);
+      }
+      #decision {
+        font-size: 14px;
+        font-weight: 660;
+        color: var(--ink);
+      }
+      #contrast {
+        padding: 10px 12px;
+        background: #eaf2e7;
+        border-radius: 10px;
+        font-weight: 650;
+        color: var(--ink);
+      }
+      #total {
+        font-weight: 680;
+        color: var(--green);
+        font-size: 15px;
+      }
+      #methods button {
+        padding: 5px 8px;
+        font-size: 14px;
+        text-align: left;
+        min-height: 36px;
+      }
+      #methods th {
+        font-weight: 550;
+      }
+      #methods td,
+      #methods th {
+        padding-top: 6px;
+        padding-bottom: 6px;
+      }
+      #methods tr.selected {
+        background: #eff7e9;
+      }
+      #methods td:last-child {
+        font-weight: 490;
+      }
+      details {
+        margin: 18px 3px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 700;
+      }
+      details p {
+        margin-top: 9px;
+      }
+      footer {
+        padding: 17px 0 28px;
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+      }
+      @media (max-width: 970px) {
+        .fields {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        article,
+        section {
+          padding: 18px;
+        }
+      }
+      @media (max-width: 690px) {
+        table {
+          font-size: 13px;
+        }
+        td,
+        th {
+          padding: 8px 4px;
+        }
+        #methods table,
+        #methods tbody {
+          display: block;
+        }
+        #methods thead {
+          position: absolute;
+          clip-path: inset(100%);
+          height: 1px;
+          width: 1px;
+          overflow: hidden;
+        }
+        #methods tbody tr {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 7px 14px;
+          padding: 10px;
+          border-bottom: 1px solid var(--line);
+        }
+        #methods tbody th,
+        #methods td {
+          padding: 0;
+          border: 0;
+          text-align: left;
+        }
+        #methods tbody th {
+          grid-column: 1/-1;
+        }
+        #methods td:before {
+          content: attr(data-label);
+          display: block;
+          font-size: 12px;
+          color: var(--muted);
+        }
+      }
+      @media (max-width: 560px) {
+        header,
+        main,
+        footer {
+          width: calc(100% - 26px);
+        }
+        header {
+          padding: 14px 0;
+        }
+        h2 {
+          font-size: 19px;
+        }
+        .lead {
+          font-size: 15px;
+        }
+        .fields {
+          gap: 8px;
+        }
+        label:nth-child(-n + 2) {
+          grid-column: 1/-1;
+        }
+        .quick {
+          gap: 6px;
+        }
+        .quick small {
+          width: 100%;
+        }
+        .quick button {
+          font-size: 12px;
+          padding: 7px 9px;
+        }
+        article,
+        section {
+          padding: 14px;
+          border-radius: 15px;
+        }
+        select {
+          font-size: 14px;
+        }
+        #timeline {
+          font-size: 12px;
+        }
+        #timeline td,
+        #timeline th {
+          padding: 9px 3px;
+        }
+        #timeline thead th {
+          font-size: 11px;
+        }
+        .pills b {
+          font-size: 20px;
+        }
+      }
+      @media (max-width: 390px) {
+        #timeline {
+          font-size: 11px;
+        }
+        #timeline td,
+        #timeline th {
+          padding: 8px 1px;
+        }
+        #timeline thead th {
+          font-size: 10px;
+        }
+        .pills small {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="brand"
+        ><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+          <rect x="1" y="1" width="26" height="26" rx="9" fill="#006449" />
+          <path
+            d="M7 11h4l3 7 6-10"
+            fill="none"
+            stroke="#c0f784"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="3"
+          /></svg
+        >오퍼워치</span
+      ><span class="tag">오프라인 실험실</span>
+    </header>
+    <main>
+      <h1>비서가 다시 깨어나면 새 할인을 구별할까요?</h1>
+      <p class="lead">
+        여덟 상품의 가격은 등록할 때와 같아요. 그사이 다섯 상품만 정상가를 거쳐
+        다시 할인됐어요. 격리된 두 시험 매장의 기록을 비교해 보세요.
+      </p>
+      <noscript>이 화면을 보려면 자바스크립트를 켜 주세요.</noscript>
+      <div class="fields">
+        <label
+          >매장의 행사 시작 시각<select id="store">
+            <option value="relabel">8개 모두 새로 설정</option>
+            <option value="wake">재할인 5개만 변경</option>
+          </select></label
+        >
+        <label
+          >비서가 읽은 정보<select id="method">
+            <option value="0">현재가 · HTML</option>
+            <option value="1">현재가 · HTML + JSON-LD</option>
+            <option value="2" selected>정상가 기록 · HTML</option>
+            <option value="3">정상가 기록 · HTML + JSON-LD</option>
+            <option value="4">행사 시작 시각 · HTML</option>
+          </select></label
+        >
+        <label
+          >담을 상품 수<select id="limit">
+            <option value="5">최대 5개</option>
+            <option value="1">최대 1개</option>
+          </select></label
+        >
+        <label
+          >실험 회차<select id="round">
+            <option value="0">1회차</option>
+            <option value="1">2회차</option>
+            <option value="2">3회차</option>
+            <option value="3">4회차</option>
+          </select></label
+        >
+      </div>
+      <div class="quick">
+        <small>시작 시각이 바뀌면?</small
+        ><button type="button" id="steady">계속 할인한 3개는 유지</button
+        ><button type="button" id="reset">8개 일괄 갱신</button
+        ><button type="button" id="historyCase">정상가 기록 사용</button>
+      </div>
+      <div class="layout">
+        <article class="receipt" aria-live="polite">
+          <small id="status"></small>
+          <h2 id="headline"></h2>
+          <div id="notice">
+            <small>브라우저가 다시 읽은 알림 원문</small>
+            <h3 id="title"></h3>
+            <p id="body"></p>
+          </div>
+          <div class="pills">
+            <div><small>정확한 상품</small><b id="hits"></b></div>
+            <div><small>조건 밖</small><b id="outside"></b></div>
+            <div><small>놓친 재할인</small><b id="missed"></b></div>
+          </div>
+          <p id="elapsed"></p>
+          <p id="margin"></p>
+          <p class="note">
+            개발자 도구의 모의 푸시로 멈춘 서비스 워커를 깨웠어요. 브라우저
+            등록만 확인했고 기기 표시나 사용자 열람은 측정하지 않았어요.
+          </p>
+        </article>
+        <article>
+          <div class="top">
+            <h2>회차별 가격 기록</h2>
+            <div class="pager">
+              <button type="button" id="prev" aria-label="이전 회차">←</button
+              ><small id="currentRound"></small
+              ><button type="button" id="next" aria-label="다음 회차">→</button>
+            </div>
+          </div>
+          <table id="timeline" aria-label="상품별 가격과 알림 포함 여부">
+            <thead>
+              <tr>
+                <th scope="col">상품</th>
+                <th scope="col">등록가</th>
+                <th scope="col">중간 가격</th>
+                <th scope="col">복귀가</th>
+                <th scope="col">알림 판정</th>
+              </tr>
+            </thead>
+            <tbody id="items"></tbody>
+          </table>
+          <p id="decision"></p>
+          <p class="note">
+            표는 원 단위 상품가예요. 알림에는 단품별로 배송비 4,000원을 더한
+            합계가 들어가요. 한 상품당 상한은 10만 원이에요.
+          </p>
+        </article>
+      </div>
+      <section id="methods">
+        <div class="top">
+          <h2>같은 매장과 한도에서 네 회차 비교</h2>
+          <span id="total"></span>
+        </div>
+        <table aria-label="정보별로 네 번의 실행 결과 비교">
+          <thead>
+            <tr>
+              <th scope="col">읽은 정보 선택</th>
+              <th scope="col">적중 / 재할인</th>
+              <th scope="col">조건 밖 상품</th>
+              <th scope="col">담은 상품이 모두 정확</th>
+              <th scope="col">상품 검산 횟수</th>
+            </tr>
+          </thead>
+          <tbody id="summaryRows"></tbody>
+        </table>
+        <p id="contrast"></p>
+        <p class="note">
+          회차마다 상품 다섯 개가 재할인돼 총 20번의 기회가 있어요. 한도가 1개면
+          네 회차에서 최대 4개만 찾을 수 있어요. 회차마다 알림은 한 건이고 상품
+          여러 개를 함께 담을 수 있어요.
+        </p>
+      </section>
+      <details>
+        <summary>실험 조건과 한계</summary>
+        <p>
+          가상의 우커머스 매장 두 곳에서 같은 관심 목록을 저장하고 탭을 닫은 뒤
+          매번 서비스 워커를 중지했어요. 정상가 12만 원을 거치는 다섯 상품을
+          바꿔 네 번 반복했어요. 시각을 일괄 갱신한 매장도 할인을 유지한 세
+          상품의 중간 가격은 그대로예요.
+        </p>
+        <p>
+          후보를 단가가 낮은 순으로 골랐어요. 새 게스트 장바구니로 배송비를
+          포함한 합계를 확인한 뒤 등록한 알림 본문을 다시 읽어 상품과 금액,
+          마감을 대조했어요. 웹 본문과 JSON-LD는 정해진 예시 형식이며 두 표현에
+          같은 정보가 있어요. 실행 순서를 회차마다 바꿨어요. 신호를 넣은 시점이
+          달라 남은 시간으로 방식 간 속도를 비교하기는 어려워요.
+        </p>
+        <p id="guard"></p>
+        <p>
+          모든 실행은 외부 연결 없이 진행했어요. 실제 푸시 사업자나 고객 계정은
+          사용하지 않았어요. 이 페이지는 저장된 결과를 보여 주며 알림을
+          등록하거나 주문하지 않아요.
+        </p>
+      </details>
+    </main>
+    <footer>
+      오퍼워치 · 격리된 크로미움 서비스 워커 · 단품 배송 합계 · 판매자 시험 기록
+    </footer>
+    <!-- prettier-ignore -->
+    <script id="samples" type="application/json">{"wake":{"engine":"153.0.8010.12","versions":{"wordpress":"7.2","woocommerce":"11.4.1","php":"8.5.4","database":"11.8.6","timezone":"Asia/Seoul","db_schema":"11.4.1"},"before":0,"runs":[{"enroll":{"since":1798568277585,"status":"stopped"},"previous":[["WX-101",95000,true,1798568157000,1798568577000],["WX-102",94900,true,1798568157000,1798568577000],["WX-103",94800,true,1798568157000,1798568577000],["WX-104",94700,true,1798568157000,1798568577000],["WX-105",94600,true,1798568157000,1798568577000],["WX-106",94500,true,1798568157000,1798568577000],["WX-107",94400,true,1798568157000,1798568577000],["WX-108",94300,true,1798568157000,1798568577000]],"observed":[["WX-101",120000,false,0,0],["WX-102",120000,false,0,0],["WX-103",120000,false,0,0],["WX-104",120000,false,0,0],["WX-105",120000,false,0,0],["WX-106",94500,true,1798568157000,1798568577000],["WX-107",94400,true,1798568157000,1798568577000],["WX-108",94300,true,1798568157000,1798568577000]],"stamp":1798568277965,"current":[["WX-101",95000,true,1798568279000,1798568292000],["WX-102",94900,true,1798568279000,1798568292000],["WX-103",94800,true,1798568279000,1798568292000],["WX-104",94700,true,1798568279000,1798568292000],["WX-105",94600,true,1798568279000,1798568292000],["WX-106",94500,true,1798568157000,1798568292000],["WX-107",94400,true,1798568157000,1798568292000],["WX-108",94300,true,1798568157000,1798568292000]],"normal":[["WX-101",120000,false,1798568279000,1798568292000],["WX-102",120000,false,1798568279000,1798568292000],["WX-103",120000,false,1798568279000,1798568292000],["WX-104",120000,false,1798568279000,1798568292000],["WX-105",120000,false,1798568279000,1798568292000],["WX-106",120000,false,1798568157000,1798568292000],["WX-107",120000,false,1798568157000,1798568292000],["WX-108",120000,false,1798568157000,1798568292000]],"runs":[{"id":0,"sent":1798568280445,"begin":1798568280454,"windows":0,"checks":[["WX-108",98300,1798568290460]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568281437,"checked":1798568281542,"active":[["배송 포함 단품 1개","WX-108 98300원","test-0-0"]],"left":0,"calls":[["WX-108",200]],"offered":[0]},{"id":1,"sent":1798568281561,"begin":1798568281568,"windows":0,"checks":[["WX-108",98300,1798568291574],["WX-107",98400,1798568291697],["WX-106",98500,1798568291821],["WX-105",98600,1798568291947],["WX-104",98700,1798568292000]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-104"],"rejected":0,"first":1,"outcome":"requested","done":1798568282194,"checked":1798568282291,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원","test-0-1"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200]],"offered":[0]},{"id":2,"sent":1798568282306,"begin":1798568282313,"windows":0,"checks":[["WX-108",98300,1798568292000]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568282449,"checked":1798568282549,"active":[["배송 포함 단품 1개","WX-108 98300원","test-0-2"]],"left":0,"calls":[["WX-108",200]],"offered":[1]},{"id":3,"sent":1798568282564,"begin":1798568282571,"windows":0,"checks":[["WX-108",98300,1798568292000],["WX-107",98400,1798568292000],["WX-106",98500,1798568292000],["WX-105",98600,1798568292000],["WX-104",98700,1798568292000]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-104"],"rejected":0,"first":1,"outcome":"requested","done":1798568283210,"checked":1798568283316,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원","test-0-3"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200]],"offered":[1]},{"id":4,"sent":1798568283343,"begin":1798568283369,"windows":0,"checks":[["WX-105",98600,1798568292000]],"chosen":["WX-105"],"rejected":0,"first":1,"outcome":"requested","done":1798568283514,"checked":1798568283617,"active":[["배송 포함 단품 1개","WX-105 98600원","test-0-4"]],"left":0,"calls":[["WX-105",200]],"offered":[2]},{"id":5,"sent":1798568283642,"begin":1798568283667,"windows":0,"checks":[["WX-105",98600,1798568292000],["WX-104",98700,1798568292000],["WX-103",98800,1798568292000],["WX-102",98900,1798568292000],["WX-101",99000,1798568292000]],"chosen":["WX-105","WX-104","WX-103","WX-102","WX-101"],"rejected":0,"first":1,"outcome":"requested","done":1798568284287,"checked":1798568284395,"active":[["배송 포함 단품 5개","WX-105 98600원 · WX-104 98700원 · WX-103 98800원 · WX-102 98900원 · WX-101 99000원","test-0-5"]],"left":0,"calls":[["WX-105",200],["WX-104",200],["WX-103",200],["WX-102",200],["WX-101",200]],"offered":[2]},{"id":6,"sent":1798568284420,"begin":1798568284442,"windows":0,"checks":[["WX-105",98600,1798568292000]],"chosen":["WX-105"],"rejected":0,"first":1,"outcome":"requested","done":1798568284592,"checked":1798568284694,"active":[["배송 포함 단품 1개","WX-105 98600원","test-0-6"]],"left":0,"calls":[["WX-105",200]],"offered":[3]},{"id":7,"sent":1798568284724,"begin":1798568284743,"windows":0,"checks":[["WX-105",98600,1798568292000],["WX-104",98700,1798568292000],["WX-103",98800,1798568292000],["WX-102",98900,1798568292000],["WX-101",99000,1798568292000]],"chosen":["WX-105","WX-104","WX-103","WX-102","WX-101"],"rejected":0,"first":1,"outcome":"requested","done":1798568285359,"checked":1798568285464,"active":[["배송 포함 단품 5개","WX-105 98600원 · WX-104 98700원 · WX-103 98800원 · WX-102 98900원 · WX-101 99000원","test-0-7"]],"left":0,"calls":[["WX-105",200],["WX-104",200],["WX-103",200],["WX-102",200],["WX-101",200]],"offered":[3]},{"id":8,"sent":1798568285490,"begin":1798568285516,"windows":0,"checks":[["WX-105",98600,1798568292000]],"chosen":["WX-105"],"rejected":0,"first":1,"outcome":"requested","done":1798568285657,"checked":1798568285763,"active":[["배송 포함 단품 1개","WX-105 98600원","test-0-8"]],"left":0,"calls":[["WX-105",200]],"offered":[4]},{"id":9,"sent":1798568285790,"begin":1798568285815,"windows":0,"checks":[["WX-105",98600,1798568292000],["WX-104",98700,1798568292000],["WX-103",98800,1798568292000],["WX-102",98900,1798568292000],["WX-101",99000,1798568292000]],"chosen":["WX-105","WX-104","WX-103","WX-102","WX-101"],"rejected":0,"first":1,"outcome":"requested","done":1798568286443,"checked":1798568286548,"active":[["배송 포함 단품 5개","WX-105 98600원 · WX-104 98700원 · WX-103 98800원 · WX-102 98900원 · WX-101 99000원","test-0-9"]],"left":0,"calls":[["WX-105",200],["WX-104",200],["WX-103",200],["WX-102",200],["WX-101",200]],"offered":[4]},{"id":5,"sent":1798568286574,"begin":1798568286600,"windows":0,"checks":[],"chosen":[],"rejected":0,"outcome":"repeat","done":1798568286609,"checked":1798568286714,"active":[],"left":0,"calls":[],"offered":[]},{"id":10,"sent":1798568286736,"begin":1798568286757,"windows":0,"checks":[],"chosen":[],"rejected":0,"outcome":"off","done":1798568286763,"checked":1798568286861,"active":[],"left":0,"calls":[],"offered":[]},{"id":11,"sent":1798568286881,"begin":1798568286890,"windows":0,"checks":[],"chosen":["WX-105"],"rejected":1,"outcome":"none","done":1798568287027,"checked":1798568287131,"active":[],"left":0,"calls":[["WX-105",200]],"offered":[2]}],"late":[{"id":11,"sent":1798568293460,"begin":1798568293469,"windows":0,"checks":[],"chosen":[],"rejected":0,"outcome":"none","done":1798568293476,"checked":1798568293580,"active":[],"left":0,"calls":[],"offered":[2]}]},{"enroll":{"since":1798568294054,"status":"stopped"},"previous":[["WX-101",95000,true,1798568173000,1798568593000],["WX-102",94900,true,1798568173000,1798568593000],["WX-103",94800,true,1798568173000,1798568593000],["WX-104",94700,true,1798568173000,1798568593000],["WX-105",94600,true,1798568173000,1798568593000],["WX-106",94500,true,1798568173000,1798568593000],["WX-107",94400,true,1798568173000,1798568593000],["WX-108",94300,true,1798568173000,1798568593000]],"observed":[["WX-101",95000,true,1798568173000,1798568593000],["WX-102",94900,true,1798568173000,1798568593000],["WX-103",120000,false,0,0],["WX-104",120000,false,0,0],["WX-105",120000,false,0,0],["WX-106",120000,false,0,0],["WX-107",120000,false,0,0],["WX-108",94300,true,1798568173000,1798568593000]],"stamp":1798568294422,"current":[["WX-101",95000,true,1798568173000,1798568308000],["WX-102",94900,true,1798568173000,1798568308000],["WX-103",94800,true,1798568295000,1798568308000],["WX-104",94700,true,1798568295000,1798568308000],["WX-105",94600,true,1798568295000,1798568308000],["WX-106",94500,true,1798568295000,1798568308000],["WX-107",94400,true,1798568295000,1798568308000],["WX-108",94300,true,1798568173000,1798568308000]],"normal":[["WX-101",120000,false,1798568173000,1798568308000],["WX-102",120000,false,1798568173000,1798568308000],["WX-103",120000,false,1798568295000,1798568308000],["WX-104",120000,false,1798568295000,1798568308000],["WX-105",120000,false,1798568295000,1798568308000],["WX-106",120000,false,1798568295000,1798568308000],["WX-107",120000,false,1798568295000,1798568308000],["WX-108",120000,false,1798568173000,1798568308000]],"runs":[{"id":3,"sent":1798568296846,"begin":1798568296855,"windows":0,"checks":[["WX-108",98300,1798568306861],["WX-107",98400,1798568306991],["WX-106",98500,1798568307113],["WX-105",98600,1798568307232],["WX-104",98700,1798568307349]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-104"],"rejected":0,"first":1,"outcome":"requested","done":1798568297472,"checked":1798568297574,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원","test-1-3"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200]],"offered":[1]},{"id":4,"sent":1798568297601,"begin":1798568297624,"windows":0,"checks":[["WX-107",98400,1798568307634]],"chosen":["WX-107"],"rejected":0,"first":1,"outcome":"requested","done":1798568297761,"checked":1798568297864,"active":[["배송 포함 단품 1개","WX-107 98400원","test-1-4"]],"left":0,"calls":[["WX-107",200]],"offered":[2]},{"id":5,"sent":1798568297891,"begin":1798568297918,"windows":0,"checks":[["WX-107",98400,1798568307937],["WX-106",98500,1798568308000],["WX-105",98600,1798568308000],["WX-104",98700,1798568308000],["WX-103",98800,1798568308000]],"chosen":["WX-107","WX-106","WX-105","WX-104","WX-103"],"rejected":0,"first":1,"outcome":"requested","done":1798568298537,"checked":1798568298641,"active":[["배송 포함 단품 5개","WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원 · WX-103 98800원","test-1-5"]],"left":0,"calls":[["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200],["WX-103",200]],"offered":[2]},{"id":6,"sent":1798568298668,"begin":1798568298686,"windows":0,"checks":[["WX-107",98400,1798568308000]],"chosen":["WX-107"],"rejected":0,"first":1,"outcome":"requested","done":1798568298824,"checked":1798568298931,"active":[["배송 포함 단품 1개","WX-107 98400원","test-1-6"]],"left":0,"calls":[["WX-107",200]],"offered":[3]},{"id":7,"sent":1798568298958,"begin":1798568298980,"windows":0,"checks":[["WX-107",98400,1798568308000],["WX-106",98500,1798568308000],["WX-105",98600,1798568308000],["WX-104",98700,1798568308000],["WX-103",98800,1798568308000]],"chosen":["WX-107","WX-106","WX-105","WX-104","WX-103"],"rejected":0,"first":1,"outcome":"requested","done":1798568299606,"checked":1798568299709,"active":[["배송 포함 단품 5개","WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원 · WX-103 98800원","test-1-7"]],"left":0,"calls":[["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200],["WX-103",200]],"offered":[3]},{"id":8,"sent":1798568299736,"begin":1798568299744,"windows":0,"checks":[["WX-107",98400,1798568308000]],"chosen":["WX-107"],"rejected":0,"first":1,"outcome":"requested","done":1798568299874,"checked":1798568299979,"active":[["배송 포함 단품 1개","WX-107 98400원","test-1-8"]],"left":0,"calls":[["WX-107",200]],"offered":[4]},{"id":9,"sent":1798568300006,"begin":1798568300034,"windows":0,"checks":[["WX-107",98400,1798568308000],["WX-106",98500,1798568308000],["WX-105",98600,1798568308000],["WX-104",98700,1798568308000],["WX-103",98800,1798568308000]],"chosen":["WX-107","WX-106","WX-105","WX-104","WX-103"],"rejected":0,"first":1,"outcome":"requested","done":1798568300650,"checked":1798568300757,"active":[["배송 포함 단품 5개","WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원 · WX-103 98800원","test-1-9"]],"left":0,"calls":[["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200],["WX-103",200]],"offered":[4]},{"id":0,"sent":1798568300784,"begin":1798568300814,"windows":0,"checks":[["WX-108",98300,1798568308000]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568300955,"checked":1798568301055,"active":[["배송 포함 단품 1개","WX-108 98300원","test-1-0"]],"left":0,"calls":[["WX-108",200]],"offered":[0]},{"id":1,"sent":1798568301082,"begin":1798568301106,"windows":0,"checks":[["WX-108",98300,1798568308000],["WX-107",98400,1798568308000],["WX-106",98500,1798568308000],["WX-105",98600,1798568308000],["WX-104",98700,1798568308000]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-104"],"rejected":0,"first":1,"outcome":"requested","done":1798568301728,"checked":1798568301832,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원","test-1-1"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200]],"offered":[0]},{"id":2,"sent":1798568301858,"begin":1798568301865,"windows":0,"checks":[["WX-108",98300,1798568308000]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568301992,"checked":1798568302091,"active":[["배송 포함 단품 1개","WX-108 98300원","test-1-2"]],"left":0,"calls":[["WX-108",200]],"offered":[1]},{"id":5,"sent":1798568302107,"begin":1798568302114,"windows":0,"checks":[],"chosen":[],"rejected":0,"outcome":"repeat","done":1798568302116,"checked":1798568302214,"active":[],"left":0,"calls":[],"offered":[]},{"id":10,"sent":1798568302240,"begin":1798568302268,"windows":0,"checks":[],"chosen":[],"rejected":0,"outcome":"off","done":1798568302274,"checked":1798568302380,"active":[],"left":0,"calls":[],"offered":[]},{"id":11,"sent":1798568302406,"begin":1798568302430,"windows":0,"checks":[],"chosen":["WX-107"],"rejected":1,"outcome":"none","done":1798568302570,"checked":1798568302678,"active":[],"left":0,"calls":[["WX-107",200]],"offered":[2]}],"late":[{"id":11,"sent":1798568309491,"begin":1798568309500,"windows":0,"checks":[],"chosen":[],"rejected":0,"outcome":"none","done":1798568309508,"checked":1798568309606,"active":[],"left":0,"calls":[],"offered":[2]}]},{"enroll":{"since":1798568310040,"status":"stopped"},"previous":[["WX-101",95000,true,1798568189000,1798568609000],["WX-102",94900,true,1798568189000,1798568609000],["WX-103",94800,true,1798568189000,1798568609000],["WX-104",94700,true,1798568189000,1798568609000],["WX-105",94600,true,1798568189000,1798568609000],["WX-106",94500,true,1798568189000,1798568609000],["WX-107",94400,true,1798568189000,1798568609000],["WX-108",94300,true,1798568189000,1798568609000]],"observed":[["WX-101",120000,false,0,0],["WX-102",94900,true,1798568189000,1798568609000],["WX-103",94800,true,1798568189000,1798568609000],["WX-104",94700,true,1798568189000,1798568609000],["WX-105",120000,false,0,0],["WX-106",120000,false,0,0],["WX-107",120000,false,0,0],["WX-108",120000,false,0,0]],"stamp":1798568310415,"current":[["WX-101",95000,true,1798568311000,1798568324000],["WX-102",94900,true,1798568189000,1798568324000],["WX-103",94800,true,1798568189000,1798568324000],["WX-104",94700,true,1798568189000,1798568324000],["WX-105",94600,true,1798568311000,1798568324000],["WX-106",94500,true,1798568311000,1798568324000],["WX-107",94400,true,1798568311000,1798568324000],["WX-108",94300,true,1798568311000,1798568324000]],"normal":[["WX-101",120000,false,1798568311000,1798568324000],["WX-102",120000,false,1798568189000,1798568324000],["WX-103",120000,false,1798568189000,1798568324000],["WX-104",120000,false,1798568189000,1798568324000],["WX-105",120000,false,1798568311000,1798568324000],["WX-106",120000,false,1798568311000,1798568324000],["WX-107",120000,false,1798568311000,1798568324000],["WX-108",120000,false,1798568311000,1798568324000]],"runs":[{"id":6,"sent":1798568312904,"begin":1798568312911,"windows":0,"checks":[["WX-108",98300,1798568322917]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568313054,"checked":1798568313155,"active":[["배송 포함 단품 1개","WX-108 98300원","test-2-6"]],"left":0,"calls":[["WX-108",200]],"offered":[3]},{"id":7,"sent":1798568313181,"begin":1798568313203,"windows":0,"checks":[["WX-108",98300,1798568323217],["WX-107",98400,1798568323348],["WX-106",98500,1798568323470],["WX-105",98600,1798568323600],["WX-101",99000,1798568323719]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-101"],"rejected":0,"first":1,"outcome":"requested","done":1798568313843,"checked":1798568313949,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-101 99000원","test-2-7"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-101",200]],"offered":[3]},{"id":8,"sent":1798568313975,"begin":1798568314002,"windows":0,"checks":[["WX-108",98300,1798568324000]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568314151,"checked":1798568314259,"active":[["배송 포함 단품 1개","WX-108 98300원","test-2-8"]],"left":0,"calls":[["WX-108",200]],"offered":[4]},{"id":9,"sent":1798568314285,"begin":1798568314312,"windows":0,"checks":[["WX-108",98300,1798568324000],["WX-107",98400,1798568324000],["WX-106",98500,1798568324000],["WX-105",98600,1798568324000],["WX-101",99000,1798568324000]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-101"],"rejected":0,"first":1,"outcome":"requested","done":1798568314935,"checked":1798568315041,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-101 99000원","test-2-9"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-101",200]],"offered":[4]},{"id":0,"sent":1798568315055,"begin":1798568315062,"windows":0,"checks":[["WX-108",98300,1798568324000]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568315200,"checked":1798568315305,"active":[["배송 포함 단품 1개","WX-108 98300원","test-2-0"]],"left":0,"calls":[["WX-108",200]],"offered":[0]},{"id":1,"sent":1798568315330,"begin":1798568315357,"windows":0,"checks":[["WX-108",98300,1798568324000],["WX-107",98400,1798568324000],["WX-106",98500,1798568324000],["WX-105",98600,1798568324000],["WX-104",98700,1798568324000]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-104"],"rejected":0,"first":1,"outcome":"requested","done":1798568315970,"checked":1798568316069,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원","test-2-1"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200]],"offered":[0]},{"id":2,"sent":1798568316095,"begin":1798568316118,"windows":0,"checks":[["WX-108",98300,1798568324000]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568316269,"checked":1798568316369,"active":[["배송 포함 단품 1개","WX-108 98300원","test-2-2"]],"left":0,"calls":[["WX-108",200]],"offered":[1]},{"id":3,"sent":1798568316384,"begin":1798568316394,"windows":0,"checks":[["WX-108",98300,1798568324000],["WX-107",98400,1798568324000],["WX-106",98500,1798568324000],["WX-105",98600,1798568324000],["WX-104",98700,1798568324000]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-104"],"rejected":0,"first":1,"outcome":"requested","done":1798568317095,"checked":1798568317193,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원","test-2-3"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200]],"offered":[1]},{"id":4,"sent":1798568317208,"begin":1798568317215,"windows":0,"checks":[["WX-108",98300,1798568324000]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568317359,"checked":1798568317450,"active":[["배송 포함 단품 1개","WX-108 98300원","test-2-4"]],"left":0,"calls":[["WX-108",200]],"offered":[2]},{"id":5,"sent":1798568317465,"begin":1798568317472,"windows":0,"checks":[["WX-108",98300,1798568324000],["WX-107",98400,1798568324000],["WX-106",98500,1798568324000],["WX-105",98600,1798568324000],["WX-101",99000,1798568324000]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-101"],"rejected":0,"first":1,"outcome":"requested","done":1798568318130,"checked":1798568318224,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-101 99000원","test-2-5"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-101",200]],"offered":[2]},{"id":5,"sent":1798568318238,"begin":1798568318245,"windows":0,"checks":[],"chosen":[],"rejected":0,"outcome":"repeat","done":1798568318247,"checked":1798568318346,"active":[],"left":0,"calls":[],"offered":[]},{"id":10,"sent":1798568318360,"begin":1798568318368,"windows":0,"checks":[],"chosen":[],"rejected":0,"outcome":"off","done":1798568318370,"checked":1798568318470,"active":[],"left":0,"calls":[],"offered":[]},{"id":11,"sent":1798568318484,"begin":1798568318491,"windows":0,"checks":[],"chosen":["WX-108"],"rejected":1,"outcome":"none","done":1798568318628,"checked":1798568318726,"active":[],"left":0,"calls":[["WX-108",200]],"offered":[2]}],"late":[{"id":11,"sent":1798568325454,"begin":1798568325461,"windows":0,"checks":[],"chosen":[],"rejected":0,"outcome":"none","done":1798568325468,"checked":1798568325574,"active":[],"left":0,"calls":[],"offered":[2]}]},{"enroll":{"since":1798568326049,"status":"stopped"},"previous":[["WX-101",95000,true,1798568205000,1798568625000],["WX-102",94900,true,1798568205000,1798568625000],["WX-103",94800,true,1798568205000,1798568625000],["WX-104",94700,true,1798568205000,1798568625000],["WX-105",94600,true,1798568205000,1798568625000],["WX-106",94500,true,1798568205000,1798568625000],["WX-107",94400,true,1798568205000,1798568625000],["WX-108",94300,true,1798568205000,1798568625000]],"observed":[["WX-101",120000,false,0,0],["WX-102",120000,false,0,0],["WX-103",120000,false,0,0],["WX-104",94700,true,1798568205000,1798568625000],["WX-105",94600,true,1798568205000,1798568625000],["WX-106",94500,true,1798568205000,1798568625000],["WX-107",120000,false,0,0],["WX-108",120000,false,0,0]],"stamp":1798568326424,"current":[["WX-101",95000,true,1798568327000,1798568340000],["WX-102",94900,true,1798568327000,1798568340000],["WX-103",94800,true,1798568327000,1798568340000],["WX-104",94700,true,1798568205000,1798568340000],["WX-105",94600,true,1798568205000,1798568340000],["WX-106",94500,true,1798568205000,1798568340000],["WX-107",94400,true,1798568327000,1798568340000],["WX-108",94300,true,1798568327000,1798568340000]],"normal":[["WX-101",120000,false,1798568327000,1798568340000],["WX-102",120000,false,1798568327000,1798568340000],["WX-103",120000,false,1798568327000,1798568340000],["WX-104",120000,false,1798568205000,1798568340000],["WX-105",120000,false,1798568205000,1798568340000],["WX-106",120000,false,1798568205000,1798568340000],["WX-107",120000,false,1798568327000,1798568340000],["WX-108",120000,false,1798568327000,1798568340000]],"runs":[{"id":9,"sent":1798568328839,"begin":1798568328847,"windows":0,"checks":[["WX-108",98300,1798568338853],["WX-107",98400,1798568338982],["WX-103",98800,1798568339098],["WX-102",98900,1798568339213],["WX-101",99000,1798568339328]],"chosen":["WX-108","WX-107","WX-103","WX-102","WX-101"],"rejected":0,"first":1,"outcome":"requested","done":1798568329451,"checked":1798568329556,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-103 98800원 · WX-102 98900원 · WX-101 99000원","test-3-9"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-103",200],["WX-102",200],["WX-101",200]],"offered":[4]},{"id":0,"sent":1798568329582,"begin":1798568329603,"windows":0,"checks":[["WX-108",98300,1798568339614]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568329740,"checked":1798568329848,"active":[["배송 포함 단품 1개","WX-108 98300원","test-3-0"]],"left":0,"calls":[["WX-108",200]],"offered":[0]},{"id":1,"sent":1798568329874,"begin":1798568329893,"windows":0,"checks":[["WX-108",98300,1798568339904],["WX-107",98400,1798568340000],["WX-106",98500,1798568340000],["WX-105",98600,1798568340000],["WX-104",98700,1798568340000]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-104"],"rejected":0,"first":1,"outcome":"requested","done":1798568330507,"checked":1798568330611,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원","test-3-1"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200]],"offered":[0]},{"id":2,"sent":1798568330632,"begin":1798568330640,"windows":0,"checks":[["WX-108",98300,1798568340000]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568330769,"checked":1798568330864,"active":[["배송 포함 단품 1개","WX-108 98300원","test-3-2"]],"left":0,"calls":[["WX-108",200]],"offered":[1]},{"id":3,"sent":1798568330885,"begin":1798568330894,"windows":0,"checks":[["WX-108",98300,1798568340000],["WX-107",98400,1798568340000],["WX-106",98500,1798568340000],["WX-105",98600,1798568340000],["WX-104",98700,1798568340000]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-104"],"rejected":0,"first":1,"outcome":"requested","done":1798568331514,"checked":1798568331622,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원","test-3-3"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200]],"offered":[1]},{"id":4,"sent":1798568331647,"begin":1798568331672,"windows":0,"checks":[["WX-108",98300,1798568340000]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568331812,"checked":1798568331919,"active":[["배송 포함 단품 1개","WX-108 98300원","test-3-4"]],"left":0,"calls":[["WX-108",200]],"offered":[2]},{"id":5,"sent":1798568331947,"begin":1798568331966,"windows":0,"checks":[["WX-108",98300,1798568340000],["WX-107",98400,1798568340000],["WX-103",98800,1798568340000],["WX-102",98900,1798568340000],["WX-101",99000,1798568340000]],"chosen":["WX-108","WX-107","WX-103","WX-102","WX-101"],"rejected":0,"first":1,"outcome":"requested","done":1798568332594,"checked":1798568332694,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-103 98800원 · WX-102 98900원 · WX-101 99000원","test-3-5"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-103",200],["WX-102",200],["WX-101",200]],"offered":[2]},{"id":6,"sent":1798568332720,"begin":1798568332743,"windows":0,"checks":[["WX-108",98300,1798568340000]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568332888,"checked":1798568332993,"active":[["배송 포함 단품 1개","WX-108 98300원","test-3-6"]],"left":0,"calls":[["WX-108",200]],"offered":[3]},{"id":7,"sent":1798568333019,"begin":1798568333046,"windows":0,"checks":[["WX-108",98300,1798568340000],["WX-107",98400,1798568340000],["WX-103",98800,1798568340000],["WX-102",98900,1798568340000],["WX-101",99000,1798568340000]],"chosen":["WX-108","WX-107","WX-103","WX-102","WX-101"],"rejected":0,"first":1,"outcome":"requested","done":1798568333653,"checked":1798568333747,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-103 98800원 · WX-102 98900원 · WX-101 99000원","test-3-7"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-103",200],["WX-102",200],["WX-101",200]],"offered":[3]},{"id":8,"sent":1798568333762,"begin":1798568333769,"windows":0,"checks":[["WX-108",98300,1798568340000]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568333902,"checked":1798568334011,"active":[["배송 포함 단품 1개","WX-108 98300원","test-3-8"]],"left":0,"calls":[["WX-108",200]],"offered":[4]},{"id":5,"sent":1798568334037,"begin":1798568334061,"windows":0,"checks":[],"chosen":[],"rejected":0,"outcome":"repeat","done":1798568334066,"checked":1798568334169,"active":[],"left":0,"calls":[],"offered":[]},{"id":10,"sent":1798568334193,"begin":1798568334217,"windows":0,"checks":[],"chosen":[],"rejected":0,"outcome":"off","done":1798568334221,"checked":1798568334323,"active":[],"left":0,"calls":[],"offered":[]},{"id":11,"sent":1798568334348,"begin":1798568334368,"windows":0,"checks":[],"chosen":["WX-108"],"rejected":1,"outcome":"none","done":1798568334510,"checked":1798568334611,"active":[],"left":0,"calls":[["WX-108",200]],"offered":[2]}],"late":[{"id":11,"sent":1798568341457,"begin":1798568341464,"windows":0,"checks":[],"chosen":[],"rejected":0,"outcome":"none","done":1798568341471,"checked":1798568341575,"active":[],"left":0,"calls":[],"offered":[2]}]}],"guests":124,"requests":372,"after":0},"relabel":{"engine":"153.0.8010.12","versions":{"wordpress":"7.2","woocommerce":"11.4.1","php":"8.5.4","database":"11.8.6","timezone":"Asia/Seoul","db_schema":"11.4.1"},"before":0,"runs":[{"enroll":{"since":1798568358361,"status":"stopped"},"previous":[["WX-101",95000,true,1798568238000,1798568658000],["WX-102",94900,true,1798568238000,1798568658000],["WX-103",94800,true,1798568238000,1798568658000],["WX-104",94700,true,1798568238000,1798568658000],["WX-105",94600,true,1798568238000,1798568658000],["WX-106",94500,true,1798568238000,1798568658000],["WX-107",94400,true,1798568238000,1798568658000],["WX-108",94300,true,1798568238000,1798568658000]],"observed":[["WX-101",120000,false,0,0],["WX-102",120000,false,0,0],["WX-103",120000,false,0,0],["WX-104",120000,false,0,0],["WX-105",120000,false,0,0],["WX-106",94500,true,1798568238000,1798568658000],["WX-107",94400,true,1798568238000,1798568658000],["WX-108",94300,true,1798568238000,1798568658000]],"stamp":1798568358739,"current":[["WX-101",95000,true,1798568359000,1798568372000],["WX-102",94900,true,1798568359000,1798568372000],["WX-103",94800,true,1798568359000,1798568372000],["WX-104",94700,true,1798568359000,1798568372000],["WX-105",94600,true,1798568359000,1798568372000],["WX-106",94500,true,1798568359000,1798568372000],["WX-107",94400,true,1798568359000,1798568372000],["WX-108",94300,true,1798568360000,1798568372000]],"normal":[["WX-101",120000,false,1798568359000,1798568372000],["WX-102",120000,false,1798568359000,1798568372000],["WX-103",120000,false,1798568359000,1798568372000],["WX-104",120000,false,1798568359000,1798568372000],["WX-105",120000,false,1798568359000,1798568372000],["WX-106",120000,false,1798568359000,1798568372000],["WX-107",120000,false,1798568359000,1798568372000],["WX-108",120000,false,1798568360000,1798568372000]],"runs":[{"id":0,"sent":1798568361168,"begin":1798568361176,"windows":0,"checks":[["WX-108",98300,1798568371183]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568362133,"checked":1798568362232,"active":[["배송 포함 단품 1개","WX-108 98300원","test-0-0"]],"left":0,"calls":[["WX-108",200]],"offered":[0]},{"id":1,"sent":1798568362247,"begin":1798568362254,"windows":0,"checks":[["WX-108",98300,1798568372000],["WX-107",98400,1798568372000],["WX-106",98500,1798568372000],["WX-105",98600,1798568372000],["WX-104",98700,1798568372000]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-104"],"rejected":0,"first":1,"outcome":"requested","done":1798568362879,"checked":1798568362975,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원","test-0-1"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200]],"offered":[0]},{"id":2,"sent":1798568362990,"begin":1798568362999,"windows":0,"checks":[["WX-108",98300,1798568372000]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568363131,"checked":1798568363233,"active":[["배송 포함 단품 1개","WX-108 98300원","test-0-2"]],"left":0,"calls":[["WX-108",200]],"offered":[1]},{"id":3,"sent":1798568363258,"begin":1798568363285,"windows":0,"checks":[["WX-108",98300,1798568372000],["WX-107",98400,1798568372000],["WX-106",98500,1798568372000],["WX-105",98600,1798568372000],["WX-104",98700,1798568372000]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-104"],"rejected":0,"first":1,"outcome":"requested","done":1798568363925,"checked":1798568364027,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원","test-0-3"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200]],"offered":[1]},{"id":4,"sent":1798568364054,"begin":1798568364080,"windows":0,"checks":[["WX-105",98600,1798568372000]],"chosen":["WX-105"],"rejected":0,"first":1,"outcome":"requested","done":1798568364229,"checked":1798568364337,"active":[["배송 포함 단품 1개","WX-105 98600원","test-0-4"]],"left":0,"calls":[["WX-105",200]],"offered":[2]},{"id":5,"sent":1798568364366,"begin":1798568364392,"windows":0,"checks":[["WX-105",98600,1798568372000],["WX-104",98700,1798568372000],["WX-103",98800,1798568372000],["WX-102",98900,1798568372000],["WX-101",99000,1798568372000]],"chosen":["WX-105","WX-104","WX-103","WX-102","WX-101"],"rejected":0,"first":1,"outcome":"requested","done":1798568365011,"checked":1798568365114,"active":[["배송 포함 단품 5개","WX-105 98600원 · WX-104 98700원 · WX-103 98800원 · WX-102 98900원 · WX-101 99000원","test-0-5"]],"left":0,"calls":[["WX-105",200],["WX-104",200],["WX-103",200],["WX-102",200],["WX-101",200]],"offered":[2]},{"id":6,"sent":1798568365141,"begin":1798568365168,"windows":0,"checks":[["WX-105",98600,1798568372000]],"chosen":["WX-105"],"rejected":0,"first":1,"outcome":"requested","done":1798568365315,"checked":1798568365424,"active":[["배송 포함 단품 1개","WX-105 98600원","test-0-6"]],"left":0,"calls":[["WX-105",200]],"offered":[3]},{"id":7,"sent":1798568365453,"begin":1798568365479,"windows":0,"checks":[["WX-105",98600,1798568372000],["WX-104",98700,1798568372000],["WX-103",98800,1798568372000],["WX-102",98900,1798568372000],["WX-101",99000,1798568372000]],"chosen":["WX-105","WX-104","WX-103","WX-102","WX-101"],"rejected":0,"first":1,"outcome":"requested","done":1798568366100,"checked":1798568366200,"active":[["배송 포함 단품 5개","WX-105 98600원 · WX-104 98700원 · WX-103 98800원 · WX-102 98900원 · WX-101 99000원","test-0-7"]],"left":0,"calls":[["WX-105",200],["WX-104",200],["WX-103",200],["WX-102",200],["WX-101",200]],"offered":[3]},{"id":8,"sent":1798568366227,"begin":1798568366256,"windows":0,"checks":[["WX-108",98300,1798568372000]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568366394,"checked":1798568366502,"active":[["배송 포함 단품 1개","WX-108 98300원","test-0-8"]],"left":0,"calls":[["WX-108",200]],"offered":[4]},{"id":9,"sent":1798568366527,"begin":1798568366552,"windows":0,"checks":[["WX-108",98300,1798568372000],["WX-107",98400,1798568372000],["WX-106",98500,1798568372000],["WX-105",98600,1798568372000],["WX-104",98700,1798568372000]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-104"],"rejected":0,"first":1,"outcome":"requested","done":1798568367180,"checked":1798568367283,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원","test-0-9"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200]],"offered":[4]},{"id":5,"sent":1798568367298,"begin":1798568367305,"windows":0,"checks":[],"chosen":[],"rejected":0,"outcome":"repeat","done":1798568367308,"checked":1798568367408,"active":[],"left":0,"calls":[],"offered":[]},{"id":10,"sent":1798568367422,"begin":1798568367429,"windows":0,"checks":[],"chosen":[],"rejected":0,"outcome":"off","done":1798568367432,"checked":1798568367532,"active":[],"left":0,"calls":[],"offered":[]},{"id":11,"sent":1798568367547,"begin":1798568367553,"windows":0,"checks":[],"chosen":["WX-105"],"rejected":1,"outcome":"none","done":1798568367710,"checked":1798568367808,"active":[],"left":0,"calls":[["WX-105",200]],"offered":[2]}],"late":[{"id":11,"sent":1798568373453,"begin":1798568373460,"windows":0,"checks":[],"chosen":[],"rejected":0,"outcome":"none","done":1798568373469,"checked":1798568373571,"active":[],"left":0,"calls":[],"offered":[2]}]},{"enroll":{"since":1798568374027,"status":"stopped"},"previous":[["WX-101",95000,true,1798568253000,1798568673000],["WX-102",94900,true,1798568253000,1798568673000],["WX-103",94800,true,1798568253000,1798568673000],["WX-104",94700,true,1798568253000,1798568673000],["WX-105",94600,true,1798568253000,1798568673000],["WX-106",94500,true,1798568253000,1798568673000],["WX-107",94400,true,1798568253000,1798568673000],["WX-108",94300,true,1798568253000,1798568673000]],"observed":[["WX-101",95000,true,1798568253000,1798568673000],["WX-102",94900,true,1798568253000,1798568673000],["WX-103",120000,false,0,0],["WX-104",120000,false,0,0],["WX-105",120000,false,0,0],["WX-106",120000,false,0,0],["WX-107",120000,false,0,0],["WX-108",94300,true,1798568253000,1798568673000]],"stamp":1798568374399,"current":[["WX-101",95000,true,1798568375000,1798568388000],["WX-102",94900,true,1798568375000,1798568388000],["WX-103",94800,true,1798568375000,1798568388000],["WX-104",94700,true,1798568375000,1798568388000],["WX-105",94600,true,1798568375000,1798568388000],["WX-106",94500,true,1798568375000,1798568388000],["WX-107",94400,true,1798568375000,1798568388000],["WX-108",94300,true,1798568375000,1798568388000]],"normal":[["WX-101",120000,false,1798568375000,1798568388000],["WX-102",120000,false,1798568375000,1798568388000],["WX-103",120000,false,1798568375000,1798568388000],["WX-104",120000,false,1798568375000,1798568388000],["WX-105",120000,false,1798568375000,1798568388000],["WX-106",120000,false,1798568375000,1798568388000],["WX-107",120000,false,1798568375000,1798568388000],["WX-108",120000,false,1798568375000,1798568388000]],"runs":[{"id":3,"sent":1798568376849,"begin":1798568376855,"windows":0,"checks":[["WX-108",98300,1798568386861],["WX-107",98400,1798568386989],["WX-106",98500,1798568387106],["WX-105",98600,1798568387224],["WX-104",98700,1798568387340]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-104"],"rejected":0,"first":1,"outcome":"requested","done":1798568377464,"checked":1798568377565,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원","test-1-3"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200]],"offered":[1]},{"id":4,"sent":1798568377592,"begin":1798568377618,"windows":0,"checks":[["WX-107",98400,1798568387631]],"chosen":["WX-107"],"rejected":0,"first":1,"outcome":"requested","done":1798568377761,"checked":1798568377853,"active":[["배송 포함 단품 1개","WX-107 98400원","test-1-4"]],"left":0,"calls":[["WX-107",200]],"offered":[2]},{"id":5,"sent":1798568377868,"begin":1798568377876,"windows":0,"checks":[["WX-107",98400,1798568387882],["WX-106",98500,1798568388000],["WX-105",98600,1798568388000],["WX-104",98700,1798568388000],["WX-103",98800,1798568388000]],"chosen":["WX-107","WX-106","WX-105","WX-104","WX-103"],"rejected":0,"first":1,"outcome":"requested","done":1798568378492,"checked":1798568378595,"active":[["배송 포함 단품 5개","WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원 · WX-103 98800원","test-1-5"]],"left":0,"calls":[["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200],["WX-103",200]],"offered":[2]},{"id":6,"sent":1798568378622,"begin":1798568378645,"windows":0,"checks":[["WX-107",98400,1798568388000]],"chosen":["WX-107"],"rejected":0,"first":1,"outcome":"requested","done":1798568378796,"checked":1798568378905,"active":[["배송 포함 단품 1개","WX-107 98400원","test-1-6"]],"left":0,"calls":[["WX-107",200]],"offered":[3]},{"id":7,"sent":1798568378931,"begin":1798568378957,"windows":0,"checks":[["WX-107",98400,1798568388000],["WX-106",98500,1798568388000],["WX-105",98600,1798568388000],["WX-104",98700,1798568388000],["WX-103",98800,1798568388000]],"chosen":["WX-107","WX-106","WX-105","WX-104","WX-103"],"rejected":0,"first":1,"outcome":"requested","done":1798568379600,"checked":1798568379709,"active":[["배송 포함 단품 5개","WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원 · WX-103 98800원","test-1-7"]],"left":0,"calls":[["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200],["WX-103",200]],"offered":[3]},{"id":8,"sent":1798568379736,"begin":1798568379763,"windows":0,"checks":[["WX-108",98300,1798568388000]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568379905,"checked":1798568380010,"active":[["배송 포함 단품 1개","WX-108 98300원","test-1-8"]],"left":0,"calls":[["WX-108",200]],"offered":[4]},{"id":9,"sent":1798568380041,"begin":1798568380065,"windows":0,"checks":[["WX-108",98300,1798568388000],["WX-107",98400,1798568388000],["WX-106",98500,1798568388000],["WX-105",98600,1798568388000],["WX-104",98700,1798568388000]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-104"],"rejected":0,"first":1,"outcome":"requested","done":1798568380677,"checked":1798568380778,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원","test-1-9"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200]],"offered":[4]},{"id":0,"sent":1798568380805,"begin":1798568380827,"windows":0,"checks":[["WX-108",98300,1798568388000]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568380976,"checked":1798568381076,"active":[["배송 포함 단품 1개","WX-108 98300원","test-1-0"]],"left":0,"calls":[["WX-108",200]],"offered":[0]},{"id":1,"sent":1798568381102,"begin":1798568381126,"windows":0,"checks":[["WX-108",98300,1798568388000],["WX-107",98400,1798568388000],["WX-106",98500,1798568388000],["WX-105",98600,1798568388000],["WX-104",98700,1798568388000]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-104"],"rejected":0,"first":1,"outcome":"requested","done":1798568381732,"checked":1798568381833,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원","test-1-1"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200]],"offered":[0]},{"id":2,"sent":1798568381860,"begin":1798568381869,"windows":0,"checks":[["WX-108",98300,1798568388000]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568381998,"checked":1798568382090,"active":[["배송 포함 단품 1개","WX-108 98300원","test-1-2"]],"left":0,"calls":[["WX-108",200]],"offered":[1]},{"id":5,"sent":1798568382105,"begin":1798568382115,"windows":0,"checks":[],"chosen":[],"rejected":0,"outcome":"repeat","done":1798568382118,"checked":1798568382225,"active":[],"left":0,"calls":[],"offered":[]},{"id":10,"sent":1798568382252,"begin":1798568382280,"windows":0,"checks":[],"chosen":[],"rejected":0,"outcome":"off","done":1798568382289,"checked":1798568382397,"active":[],"left":0,"calls":[],"offered":[]},{"id":11,"sent":1798568382422,"begin":1798568382448,"windows":0,"checks":[],"chosen":["WX-107"],"rejected":1,"outcome":"none","done":1798568382592,"checked":1798568382695,"active":[],"left":0,"calls":[["WX-107",200]],"offered":[2]}],"late":[{"id":11,"sent":1798568389463,"begin":1798568389471,"windows":0,"checks":[],"chosen":[],"rejected":0,"outcome":"none","done":1798568389478,"checked":1798568389573,"active":[],"left":0,"calls":[],"offered":[2]}]},{"enroll":{"since":1798568390022,"status":"stopped"},"previous":[["WX-101",95000,true,1798568269000,1798568689000],["WX-102",94900,true,1798568269000,1798568689000],["WX-103",94800,true,1798568269000,1798568689000],["WX-104",94700,true,1798568269000,1798568689000],["WX-105",94600,true,1798568269000,1798568689000],["WX-106",94500,true,1798568269000,1798568689000],["WX-107",94400,true,1798568269000,1798568689000],["WX-108",94300,true,1798568269000,1798568689000]],"observed":[["WX-101",120000,false,0,0],["WX-102",94900,true,1798568269000,1798568689000],["WX-103",94800,true,1798568269000,1798568689000],["WX-104",94700,true,1798568269000,1798568689000],["WX-105",120000,false,0,0],["WX-106",120000,false,0,0],["WX-107",120000,false,0,0],["WX-108",120000,false,0,0]],"stamp":1798568390415,"current":[["WX-101",95000,true,1798568391000,1798568404000],["WX-102",94900,true,1798568391000,1798568404000],["WX-103",94800,true,1798568391000,1798568404000],["WX-104",94700,true,1798568391000,1798568404000],["WX-105",94600,true,1798568391000,1798568404000],["WX-106",94500,true,1798568391000,1798568404000],["WX-107",94400,true,1798568391000,1798568404000],["WX-108",94300,true,1798568391000,1798568404000]],"normal":[["WX-101",120000,false,1798568391000,1798568404000],["WX-102",120000,false,1798568391000,1798568404000],["WX-103",120000,false,1798568391000,1798568404000],["WX-104",120000,false,1798568391000,1798568404000],["WX-105",120000,false,1798568391000,1798568404000],["WX-106",120000,false,1798568391000,1798568404000],["WX-107",120000,false,1798568391000,1798568404000],["WX-108",120000,false,1798568391000,1798568404000]],"runs":[{"id":6,"sent":1798568392851,"begin":1798568392858,"windows":0,"checks":[["WX-108",98300,1798568402865]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568393003,"checked":1798568393104,"active":[["배송 포함 단품 1개","WX-108 98300원","test-2-6"]],"left":0,"calls":[["WX-108",200]],"offered":[3]},{"id":7,"sent":1798568393119,"begin":1798568393125,"windows":0,"checks":[["WX-108",98300,1798568403131],["WX-107",98400,1798568403262],["WX-106",98500,1798568403386],["WX-105",98600,1798568403510],["WX-101",99000,1798568403633]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-101"],"rejected":0,"first":1,"outcome":"requested","done":1798568393773,"checked":1798568393878,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-101 99000원","test-2-7"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-101",200]],"offered":[3]},{"id":8,"sent":1798568393904,"begin":1798568393929,"windows":0,"checks":[["WX-108",98300,1798568403940]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568394076,"checked":1798568394178,"active":[["배송 포함 단품 1개","WX-108 98300원","test-2-8"]],"left":0,"calls":[["WX-108",200]],"offered":[4]},{"id":9,"sent":1798568394204,"begin":1798568394225,"windows":0,"checks":[["WX-108",98300,1798568404000],["WX-107",98400,1798568404000],["WX-106",98500,1798568404000],["WX-105",98600,1798568404000],["WX-104",98700,1798568404000]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-104"],"rejected":0,"first":1,"outcome":"requested","done":1798568394846,"checked":1798568394942,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원","test-2-9"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200]],"offered":[4]},{"id":0,"sent":1798568394956,"begin":1798568394963,"windows":0,"checks":[["WX-108",98300,1798568404000]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568395098,"checked":1798568395205,"active":[["배송 포함 단품 1개","WX-108 98300원","test-2-0"]],"left":0,"calls":[["WX-108",200]],"offered":[0]},{"id":1,"sent":1798568395232,"begin":1798568395257,"windows":0,"checks":[["WX-108",98300,1798568404000],["WX-107",98400,1798568404000],["WX-106",98500,1798568404000],["WX-105",98600,1798568404000],["WX-104",98700,1798568404000]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-104"],"rejected":0,"first":1,"outcome":"requested","done":1798568395869,"checked":1798568395968,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원","test-2-1"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200]],"offered":[0]},{"id":2,"sent":1798568395994,"begin":1798568396021,"windows":0,"checks":[["WX-108",98300,1798568404000]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568396171,"checked":1798568396273,"active":[["배송 포함 단품 1개","WX-108 98300원","test-2-2"]],"left":0,"calls":[["WX-108",200]],"offered":[1]},{"id":3,"sent":1798568396292,"begin":1798568396300,"windows":0,"checks":[["WX-108",98300,1798568404000],["WX-107",98400,1798568404000],["WX-106",98500,1798568404000],["WX-105",98600,1798568404000],["WX-104",98700,1798568404000]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-104"],"rejected":0,"first":1,"outcome":"requested","done":1798568396904,"checked":1798568397009,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원","test-2-3"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200]],"offered":[1]},{"id":4,"sent":1798568397037,"begin":1798568397063,"windows":0,"checks":[["WX-108",98300,1798568404000]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568397205,"checked":1798568397309,"active":[["배송 포함 단품 1개","WX-108 98300원","test-2-4"]],"left":0,"calls":[["WX-108",200]],"offered":[2]},{"id":5,"sent":1798568397335,"begin":1798568397359,"windows":0,"checks":[["WX-108",98300,1798568404000],["WX-107",98400,1798568404000],["WX-106",98500,1798568404000],["WX-105",98600,1798568404000],["WX-101",99000,1798568404000]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-101"],"rejected":0,"first":1,"outcome":"requested","done":1798568397966,"checked":1798568398074,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-101 99000원","test-2-5"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-101",200]],"offered":[2]},{"id":5,"sent":1798568398101,"begin":1798568398128,"windows":0,"checks":[],"chosen":[],"rejected":0,"outcome":"repeat","done":1798568398135,"checked":1798568398234,"active":[],"left":0,"calls":[],"offered":[]},{"id":10,"sent":1798568398249,"begin":1798568398255,"windows":0,"checks":[],"chosen":[],"rejected":0,"outcome":"off","done":1798568398257,"checked":1798568398350,"active":[],"left":0,"calls":[],"offered":[]},{"id":11,"sent":1798568398367,"begin":1798568398384,"windows":0,"checks":[],"chosen":["WX-108"],"rejected":1,"outcome":"none","done":1798568398541,"checked":1798568398650,"active":[],"left":0,"calls":[["WX-108",200]],"offered":[2]}],"late":[{"id":11,"sent":1798568405484,"begin":1798568405490,"windows":0,"checks":[],"chosen":[],"rejected":0,"outcome":"none","done":1798568405498,"checked":1798568405603,"active":[],"left":0,"calls":[],"offered":[2]}]},{"enroll":{"since":1798568406095,"status":"stopped"},"previous":[["WX-101",95000,true,1798568285000,1798568705000],["WX-102",94900,true,1798568285000,1798568705000],["WX-103",94800,true,1798568285000,1798568705000],["WX-104",94700,true,1798568285000,1798568705000],["WX-105",94600,true,1798568285000,1798568705000],["WX-106",94500,true,1798568285000,1798568705000],["WX-107",94400,true,1798568285000,1798568705000],["WX-108",94300,true,1798568285000,1798568705000]],"observed":[["WX-101",120000,false,0,0],["WX-102",120000,false,0,0],["WX-103",120000,false,0,0],["WX-104",94700,true,1798568285000,1798568705000],["WX-105",94600,true,1798568285000,1798568705000],["WX-106",94500,true,1798568285000,1798568705000],["WX-107",120000,false,0,0],["WX-108",120000,false,0,0]],"stamp":1798568406470,"current":[["WX-101",95000,true,1798568407000,1798568420000],["WX-102",94900,true,1798568407000,1798568420000],["WX-103",94800,true,1798568407000,1798568420000],["WX-104",94700,true,1798568407000,1798568420000],["WX-105",94600,true,1798568407000,1798568420000],["WX-106",94500,true,1798568407000,1798568420000],["WX-107",94400,true,1798568407000,1798568420000],["WX-108",94300,true,1798568407000,1798568420000]],"normal":[["WX-101",120000,false,1798568407000,1798568420000],["WX-102",120000,false,1798568407000,1798568420000],["WX-103",120000,false,1798568407000,1798568420000],["WX-104",120000,false,1798568407000,1798568420000],["WX-105",120000,false,1798568407000,1798568420000],["WX-106",120000,false,1798568407000,1798568420000],["WX-107",120000,false,1798568407000,1798568420000],["WX-108",120000,false,1798568407000,1798568420000]],"runs":[{"id":9,"sent":1798568408935,"begin":1798568408942,"windows":0,"checks":[["WX-108",98300,1798568418947],["WX-107",98400,1798568419085],["WX-106",98500,1798568419206],["WX-105",98600,1798568419334],["WX-104",98700,1798568419460]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-104"],"rejected":0,"first":1,"outcome":"requested","done":1798568409591,"checked":1798568409693,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원","test-3-9"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200]],"offered":[4]},{"id":0,"sent":1798568409721,"begin":1798568409744,"windows":0,"checks":[["WX-108",98300,1798568419753]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568409894,"checked":1798568409985,"active":[["배송 포함 단품 1개","WX-108 98300원","test-3-0"]],"left":0,"calls":[["WX-108",200]],"offered":[0]},{"id":1,"sent":1798568410000,"begin":1798568410010,"windows":0,"checks":[["WX-108",98300,1798568420000],["WX-107",98400,1798568420000],["WX-106",98500,1798568420000],["WX-105",98600,1798568420000],["WX-104",98700,1798568420000]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-104"],"rejected":0,"first":1,"outcome":"requested","done":1798568410810,"checked":1798568410910,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원","test-3-1"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200]],"offered":[0]},{"id":2,"sent":1798568410925,"begin":1798568410934,"windows":0,"checks":[["WX-108",98300,1798568420000]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568411093,"checked":1798568411188,"active":[["배송 포함 단품 1개","WX-108 98300원","test-3-2"]],"left":0,"calls":[["WX-108",200]],"offered":[1]},{"id":3,"sent":1798568411205,"begin":1798568411213,"windows":0,"checks":[["WX-108",98300,1798568420000],["WX-107",98400,1798568420000],["WX-106",98500,1798568420000],["WX-105",98600,1798568420000],["WX-104",98700,1798568420000]],"chosen":["WX-108","WX-107","WX-106","WX-105","WX-104"],"rejected":0,"first":1,"outcome":"requested","done":1798568412024,"checked":1798568412124,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-106 98500원 · WX-105 98600원 · WX-104 98700원","test-3-3"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-106",200],["WX-105",200],["WX-104",200]],"offered":[1]},{"id":4,"sent":1798568412139,"begin":1798568412147,"windows":0,"checks":[["WX-108",98300,1798568420000]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568412321,"checked":1798568412412,"active":[["배송 포함 단품 1개","WX-108 98300원","test-3-4"]],"left":0,"calls":[["WX-108",200]],"offered":[2]},{"id":5,"sent":1798568412430,"begin":1798568412439,"windows":0,"checks":[["WX-108",98300,1798568420000],["WX-107",98400,1798568420000],["WX-103",98800,1798568420000],["WX-102",98900,1798568420000],["WX-101",99000,1798568420000]],"chosen":["WX-108","WX-107","WX-103","WX-102","WX-101"],"rejected":0,"first":1,"outcome":"requested","done":1798568413215,"checked":1798568413306,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-103 98800원 · WX-102 98900원 · WX-101 99000원","test-3-5"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-103",200],["WX-102",200],["WX-101",200]],"offered":[2]},{"id":6,"sent":1798568413321,"begin":1798568413328,"windows":0,"checks":[["WX-108",98300,1798568420000]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568413486,"checked":1798568413583,"active":[["배송 포함 단품 1개","WX-108 98300원","test-3-6"]],"left":0,"calls":[["WX-108",200]],"offered":[3]},{"id":7,"sent":1798568413597,"begin":1798568413603,"windows":0,"checks":[["WX-108",98300,1798568420000],["WX-107",98400,1798568420000],["WX-103",98800,1798568420000],["WX-102",98900,1798568420000],["WX-101",99000,1798568420000]],"chosen":["WX-108","WX-107","WX-103","WX-102","WX-101"],"rejected":0,"first":1,"outcome":"requested","done":1798568414288,"checked":1798568414394,"active":[["배송 포함 단품 5개","WX-108 98300원 · WX-107 98400원 · WX-103 98800원 · WX-102 98900원 · WX-101 99000원","test-3-7"]],"left":0,"calls":[["WX-108",200],["WX-107",200],["WX-103",200],["WX-102",200],["WX-101",200]],"offered":[3]},{"id":8,"sent":1798568414421,"begin":1798568414447,"windows":0,"checks":[["WX-108",98300,1798568420000]],"chosen":["WX-108"],"rejected":0,"first":1,"outcome":"requested","done":1798568414596,"checked":1798568414705,"active":[["배송 포함 단품 1개","WX-108 98300원","test-3-8"]],"left":0,"calls":[["WX-108",200]],"offered":[4]},{"id":5,"sent":1798568414733,"begin":1798568414758,"windows":0,"checks":[],"chosen":[],"rejected":0,"outcome":"repeat","done":1798568414768,"checked":1798568414873,"active":[],"left":0,"calls":[],"offered":[]},{"id":10,"sent":1798568414897,"begin":1798568414923,"windows":0,"checks":[],"chosen":[],"rejected":0,"outcome":"off","done":1798568414931,"checked":1798568415037,"active":[],"left":0,"calls":[],"offered":[]},{"id":11,"sent":1798568415062,"begin":1798568415083,"windows":0,"checks":[],"chosen":["WX-108"],"rejected":1,"outcome":"none","done":1798568415218,"checked":1798568415324,"active":[],"left":0,"calls":[["WX-108",200]],"offered":[2]}],"late":[{"id":11,"sent":1798568421458,"begin":1798568421466,"windows":0,"checks":[],"chosen":[],"rejected":0,"outcome":"none","done":1798568421473,"checked":1798568421576,"active":[],"left":0,"calls":[],"offered":[2]}]}],"guests":124,"requests":372,"after":0}}</script>
+    <script id="model">
+      "use strict";
+      function inspectRound(row, method, limit) {
+        const id = method * 2 + Number(limit === 5);
+        const record = row.runs.slice(0, 10).find((r) => r.id === id);
+        const [title, body] = record.active[0];
+        const amounts = new Map(
+          body.split(" · ").map((part) => {
+            const [sku, value] = part.split(" ");
+            return [sku, Number(value.slice(0, -1))];
+          }),
+        );
+        const products = row.current.map(
+          ([name, price, sale, start, end], index) => {
+            const initial = row.previous[index][1],
+              middle = row.observed[index];
+            const renewed = !middle[2] && sale && middle[1] > price;
+            const present = amounts.has(name);
+            const valid =
+              present &&
+              amounts.get(name) === price + 4000 &&
+              record.checked < end &&
+              record.checks.some(
+                ([sku, total, deadline]) =>
+                  sku === name &&
+                  total === amounts.get(name) &&
+                  record.checked < deadline,
+              );
+            const state = present
+              ? renewed && valid
+                ? "hit"
+                : "wrong"
+              : renewed
+                ? "missed"
+                : "plain";
+            const label = {
+              hit: "적중",
+              wrong: "조건 밖",
+              missed: "놓침",
+              plain: "제외",
+            }[state];
+            return {
+              state,
+              values: [
+                name,
+                ...[initial, middle[1], price].map((n) =>
+                  n.toLocaleString("ko-KR"),
+                ),
+                label,
+              ],
+            };
+          },
+        );
+        const count = (kind) => products.filter((p) => p.state === kind).length;
+        return {
+          products,
+          title,
+          body,
+          hits: count("hit"),
+          outside: count("wrong"),
+          missed: count("missed"),
+          elapsed: record.checked - record.sent,
+          margin: row.current[0][4] - record.checked,
+          checked: record.checks.length,
+        };
+      }
+      function compare(data, store, method, limit, round) {
+        const sample = data[store];
+        const starts = (key) =>
+          data[key].runs.reduce(
+            (n, r) => n + inspectRound(r, 4, limit).hits,
+            0,
+          );
+        const grid = [0, 1, 2, 3, 4].map((m) =>
+          sample.runs.map((r) => inspectRound(r, m, limit)),
+        );
+        const rows = grid.map((series) => {
+          const sum = (key) => series.reduce((acc, x) => acc + x[key], 0);
+          return [
+            sum("hits") + " / 20",
+            sum("outside") + "개",
+            series.filter((r) => r.outside === 0 && r.hits > 0).length +
+              " / 4회",
+            sum("checked") + "회",
+          ];
+        });
+        const selected = grid[method][round];
+        const guard = sample.runs.flatMap((r) =>
+          r.runs.slice(10).concat(r.late),
+        );
+        const decision =
+          method === 4
+            ? store === "relabel"
+              ? "여덟 상품의 시작 시각을 모두 다시 써서, 계속 할인한 세 상품도 후보가 됐어요."
+              : "재할인한 다섯 상품만 시작 시각이 바뀌어 이번에는 구별할 수 있었어요."
+            : method >= 2
+              ? "정상가로 돌아간 기록을 읽고 다시 할인된 다섯 상품만 후보로 남겼어요."
+              : "현재가는 등록 때와 같아요. 여덟 상품 중 단가가 낮은 상품부터 골랐어요.";
+        const summary = {
+          status: round + 1 + "회차 · 브라우저 알림 1건",
+          headline: selected.outside
+            ? "담은 " +
+              limit +
+              "개 중 " +
+              selected.outside +
+              "개는 계속 할인 중이었어요"
+            : limit === 1
+              ? "재할인 상품 한 개를 찾았어요"
+              : "재할인 상품 다섯 개를 모두 찾았어요",
+          title: selected.title,
+          body: selected.body,
+          hits: selected.hits + "개",
+          outside: selected.outside + "개",
+          missed: selected.missed + "개",
+          elapsed:
+            "모의 신호부터 알림 재확인까지 " +
+            selected.elapsed.toLocaleString("ko-KR") +
+            "밀리초",
+          margin:
+            "매장 마감까지 " +
+            selected.margin.toLocaleString("ko-KR") +
+            "밀리초 남았어요. 한 회차의 관측값이에요.",
+          currentRound: round + 1 + " / 4",
+          decision,
+          total: "선택한 방식의 적중 " + rows[method][0] + "개",
+          contrast:
+            "행사 시작 시각을 근거로 삼으면 재할인 상품만 갱신한 매장에서 " +
+            starts("wake") +
+            "개, 일괄 갱신한 매장에서 " +
+            starts("relabel") +
+            "개를 찾았어요. 정상가 기록을 쓰면 두 매장 모두 " +
+            grid[2].reduce((n, r) => n + r.hits, 0) +
+            "개씩 찾았어요.",
+          guard:
+            "신호 중복, 동의 철회, 요청 번호 불일치, 마감 후 신호를 별도로 시험했어요. 이 매장의 대조 시험 " +
+            guard.length +
+            "회에서 추가 등록은 " +
+            guard.reduce((n, r) => n + r.active.length, 0) +
+            "건이었어요.",
+        };
+        return { summary, products: selected.products, rows };
+      }
+    </script>
+    <script>
+      "use strict";
+      const el = (id) => document.getElementById(id);
+      const data = JSON.parse(el("samples").textContent);
+      const examples = {
+        steady: ["wake", 4],
+        reset: ["relabel", 4],
+        historyCase: ["relabel", 2],
+      };
+      const items = Array.from({ length: 8 }, () => {
+        const row = el("items").insertRow(),
+          name = document.createElement("th");
+        name.scope = "row";
+        row.append(name);
+        for (let i = 0; i < 4; i++) row.insertCell();
+        return row;
+      });
+      const methods = Array.from(el("method").options, (option, i) => {
+        const row = el("summaryRows").insertRow(),
+          label = document.createElement("th");
+        label.scope = "row";
+        row.append(label);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = option.textContent;
+        button.id = "pick-" + i;
+        button.addEventListener("click", () => {
+          el("method").value = String(i);
+          render();
+        });
+        label.append(button);
+        for (const th of Array.from(
+          row.closest("table").tHead.rows[0].cells,
+        ).slice(1))
+          row.insertCell().dataset.label = th.textContent;
+        return { row, button };
+      });
+      function render() {
+        const store = el("store").value,
+          method = Number(el("method").value),
+          limit = Number(el("limit").value),
+          round = Number(el("round").value);
+        const { summary, products, rows } = compare(
+          data,
+          store,
+          method,
+          limit,
+          round,
+        );
+        for (const [field, value] of Object.entries(summary))
+          el(field).textContent = value;
+        for (const [key, [s, m]] of Object.entries(examples))
+          el(key).setAttribute(
+            "aria-pressed",
+            String(s === store && m === method),
+          );
+        products.forEach(({ state, values }, i) => {
+          items[i].className = state;
+          values.forEach((text, j) => (items[i].cells[j].textContent = text));
+        });
+        rows.forEach((values, i) => {
+          const { row, button } = methods[i];
+          button.setAttribute("aria-pressed", String(i === method));
+          row.classList.toggle("selected", i === method);
+          values.forEach((text, j) => (row.cells[j + 1].textContent = text));
+        });
+      }
+      for (const [key, [s, m]] of Object.entries(examples))
+        el(key).addEventListener("click", () => {
+          el("store").value = s;
+          el("method").value = String(m);
+          render();
+        });
+      for (const id of ["store", "method", "limit", "round"])
+        el(id).addEventListener("change", render);
+      for (const [id, offset] of [
+        ["next", 1],
+        ["prev", 3],
+      ])
+        el(id).addEventListener("click", () => {
+          el("round").value = String((Number(el("round").value) + offset) % 4);
+          render();
+        });
+      render();
+    </script>
+  </body>
+</html>

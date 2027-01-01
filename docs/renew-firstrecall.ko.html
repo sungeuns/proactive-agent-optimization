@@ -1,0 +1,1109 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>알림이 바뀌는 순간 · OfferWatch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      :root {
+        font-family:
+          "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+        --ink: #123e36;
+        --muted: #516e63;
+        --line: #d6e4db;
+        --bg: #f4f7f1;
+        --mint: #ddf4e7;
+        --green: #106746;
+        --gold: #ffda82;
+        color: var(--ink);
+        font-size: 16px;
+        background: var(--bg);
+        line-height: 1.55;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      body {
+        margin: 0;
+      }
+      main,
+      header {
+        width: min(1080px, 94%);
+        margin: auto;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 23px 1px 16px;
+        gap: 12px;
+      }
+      .brand {
+        font-weight: 900;
+        letter-spacing: -0.04em;
+        font-size: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      svg {
+        flex: none;
+      }
+      .offline {
+        font-size: 13px;
+        color: var(--muted);
+        text-align: right;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(26px, 4vw, 40px);
+        line-height: 1.25;
+        letter-spacing: -0.055em;
+        margin: 5px 0 10px;
+      }
+      h2 {
+        font-size: 20px;
+        letter-spacing: -0.03em;
+      }
+      p {
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .head {
+        padding: clamp(19px, 3.2vw, 34px);
+        background: var(--ink);
+        border-radius: 22px;
+        color: white;
+      }
+      .kicker {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 14px;
+        color: var(--gold);
+        font-weight: 700;
+      }
+      .head p {
+        color: #d2e9df;
+        max-width: 760px;
+      }
+      .ctrl {
+        display: grid;
+        grid-template-columns: 1.6fr 1.3fr 1fr;
+        gap: 16px;
+        margin-top: 22px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        cursor: pointer;
+      }
+      select,
+      button {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        color: var(--ink);
+        background: white;
+        font-weight: 650;
+        padding: 9px 12px;
+        min-height: 44px;
+      }
+      select {
+        display: block;
+        width: 100%;
+        font-size: 16px;
+        margin-top: 6px;
+        text-overflow: ellipsis;
+      }
+      label {
+        font-size: 14px;
+      }
+      button:hover {
+        background: var(--mint);
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #367add;
+        outline-offset: 3px;
+      }
+      .board {
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background: white;
+        margin: 16px 0;
+        padding: clamp(16px, 2.6vw, 28px);
+      }
+      .heading,
+      .buttons,
+      .labels,
+      .readout {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .heading h2 {
+        font-size: clamp(19px, 2vw, 24px);
+      }
+      #clock {
+        background: var(--ink);
+        color: white;
+        padding: 7px 13px;
+        border-radius: 9px;
+        font-size: 16px;
+        font-weight: 750;
+        font-variant-numeric: tabular-nums;
+      }
+      #note {
+        margin: 7px 0 17px;
+      }
+      .rows {
+        display: grid;
+        gap: 10px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 175px 1fr 165px;
+        gap: 20px;
+        align-items: center;
+        min-height: 74px;
+        padding: 12px 14px;
+        background: #f7f9f6;
+        border-radius: 12px;
+      }
+      .mode {
+        font-weight: 750;
+      }
+      .meta {
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 400;
+        display: block;
+      }
+      .track {
+        height: 26px;
+        position: relative;
+        background: #e1e9e3;
+        border-radius: 6px;
+      }
+      .track i {
+        position: absolute;
+        height: 100%;
+        top: 0;
+      }
+      .track i:first-child {
+        border-radius: 6px 0 0 6px;
+      }
+      .track i:last-of-type {
+        border-radius: 0 6px 6px 0;
+      }
+      .taken {
+        background: #26835f;
+      }
+      .wrong {
+        background: repeating-linear-gradient(
+          125deg,
+          #c24332 0 4px,
+          #f27d59 4px 8px
+        );
+      }
+      .unknown {
+        background: var(--gold);
+      }
+      .revoked {
+        background: #bed0cb;
+      }
+      .tag {
+        font-weight: 730;
+        font-size: 15px;
+        justify-self: end;
+        text-align: right;
+      }
+      .tag[data-state="wrong"] {
+        color: #a72f24;
+      }
+      .tag[data-state="taken"] {
+        color: #07623f;
+      }
+      .tag[data-state="unknown"] {
+        color: #805300;
+      }
+      .track b {
+        position: absolute;
+        top: -6px;
+        height: 38px;
+        width: 3px;
+        background: #102d3a;
+        box-shadow: 0 0 0 1px #fff;
+        border-radius: 4px;
+        transform: translateX(-50%);
+        left: var(--pos);
+      }
+      .track b:after {
+        content: "";
+        position: absolute;
+        top: -2px;
+        width: 9px;
+        height: 9px;
+        background: #102d3a;
+        left: -3px;
+        border-radius: 50%;
+      }
+      .track:after {
+        position: absolute;
+        content: "";
+        height: 100%;
+        border-left: 1px dashed white;
+        left: 9.09%;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 19px;
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 13px;
+      }
+      .legend span {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .legend i {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+      }
+      @media (min-width: 761px) {
+        #scrub {
+          max-width: calc(100% - 392px);
+          margin-left: 201px !important;
+        }
+        .labels {
+          margin-left: 209px;
+          margin-right: 199px;
+        }
+        .labels span:nth-child(2) {
+          position: absolute;
+          left: 50%;
+          transform: translateX(-50%);
+        }
+        .labels {
+          position: relative;
+        }
+      }
+      #scrub {
+        accent-color: var(--green);
+        width: 100%;
+        margin: 8px 0 0;
+        height: 28px;
+      }
+      .labels {
+        font-size: 13px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .buttons {
+        justify-content: flex-start;
+        gap: 8px;
+        margin-top: 15px;
+      }
+      .solid {
+        background: var(--green);
+        color: white;
+        border-color: var(--green);
+      }
+      .solid:hover {
+        background: var(--ink);
+      }
+      #verdict {
+        margin-top: 18px;
+        border-radius: 12px;
+        background: #eef6ef;
+        padding: 15px;
+        line-height: 1.65;
+        font-size: 15px;
+      }
+      #details {
+        margin: 8px 0 0;
+      }
+      .lower {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .lower .board {
+        margin: 0;
+      }
+      .lower p {
+        margin: 8px 0;
+      }
+      footer {
+        margin: 17px 0 38px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 700;
+        padding: 7px 0;
+      }
+      footer p {
+        font-size: 14px;
+      }
+      @media (max-width: 760px) {
+        .ctrl {
+          grid-template-columns: 1fr 1fr;
+        }
+        .ctrl label:first-child {
+          grid-column: 1/-1;
+        }
+        .row {
+          grid-template-columns: 1fr 1fr;
+          gap: 11px;
+          padding: 11px 13px;
+        }
+        .track {
+          grid-area: 2/1/3/3;
+          height: 18px;
+          margin: 5px 0;
+        }
+        .track b {
+          height: 30px;
+        }
+        .lower {
+          grid-template-columns: 1fr;
+        }
+        button {
+          font-size: 14px;
+        }
+        .head {
+          border-radius: 16px;
+        }
+      }
+      @media (max-width: 440px) {
+        .ctrl {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+        .brand {
+          font-size: 17px;
+        }
+        .offline {
+          font-size: 12px;
+        }
+        header {
+          padding: 15px 0;
+        }
+        .tag {
+          font-size: 14px;
+        }
+        .mode {
+          font-size: 15px;
+        }
+        .buttons button {
+          padding: 9px;
+        }
+        .legend {
+          gap: 6px 11px;
+        }
+        .meta {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="10" fill="#106746" />
+          <path
+            d="M5 16h5l4-8 5 16 3-8h5"
+            stroke="#ffda82"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            fill="none"
+          /></svg
+        >OfferWatch
+      </div>
+      <span class="offline">실측 기록 재생 · 오프라인</span>
+    </header>
+    <main>
+      <section class="head">
+        <div class="kicker">매장 실험실　/　알림 정정</div>
+        <h1>재고가 줄면 내 알림은 언제 바뀔까?</h1>
+        <p>
+          네 명이 배송비 지원을 받았는데 매장이 두 건을 회수했습니다. 시간
+          막대를 움직여 개인 비서가 잘못된 금액을 얼마나 오래 보여 주는지
+          확인하세요.
+        </p>
+        <div class="ctrl">
+          <label
+            >연결 상황<select id="scenario">
+              <option value="silent">실시간 갱신만 중단</option>
+              <option value="both">두 경로 모두 중단</option>
+              <option value="up">두 경로 모두 정상</option>
+              <option value="priority">빠른 재조회로 비교</option>
+              <option value="late">조회가 145ms 지연</option>
+              <option value="healthy">재조회 간격 비교 · 정상</option>
+              <option value="ok">HTML과 JSON 비교</option>
+            </select></label
+          >
+          <label
+            >확인할 장바구니<select id="cart">
+              <option value="2">커피 ② · 회수</option>
+              <option value="3">우유 ② · 회수</option>
+              <option value="0">커피 ① · 유지</option>
+              <option value="1">우유 ① · 유지</option>
+            </select></label
+          >
+          <label>측정 회차<select id="trial"></select></label>
+        </div>
+      </section>
+      <section class="board">
+        <div class="heading">
+          <h2 id="heading">알림의 변화</h2>
+          <output id="clock" for="scrub"></output>
+        </div>
+        <p id="note"></p>
+        <div class="rows" id="rows"></div>
+        <div class="legend">
+          <span><i class="taken"></i>유효한 금액</span
+          ><span><i class="wrong"></i>지난 금액</span
+          ><span><i class="unknown"></i>확인 대기</span
+          ><span><i class="revoked"></i>회수 확인</span>
+        </div>
+        <input
+          aria-label="매장 회수 전후 시각"
+          type="range"
+          min="-100"
+          max="1000"
+          value="300"
+          id="scrub"
+          step="1"
+        />
+        <div class="labels">
+          <span>100ms 전</span><span>450ms 후</span><span>1초 후</span>
+        </div>
+        <div class="buttons">
+          <button id="play" type="button" class="solid">느리게 재생</button
+          ><button id="zero" type="button">회수 시점</button
+          ><button id="last" type="button">1초 후</button>
+        </div>
+        <div id="verdict" aria-live="polite"></div>
+        <p id="details"></p>
+      </section>
+      <div class="lower">
+        <section class="board">
+          <h2>판매자라면</h2>
+          <p>
+            장바구니의 지원 가능 여부와 주문 재고 확보를 구분하세요. 지원을
+            유지한 카트도 다른 주문이 먼저 재고를 확보할 수 있습니다.
+          </p>
+          <button id="save">이 회차 기록 받기</button>
+        </section>
+        <section class="board">
+          <h2>비서 개발자라면</h2>
+          <p>
+            마지막 확인에서 500ms가 지나면 금액을 가립니다. 갱신이 260ms 동안
+            없으면 승인된 조회 경로로 재확인할 수 있습니다.
+          </p>
+          <button id="code">브라우저 연동 코드 받기</button>
+        </section>
+      </div>
+      <footer>
+        <details>
+          <summary>무엇을 측정했나요?</summary>
+          <p>
+            테스트용 매장 장부, 한 기기의 Chromium 문맥 4개에서 읽은 카드
+            상태입니다. 0ms는 매장이 수량 변경을 저장하고 응답한 시각입니다.
+            창을 줄였다 키우거나 재생 속도를 바꿔도 원래 기록은 바뀌지 않습니다.
+            ‘HTML과 JSON 비교’에서는 지원 상태를 같은 내용으로 갱신합니다.
+            ‘변경만 전송’은 중간 갱신이 없고 ‘처음만’은 회수 소식을 받지
+            않습니다. 실시간 갱신과 재확인 조회는 같은 판매자의 별도 경로를
+            이용합니다. 시간 막대는 회수 전 100ms부터 회수 후 1초까지입니다.
+            재조회 간격은 실시간 소식이 없을 때의 대기 시간입니다. ‘110ms + 응답
+            대기’는 진행 중인 요청을 110ms마다 취소하지 않고 최대 1,500ms를
+            기다립니다. 횟수는 해당 회차 전체의 수치입니다. 결제나 고객 발송은
+            없었습니다.
+          </p>
+        </details>
+      </footer>
+    </main>
+    <script type="text/plain" id="traces">
+      {"ok":[{"cards":[{"amount":1000,"ended":false,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"]],"fast":[[-100,"taken"]],"signal":[[-100,"taken"]],"html":[[-100,"taken"]],"json":[[-100,"taken"]]},"reads":{"static":1,"slow":4,"fast":34,"signal":1,"html":10,"json":10}},{"amount":1200,"ended":false,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"]],"fast":[[-100,"taken"]],"signal":[[-100,"taken"]],"html":[[-100,"taken"]],"json":[[-100,"taken"]]},"reads":{"static":1,"slow":4,"fast":33,"signal":1,"html":10,"json":10}},{"amount":1100,"ended":true,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"],[474,"revoked"]],"fast":[[-100,"taken"],[24,"revoked"]],"signal":[[-100,"taken"],[7,"revoked"]],"html":[[-100,"taken"],[7,"revoked"]],"json":[[-100,"taken"],[7,"revoked"]]},"reads":{"static":1,"slow":3,"fast":12,"signal":2,"html":5,"json":5}},{"amount":1300,"ended":true,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"],[474,"revoked"]],"fast":[[-100,"taken"],[24,"revoked"]],"signal":[[-100,"taken"],[7,"revoked"]],"html":[[-100,"taken"],[7,"revoked"]],"json":[[-100,"taken"],[7,"revoked"]]},"reads":{"static":1,"slow":3,"fast":12,"signal":2,"html":5,"json":5}}],"reconnect":null,"lead":null},{"cards":[{"amount":1000,"ended":false,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"]],"fast":[[-100,"taken"]],"signal":[[-100,"taken"]],"html":[[-100,"taken"]],"json":[[-100,"taken"]]},"reads":{"static":1,"slow":4,"fast":40,"signal":1,"html":12,"json":12}},{"amount":1200,"ended":false,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"]],"fast":[[-100,"taken"]],"signal":[[-100,"taken"]],"html":[[-100,"taken"]],"json":[[-100,"taken"]]},"reads":{"static":1,"slow":4,"fast":40,"signal":1,"html":12,"json":12}},{"amount":1100,"ended":true,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"],[150,"revoked"]],"fast":[[-100,"taken"],[17,"revoked"]],"signal":[[-100,"taken"],[17,"revoked"]],"html":[[-100,"taken"],[17,"revoked"]],"json":[[-100,"taken"],[17,"revoked"]]},"reads":{"static":1,"slow":3,"fast":18,"signal":2,"html":6,"json":6}},{"amount":1300,"ended":true,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"],[150,"revoked"]],"fast":[[-100,"taken"],[17,"revoked"]],"signal":[[-100,"taken"],[17,"revoked"]],"html":[[-100,"taken"],[17,"revoked"]],"json":[[-100,"taken"],[17,"revoked"]]},"reads":{"static":1,"slow":3,"fast":18,"signal":2,"html":7,"json":7}}],"reconnect":null,"lead":null},{"cards":[{"amount":1000,"ended":false,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"]],"fast":[[-100,"taken"]],"signal":[[-100,"taken"]],"html":[[-100,"taken"]],"json":[[-100,"taken"]]},"reads":{"static":1,"slow":4,"fast":36,"signal":1,"html":11,"json":11}},{"amount":1200,"ended":false,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"]],"fast":[[-100,"taken"]],"signal":[[-100,"taken"]],"html":[[-100,"taken"]],"json":[[-100,"taken"]]},"reads":{"static":1,"slow":4,"fast":36,"signal":1,"html":11,"json":11}},{"amount":1100,"ended":true,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"],[331,"revoked"]],"fast":[[-100,"taken"],[31,"revoked"]],"signal":[[-100,"taken"],[14,"revoked"]],"html":[[-100,"taken"],[14,"revoked"]],"json":[[-100,"taken"],[14,"revoked"]]},"reads":{"static":1,"slow":3,"fast":15,"signal":2,"html":6,"json":6}},{"amount":1300,"ended":true,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"],[348,"revoked"]],"fast":[[-100,"taken"],[48,"revoked"]],"signal":[[-100,"taken"],[15,"revoked"]],"html":[[-100,"taken"],[15,"revoked"]],"json":[[-100,"taken"],[15,"revoked"]]},"reads":{"static":1,"slow":3,"fast":15,"signal":2,"html":5,"json":5}}],"reconnect":null,"lead":null},{"cards":[{"amount":1000,"ended":false,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"]],"fast":[[-100,"taken"]],"signal":[[-100,"taken"]],"html":[[-100,"taken"]],"json":[[-100,"taken"]]},"reads":{"static":1,"slow":5,"fast":43,"signal":1,"html":13,"json":13}},{"amount":1200,"ended":false,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"]],"fast":[[-100,"taken"]],"signal":[[-100,"taken"]],"html":[[-100,"taken"]],"json":[[-100,"taken"]]},"reads":{"static":1,"slow":5,"fast":43,"signal":1,"html":13,"json":13}},{"amount":1100,"ended":true,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"],[12,"revoked"]],"fast":[[-100,"taken"],[12,"revoked"]],"signal":[[-100,"taken"],[12,"revoked"]],"html":[[-100,"taken"],[12,"revoked"]],"json":[[-100,"taken"],[12,"revoked"]]},"reads":{"static":1,"slow":3,"fast":21,"signal":2,"html":7,"json":7}},{"amount":1300,"ended":true,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"],[12,"revoked"]],"fast":[[-100,"taken"],[12,"revoked"]],"signal":[[-100,"taken"],[12,"revoked"]],"html":[[-100,"taken"],[12,"revoked"]],"json":[[-100,"taken"],[12,"revoked"]]},"reads":{"static":1,"slow":3,"fast":21,"signal":2,"html":7,"json":7}}],"reconnect":null,"lead":null},{"cards":[{"amount":1000,"ended":false,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"]],"fast":[[-100,"taken"]],"signal":[[-100,"taken"]],"html":[[-100,"taken"]],"json":[[-100,"taken"]]},"reads":{"static":1,"slow":4,"fast":39,"signal":1,"html":12,"json":12}},{"amount":1200,"ended":false,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"]],"fast":[[-100,"taken"]],"signal":[[-100,"taken"]],"html":[[-100,"taken"]],"json":[[-100,"taken"]]},"reads":{"static":1,"slow":4,"fast":39,"signal":1,"html":12,"json":12}},{"amount":1100,"ended":true,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"],[200,"revoked"]],"fast":[[-100,"taken"],[17,"revoked"]],"signal":[[-100,"taken"],[17,"revoked"]],"html":[[-100,"taken"],[17,"revoked"]],"json":[[-100,"taken"],[17,"revoked"]]},"reads":{"static":1,"slow":3,"fast":17,"signal":2,"html":6,"json":6}},{"amount":1300,"ended":true,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"],[217,"revoked"]],"fast":[[-100,"taken"],[17,"revoked"]],"signal":[[-100,"taken"],[17,"revoked"]],"html":[[-100,"taken"],[17,"revoked"]],"json":[[-100,"taken"],[17,"revoked"]]},"reads":{"static":1,"slow":3,"fast":17,"signal":2,"html":6,"json":6}}],"reconnect":null,"lead":null},{"cards":[{"amount":1000,"ended":false,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"]],"fast":[[-100,"taken"]],"signal":[[-100,"taken"]],"html":[[-100,"taken"]],"json":[[-100,"taken"]]},"reads":{"static":1,"slow":4,"fast":35,"signal":1,"html":11,"json":11}},{"amount":1200,"ended":false,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"]],"fast":[[-100,"taken"]],"signal":[[-100,"taken"]],"html":[[-100,"taken"]],"json":[[-100,"taken"]]},"reads":{"static":1,"slow":4,"fast":35,"signal":1,"html":11,"json":11}},{"amount":1100,"ended":true,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"],[390,"revoked"]],"fast":[[-100,"taken"],[40,"revoked"]],"signal":[[-100,"taken"],[7,"revoked"]],"html":[[-100,"taken"],[7,"revoked"]],"json":[[-100,"taken"],[7,"revoked"]]},"reads":{"static":1,"slow":3,"fast":14,"signal":2,"html":5,"json":5}},{"amount":1300,"ended":true,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"],[373,"revoked"]],"fast":[[-100,"taken"],[24,"revoked"]],"signal":[[-100,"taken"],[7,"revoked"]],"html":[[-100,"taken"],[7,"revoked"]],"json":[[-100,"taken"],[7,"revoked"]]},"reads":{"static":1,"slow":3,"fast":14,"signal":2,"html":5,"json":5}}],"reconnect":null,"lead":null},{"cards":[{"amount":1000,"ended":false,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"]],"fast":[[-100,"taken"]],"signal":[[-100,"taken"]],"html":[[-100,"taken"]],"json":[[-100,"taken"]]},"reads":{"static":1,"slow":5,"fast":41,"signal":1,"html":12,"json":12}},{"amount":1200,"ended":false,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"]],"fast":[[-100,"taken"]],"signal":[[-100,"taken"]],"html":[[-100,"taken"]],"json":[[-100,"taken"]]},"reads":{"static":1,"slow":5,"fast":41,"signal":1,"html":12,"json":12}},{"amount":1100,"ended":true,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"],[97,"revoked"]],"fast":[[-100,"taken"],[47,"revoked"]],"signal":[[-100,"taken"],[15,"revoked"]],"html":[[-100,"taken"],[15,"revoked"]],"json":[[-100,"taken"],[15,"revoked"]]},"reads":{"static":1,"slow":3,"fast":20,"signal":2,"html":7,"json":7}},{"amount":1300,"ended":true,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"],[114,"revoked"]],"fast":[[-100,"taken"],[14,"revoked"]],"signal":[[-100,"taken"],[14,"revoked"]],"html":[[-100,"taken"],[14,"revoked"]],"json":[[-100,"taken"],[14,"revoked"]]},"reads":{"static":1,"slow":3,"fast":19,"signal":2,"html":7,"json":7}}],"reconnect":null,"lead":null},{"cards":[{"amount":1000,"ended":false,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"]],"fast":[[-100,"taken"]],"signal":[[-100,"taken"]],"html":[[-100,"taken"]],"json":[[-100,"taken"]]},"reads":{"static":1,"slow":4,"fast":37,"signal":1,"html":11,"json":11}},{"amount":1200,"ended":false,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"]],"fast":[[-100,"taken"]],"signal":[[-100,"taken"]],"html":[[-100,"taken"]],"json":[[-100,"taken"]]},"reads":{"static":1,"slow":4,"fast":37,"signal":1,"html":11,"json":11}},{"amount":1100,"ended":true,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"],[296,"revoked"]],"fast":[[-100,"taken"],[46,"revoked"]],"signal":[[-100,"taken"],[13,"revoked"]],"html":[[-100,"taken"],[13,"revoked"]],"json":[[-100,"taken"],[13,"revoked"]]},"reads":{"static":1,"slow":3,"fast":16,"signal":2,"html":6,"json":6}},{"amount":1300,"ended":true,"times":{"static":[[-100,"taken"]],"slow":[[-100,"taken"],[279,"revoked"]],"fast":[[-100,"taken"],[30,"revoked"]],"signal":[[-100,"taken"],[13,"revoked"]],"html":[[-100,"taken"],[13,"revoked"]],"json":[[-100,"taken"],[13,"revoked"]]},"reads":{"static":1,"slow":3,"fast":16,"signal":2,"html":6,"json":6}}],"reconnect":null,"lead":null}],"up":[{"cards":[{"amount":1000,"ended":false,"times":{"json":[[-100,"taken"]],"repair":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"json":0,"repair":0,"fast":38}},{"amount":1200,"ended":false,"times":{"json":[[-100,"taken"]],"repair":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"json":0,"repair":0,"fast":38}},{"amount":1100,"ended":true,"times":{"json":[[-100,"taken"],[15,"revoked"]],"repair":[[-100,"taken"],[15,"revoked"]],"fast":[[-100,"taken"],[31,"revoked"]]},"reads":{"json":0,"repair":0,"fast":12}},{"amount":1300,"ended":true,"times":{"json":[[-100,"taken"],[16,"revoked"]],"repair":[[-100,"taken"],[16,"revoked"]],"fast":[[-100,"taken"],[48,"revoked"]]},"reads":{"json":0,"repair":0,"fast":12}}],"reconnect":null,"lead":null},{"cards":[{"amount":1000,"ended":false,"times":{"json":[[-100,"taken"]],"repair":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"json":0,"repair":0,"fast":39}},{"amount":1200,"ended":false,"times":{"json":[[-100,"taken"]],"repair":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"json":0,"repair":0,"fast":39}},{"amount":1100,"ended":true,"times":{"json":[[-100,"taken"],[10,"revoked"]],"repair":[[-100,"taken"],[10,"revoked"]],"fast":[[-100,"taken"],[26,"revoked"]]},"reads":{"json":0,"repair":0,"fast":13}},{"amount":1300,"ended":true,"times":{"json":[[-100,"taken"],[10,"revoked"]],"repair":[[-100,"taken"],[10,"revoked"]],"fast":[[-100,"taken"],[26,"revoked"]]},"reads":{"json":0,"repair":0,"fast":13}}],"reconnect":null,"lead":null},{"cards":[{"amount":1000,"ended":false,"times":{"json":[[-100,"taken"]],"repair":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"json":0,"repair":0,"fast":40}},{"amount":1200,"ended":false,"times":{"json":[[-100,"taken"]],"repair":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"json":0,"repair":0,"fast":40}},{"amount":1100,"ended":true,"times":{"json":[[-100,"taken"],[12,"revoked"]],"repair":[[-100,"taken"],[12,"revoked"]],"fast":[[-100,"taken"],[28,"revoked"]]},"reads":{"json":0,"repair":0,"fast":14}},{"amount":1300,"ended":true,"times":{"json":[[-100,"taken"],[12,"revoked"]],"repair":[[-100,"taken"],[12,"revoked"]],"fast":[[-100,"taken"],[28,"revoked"]]},"reads":{"json":0,"repair":0,"fast":14}}],"reconnect":null,"lead":null}],"silent":[{"cards":[{"amount":1000,"ended":false,"times":{"json":[[-100,"taken"],[459,"unknown"],[859,"taken"]],"repair":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"json":0,"repair":3,"fast":38}},{"amount":1200,"ended":false,"times":{"json":[[-100,"taken"],[475,"unknown"],[859,"taken"]],"repair":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"json":0,"repair":3,"fast":38}},{"amount":1100,"ended":true,"times":{"json":[[-100,"taken"],[459,"unknown"],[860,"revoked"]],"repair":[[-100,"taken"],[225,"revoked"]],"fast":[[-100,"taken"],[8,"revoked"]]},"reads":{"json":0,"repair":1,"fast":11}},{"amount":1300,"ended":true,"times":{"json":[[-100,"taken"],[459,"unknown"],[859,"revoked"]],"repair":[[-100,"taken"],[225,"revoked"]],"fast":[[-100,"taken"],[8,"revoked"]]},"reads":{"json":0,"repair":1,"fast":11}}],"reconnect":850,"lead":null},{"cards":[{"amount":1000,"ended":false,"times":{"json":[[-100,"taken"],[360,"unknown"],[860,"taken"]],"repair":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"json":0,"repair":3,"fast":39}},{"amount":1200,"ended":false,"times":{"json":[[-100,"taken"],[360,"unknown"],[860,"taken"]],"repair":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"json":0,"repair":3,"fast":39}},{"amount":1100,"ended":true,"times":{"json":[[-100,"taken"],[360,"unknown"],[860,"revoked"]],"repair":[[-100,"taken"],[127,"revoked"]],"fast":[[-100,"taken"],[27,"revoked"]]},"reads":{"json":0,"repair":1,"fast":13}},{"amount":1300,"ended":true,"times":{"json":[[-100,"taken"],[360,"unknown"],[860,"revoked"]],"repair":[[-100,"taken"],[127,"revoked"]],"fast":[[-100,"taken"],[27,"revoked"]]},"reads":{"json":0,"repair":1,"fast":13}}],"reconnect":850,"lead":null},{"cards":[{"amount":1000,"ended":false,"times":{"json":[[-100,"taken"],[468,"unknown"],[868,"taken"]],"repair":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"json":0,"repair":3,"fast":41}},{"amount":1200,"ended":false,"times":{"json":[[-100,"taken"],[453,"unknown"],[868,"taken"]],"repair":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"json":0,"repair":3,"fast":41}},{"amount":1100,"ended":true,"times":{"json":[[-100,"taken"],[469,"unknown"],[868,"revoked"]],"repair":[[-100,"taken"],[252,"revoked"]],"fast":[[-100,"taken"],[17,"revoked"]]},"reads":{"json":0,"repair":1,"fast":14}},{"amount":1300,"ended":true,"times":{"json":[[-100,"taken"],[469,"unknown"],[868,"revoked"]],"repair":[[-100,"taken"],[252,"revoked"]],"fast":[[-100,"taken"],[17,"revoked"]]},"reads":{"json":0,"repair":1,"fast":14}}],"reconnect":850,"lead":null}],"both":[{"cards":[{"amount":1000,"ended":false,"times":{"json":[[-100,"taken"],[420,"unknown"],[854,"taken"]],"repair":[[-100,"taken"],[420,"unknown"],[854,"taken"]],"fast":[[-100,"taken"],[485,"unknown"],[885,"taken"]]},"reads":{"json":0,"repair":3,"fast":38}},{"amount":1200,"ended":false,"times":{"json":[[-100,"taken"],[419,"unknown"],[869,"taken"]],"repair":[[-100,"taken"],[436,"unknown"],[852,"taken"]],"fast":[[-100,"taken"],[436,"unknown"],[901,"taken"]]},"reads":{"json":0,"repair":3,"fast":38}},{"amount":1100,"ended":true,"times":{"json":[[-100,"taken"],[469,"unknown"],[853,"revoked"]],"repair":[[-100,"taken"],[469,"unknown"],[869,"revoked"]],"fast":[[-100,"taken"],[452,"unknown"],[901,"revoked"]]},"reads":{"json":0,"repair":3,"fast":29}},{"amount":1300,"ended":true,"times":{"json":[[-100,"taken"],[469,"unknown"],[869,"revoked"]],"repair":[[-100,"taken"],[469,"unknown"],[853,"revoked"]],"fast":[[-100,"taken"],[452,"unknown"],[902,"revoked"]]},"reads":{"json":0,"repair":3,"fast":29}}],"reconnect":850,"lead":null},{"cards":[{"amount":1000,"ended":false,"times":{"json":[[-100,"taken"],[389,"unknown"],[856,"taken"]],"repair":[[-100,"taken"],[389,"unknown"],[856,"taken"]],"fast":[[-100,"taken"],[472,"unknown"],[872,"taken"]]},"reads":{"json":0,"repair":3,"fast":39}},{"amount":1200,"ended":false,"times":{"json":[[-100,"taken"],[389,"unknown"],[856,"taken"]],"repair":[[-100,"taken"],[389,"unknown"],[856,"taken"]],"fast":[[-100,"taken"],[472,"unknown"],[872,"taken"]]},"reads":{"json":0,"repair":3,"fast":39}},{"amount":1100,"ended":true,"times":{"json":[[-100,"taken"],[389,"unknown"],[856,"revoked"]],"repair":[[-100,"taken"],[389,"unknown"],[856,"revoked"]],"fast":[[-100,"taken"],[472,"unknown"],[889,"revoked"]]},"reads":{"json":0,"repair":3,"fast":30}},{"amount":1300,"ended":true,"times":{"json":[[-100,"taken"],[389,"unknown"],[856,"revoked"]],"repair":[[-100,"taken"],[389,"unknown"],[856,"revoked"]],"fast":[[-100,"taken"],[472,"unknown"],[889,"revoked"]]},"reads":{"json":0,"repair":3,"fast":30}}],"reconnect":851,"lead":null},{"cards":[{"amount":1000,"ended":false,"times":{"json":[[-100,"taken"],[439,"unknown"],[857,"taken"]],"repair":[[-100,"taken"],[439,"unknown"],[857,"taken"]],"fast":[[-100,"taken"],[488,"unknown"],[904,"taken"]]},"reads":{"json":0,"repair":3,"fast":41}},{"amount":1200,"ended":false,"times":{"json":[[-100,"taken"],[423,"unknown"],[855,"taken"]],"repair":[[-100,"taken"],[423,"unknown"],[855,"taken"]],"fast":[[-100,"taken"],[488,"unknown"],[888,"taken"]]},"reads":{"json":0,"repair":3,"fast":41}},{"amount":1100,"ended":true,"times":{"json":[[-100,"taken"],[472,"unknown"],[857,"revoked"]],"repair":[[-100,"taken"],[472,"unknown"],[857,"revoked"]],"fast":[[-100,"taken"],[489,"unknown"],[904,"revoked"]]},"reads":{"json":0,"repair":3,"fast":32}},{"amount":1300,"ended":true,"times":{"json":[[-100,"taken"],[457,"unknown"],[856,"revoked"]],"repair":[[-100,"taken"],[457,"unknown"],[856,"revoked"]],"fast":[[-100,"taken"],[457,"unknown"],[871,"revoked"]]},"reads":{"json":0,"repair":3,"fast":31}}],"reconnect":850,"lead":null}],"healthy":[{"cards":[{"amount":1000,"ended":false,"times":{"repair":[[-100,"taken"]],"urgent":[[-100,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":0,"urgent":0,"watch":0,"fast":37}},{"amount":1200,"ended":false,"times":{"repair":[[-100,"taken"]],"urgent":[[-100,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":0,"urgent":0,"watch":0,"fast":37}},{"amount":1100,"ended":true,"times":{"repair":[[-100,"taken"],[21,"revoked"]],"urgent":[[-100,"taken"],[21,"revoked"]],"watch":[[-100,"taken"],[21,"revoked"]],"fast":[[-100,"taken"],[37,"revoked"]]},"reads":{"repair":0,"urgent":0,"watch":0,"fast":12}},{"amount":1300,"ended":true,"times":{"repair":[[-100,"taken"],[21,"revoked"]],"urgent":[[-100,"taken"],[21,"revoked"]],"watch":[[-100,"taken"],[21,"revoked"]],"fast":[[-100,"taken"],[21,"revoked"]]},"reads":{"repair":0,"urgent":0,"watch":0,"fast":11}}],"reconnect":null,"lead":null},{"cards":[{"amount":1000,"ended":false,"times":{"repair":[[-100,"taken"]],"urgent":[[-100,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":0,"urgent":0,"watch":0,"fast":38}},{"amount":1200,"ended":false,"times":{"repair":[[-100,"taken"]],"urgent":[[-100,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":0,"urgent":0,"watch":0,"fast":38}},{"amount":1100,"ended":true,"times":{"repair":[[-100,"taken"],[27,"revoked"]],"urgent":[[-100,"taken"],[27,"revoked"]],"watch":[[-100,"taken"],[27,"revoked"]],"fast":[[-100,"taken"],[42,"revoked"]]},"reads":{"repair":0,"urgent":0,"watch":0,"fast":13}},{"amount":1300,"ended":true,"times":{"repair":[[-100,"taken"],[27,"revoked"]],"urgent":[[-100,"taken"],[27,"revoked"]],"watch":[[-100,"taken"],[27,"revoked"]],"fast":[[-100,"taken"],[42,"revoked"]]},"reads":{"repair":0,"urgent":0,"watch":0,"fast":13}}],"reconnect":null,"lead":null},{"cards":[{"amount":1000,"ended":false,"times":{"repair":[[-100,"taken"]],"urgent":[[-100,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":0,"urgent":0,"watch":0,"fast":39}},{"amount":1200,"ended":false,"times":{"repair":[[-100,"taken"]],"urgent":[[-100,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":0,"urgent":0,"watch":0,"fast":39}},{"amount":1100,"ended":true,"times":{"repair":[[-100,"taken"],[32,"revoked"]],"urgent":[[-100,"taken"],[32,"revoked"]],"watch":[[-100,"taken"],[32,"revoked"]],"fast":[[-100,"taken"],[32,"revoked"]]},"reads":{"repair":0,"urgent":0,"watch":0,"fast":14}},{"amount":1300,"ended":true,"times":{"repair":[[-100,"taken"],[32,"revoked"]],"urgent":[[-100,"taken"],[32,"revoked"]],"watch":[[-100,"taken"],[32,"revoked"]],"fast":[[-100,"taken"],[32,"revoked"]]},"reads":{"repair":0,"urgent":0,"watch":0,"fast":14}}],"reconnect":null,"lead":null}],"priority":[{"cards":[{"amount":1000,"ended":false,"times":{"repair":[[-100,"taken"]],"urgent":[[-100,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":3,"urgent":8,"watch":8,"fast":37}},{"amount":1200,"ended":false,"times":{"repair":[[-100,"taken"]],"urgent":[[-100,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":3,"urgent":7,"watch":8,"fast":37}},{"amount":1100,"ended":true,"times":{"repair":[[-100,"taken"],[196,"revoked"]],"urgent":[[-100,"taken"],[113,"revoked"]],"watch":[[-100,"taken"],[113,"revoked"]],"fast":[[-100,"taken"],[45,"revoked"]]},"reads":{"repair":1,"urgent":1,"watch":1,"fast":12}},{"amount":1300,"ended":true,"times":{"repair":[[-100,"taken"],[197,"revoked"]],"urgent":[[-100,"taken"],[113,"revoked"]],"watch":[[-100,"taken"],[113,"revoked"]],"fast":[[-100,"taken"],[12,"revoked"]]},"reads":{"repair":1,"urgent":1,"watch":1,"fast":11}}],"reconnect":850,"lead":0},{"cards":[{"amount":1000,"ended":false,"times":{"repair":[[-100,"taken"]],"urgent":[[-100,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":4,"urgent":10,"watch":10,"fast":42}},{"amount":1200,"ended":false,"times":{"repair":[[-100,"taken"]],"urgent":[[-100,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":4,"urgent":10,"watch":10,"fast":42}},{"amount":1100,"ended":true,"times":{"repair":[[-100,"taken"],[204,"revoked"]],"urgent":[[-100,"taken"],[21,"revoked"]],"watch":[[-100,"taken"],[21,"revoked"]],"fast":[[-100,"taken"],[38,"revoked"]]},"reads":{"repair":2,"urgent":3,"watch":3,"fast":17}},{"amount":1300,"ended":true,"times":{"repair":[[-100,"taken"],[204,"revoked"]],"urgent":[[-100,"taken"],[21,"revoked"]],"watch":[[-100,"taken"],[21,"revoked"]],"fast":[[-100,"taken"],[21,"revoked"]]},"reads":{"repair":2,"urgent":3,"watch":3,"fast":17}}],"reconnect":850,"lead":290},{"cards":[{"amount":1000,"ended":false,"times":{"repair":[[-100,"taken"]],"urgent":[[-100,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":5,"urgent":13,"watch":13,"fast":48}},{"amount":1200,"ended":false,"times":{"repair":[[-100,"taken"]],"urgent":[[-100,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":5,"urgent":13,"watch":13,"fast":48}},{"amount":1100,"ended":true,"times":{"repair":[[-100,"taken"],[174,"revoked"]],"urgent":[[-100,"taken"],[57,"revoked"]],"watch":[[-100,"taken"],[57,"revoked"]],"fast":[[-100,"taken"],[40,"revoked"]]},"reads":{"repair":3,"urgent":6,"watch":6,"fast":23}},{"amount":1300,"ended":true,"times":{"repair":[[-100,"taken"],[190,"revoked"]],"urgent":[[-100,"taken"],[90,"revoked"]],"watch":[[-100,"taken"],[74,"revoked"]],"fast":[[-100,"taken"],[56,"revoked"]]},"reads":{"repair":3,"urgent":6,"watch":6,"fast":23}}],"reconnect":850,"lead":570},{"cards":[{"amount":1000,"ended":false,"times":{"repair":[[-100,"taken"]],"urgent":[[-100,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":6,"urgent":13,"watch":13,"fast":49}},{"amount":1200,"ended":false,"times":{"repair":[[-100,"taken"]],"urgent":[[-100,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":6,"urgent":13,"watch":13,"fast":49}},{"amount":1100,"ended":true,"times":{"repair":[[-100,"taken"],[101,"revoked"]],"urgent":[[-100,"taken"],[50,"revoked"]],"watch":[[-100,"taken"],[50,"revoked"]],"fast":[[-100,"taken"],[66,"revoked"]]},"reads":{"repair":3,"urgent":6,"watch":6,"fast":25}},{"amount":1300,"ended":true,"times":{"repair":[[-100,"taken"],[116,"revoked"]],"urgent":[[-100,"taken"],[50,"revoked"]],"watch":[[-100,"taken"],[50,"revoked"]],"fast":[[-100,"taken"],[16,"revoked"]]},"reads":{"repair":3,"urgent":6,"watch":6,"fast":24}}],"reconnect":850,"lead":570},{"cards":[{"amount":1000,"ended":false,"times":{"repair":[[-100,"taken"]],"urgent":[[-100,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":4,"urgent":11,"watch":11,"fast":44}},{"amount":1200,"ended":false,"times":{"repair":[[-100,"taken"]],"urgent":[[-100,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":4,"urgent":10,"watch":10,"fast":44}},{"amount":1100,"ended":true,"times":{"repair":[[-100,"taken"],[144,"revoked"]],"urgent":[[-100,"taken"],[127,"revoked"]],"watch":[[-100,"taken"],[110,"revoked"]],"fast":[[-100,"taken"],[27,"revoked"]]},"reads":{"repair":2,"urgent":4,"watch":4,"fast":18}},{"amount":1300,"ended":true,"times":{"repair":[[-100,"taken"],[144,"revoked"]],"urgent":[[-100,"taken"],[110,"revoked"]],"watch":[[-100,"taken"],[110,"revoked"]],"fast":[[-100,"taken"],[27,"revoked"]]},"reads":{"repair":2,"urgent":4,"watch":4,"fast":18}}],"reconnect":850,"lead":290},{"cards":[{"amount":1000,"ended":false,"times":{"repair":[[-100,"taken"]],"urgent":[[-100,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":3,"urgent":7,"watch":8,"fast":38}},{"amount":1200,"ended":false,"times":{"repair":[[-100,"taken"]],"urgent":[[-100,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":3,"urgent":7,"watch":8,"fast":38}},{"amount":1100,"ended":true,"times":{"repair":[[-100,"taken"],[117,"revoked"]],"urgent":[[-100,"taken"],[51,"revoked"]],"watch":[[-100,"taken"],[35,"revoked"]],"fast":[[-100,"taken"],[35,"revoked"]]},"reads":{"repair":1,"urgent":1,"watch":1,"fast":13}},{"amount":1300,"ended":true,"times":{"repair":[[-100,"taken"],[134,"revoked"]],"urgent":[[-100,"taken"],[51,"revoked"]],"watch":[[-100,"taken"],[35,"revoked"]],"fast":[[-100,"taken"],[35,"revoked"]]},"reads":{"repair":1,"urgent":1,"watch":1,"fast":13}}],"reconnect":850,"lead":0},{"cards":[{"amount":1000,"ended":false,"times":{"repair":[[-100,"taken"]],"urgent":[[-100,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":3,"urgent":8,"watch":8,"fast":39}},{"amount":1200,"ended":false,"times":{"repair":[[-100,"taken"]],"urgent":[[-100,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":3,"urgent":8,"watch":8,"fast":39}},{"amount":1100,"ended":true,"times":{"repair":[[-100,"taken"],[242,"revoked"]],"urgent":[[-100,"taken"],[75,"revoked"]],"watch":[[-100,"taken"],[58,"revoked"]],"fast":[[-100,"taken"],[25,"revoked"]]},"reads":{"repair":1,"urgent":1,"watch":1,"fast":14}},{"amount":1300,"ended":true,"times":{"repair":[[-100,"taken"],[241,"revoked"]],"urgent":[[-100,"taken"],[91,"revoked"]],"watch":[[-100,"taken"],[75,"revoked"]],"fast":[[-100,"taken"],[24,"revoked"]]},"reads":{"repair":1,"urgent":1,"watch":1,"fast":14}}],"reconnect":850,"lead":0},{"cards":[{"amount":1000,"ended":false,"times":{"repair":[[-100,"taken"]],"urgent":[[-100,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":4,"urgent":10,"watch":10,"fast":46}},{"amount":1200,"ended":false,"times":{"repair":[[-100,"taken"]],"urgent":[[-100,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":4,"urgent":11,"watch":11,"fast":45}},{"amount":1100,"ended":true,"times":{"repair":[[-100,"taken"],[181,"revoked"]],"urgent":[[-100,"taken"],[33,"revoked"]],"watch":[[-100,"taken"],[15,"revoked"]],"fast":[[-100,"taken"],[47,"revoked"]]},"reads":{"repair":2,"urgent":3,"watch":3,"fast":21}},{"amount":1300,"ended":true,"times":{"repair":[[-100,"taken"],[198,"revoked"]],"urgent":[[-100,"taken"],[81,"revoked"]],"watch":[[-100,"taken"],[66,"revoked"]],"fast":[[-100,"taken"],[31,"revoked"]]},"reads":{"repair":2,"urgent":4,"watch":4,"fast":20}}],"reconnect":850,"lead":290},{"cards":[{"amount":1000,"ended":false,"times":{"repair":[[-100,"taken"]],"urgent":[[-100,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":5,"urgent":13,"watch":13,"fast":51}},{"amount":1200,"ended":false,"times":{"repair":[[-100,"taken"]],"urgent":[[-100,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":5,"urgent":13,"watch":13,"fast":51}},{"amount":1100,"ended":true,"times":{"repair":[[-100,"taken"],[139,"revoked"]],"urgent":[[-100,"taken"],[55,"revoked"]],"watch":[[-100,"taken"],[55,"revoked"]],"fast":[[-100,"taken"],[5,"revoked"]]},"reads":{"repair":3,"urgent":6,"watch":6,"fast":26}},{"amount":1300,"ended":true,"times":{"repair":[[-100,"taken"],[156,"revoked"]],"urgent":[[-100,"taken"],[72,"revoked"]],"watch":[[-100,"taken"],[72,"revoked"]],"fast":[[-100,"taken"],[22,"revoked"]]},"reads":{"repair":3,"urgent":6,"watch":6,"fast":26}}],"reconnect":851,"lead":570}],"late":[{"cards":[{"amount":1000,"ended":false,"times":{"repair":[[-100,"taken"],[456,"unknown"],[855,"taken"]],"urgent":[[-100,"taken"],[456,"unknown"],[855,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":3,"urgent":8,"watch":3,"fast":36}},{"amount":1200,"ended":false,"times":{"repair":[[-100,"taken"],[456,"unknown"],[855,"taken"]],"urgent":[[-100,"taken"],[440,"unknown"],[855,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":3,"urgent":8,"watch":3,"fast":36}},{"amount":1100,"ended":true,"times":{"repair":[[-100,"taken"],[373,"revoked"]],"urgent":[[-100,"taken"],[440,"unknown"],[855,"revoked"]],"watch":[[-100,"taken"],[223,"revoked"]],"fast":[[-100,"taken"],[22,"revoked"]]},"reads":{"repair":1,"urgent":8,"watch":1,"fast":11}},{"amount":1300,"ended":true,"times":{"repair":[[-100,"taken"],[373,"revoked"]],"urgent":[[-100,"taken"],[440,"unknown"],[855,"revoked"]],"watch":[[-100,"taken"],[223,"revoked"]],"fast":[[-100,"taken"],[22,"revoked"]]},"reads":{"repair":1,"urgent":8,"watch":1,"fast":11}}],"reconnect":850,"lead":null},{"cards":[{"amount":1000,"ended":false,"times":{"repair":[[-100,"taken"],[358,"unknown"],[375,"taken"]],"urgent":[[-100,"taken"],[408,"unknown"],[858,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":3,"urgent":8,"watch":3,"fast":38}},{"amount":1200,"ended":false,"times":{"repair":[[-100,"taken"],[359,"unknown"],[858,"taken"]],"urgent":[[-100,"taken"],[408,"unknown"],[858,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":3,"urgent":8,"watch":3,"fast":38}},{"amount":1100,"ended":true,"times":{"repair":[[-100,"taken"],[308,"revoked"]],"urgent":[[-100,"taken"],[409,"unknown"],[858,"revoked"]],"watch":[[-100,"taken"],[193,"revoked"]],"fast":[[-100,"taken"],[41,"revoked"]]},"reads":{"repair":1,"urgent":8,"watch":1,"fast":13}},{"amount":1300,"ended":true,"times":{"repair":[[-100,"taken"],[308,"revoked"]],"urgent":[[-100,"taken"],[426,"unknown"],[858,"revoked"]],"watch":[[-100,"taken"],[258,"revoked"]],"fast":[[-100,"taken"],[41,"revoked"]]},"reads":{"repair":1,"urgent":8,"watch":1,"fast":13}}],"reconnect":850,"lead":null},{"cards":[{"amount":1000,"ended":false,"times":{"repair":[[-100,"taken"],[465,"unknown"],[482,"taken"]],"urgent":[[-100,"taken"],[415,"unknown"],[866,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":3,"urgent":8,"watch":3,"fast":40}},{"amount":1200,"ended":false,"times":{"repair":[[-100,"taken"],[465,"unknown"],[865,"taken"]],"urgent":[[-100,"taken"],[415,"unknown"],[865,"taken"]],"watch":[[-100,"taken"]],"fast":[[-100,"taken"]]},"reads":{"repair":3,"urgent":8,"watch":3,"fast":40}},{"amount":1100,"ended":true,"times":{"repair":[[-100,"taken"],[365,"revoked"]],"urgent":[[-100,"taken"],[483,"unknown"],[865,"revoked"]],"watch":[[-100,"taken"],[248,"revoked"]],"fast":[[-100,"taken"],[48,"revoked"]]},"reads":{"repair":1,"urgent":7,"watch":1,"fast":15}},{"amount":1300,"ended":true,"times":{"repair":[[-100,"taken"],[348,"revoked"]],"urgent":[[-100,"taken"],[465,"unknown"],[865,"revoked"]],"watch":[[-100,"taken"],[248,"revoked"]],"fast":[[-100,"taken"],[31,"revoked"]]},"reads":{"repair":1,"urgent":8,"watch":1,"fast":15}}],"reconnect":850,"lead":null}]}
+    </script>
+    <!-- prettier-ignore -->
+    <script type="text/plain" id="client">
+      /* One private ticket per trusted host channel. Never opens a merchant-supplied URL. */
+(function (root) {
+  "use strict";
+  const labels = Object.freeze({
+    taken: "지원 확인",
+    revoked: "지원 회수",
+    withdrawn: "신청 철회",
+    used: "사용 완료",
+    expired: "기간 종료",
+    unknown: "다시 확인",
+  });
+  const valid = (n) => Number.isSafeInteger(n) && n > 0 && n < 1e13;
+  const name = (s) => typeof s === "string" && /^[A-Za-z0-9_-]{1,48}$/.test(s);
+  const done = (s) => s !== "taken" && s !== "unknown";
+  function read(text) {
+    if (typeof text !== "string" || text.length > 512)
+      throw Error("Invalid status");
+    let data;
+    if (text.startsWith("<")) {
+      const m =
+        /^<output data-ticket="([A-Za-z0-9_-]{1,48})" data-start="([1-9]\d{0,12})" data-end="([1-9]\d{0,12})" data-at="([1-9]\d{0,12})" data-state="([a-z]+)">([^<>]+)<\/output>$/.exec(
+          text,
+        );
+      if (!m || m[0] !== text || labels[m[5]] !== m[6])
+        throw Error("Unknown status");
+      data = [m[1], Number(m[2]), Number(m[3]), Number(m[4]), m[5]];
+    } else {
+      data = JSON.parse(text);
+      if (JSON.stringify(data) !== text) throw Error("Noncanonical status");
+    }
+    if (
+      !Array.isArray(data) ||
+      data.length !== 5 ||
+      !name(data[0]) ||
+      !data.slice(1, 4).every(valid) ||
+      data[1] >= data[2] ||
+      typeof data[4] !== "string" ||
+      !Object.hasOwn(labels, data[4])
+    )
+      throw Error("Invalid status fields");
+    return data;
+  }
+  function create({ ticket, start, end, fresh = 500, clock = Date.now }) {
+    if (
+      !name(ticket) ||
+      ![start, end, fresh].every(valid) ||
+      start >= end ||
+      fresh > 60000 ||
+      typeof clock !== "function"
+    )
+      throw Error("Invalid binding");
+    let state = "unknown",
+      at = 0,
+      last = 0,
+      high = 0;
+    function poll() {
+      const now = clock();
+      if (!valid(now) || now < last) {
+        if (!done(state)) state = "unknown";
+        high = Math.max(last, high);
+      } else {
+        last = now;
+        if (!done(state)) {
+          if (now >= end) state = "expired";
+          else if (now >= at + fresh) state = "unknown";
+        }
+      }
+      return {
+        state,
+        until: state === "taken" ? Math.min(end, at + fresh) : null,
+      };
+    }
+    function hide() {
+      poll();
+      if (!done(state)) state = "unknown";
+      high = Math.max(high, last);
+      return poll();
+    }
+    function receive(raw) {
+      poll();
+      if (done(state)) return poll();
+      let fields;
+      try {
+        fields = read(raw);
+      } catch {
+        return hide();
+      }
+      const [id, from, to, stamp, s] = fields;
+      if (
+        id !== ticket ||
+        from !== start ||
+        to !== end ||
+        stamp > last ||
+        stamp < from
+      )
+        return hide();
+      if (done(s)) {
+        state = s;
+        return poll();
+      }
+      if (stamp <= high || stamp < at) return poll();
+      if (s === "unknown") return hide();
+      at = stamp;
+      state = s;
+      return poll();
+    }
+    function cancel() {
+      state = "withdrawn";
+      return poll();
+    }
+    return { receive, hide, cancel, poll };
+  }
+  function listen(options, connect, render) {
+    const card = create(options);
+    let timer = null,
+      source = null,
+      generation = 0,
+      previous = null,
+      closed = false;
+    function stop() {
+      generation++;
+      if (source) source.close();
+      source = null;
+    }
+    function paint() {
+      clearTimeout(timer);
+      const { state, until } = card.poll();
+      if (state !== previous) {
+        previous = state;
+        render(state, labels[state]);
+      }
+      if (done(state)) {
+        dispose();
+        return;
+      }
+      if (!closed)
+        timer = setTimeout(
+          paint,
+          Math.min(30000, Math.max(1, (until || options.end) - Date.now())),
+        );
+    }
+    function pause() {
+      stop();
+      card.hide();
+      paint();
+    }
+    function resume() {
+      if (closed || document.hidden) return;
+      stop();
+      paint();
+      if (closed) return;
+      const token = generation;
+      source = connect();
+      source.onmessage = (e) => {
+        if (token !== generation) return;
+        card.receive(e.data);
+        paint();
+      };
+      source.onerror = () => {
+        if (token !== generation) return;
+        card.hide();
+        paint();
+      };
+    }
+    function change() {
+      if (document.hidden) pause();
+      else resume();
+    }
+    function dispose() {
+      if (closed) return;
+      closed = true;
+      stop();
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", change);
+      window.removeEventListener("pagehide", pause);
+      window.removeEventListener("pageshow", change);
+    }
+    document.addEventListener("visibilitychange", change);
+    window.addEventListener("pagehide", pause);
+    window.addEventListener("pageshow", change);
+    change();
+    return {
+      cancel() {
+        card.cancel();
+        paint();
+        dispose();
+      },
+      check() {
+        paint();
+        return card.poll().state;
+      },
+    };
+  }
+  const api = Object.freeze({ labels, read, create, listen });
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.OfferWatchRecall = api;
+})(globalThis);
+/* Only trusted, current state may postpone the next check. Slow reads have a separate timeout. */
+(function (root) {
+  "use strict";
+  const api =
+    typeof module === "object" && module.exports
+      ? module.exports.create
+        ? module.exports
+        : require("./offerwatch_renew_firstrecall.js")
+      : root.OfferWatchRecall;
+  function recheck(binding, open, read, delay = 260, timeout = 1500) {
+    const guard = api.create(binding);
+    const now = binding.clock || Date.now,
+      fresh = binding.fresh ?? 500;
+    if (
+      !Number.isSafeInteger(delay) ||
+      delay < 20 ||
+      delay >= fresh ||
+      !Number.isSafeInteger(timeout) ||
+      timeout < delay ||
+      timeout > 60000 ||
+      typeof read !== "function"
+    )
+      throw Error("Invalid check interval or timeout");
+    const stream = open();
+    let timer,
+      request = null,
+      last = 0,
+      closed = false,
+      deadline;
+    function stopRead() {
+      clearTimeout(deadline);
+      const old = request;
+      request = null;
+      old?.abort();
+    }
+    const out = {
+      onmessage: null,
+      onerror: null,
+      close() {
+        if (closed) return;
+        closed = true;
+        clearTimeout(timer);
+        stopRead();
+        stream.close();
+      },
+    };
+    function arm(ms) {
+      if (closed || request) return;
+      clearTimeout(timer);
+      timer = setTimeout(probe, ms);
+    }
+    function accept(text, pushed) {
+      if (closed) return false;
+      let packet;
+      try {
+        packet = api.read(text);
+      } catch {
+        return false;
+      }
+      const [ticket, start, end, at, s] = packet;
+      if (
+        ticket !== binding.ticket ||
+        start !== binding.start ||
+        end !== binding.end ||
+        at < start ||
+        at > now()
+      )
+        return false;
+      if (s === "unknown") {
+        if (at > last) {
+          last = at;
+          out.onmessage?.({ data: text });
+        }
+        return false;
+      }
+      if (s === "taken" && (at <= last || at + fresh <= now() || end <= now()))
+        return false;
+      const state = guard.receive(text).state;
+      if (state !== s) return false;
+      last = Math.max(at, last);
+      if (pushed) stopRead();
+      if (s === "taken" && pushed) arm(Math.max(1, at + delay - now()));
+      out.onmessage?.({ data: text });
+      return true;
+    }
+    async function probe() {
+      if (closed || request) return;
+      clearTimeout(timer);
+      const controller = new AbortController(),
+        started = now();
+      request = controller;
+      deadline = setTimeout(() => {
+        if (request === controller) {
+          stopRead();
+          arm(delay);
+        }
+      }, timeout);
+      try {
+        const result = await read(controller.signal);
+        if (request === controller && !closed) accept(result, false);
+      } catch {
+        // The owner hides stale evidence even while the network is unavailable.
+      } finally {
+        if (request === controller) {
+          clearTimeout(deadline);
+          request = null;
+          arm(Math.max(10, delay - (now() - started)));
+        }
+      }
+    }
+    stream.onmessage = (e) => accept(e.data, true);
+    stream.onerror = (e) => {
+      if (closed) return;
+      out.onerror?.(e);
+      if (!request) probe();
+    };
+    arm(delay);
+    return out;
+  }
+  if (typeof module === "object" && module.exports)
+    module.exports = module.exports.create
+      ? { ...api, recheckOfferWatch: recheck }
+      : recheck;
+  else root.recheckOfferWatch = recheck;
+})(globalThis);
+    </script>
+    <script>
+      "use strict";
+      const by = (id) => document.getElementById(id),
+        data = JSON.parse(by("traces").textContent);
+      const scenario = by("scenario"),
+        trial = by("trial"),
+        cart = by("cart"),
+        scrub = by("scrub");
+      const names = {
+        static: "처음만",
+        slow: "500ms 조회",
+        fast: "50ms 조회",
+        signal: "변경만 전송",
+        html: "실시간 HTML",
+        json: "실시간 JSON",
+        repair: "260ms 재조회",
+        urgent: "110ms 재조회",
+        watch: "110ms + 응답 대기",
+      };
+      let rows = [],
+        playing = 0,
+        card,
+        example;
+      function stop() {
+        cancelAnimationFrame(playing);
+        playing = 0;
+        by("play").textContent = "느리게 재생";
+      }
+      function setup(reset) {
+        stop();
+        const group = data[scenario.value];
+        if (reset)
+          trial.replaceChildren(
+            ...group.map(
+              (_, i) => new Option(i + 1 + " / " + group.length, String(i)),
+            ),
+          );
+        example = group[Number(trial.value)];
+        card = example.cards[Number(cart.value)];
+        by("heading").textContent = card.ended
+          ? "회수된 지원금 " + card.amount.toLocaleString("ko-KR") + "원"
+          : "유지된 지원금 " + card.amount.toLocaleString("ko-KR") + "원";
+        by("note").textContent =
+          example.reconnect === null
+            ? "매장 상태를 받는 방식에 따른 차이입니다. 같은 지원 한 건의 상태를 비교합니다."
+            : (scenario.value === "priority"
+                ? "갱신이 멈춘 지 " +
+                  example.lead +
+                  "ms 뒤에 지원을 회수합니다. "
+                : scenario.value === "late"
+                  ? "개별 조회를 처리하기 전에 145ms 기다립니다. "
+                  : scenario.value === "silent"
+                    ? "개별 조회는 계속 가능합니다. "
+                    : "갱신과 개별 조회가 모두 멈춥니다. ") +
+              example.reconnect +
+              "ms 후 연결이 복구됩니다.";
+        const parent = by("rows");
+        parent.replaceChildren();
+        rows = [];
+        for (const [key, list] of Object.entries(card.times)) {
+          const row = document.createElement("div");
+          row.className = "row";
+          const name = document.createElement("div"),
+            meta = document.createElement("span"),
+            tag = document.createElement("div"),
+            track = document.createElement("div");
+          name.className = "mode";
+          tag.className = "tag";
+          track.className = "track";
+          name.textContent = names[key];
+          meta.className = "meta";
+          meta.textContent =
+            (scenario.value === "ok" ? "상태 수신 " : "개별 조회 ") +
+            card.reads[key] +
+            "회";
+          name.append(meta);
+          row.append(name, track, tag);
+          const points = [
+            ...new Set([
+              -100,
+              0,
+              1000,
+              ...list.map((v) => v[0]).filter((t) => t > -100 && t < 1000),
+            ]),
+          ].sort((a, b) => a - b);
+          function state(t) {
+            const raw = list.filter(([at]) => at <= t).at(-1)[1];
+            return raw === "taken" && card.ended && t >= 0 ? "wrong" : raw;
+          }
+          const labels = {
+            wrong: "지난 금액",
+            taken: "지원",
+            unknown: "다시 확인",
+            revoked: "지원 회수",
+          };
+          const descriptions = [];
+          for (let i = 0; i < points.length - 1; i++) {
+            const t = points[i],
+              bar = document.createElement("i");
+            bar.style.left = (t + 100) / 11 + "%";
+            bar.style.width = (points[i + 1] - t) / 11 + "%";
+            bar.className = state(t);
+            track.append(bar);
+            descriptions.push(t + "ms부터 " + labels[bar.className]);
+          }
+          track.setAttribute("role", "img");
+          track.setAttribute("aria-label", descriptions.join(", "));
+          track.append(document.createElement("b"));
+          parent.append(row);
+          rows.push((t) => {
+            const s = state(t);
+            tag.dataset.state = s;
+            tag.textContent =
+              labels[s] +
+              (["wrong", "taken"].includes(s)
+                ? " " + card.amount.toLocaleString("ko-KR") + "원"
+                : "");
+            return s;
+          });
+        }
+        const changeText = Object.entries(card.times)
+          .map(([key, list]) => {
+            const v = list.find((p) => p[0] >= 0);
+            if (!v) return names[key] + (card.ended ? " 정정 없음" : " 유지");
+            return (
+              names[key] +
+              " " +
+              v[0] +
+              "ms에 " +
+              (v[1] === "unknown" ? "숨김" : "회수 확인")
+            );
+          })
+          .join(" · ");
+        by("details").textContent = changeText;
+        render();
+      }
+      function render() {
+        const now = Number(scrub.value);
+        by("rows").style.setProperty("--pos", (now + 100) / 11 + "%");
+        by("clock").textContent =
+          now === 0
+            ? "매장 회수"
+            : Math.abs(now) + "ms " + (now < 0 ? "전" : "후");
+        const counts = { wrong: 0, revoked: 0, taken: 0, unknown: 0 };
+        rows.forEach((draw) => counts[draw(now)]++);
+        const verdict =
+          now < 0
+            ? "변경 전입니다. 모든 방식이 같은 금액을 표시하고 있습니다."
+            : card.ended
+              ? "지난 금액 표시 " +
+                counts.wrong +
+                "개 · 확인 대기 " +
+                counts.unknown +
+                "개 · 회수 확인 " +
+                counts.revoked +
+                "개"
+              : "지원 유지 " +
+                counts.taken +
+                "개 · 확인 대기로 잠시 숨김 " +
+                counts.unknown +
+                "개";
+        by("verdict").textContent = verdict;
+      }
+      let firstPlay = true;
+      by("play").onclick = () => {
+        if (playing) {
+          stop();
+          return;
+        }
+        if (Number(scrub.value) >= 1000 || firstPlay) scrub.value = "-100";
+        firstPlay = false;
+        const base = performance.now(),
+          start = Number(scrub.value);
+        by("play").textContent = "일시 정지";
+        function step(t) {
+          scrub.value = String(
+            Math.min(1000, start + Math.floor((t - base) / 6)),
+          );
+          render();
+          if (Number(scrub.value) >= 1000) stop();
+          else playing = requestAnimationFrame(step);
+        }
+        playing = requestAnimationFrame(step);
+      };
+      for (const [id, t] of [
+        ["zero", 0],
+        ["last", 1000],
+      ])
+        by(id).onclick = () => {
+          stop();
+          firstPlay = false;
+          scrub.value = String(t);
+          render();
+        };
+      scrub.oninput = () => {
+        firstPlay = false;
+        stop();
+        render();
+      };
+      scenario.onchange = () => setup(true);
+      cart.onchange = trial.onchange = () => setup(false);
+      function save(name, text) {
+        const url = URL.createObjectURL(
+            new Blob([text], { type: "application/octet-stream" }),
+          ),
+          a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      }
+      by("save").onclick = () =>
+        save(
+          "OfferWatch-Recall.json",
+          JSON.stringify(
+            {
+              case: scenario.value,
+              index: Number(trial.value) + 1,
+              msFromCommit: true,
+              interval: [-100, 1000],
+              ...example,
+            },
+            null,
+            2,
+          ),
+        );
+      by("code").onclick = () =>
+        save("offerwatch-recall.js", by("client").textContent.trim() + "\n");
+      setup(true);
+    </script>
+  </body>
+</html>

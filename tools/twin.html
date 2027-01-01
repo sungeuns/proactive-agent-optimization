@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'none'">
+<title>상품 CSV 두 장 비교 · OfferWatch</title>
+<style>@TWIN_CSS@</style>
+</head>
+<body>
+<header><a id="launch" hidden href="launch.ko.html">← OfferWatch 첫 실습</a><b id="standalone">OfferWatch</b><span>로컬 실행 · 외부 전송 없음</span></header>
+<main>
+<h1>할인 표시만 바뀌었을까요?</h1>
+<p class="intro">Shopify에서 내보낸 상품 CSV 두 장으로 같은 옵션의 판매가가 실제로 내렸는지 확인하세요. <a href="#pricewindow">하루 늦게 확인하면? · CSV 세 장 실습 ↓</a></p>
+<noscript>오프라인 비교에는 JavaScript가 필요합니다.</noscript>
+<nav aria-label="바로가기"><a href="#inputs">내 파일 비교</a><a href="#output">결과 보기</a></nav>
+<div class="layout">
+<section id="inputs" aria-labelledby="inputTitle">
+<div class="line"><h2 id="inputTitle">내 매장 비교</h2><button type="button" class="link" id="reset">초기화</button></div>
+<p class="brief">상품 파일만 사용하세요. 고객·주문 정보는 넣지 마세요.</p>
+<div class="files">
+<input type="file" id="before" hidden accept=".csv,text/csv" autocomplete="off">
+<button type="button" class="file" id="pickBefore"><span>1　이전 CSV</span><b>선택</b></button>
+<input type="file" id="after" hidden accept=".csv,text/csv" autocomplete="off">
+<button type="button" class="file" id="pickAfter"><span>2　현재 CSV</span><b>선택</b></button>
+</div>
+<label class="currency">가격 통화<select id="currency" autocomplete="off">
+<option value="KRW">원 · KRW</option><option value="USD">달러 · USD</option><option value="EUR">유로 · EUR</option><option value="JPY">엔 · JPY</option><option value="MYR">링깃 · MYR</option>
+</select></label>
+<label class="check"><input type="checkbox" id="scope" autocomplete="off">한 매장의 기본 시장, 같은 통화와 재고 위치 한 곳을 비교합니다.</label>
+<label class="check"><input type="checkbox" id="order" autocomplete="off">이전 파일과 현재 파일의 순서를 확인했습니다.</label>
+<button type="button" id="run" class="primary" disabled>두 파일 비교하기</button>
+<p id="status" role="status"></p>
+<details><summary>파일과 가격 기준</summary>
+<p>두 시점의 Shopify 상품 CSV를 UTF-8로 준비하세요. 파일당 최대 16 MiB, 50,000행입니다. 원과 엔은 소수 부분이 0이어야 합니다. 달러, 유로, 링깃은 소수 둘째 자리까지 읽습니다. 통화 환산은 하지 않습니다.</p>
+<p>상품 주소, SKU, 첫 옵션 이름과 값, 공개 여부, 판매가와 비교가 열이 필요합니다. 상품 상태가 활성이고 공개되어 있으며 Shopify에서 추적한 수량이 1개 이상인지 확인합니다. 재고 추적이나 상태 정보가 부족해도 알림은 보류합니다.</p>
+<p>같은 옵션을 찾으려면 SKU와 상품, 옵션 구성이 일치해야 합니다. 같은 SKU라도 파일에서 용량이나 바코드가 달라지면 비교를 보류합니다. SKU가 비거나 중복된 행은 시점별로 따로 표시합니다. SKU 앞의 0이 사라지지 않도록 원본을 사용하세요.</p>
+<p>파일을 바꾸면 기존 결과와 확인 표시가 지워집니다. 이 페이지는 파일을 전송하거나 따로 보관하지 않습니다. 초기화해도 직접 저장한 다운로드 파일은 남습니다.</p>
+</details>
+<div id="practice">
+<h3>파일이 없다면</h3>
+<button type="button" id="sample">가상 매장 예시 보기</button>
+<div class="line"><button type="button" class="link" id="saveBefore">예시 이전 CSV ↓</button><button type="button" class="link" id="saveAfter">예시 현재 CSV ↓</button></div>
+</div>
+</section>
+<section id="output" aria-labelledby="outputTitle" tabindex="-1">
+<div class="line"><h2 id="outputTitle">비교 결과</h2><span id="origin"></span></div>
+<p id="empty">이전과 현재 상품 CSV를 선택하거나 가상 매장 예시로 시작하세요.</p>
+<div id="report" hidden>
+<p id="headline"></p>
+<div id="metrics" role="group" aria-label="유형별 결과 보기"></div>
+<div id="review" role="status"></div>
+<div class="line toolbar">
+<label>결과 필터<select id="filter"></select></label>
+<span id="position"></span>
+</div>
+<ol id="rows" aria-label="옵션별 진단"></ol>
+<div class="line" id="pager">
+<button type="button" id="prev">← 이전</button>
+<span id="pageNum"></span>
+<button type="button" id="next">다음 →</button>
+</div>
+<small id="rowHelp">헤더 다음 첫 데이터를 1행으로 셉니다. — 는 없거나 읽을 수 없는 값입니다. 금액은 이전과 현재 순서이며, 옵션이 달라졌다면 가격 차이를 계산하지 않습니다.</small>
+<p class="brief line"><a href="#personal">내가 요청한 옵션만 다시 확인 ↓</a><a href="#deadlines">먼저 끝나는 할인 찾기 ↓</a></p>
+<div class="line" id="share"><button type="button" id="save" disabled>익명 집계 JSON ↓</button><small>전체 건수와 통화만 저장합니다.<br>행 번호와 가격은 제외합니다.</small></div>
+</div>
+</section>
+</div>
+<details id="pricewindow">
+<summary>하루 늦게 봐도 할인을 찾을 수 있을까요? <small>등록가와 현재가</small></summary>
+<div class="windowLayout">
+<div>
+<div class="line"><h3>가상 스탠드 · 등록일 <span id="windowBase"></span></h3><button type="button" id="windowReset" class="link">예시 초기화</button></div>
+<p class="brief">에이전트가 다시 보는 날을 고르세요. 각 날짜의 판매가는 가상의 기록입니다.</p>
+<div id="windowDays" role="group" aria-label="등록 후 다시 확인하는 날"></div>
+<label class="windowLimit">내 상한 · 원<input type="text" id="windowLimit" inputmode="numeric" value="100000" autocomplete="off" spellcheck="false" aria-describedby="windowHint"></label>
+<div role="status" aria-atomic="true">
+<div class="clearPair">
+<div>전날보다 내렸을 때만<strong id="windowPrevious"></strong></div>
+<div>직전 4일을 비교하면<strong id="windowCurrent"></strong></div>
+</div>
+<p id="windowHint" class="brief"></p>
+</div>
+<small>판매자는 직전 최대 4일의 최고가보다 싼 현재가만 공개합니다. 에이전트는 내 등록가와 상한을 따로 대조합니다. 알림 전에는 내 장바구니에서 최신 재고·배송비·총액과 알림 권한을 확인해야 합니다.</small>
+<p class="brief"><a href="#since">배송비만 내렸다면 다시 확인할까요? ↓</a></p>
+</div>
+<div>
+<h3>내 매장에서 전날 비교로 놓친 옵션 찾기</h3>
+<p class="brief">위 두 장 비교와 별도로 Shopify 상품 CSV를 하루 간격으로 준비하세요. UTF-8, 파일당 16 MiB·50,000행까지입니다.</p>
+<div class="files" id="windowFiles">
+<input type="file" id="windowFirst" hidden accept=".csv,text/csv" autocomplete="off">
+<button type="button" class="file" id="pickFirst"><span>1　그제 CSV</span><b>선택</b></button>
+<input type="file" id="windowSecond" hidden accept=".csv,text/csv" autocomplete="off">
+<button type="button" class="file" id="pickSecond"><span>2　어제 CSV</span><b>선택</b></button>
+<input type="file" id="windowThird" hidden accept=".csv,text/csv" autocomplete="off">
+<button type="button" class="file" id="pickThird"><span>3　오늘 CSV</span><b>선택</b></button>
+</div>
+<label class="currency">가격 통화<select id="windowCurrency" autocomplete="off"></select></label>
+<label class="check"><input type="checkbox" id="windowConsent" autocomplete="off" disabled>고객·주문 정보 없는 실물 상품 파일 세 장입니다. 같은 매장의 기본 시장, 통화, 재고 위치 한 곳과 그제부터 오늘까지의 순서를 확인했습니다.</label>
+<div class="line"><button type="button" id="windowRun" class="primary" disabled>세 파일 비교하기</button><button type="button" id="windowCancel" class="link">세 파일 지우기</button></div>
+<p id="windowStatus" role="status" aria-atomic="true"></p>
+<small>공개·판매 상태와 Shopify 추적 재고가 확인된 같은 옵션만 비교합니다. 예시 상한은 적용하지 않습니다. 건수만 이 화면에 표시하며 외부 전송이나 파일 저장은 없습니다.</small>
+</div>
+</div>
+<div id="since" role="region" aria-labelledby="sinceTitle">
+<div class="line">
+<h3 id="sinceTitle">배송비가 비싸서 보류한 뒤 다시 확인</h3>
+<label>어제 상황 <select id="sincePrior" autocomplete="off">
+<option value="fee">배송비로 상한 초과</option>
+<option value="miss">접속하지 못함</option>
+<option value="quiet">판매가만으로 상한 초과</option>
+<option value="unknown">장바구니 응답 없음</option>
+<option value="done">이미 확인 완료</option>
+</select></label>
+</div>
+<p class="brief">별도 가상 예시입니다. 그제 110,000원에 등록했고 내 총액 상한은 100,000원입니다. 오늘은 판매가 98,000원에 배송비 2,000원입니다.</p>
+<div id="sinceResult" role="status" aria-atomic="true">
+<p id="sinceYesterday"></p>
+<div class="clearPair">
+<div>가격표를 받자마자 기준을 바꾸면<strong id="sinceNaive"></strong></div>
+<div>어제 확인 결과에 따라 기준을 정하면<strong id="sinceRetry"></strong></div>
+</div>
+<p class="brief" id="sinceWhy"></p>
+</div>
+<small>매장은 기간별로 가격이 내린 상품의 현재가를 공개합니다. 내 기기는 비교할 기간을 고르고 장바구니 총액을 다시 확인합니다. 이 실습은 판매자에게 파일이나 개인 조건을 보내지 않습니다.</small>
+</div>
+</details>
+<details id="personal">
+<summary>내가 요청한 옵션만 다시 확인 <small>선택 실습</small></summary>
+<p>이전 파일에서 알림을 요청한 옵션만 고르세요. 판매가가 내렸고 상품 한 개와 필수 비용을 합한 최소 총액이 상한 이하면 재확인 후보가 됩니다.</p>
+<p class="brief">Google 상품 파일이 없나요? <a href="#seller">판매자용 배송비 파일 만들기 ↓</a></p>
+<p id="personalEmpty">먼저 <a href="#inputs">두 파일을 비교하거나 가상 매장 예시를 선택하세요.</a></p>
+<div id="personalControls" hidden>
+<div class="line">
+<b id="personalOrigin"></b>
+<div class="line">
+<button type="button" id="personalDemo" hidden>예시 3건 바로 계산</button>
+<button type="button" id="postageDemo" hidden>배송 조건 예시 바로 계산</button>
+</div>
+</div>
+<label class="check"><input type="checkbox" id="usePostage" autocomplete="off" aria-controls="postageControls">Google 상품 파일의 배송 조건 적용</label>
+<div id="personalInputs">
+<label>이전 CSV의 요청 행 번호<input id="approved" type="text" placeholder="예) 1, 2, 3" autocomplete="off" spellcheck="false" aria-describedby="rowNote"></label>
+<label>상품 한 개의 총액 상한<input id="ceiling" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="costNote"></label>
+<label id="directFee">확실한 최소 추가 비용<input id="minFee" type="text" inputmode="decimal" autocomplete="off" value="0" spellcheck="false" aria-describedby="costNote"></label>
+<label id="countryField" hidden>배송 국가 코드 · 영문 대문자 2자<input id="country" type="text" autocapitalize="characters" placeholder="예) KR" autocomplete="off" spellcheck="false" pattern="[A-Z]{2}" aria-describedby="postageNote"></label>
+</div>
+<small id="rowNote">헤더 다음 첫 데이터를 1행으로 셉니다. 이전 파일에서 공개 상태와 재고가 확인된 옵션의 행 번호를 쉼표로 구분해 최대 20개 입력하세요.</small>
+<small id="costNote">금액에는 쉼표를 쓰지 마세요. 반드시 내는 비용만 더하고 상한보다 작게 입력하세요. 예상 배송비와 면제 가능한 배송비는 빼고, 확실하지 않으면 0을 쓰세요. 추가 쿠폰이나 할인은 가정하지 않습니다.</small>
+<div id="postageControls" hidden>
+<div class="line">
+<b>한 개를 주문할 때의 배송비</b>
+<button type="button" class="link" id="savePostage">배송 조건 예시 TSV ↓</button>
+</div>
+<small id="postageNote">상한은 쉼표 없이 입력하세요. 전국에 같은 배송 서비스 하나가 적용되는 경우만 비교합니다. 판매가가 무료배송 기준액과 같거나 높으면 배송비가 0입니다. 조건이 불확실하면 순위를 보류하고 비용 하한을 0으로 둡니다. 장바구니에서 배송비를 확인하세요.</small>
+<p id="postageSample" hidden>가상 매장의 한국 배송은 99,500원부터 무료입니다. 판매가가 99,000원인 3행은 배송비가 3,000원입니다.</p>
+<div id="postagePrivate" hidden>
+<div class="feedChoice">
+<input type="file" id="postage" hidden accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" autocomplete="off">
+<button type="button" class="file" id="pickPostage"><span>배송 조건이 있는 Google 상품 파일</span><b>선택</b></button>
+<label>파일 형식 <select id="postageKind" autocomplete="off"><option value="tsv">TSV · 탭</option><option value="csv">CSV · 쉼표</option></select></label>
+</div>
+<small>UTF-8, 최대 4 MiB · 2,000행입니다. 아래 종료 시각용 파일과 별도로 선택하세요. 주소나 고객 정보는 넣지 마세요.</small>
+<small>필수 열은 <code>id</code>, <code>price</code>, <code>availability</code>, <code>shipping</code>입니다. 무료배송 기준은 <code>free_shipping_threshold</code>에 적습니다. <code>sale_price</code>와 <code>sale_price_effective_date</code>가 모두 있으면 진행 중인 할인만 연결하고, 둘 다 없으면 <code>price</code>를 현재 판매가로 봅니다.</small>
+<label class="check"><input type="checkbox" id="postageConsent" autocomplete="off" disabled>개인정보가 없고 같은 매장·시장·통화·재고 위치와 같은 시점의 자료입니다. 상품 id는 옵션 SKU와 일치하며, 배송지에 전국 단일 서비스가 적용되고 추가 면제나 지역별 예외가 없습니다.</label>
+</div>
+</div>
+<div class="line"><button type="button" id="personalRun" class="primary">요청한 행만 계산</button><button type="button" id="personalCancel" class="link">요청 취소</button></div>
+<p id="personalStatus" role="status"></p>
+<div id="postageOrder" hidden></div>
+<ol id="personalRows" aria-label="요청한 옵션별 최소 총액과 판단" hidden></ol>
+</div>
+<p class="brief">이 파일 안에서만 계산합니다. 실제 가격과 최신 재고·배송비, 알림 권한은 다시 확인하세요. 요청과 결과는 익명 집계에 저장하지 않습니다.</p>
+</details>
+<details id="seller">
+<summary>판매자용 배송비 파일 만들기 <small>현재 상품 CSV 한 장</small></summary>
+<p class="brief">쿠폰도 제공하나요? <a href="#voucher">무료배송이 사라지는지 점검하기 ↓</a></p>
+<p>고객의 관심 상품이나 희망 가격을 묻지 않고, 한 개를 주문할 때의 배송 조건을 알려주세요. 위 비교와 별도로 현재 Shopify 상품 CSV를 선택합니다. 고객·주문 정보는 넣지 마세요.</p>
+<div class="line">
+<input type="file" id="sellerFile" hidden accept=".csv,text/csv" autocomplete="off">
+<button type="button" class="file" id="sellerPick"><span>현재 상품 CSV</span><b>선택</b></button>
+<button type="button" id="sellerDemo">가상 매장으로 계산해 보기</button>
+</div>
+<div id="sellerInputs">
+<label>배송 국가 코드<input type="text" id="sellerCountry" placeholder="예) KR" autocapitalize="characters" autocomplete="off" spellcheck="false" pattern="[A-Z]{2}" aria-describedby="sellerHelp"></label>
+<label>가격 통화<select id="sellerCurrency" autocomplete="off"></select></label>
+<label>전국 동일 배송비<input type="text" id="sellerFee" placeholder="예) 3000" inputmode="decimal" autocomplete="off" aria-describedby="sellerHelp"></label>
+<label>무료배송 기준액 · 선택<input type="text" id="sellerThreshold" placeholder="없으면 빈칸" inputmode="decimal" autocomplete="off" aria-describedby="sellerHelp"></label>
+</div>
+<small id="sellerHelp">국가는 영문 대문자 2자, 금액은 쉼표 없이 입력하세요. 판매가가 기준액 이상이면 무료입니다. 항상 무료라면 배송비에 0을 쓰세요. UTF-8 CSV 한 장, 기본 시장과 재고 위치 한 곳만 지원합니다. 저장할 옵션은 최대 2,000개입니다.</small>
+<label class="check"><input type="checkbox" id="sellerConsent" autocomplete="off" disabled>현재 자료를 공개할 권리가 있으며, 판매 가능하다고 판독된 모든 옵션의 SKU와 가격이 저장되는 것을 확인했습니다. 실물 단품에 전국 단일 배송 서비스가 적용되며 회원 등급·세금·지역에 따른 예외가 없습니다.</label>
+<div class="line">
+<button type="button" class="primary" id="sellerRun" disabled>저장할 옵션 수 확인</button>
+<button type="button" class="link" id="sellerCancel">판매자 입력 지우기</button>
+</div>
+<p id="sellerStatus" role="status"></p>
+<div id="sellerResult" hidden>
+<b id="sellerScope"></b>
+<small>활성·공개·Shopify 추적 재고가 있는 고유 옵션만 포함합니다. SKU는 영문·숫자로 시작해 영문·숫자·점·밑줄·붙임표로 최대 50자입니다. 배송 필요 열이 있으면 참인 행만 받습니다.</small>
+<p>이 TSV에는 SKU·현재 판매가·재고 상태·배송 조건이 들어갑니다. 개인 요청과 익명 집계는 포함하지 않습니다. 공유 전에 제외 수와 공개 범위를 확인하세요.</p>
+<button type="button" id="sellerSave" disabled>배송비 TSV 저장 ↓</button>
+<p class="brief">같은 시점의 두 상품 파일을 비교한 뒤 <a href="#personal">개인 요청 실습</a>에서 배송 조건 적용을 켜고 TSV를 선택하세요. 자동 전송이나 Google 등록은 하지 않습니다. 직접 저장한 파일은 초기화해도 남습니다.</p>
+</div>
+</details>
+<details id="voucher">
+<summary>쿠폰을 쓰면 오히려 더 비싸질까요? <small>판매자 실습</small></summary>
+<p class="brief">쿠폰이 여러 장이라면 <a href="#relaytime">다시 확인할 시각 찾기 ↓</a></p>
+<p>정상가가 그대로인 상품 한 개에 정액 쿠폰 한 장을 적용해 보세요. 무료배송을 판단하는 시점에 따라 결제액이 달라집니다. 금액만 입력하세요. 쿠폰 코드와 고객 정보는 필요 없습니다.</p>
+<div class="line"><b>한 상품의 결제액 비교</b><div class="line"><button id="voucherSmall" type="button">작은 쿠폰이 유리한 예시</button><button class="link" id="voucherDemo" type="button">처음 예시로 되돌리기</button></div></div>
+<div id="voucherInputs">
+<label>정상가<input id="voucherPrice" type="text" inputmode="decimal" autocomplete="off" value="100000"></label>
+<label>쿠폰 할인액<input id="voucherAmount" type="text" inputmode="decimal" autocomplete="off" value="2000"></label>
+<label>무료배송 기준액<input id="voucherThreshold" type="text" inputmode="decimal" autocomplete="off" value="100000"></label>
+<label>기본 배송비<input id="voucherFee" type="text" inputmode="decimal" autocomplete="off" value="3000"></label>
+<label>목표 총액 상한<input id="voucherCeiling" type="text" inputmode="decimal" autocomplete="off" value="99000"></label>
+<label>통화<select id="voucherCurrency" autocomplete="off"></select></label>
+</div>
+<small>기준액 이상이면 무료입니다. 목표를 충족하려면 쿠폰 없이 살 때보다 싸고 상한 이하여야 합니다. 금액은 쉼표 없이 입력하세요.</small>
+<div id="voucherResult" role="status" aria-atomic="true"></div>
+<div id="voucherBatch">
+<h3>같은 쿠폰으로 판매 옵션 일괄 점검</h3>
+<p class="brief">위 정상가 자리에 현재 Shopify CSV의 옵션별 판매가를 넣습니다. <a href="#seller">배송비 파일 만들기</a>와 파일 선택만 공유합니다. 파일을 교체하거나 지우면 두 실습의 파일 결과가 사라집니다.</p>
+<div class="line">
+<button type="button" class="file" id="voucherPick"><span>현재 상품 CSV · UTF-8</span><b>선택</b></button>
+<button type="button" class="link" id="voucherClear">공유 파일 지우기</button>
+</div>
+<label class="check"><input type="checkbox" id="voucherConsent" autocomplete="off" disabled>개인정보 없는 매장 자료입니다. 판매 가능한 모든 실물 옵션에 같은 통화·쿠폰·배송 조건을 적용할 수 있습니다. 지역·회원·세금 예외와 다른 할인은 없습니다.</label>
+<button type="button" class="primary" id="voucherRun" disabled>옵션별 결제액 점검</button>
+<p id="voucherStatus" role="status"></p>
+<div id="voucherSummary" hidden>
+<p id="voucherCounts"></p>
+<p id="voucherSafe" role="status" class="brief"></p>
+<p class="brief">매장 전체의 무료배송 기준을 바꾸기 전에 다른 옵션도 확인하세요. 새 기준을 간신히 넘긴 상품이 쿠폰 적용 후 다시 유료 배송으로 바뀔 수 있습니다.</p>
+<button type="button" id="voucherCopy" disabled>익명 건수만 복사</button>
+<small id="voucherCopied" role="status"></small>
+</div>
+<small>이 기기에서만 계산합니다. SKU·상품명·금액은 집계에 넣지 않습니다. 매장 가격이나 쿠폰 설정은 바뀌지 않습니다. 실제 적용 대상과 최종 금액은 카트에서 다시 확인하세요.</small>
+</div>
+</details>
+<details id="relaytime">
+<summary>쿠폰이 겹치면 언제 다시 확인할까요? <small>90초 동안의 모의 행사</small></summary>
+<p>정상가 101,000원인 상품 한 개를 살 때 쿠폰은 한 장만 쓸 수 있습니다. 배송비는 3,000원이고, 100,000원 이상이면 무료입니다.</p>
+<div class="relayLayout">
+<div>
+<div class="line"><h3>판매자가 공개한 쿠폰 일정</h3><button id="relayReset" class="link" type="button">처음 일정으로</button></div>
+<fieldset class="relayBasis"><legend>무료배송 기준</legend>
+<label><input type="radio" name="relayBasis" id="relayAfter" value="after" checked autocomplete="off">할인 후 가격</label>
+<label><input type="radio" name="relayBasis" id="relayBefore" value="before" autocomplete="off">할인 전 가격</label>
+</fieldset>
+<div id="relaySchedule">
+<b>할인액 · 원</b><div class="relayAxis" aria-hidden="true"><span>0초</span><span>30</span><span>60</span><span>90초</span></div>
+<label>A<input id="relayA" type="text" inputmode="numeric" value="2000" autocomplete="off" aria-label="쿠폰 A 할인액 원"></label><div id="relayTrackA"></div>
+<label>B<input id="relayB" type="text" inputmode="numeric" value="1000" autocomplete="off" aria-label="쿠폰 B 할인액 원"></label><div id="relayTrackB"></div>
+<label>C<input id="relayC" type="text" inputmode="numeric" value="5000" autocomplete="off" aria-label="쿠폰 C 할인액 원"></label><div id="relayTrackC"></div>
+<label>D<input id="relayD" type="text" inputmode="numeric" value="4000" autocomplete="off" aria-label="쿠폰 D 할인액 원"></label><div id="relayTrackD"></div>
+</div>
+<div class="line"><small>각 막대 아래는 행사 시각과 배송 포함 결제액입니다. 시작은 포함하고 종료는 제외합니다.</small><label class="check"><input type="checkbox" id="relayWithdraw" autocomplete="off">쿠폰 C 철회</label></div>
+<h3>가장 싼 쿠폰으로 확인을 시작할 수 있는 구간</h3>
+<p class="brief">쿠폰 없이 살 때보다 싼 구간을 첫 초부터 마지막 초까지 표시합니다. 세로선은 내가 확인 가능한 시각이고, 빗금은 결제 여유 시간을 뺀 뒤 쓸 수 있는 쿠폰이 없는 구간입니다.</p>
+<div class="relayAxis" aria-hidden="true"><span>0초</span><span>30</span><span>60</span><span>90초</span></div>
+<div id="relayStrip" aria-hidden="true"></div>
+<ol id="relayWindows" aria-label="구간별 최저 결제액과 쿠폰 종료 시각"></ol>
+</div>
+<div class="relayPrivate">
+<h3>내 에이전트가 다시 확인할 시각</h3>
+<p class="brief">판매자와 공유하지 않는 내 조건입니다. 행사 시작을 0초로 봅니다.</p>
+<label for="relayReady">다시 확인 가능한 시각 <output id="relayStamp" for="relayReady"></output></label>
+<input type="range" id="relayReady" min="0" max="90" step="1" value="25" autocomplete="off">
+<div class="line"><small>0초 · 시작</small><small>90초 · 종료</small></div>
+<div class="relayLimits">
+<label>총액 상한 · 원<input id="relayCeiling" type="text" inputmode="numeric" value="100000" autocomplete="off"></label>
+<label>결제 여유 · 초<input id="relayReserve" type="text" inputmode="numeric" value="5" autocomplete="off" aria-describedby="relayHelp"></label>
+</div>
+<small id="relayHelp">쿠폰과 내 요청이 끝나는 시각(최대 90초)까지 입력한 시간보다 더 많이 남아야 합니다. 상한 안에서 가장 먼저 가능한 시각을 고릅니다.</small>
+<div id="relayNext" role="status" aria-atomic="true"></div>
+<small>실제 매장이나 알림과 연결되지 않습니다. 이 결과는 알림을 보낼 권한을 주지 않습니다. 다음 확인 때 판매가·재고·배송비·쿠폰 유효성과 사용자 동의를 다시 확인하세요.</small>
+<p class="brief"><a href="#splitfare">내 배송비가 다르면 어떤 쿠폰이 이길까요? ↓</a></p>
+</div>
+</div>
+</details>
+<details id="splitfare">
+<summary>배송비가 달라지면 최저가 쿠폰도 바뀔까요?</summary>
+<p>이번 상품은 110,000원입니다. 행사 시작부터 90초가 되기 전까지 쿠폰 여섯 장 중 한 장을 쓸 수 있습니다. 할인 후 100,000원 이상이면 무료배송입니다.</p>
+<div class="splitLayout">
+<div>
+<div class="line"><h3 id="splitTitle">판매자가 요약한 네 장</h3><button type="button" class="link" id="splitReset">예시 초기화</button></div>
+<p class="brief">기본 배송비 6,000원에서는 A와 B가 가장 저렴합니다. 판매자는 유료배송과 무료배송으로 나눠 두 장씩 남겼습니다.</p>
+<div id="splitInputs">
+<label>내 배송비 · 원<input type="text" inputmode="numeric" id="splitFee" value="12000" autocomplete="off"></label>
+<label>내 총액 상한 · 원<input type="text" inputmode="numeric" id="splitCeiling" value="101000" autocomplete="off"></label>
+</div>
+<div class="line splitPresets">
+<button type="button" id="splitStandard">기본 배송비 6,000원</button>
+<button type="button" id="splitRemote">배송비 12,000원</button>
+</div>
+<div class="line splitChoices">
+<label class="check"><input type="checkbox" id="splitD" autocomplete="off">쿠폰 D 제외</label>
+<label class="check"><input type="checkbox" id="splitE" autocomplete="off">쿠폰 E 제외</label>
+</div>
+<table id="splitTable">
+<caption>쿠폰별 결제액 · 내 배송비 적용</caption>
+<thead><tr><th scope="col">쿠폰</th><th scope="col">할인액</th><th scope="col">배송</th><th scope="col">총액</th></tr></thead>
+<tbody id="splitRows"></tbody>
+</table>
+</div>
+<div class="splitPrivate">
+<h3>내 에이전트가 확인할 후보</h3>
+<div id="splitResult" role="status" aria-atomic="true" tabindex="-1"></div>
+<div id="splitRecovery" hidden>
+<p>무료배송 후보 두 장을 모두 제외하면 요약에서 빠진 쿠폰을 살펴봐야 합니다. 실제로 원본을 요청하면 운영자가 상품에 대한 관심을 짐작할 수 있습니다.</p>
+<button type="button" id="splitRecover" class="primary">이번 조건으로 원본 확인 · 모의</button>
+<button type="button" id="splitRaise" class="link">상한을 102,000원으로 바꿔 보기</button>
+</div>
+<small>가상 자료로만 계산합니다. 원본 확인도 이 화면 안에서 진행하며 판매자에게 요청이나 개인 조건을 보내지 않습니다. 알림을 보내는 기능은 없습니다. 실제 사용 전에는 배송비와 쿠폰 적용 여부를 카트에서 확인하세요.</small>
+<p class="brief"><a href="#clearwin">원본이 늦어도 확인할 수 있을까요? ↓</a></p>
+</div>
+</div>
+<div id="clearwin" role="region" aria-labelledby="clearTitle">
+<div class="line"><h3 id="clearTitle">원본이 아직 도착하지 않았다면</h3><button type="button" id="clearReset" class="link">시각과 배송비 초기화</button></div>
+<p class="brief">별도 모의 행사입니다. 판매자가 공개한 네 장 중 A와 B는 쓸 수 없습니다. D와 E는 무료배송입니다. 상품가 110,000원, 총액 상한 101,000원, 할인 후 무료배송 기준은 100,000원입니다. 60초에 행사가 끝나며 결제에 5초 넘게 남겨야 해 54초까지 확인할 수 있습니다.</p>
+<div class="clearControls">
+<label>내 지역 배송비<select id="clearFee" autocomplete="off"><option value="12000">12,000원</option><option value="3000">3,000원</option></select></label>
+<div><label for="clearWake">에이전트가 깨어난 때</label><output id="clearWakeTime" for="clearWake"></output>
+<input type="range" id="clearWake" min="0" max="60" step="1" value="52" autocomplete="off"></div>
+<div><label for="clearArrival">원본 도착 시각</label><output id="clearArrivalTime" for="clearArrival"></output>
+<input type="range" id="clearArrival" min="0" max="60" step="1" value="60" autocomplete="off"></div>
+</div>
+<div id="clearOutcomes" role="status" aria-atomic="true">
+<div class="clearPair">
+<div>원본을 기다리면<strong id="clearBefore"></strong></div>
+<div>공개된 네 장부터 따져 보면<strong id="clearAfter"></strong></div>
+</div>
+<p class="brief" id="clearWhy"></p>
+</div>
+</div>
+</details>
+<details id="deadlines">
+<summary>먼저 끝나는 할인 찾기 <small>선택 실습</small></summary>
+<p>Google 판매자 상품 파일을 더하면 판매가가 내린 옵션 중 할인 종료 시각을 확인할 수 있는 항목부터 살펴볼 수 있습니다. 위 필터와 관계없이 하락 후보 전체를 대조합니다.</p>
+<div id="feedControls" hidden>
+<div class="feedChoice">
+<input type="file" id="feed" hidden accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" autocomplete="off">
+<button type="button" class="file" id="pickFeed"><span>3　Google 상품 파일</span><b>선택</b></button>
+<label>파일 형식 <select id="feedKind" autocomplete="off"><option value="csv">CSV · 쉼표</option><option value="tsv">TSV · 탭</option></select></label>
+</div>
+<label class="check"><input type="checkbox" id="feedConsent" autocomplete="off">개인정보가 없고 같은 매장, 시장, 통화와 재고 위치 한 곳의 자료입니다. 현재 가격의 기준 시점이 같고 Google 상품 id는 옵션 SKU와 일치합니다.</label>
+<div class="line"><button type="button" id="feedRun" class="primary" disabled>종료 순서 확인</button><button type="button" id="feedReset" class="link">추가 파일 지우기</button></div>
+</div>
+<div id="feedGuide"><span id="feedHint"></span> <a href="#inputs">내 두 파일 비교하기 ↑</a></div>
+<p id="feedStatus" role="status"></p>
+<ol id="priorities" aria-label="종료 시각이 빠른 순서" hidden></ol>
+<p class="brief">시각은 UTC이며 확인 시점 이후 자동으로 갱신되지 않습니다. 같은 마감이라도 실제 재고와 배송비 포함 총액은 현장이나 장바구니에서 다시 확인하세요. 마감 자료와 순서는 익명 집계에 넣지 않습니다.</p>
+<div class="line"><small>Google 파일은 UTF-8, 4 MiB 이하, 상품 2,000행까지입니다.</small><button type="button" class="link" id="saveMerchant">예시 Google 상품 CSV ↓</button></div>
+<small>필수 열은 <code>id</code>(옵션 SKU), <code>price</code>(등록 당시 가격), <code>sale_price</code>(현재 가격), <code>sale_price_effective_date</code>(시간대가 있는 시작·종료 시각), <code>availability</code>(재고)입니다. 가격과 통화가 맞고 재고가 있는 진행 중 할인만 셉니다. 공개 유예나 중복으로 연결이 모호하면 보류합니다.</small>
+</details>
+<details id="deadlineTrial">
+<summary>마감이 틀리면 어떻게 될까요?</summary>
+<p>마감이 임박한 상품을 먼저 확인하면 정확한 일정에서는 더 많이 표시했지만, 마감이 뒤바뀌면 기회를 놓쳤습니다. 정확한 마감에서도 카트 확인은 <b>@TWIN_DISPLAY_CARTS@</b>로 늘었습니다.</p>
+<table>
+<caption>1차 격리 화면 실험 · 유효 표시 건수 / 표시 가능한 건수</caption>
+<thead><tr><th scope="col">상황</th><th scope="col">가격만</th><th scope="col">가격과 마감</th></tr></thead>
+<tbody>
+@TWIN_DISPLAY_ROWS@
+</tbody>
+</table>
+<p>가격만 읽은 HTML과 JSON의 표시 건수는 같았습니다. 마감을 함께 읽은 HTML, JSON, CSV도 서로 같았습니다.</p>
+<small>가상 옵션 4개의 승인 순서 24가지를 각각 시험했습니다. 순서마다 4회, 한 번에 최대 1건씩 카트를 확인했습니다. 마감 전에 0.5초 이상 간격을 둔 두 화면에서 상품과 총액이 모두 맞을 때만 셌습니다. 자동 오류 대응은 껐습니다. 사용자 파일과 무관한 합성 실험으로 실제 고객 반응은 측정하지 않았습니다.</small>
+</details>
+<aside><b>알림 전에 확인하세요</b><p>비교가를 올려 할인 폭을 부풀리지 않았는지 실제 판매 이력과 대조하세요. 현재 재고, 배송비 포함 총액과 행사 종료 시각을 확인하고, 해당 옵션에 알림을 요청한 사람에게만 안내하세요. 이 도구는 알림을 보내거나 매장을 변경하지 않습니다.</p></aside>
+<details id="budget">
+<summary>에이전트가 하루에 몇 건을 확인할 수 있나요?</summary>
+<p>매월 첫날 10,000건을 등록하고 이후 14일간 가격을 재확인한 모의 실험입니다. 세 달의 결과를 합쳤습니다. 위에서 고른 파일은 사용하지 않습니다.</p>
+<div class="budgetControls">
+<label>하루 처리 한도<select id="capacity" autocomplete="off">
+<option value="100">1% · 100건</option><option value="1000">10% · 1,000건</option><option value="10000">100% · 10,000건</option>
+</select></label>
+<label>재확인 실패 가정<select id="failure" autocomplete="off">
+<option value="">추가 실패 없음</option>
+<option value="_retry">매 4번째 등록의 첫 유효 재확인 실패</option>
+</select></label>
+</div>
+<p id="budgetInsight" role="status"></p>
+<table id="budgetTable">
+<caption>세 달 합계 · 재확인은 시도 횟수, 나머지는 확인에 성공한 등록 건수</caption>
+<thead><tr><th scope="col">확인 순서</th><th scope="col">재확인</th><th scope="col">당일</th><th scope="col">구간 내</th><th scope="col">하루짜리</th></tr></thead>
+<tbody id="budgetRows"></tbody>
+</table>
+<p>등록일부터 첫 하락이 끝나 등록가 이상으로 돌아올 때까지 조사값이 빠지지 않은 <b>3,003건</b>에서 하락 첫날과 첫 하락 구간 내 성공을 셌습니다. 그중 하루짜리 하락 <b>1,015건</b>을 따로 봤습니다. 세 열은 서로 겹칩니다.</p>
+<p><b>첫 하락 우선</b>은 등록 뒤 처음으로 등록가보다 낮은 가격이 관측된 상품부터 확인합니다. 전날 조사값이 없어도 됩니다. 이미 싼 가격을 한 번 봤다면 가격이 돌아오거나 조사에 공백이 생긴 뒤 다시 싸져도 처음으로 세지 않습니다. <b>새 진입 우선</b>은 이런 재진입도 우선합니다.</p>
+<p>순환은 미확인 등록을 차례로 봅니다. 전일 하락은 어제보다 싼 상품, 등록가 아래는 등록 당시보다 싼 상품을 확인합니다. 하루 늦은 신호는 등록가 아래라는 정보를 다음 날 받습니다. 실패를 켜면 등록 순번이 4의 배수인 경우에만 첫 유효 확인을 실패로 처리합니다.</p>
+<small>말레이시아 국내통상부·통계청 PriceCatcher의 2025년 7월, 2026년 8월과 11월 조사 가격을 선별해 가상 상품 CSV로 재생했습니다. 매장 운영이나 고객 알림 성과를 측정하지 않았습니다. 원자료는 data.gov.my/data-catalogue/pricecatcher이며 CC BY 4.0에 따라 변환·집계했습니다.</small>
+</details>
+</main>
+<script type="application/json" id="examples">@TWIN_EXAMPLES@</script>
+<script type="application/json" id="budgetData">@TWIN_BUDGET@</script>
+<script>@TWIN_LAUNCH@</script>
+<script>@TWIN_CORE@</script>
+<script>@TWIN_PATIENCE@</script>
+<script>@TWIN_PRICEWINDOW@</script>
+<script>@TWIN_WINDOWS@</script>
+<script>@TWIN_POSTAGE@</script>
+<script>@TWIN_VOUCHER@</script>
+<script>@TWIN_RELAYTIME@</script>
+<script>@TWIN_SPLITFARE@</script>
+<script>@TWIN_CLEARWIN@</script>
+<script>@TWIN_UI@</script>
+</body>
+</html>
