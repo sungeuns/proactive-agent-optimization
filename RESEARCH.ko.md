@@ -2,6 +2,8 @@
 
 ## 첫 실험과 도입 안내
 
+- [같은 배송료 문장과 네 판독 경로](research/markup-channel.ko.md) · [OpenClaw와 HTML 재생](docs/markup-channel.ko.html) · [설명 길이 열 가지 비교](docs/markup-channel.ko.html#depth) · [매장용 배송료 예제 만들기](docs/markup-channel.ko.html#seller)
+
 - [매장 비용과 브라우저 재시작](research/markup-live.ko.md) · [포장비 공개 전후 화면](docs/markup.ko.html#liveLab) · [장바구니 확인 기회를 같게 맞춘 비교](results/markup-live-budget.json) · [실험 설계](docs/designs/markup-live.md)
 
 - [배송료 변경 표시의 효과와 지연](research/markup-versions.ko.md) · [등록 비용을 포함하면 어떻게 달라질까](docs/markup.ko.html#revisionStudy) · [내 기기에서 14개 규칙 비교](docs/markup.ko.html#rateLab) · [아마존 가격 이력](research/markup-market.ko.md) · [브라질 결제 대조 주문](research/markup-paid.ko.md)

@@ -1,5 +1,9 @@
 # 같은 판매 조건으로 HTML과 JSON-LD 비교하기
 
+[같은 배송료 문장으로 비교한 실험](../docs/markup-channel.ko.html)에서 본문과 JSON-LD를 만들어 볼 수 있다. 국내 비회원 단품에 고정 배송료가 적용될 때만 [예제](../docs/markup-channel.ko.html#seller)를 사용한다. 기존 상품 오퍼에 맞춰 배송료를 병합하고, 카트와 금액이 일치하는지 확인한다. 여러 요금이 가능하면 고객별 최종 견적을 별도로 확인한다.
+
+화면에서 읽히는 문장을 기존 비서가 실제로 받는지 검사한다. [문장 위치 비교](../docs/markup-channel.ko.html#depth)처럼 짧은 설명과 긴 설명을 각각 시험하고 본문 누락, 오래된 배송료, 마감 후 도착을 구분한다. 같은 매장에서 같은 상품의 표시 문장과 위치를 그대로 둔 채 JSON-LD만 바꾼 쌍을 먼저 비교한다. 위치 실험은 별도 쌍으로 유지한다. [설계와 기록](../research/markup-channel.ko.md)
+
 [직접 비교](../docs/markup.ko.html) · [검증 도구 받기](../docs/downloads/offerwatch_compare.js?raw=1) · [3초 모의실험](../research/markup-trial.ko.md) · [마감 뒤 표시를 줄이는 실험](../research/markup-delivery.ko.md)
 
 ## 예제로 시작하기

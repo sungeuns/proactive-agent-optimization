@@ -2,6 +2,8 @@
 
 ## Start with a measured alert
 
+- [Same visible price, four ways to read it](research/markup-channel.ko.md) · [OpenClaw and HTML replay](docs/markup-channel.ko.html?lang=en) · [Compare ten description lengths](docs/markup-channel.ko.html?lang=en#depth) · [Generate matching shipping examples](docs/markup-channel.ko.html?lang=en#seller)
+
 - [Fresh WooCommerce carts and browser restarts](research/markup-live.ko.md) · [Try the packing fee disclosure](docs/markup.ko.html?lang=en#liveLab) · [Equal cart budgets](results/markup-live-budget.json) · [Experiment design](docs/designs/markup-live.md)
 
 - [Can a store just flag a shipping change?](research/markup-versions.ko.md) · [Check the cost of enrollment](docs/markup.ko.html?lang=en#revisionStudy) · [Compare 14 policies locally](docs/markup.ko.html?lang=en#rateLab) · [Historical Amazon offers](research/markup-market.ko.md) · [Olist payment records](research/markup-paid.ko.md)

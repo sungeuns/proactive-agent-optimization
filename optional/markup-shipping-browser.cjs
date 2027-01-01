@@ -5,7 +5,6 @@ const assert = require("node:assert/strict");
 const { createHash, randomUUID } = require("node:crypto");
 const { readFileSync } = require("node:fs");
 const { createServer } = require("node:http");
-const { chromium } = require("playwright");
 const { once } = require("node:events");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..");
@@ -111,7 +110,7 @@ function host() {
 }
 
 // Compare rendered text in script-disabled same-origin frames before any timed trial.
-async function parity(pages) {
+async function parity({ pages, sentence }) {
   const texts = await Promise.all(
     Object.entries(pages).map(async ([k, body]) => {
       const frame = document.createElement("iframe");
@@ -123,6 +122,17 @@ async function parity(pages) {
       document.body.append(frame);
       await loaded;
       const doc = frame.contentDocument;
+      if (sentence) {
+        const matches = Array.from(doc.querySelectorAll("main p")).filter(
+          (p) => p.textContent === sentence,
+        );
+        if (
+          matches.length !== 1 ||
+          !doc.body.innerText.includes(sentence) ||
+          !matches[0].getClientRects().length
+        )
+          throw Error("Missing visible quote");
+      }
       if (k === "D") {
         const line = doc.querySelector("main p[data-shipping]");
         if (!line || !doc.body.innerText.includes(line.textContent))
@@ -311,6 +321,7 @@ async function readPhase({ order, sku, active, hold }) {
 }
 
 async function measure(records, run) {
+  const { chromium } = require("playwright");
   const test = host();
   const { server, prefix } = test;
   const result = {
@@ -349,7 +360,7 @@ async function measure(records, run) {
       const { pages, ...meta } = record;
       assert.equal(meta.sku, skuFor(record.key));
       const docs = ["A", "B", "C", "D"].map((k) => pages[k]);
-      const same_text = await page.evaluate(parity, pages);
+      const same_text = await page.evaluate(parity, { pages });
       assert(same_text, "Main text changed");
       result.pages.push({
         ...meta,
@@ -436,4 +447,4 @@ if (require.main === module)
     console.error(e);
     process.exitCode = 1;
   });
-module.exports = { installReader, measure };
+module.exports = { installReader, measure, parity };

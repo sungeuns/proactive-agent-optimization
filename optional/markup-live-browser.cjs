@@ -110,7 +110,7 @@ async function shopSession(use) {
   }
 }
 
-function gate({ ask, out, pages, hold, step }) {
+function gate({ ask, out, pages, hold, step, methods = lanes }) {
   let stage = "open",
     start;
   const time = () => clock() - start;
@@ -119,9 +119,9 @@ function gate({ ask, out, pages, hold, step }) {
       assert(!out.revoked);
       assert.equal(stage, "cart");
       const id = route.slice(5);
-      assert(lanes.includes(id) && !Object.hasOwn(out.requested, id));
+      assert(methods.includes(id) && !Object.hasOwn(out.requested, id));
       out.requested[id] = time();
-      return pages[id];
+      return typeof pages === "function" ? pages(id) : pages[id];
     }
     assert.equal(route, stage);
     switch (route) {
@@ -184,7 +184,7 @@ async function gateway(use) {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader(
       "Content-Security-Policy",
-      "default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; base-uri 'none'",
+      "default-src 'none'; frame-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; base-uri 'none'",
     );
     const reject = () => res.writeHead(410).end();
     if (req.headers.host !== server.authority) return reject();
@@ -309,27 +309,37 @@ async function phase(
 }
 
 async function experiment(run, ask, home, observe, packing) {
+  return runStore(run, ask, home, observe, {
+    methods: lanes,
+    plans: cases,
+    observePhase: phase,
+    key: "live",
+    extras: packing ? { packing: true } : {},
+    planPath: packing
+      ? "research/markup-live-packing-plan.ko.md"
+      : "research/markup-live-plan.ko.md",
+  });
+}
+
+async function runStore(
+  run,
+  ask,
+  home,
+  observe,
+  { methods, plans, observePhase, planPath, key, extras = {} },
+) {
   const { chromium } = require("playwright");
   const { installReader } = require("./markup-shipping-browser.cjs");
   const result = {
     run,
-    ...(packing ? { packing: true } : {}),
+    ...extras,
     browser: null,
     end,
     limit,
-    plan_sha256: digest(
-      readFileSync(
-        path.join(
-          root,
-          packing
-            ? "research/markup-live-packing-plan.ko.md"
-            : "research/markup-live-plan.ko.md",
-        ),
-      ),
-    ),
+    plan_sha256: digest(readFileSync(path.join(root, planPath))),
     cases: [],
   };
-  const sequence = run === "first" ? lanes : lanes.toReversed();
+  const sequence = run === "first" ? methods : methods.toReversed();
   let profile, context, page;
   async function launch() {
     context = await chromium.launchPersistentContext(profile, {
@@ -353,7 +363,7 @@ async function experiment(run, ask, home, observe, packing) {
     assert(!browser.isConnected());
     context = null;
   }
-  for (const [name, pathway] of Object.entries(cases)) {
+  for (const [name, pathway] of Object.entries(plans)) {
     profile = mkdtempSync(path.join(tmpdir(), "ow-profile-"));
     const phases = [];
     let oldBase;
@@ -368,22 +378,24 @@ async function experiment(run, ask, home, observe, packing) {
         await page.evaluate(installReader);
         if (step > 0)
           assert.deepEqual(
-            await page.evaluate(() => JSON.parse(localStorage.getItem("live"))),
+            await page.evaluate(
+              (k) => JSON.parse(localStorage.getItem(k)),
+              key,
+            ),
             phases.at(-1).state,
           );
         if (step === 2) {
           const code = await page.evaluate(
-            async (base) =>
-              (await fetch(base + "page/plain", { cache: "no-store" })).status,
-            oldBase,
+            async (url) => (await fetch(url, { cache: "no-store" })).status,
+            oldBase + "page/" + methods[0],
           );
           assert.equal(code, 410);
         }
-        const index = (result.cases.length * 3 + step) % lanes.length;
+        const index = (result.cases.length * 3 + step) % methods.length;
         const order = sequence.slice(index).concat(sequence.slice(0, index));
-        const { base, record } = await phase(ask, observe, page, {
+        const { base, record } = await observePhase(ask, observe, page, {
           step,
-          packing,
+          ...extras,
           order,
           name,
           preset: pathway[step],
@@ -436,4 +448,14 @@ if (require.main === module)
     console.error(e);
     process.exitCode = 1;
   });
-module.exports = { gate, gateway, pagesFor };
+module.exports = {
+  gate,
+  gateway,
+  pagesFor,
+  runStore,
+  shopSession,
+  digest,
+  limit,
+  end,
+  presets,
+};

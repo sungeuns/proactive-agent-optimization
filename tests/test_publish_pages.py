@@ -69,12 +69,20 @@ class Publish(unittest.TestCase):
             "markup.js",
             "markup-rate.js",
             "markup-live.js",
+            "markup-channel.ko.html",
             "markup.css",
             "markup-trial.js",
             "downloads/offerwatch_compare.js",
             "downloads/offerwatch_rate.py",
         ):
             self.assertIn(part.encode(), files["markup.ko.html"])
+            self.assertTrue(files[part])
+        for part in (
+            "markup-channel.css",
+            "markup-channel.js",
+            "markup-channel-data.js",
+        ):
+            self.assertIn(part.encode(), files["markup-channel.ko.html"])
             self.assertTrue(files[part])
         for part in (
             "renew-fold.js",

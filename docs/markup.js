@@ -944,6 +944,8 @@
     $("language").lang = t("en", "ko");
     $("language").setAttribute("aria-label", t("English", "한국어"));
     $("home").href = "./index.html?lang=" + (en ? "en" : "ko");
+    $("jumpChannel").href =
+      "./markup-channel.ko.html?lang=" + (en ? "en" : "ko");
     $("back").href = $("home").getAttribute("href") + "#evidence";
     renderLive();
     renderRevision();
