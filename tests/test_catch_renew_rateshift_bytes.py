@@ -4,6 +4,7 @@ import gzip
 import json
 import unittest
 from dataclasses import replace
+from unittest.mock import patch
 
 from optional import catch_renew_rateshift_bytes as b
 
@@ -106,3 +107,15 @@ class RateShiftBytes(unittest.TestCase):
         data["cases"][0]["public"]["full"][0][-1] += 1
         with self.assertRaises(ValueError):
             b.check(data)
+
+    def test_replay_compares_every_size_across_zlib_versions(self):
+        data = json.loads(b.OUT.read_bytes())
+        with patch.object(b.zlib, "ZLIB_RUNTIME_VERSION", "1.3.1"):
+            with self.assertRaises(ValueError):
+                b.check_replay(data)
+            data["gzip"]["zlib"] = "1.3.1"
+            b.check_replay(data)
+            self.assertEqual(data["gzip"]["zlib"], "1.3.1")
+            data["cases"][-1]["public"]["full"][1][2] += 1
+            with self.assertRaises(ValueError):
+                b.check_replay(data)

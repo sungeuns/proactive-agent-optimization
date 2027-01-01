@@ -68,6 +68,8 @@ class Publish(unittest.TestCase):
             self.assertTrue(files[key])
         for key in (*p.offerwatch_sdk.PAGES, "sdk.html", "sdk.js", "sdk.css"):
             self.assertTrue(files[key])
+        for key in (*p.offerwatch_push.PAGES, "push.html", "push.js", "push.css", "push.openapi.json"):
+            self.assertTrue(files[key])
         self.assertIn(b"caret.svg", files["home.css"])
         self.assertIn(b"renew-margin.ko.html", files["index.html"])
         self.assertIn(b"renew-correct.ko.html", files["index.html"])

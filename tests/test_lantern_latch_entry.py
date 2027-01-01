@@ -50,13 +50,14 @@ class LatchEntry(unittest.TestCase):
                     site + ("?lang=en" if lang == "en" else ""),
                     site + "?lang=" + lang + "#quickstart",
                     site + "sdk.html?lang=" + lang,
+                    site + "push.html?lang=" + lang,
                     site + "downloads/OfferWatch-0.2.0.zip",
                     *(
                         profile + "#" + section
                         for section in ("merchant", "agent", "check", "contract", "loopback")
                     ),
                 }
-                self.assertFalse(guides.difference(links[:12]))
+                self.assertFalse(guides.difference(links[:13]))
                 offline = [link for link in links if link not in guides]
                 self.assertFalse(first_steps.difference(offline[:10]))
                 self.assertLessEqual(len(body.splitlines()), 65)

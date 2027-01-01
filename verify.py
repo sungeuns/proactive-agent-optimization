@@ -16,6 +16,7 @@ CHECKS = (
     (*PYTHON, "-m", "unittest", "discover", "-s", "tests"),
     (*PYTHON, "-m", "tools.offerwatch_profile"),
     (*PYTHON, "-m", "tools.offerwatch_sdk"),
+    (*PYTHON, "-m", "tools.offerwatch_push"),
     ("node", "tests/offerwatch-sdk.cjs"),
     ("node", "tests/offerwatch-packet.cjs"),
     (*PYTHON, "-m", "optional.lantern_latch_pulse_continuous_trial"),

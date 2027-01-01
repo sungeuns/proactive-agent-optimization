@@ -13,9 +13,10 @@ from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
 if __package__:
-    from . import offerwatch_profile, offerwatch_sdk
+    from . import offerwatch_profile, offerwatch_push, offerwatch_sdk
 else:
     import offerwatch_profile
+    import offerwatch_push
     import offerwatch_sdk
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -106,6 +107,11 @@ FILES = (
     "downloads/offerwatch_rate.py",
     *offerwatch_profile.PAGES,
     *offerwatch_sdk.PAGES,
+    *offerwatch_push.PAGES,
+    "push.html",
+    "push.css",
+    "push.js",
+    "push.openapi.json",
     "sdk.html",
     "sdk.js",
     "sdk.css",
@@ -236,6 +242,7 @@ def documents():
     folder = ROOT / "docs"
     offerwatch_profile.verify(folder)
     offerwatch_sdk.verify(folder)
+    offerwatch_push.verify(folder)
     require(not (folder / "CNAME").exists(), "Custom domain detected.")
     for rel in (*FILES, ".nojekyll"):
         path = folder / rel

@@ -220,14 +220,31 @@ def check(data, path=OUT):
         )
 
 
+def check_replay(measured, path=OUT):
+    """Compare all sizes and prefix boundaries against the original capture."""
+    runtime = zlib.ZLIB_RUNTIME_VERSION
+    if measured["gzip"]["zlib"] != runtime:
+        raise ValueError("Incorrect replay runtime")
+    if feed.canonical(measured) + b"\n" == path.read_bytes():
+        return
+    # Only the runtime label describes the machine that captured the file.
+    # Keep the historical label pinned and compare every other byte exactly.
+    original = "1.3.2"
+    check({**measured, "gzip": {**measured["gzip"], "zlib": original}}, path)
+    if runtime != original:
+        print(f"Recorded with zlib {original}. All sizes reproduced with {runtime}.")
+
+
 if __name__ == "__main__":
     measured = report()
     if sys.argv[1:] == ["--write"]:
         with OUT.open("xb") as f:
             f.write(feed.canonical(measured) + b"\n")
+        check(measured)
     elif sys.argv[1:]:
         raise SystemExit("Use no arguments to verify or --write to create a new result")
-    check(measured)
+    else:
+        check_replay(measured)
     print(
         len(measured["cases"]),
         "catalog trials and",

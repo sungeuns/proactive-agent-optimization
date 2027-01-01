@@ -2,7 +2,7 @@
 
 [English](README.md) · [빠른 시작](https://sungeuns.github.io/proactive-agent-optimization/?lang=ko#quickstart) · [웹사이트](https://sungeuns.github.io/proactive-agent-optimization/) · [규격 0.2](https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/?lang=ko#contract) · [30개 예제 검사](https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/?lang=ko#check) · [오프라인 데모](docs/index.html) · [전체 연구 목록](RESEARCH.ko.md)
 
-**OfferWatch 0.2**는 매장과 AI 에이전트가 가격 알림을 처리하는 규격 초안입니다. 사용자가 “배송비 포함 70만 원 이하면 한 번만 알려줘”라고 요청합니다. 매장이 보내는 변경 신호를 이용하면 에이전트는 주기적으로 상품을 조회하지 않고도 가격 변화를 확인할 수 있습니다.
+**[MCP로 에이전트에 푸시 보내기](https://sungeuns.github.io/proactive-agent-optimization/push.html?lang=ko)**에서 작업 완료·재입고·가격 인하를 폴링 없이 구독해 보세요. Node.js 24 서버와 수신기를 내려받고 `npm ci --ignore-scripts && npm run demo`를 실행합니다. OpenClaw 연결, WooCommerce 플러그인, Shopify 맞춤형 앱 템플릿이 있습니다. **OfferWatch 0.2**는 “배송비 포함 70만 원 이하면 한 번만 알려줘”라는 요청을 처리하는 가격 알림 규격 초안입니다.
 
 1. [매장](https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/?lang=ko#merchant)은 가격·재고·필수 비용이 바뀌면 견적을 갱신하고 인증된 구독자에게 상품과 변경 번호를 담은 `offer.changed` 신호를 보냅니다.
 2. [에이전트](https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/?lang=ko#agent)는 신호를 인증하고 미리 합의한 매장의 `GET /offers/{sku}`에서 최신 원화 총액과 재고를 확인합니다. 예산과 동의는 로컬에 보관하고 알리기 직전에 다시 확인합니다.

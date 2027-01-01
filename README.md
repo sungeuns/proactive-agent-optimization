@@ -2,7 +2,7 @@
 
 [한국어](README.ko.md) · [Quickstart](https://sungeuns.github.io/proactive-agent-optimization/?lang=en#quickstart) · [Website](https://sungeuns.github.io/proactive-agent-optimization/?lang=en) · [Profile 0.2](https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/?lang=en#contract) · [Try 30 examples](https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/?lang=en#check) · [Offline demo](docs/index.html) · [Research index](RESEARCH.md)
 
-**OfferWatch 0.2** is a proposed interoperability profile for price alerts between shops and AI agents. A shopper asks, “Tell me once if the total drops to ₩700,000 or less, including delivery.” A change signal from the shop lets the agent check the price without polling on a timer.
+**[Agent Push over MCP](https://sungeuns.github.io/proactive-agent-optimization/push.html?lang=en)** wakes a connected agent when a build finishes, stock returns or a price drops. Download the Node.js 24 server and listener and run `npm ci --ignore-scripts && npm run demo`. The pilot includes an OpenClaw hook, WooCommerce plugin and Shopify custom app template. **OfferWatch 0.2** is the price profile. A shopper asks, “Tell me once if the total drops to ₩700,000 or less, including delivery.”
 
 1. The [shop](https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/?lang=en#merchant) updates the quote when the price, stock or mandatory fees change. It sends an `offer.changed` hint with the SKU and revision to a verified subscriber.
 2. The [agent](https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/?lang=en#agent) authenticates the hint and reads the current KRW total and stock from `GET /offers/{sku}` at the agreed shop. It keeps the budget and consent private and rechecks them before notifying.

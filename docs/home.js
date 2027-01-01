@@ -443,6 +443,8 @@ console.log(JSON.stringify(result))`;
   function language() {
     model();
     document.documentElement.lang = en ? "en" : "ko";
+    for (const link of document.querySelectorAll("[data-push]"))
+      link.href = "push.html?lang=" + (en ? "en" : "ko");
     for (const [node, ko, english] of dict)
       node.textContent = en ? english : ko;
     for (const el of document.querySelectorAll(".lab"))

@@ -6,6 +6,28 @@ permissions:
   contents: read
 
 jobs:
+  agent-push:
+    name: Agent Push over MCP (Node 24)
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - run: python3 -B -S -m tools.offerwatch_push
+      - run: python3 -B -S -m unittest tests.test_offerwatch_push_release tests.test_offerwatch_push_woo
+      - name: Run the downloadable client and server
+        run: |
+          unzip -q docs/downloads/OfferWatch-Push-0.1.0.zip -d "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/offerwatch-push"
+          npm ci --ignore-scripts --no-audit --no-fund
+          node "$GITHUB_WORKSPACE/tests/offerwatch-push-contract.cjs" "$PWD"
+          npm test
+          npm run demo
   profile:
     name: OfferWatch 0.2 kit (Node ${{ matrix.node }})
     runs-on: ubuntu-latest

@@ -1,0 +1,184 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Agent Push resource producer",
+    "version": "0.1.0",
+    "description": "Pilot binding for one service and one subject. Serve a committed snapshot before notifying the listener. Use UTF-8 JSON with unique fields and a 16 KiB body limit. Register both HTTPS endpoints out of band. The path below illustrates OW_RESOURCE_URL. Keep the target condition private."
+  },
+  "externalDocs": {
+    "url": "https://sungeuns.github.io/proactive-agent-optimization/push.html?lang=en#connect"
+  },
+  "paths": {
+    "/jobs/build-42": {
+      "get": {
+        "operationId": "getCurrentState",
+        "description": "Use the fixed operator URL. Disable caches and redirects. A given revision always returns the same status. The reader must see at least the most recently announced revision.",
+        "security": [
+          {
+            "readToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current committed state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "subject",
+                    "revision",
+                    "status"
+                  ],
+                  "properties": {
+                    "subject": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+                      "not": {
+                        "pattern": "^[.]{1,2}$|[^A-Za-z0-9_.-]"
+                      }
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "Durably increasing producer sequence for this subject. Use canonical decimal integers without exponents."
+                    },
+                    "status": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+                      "not": {
+                        "pattern": "^[.]{1,2}$|[^A-Za-z0-9_.-]"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "subject": "build-42",
+                  "revision": 3,
+                  "status": "succeeded"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid read token"
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {
+    "resource.changed": {
+      "post": {
+        "operationId": "notifyChange",
+        "description": "Send POST /webhooks/resource to the configured listener. X-Agent-Signature is the lowercase hex HMAC-SHA256 of the exact body with a dedicated key. Reuse identical bytes on retries within 300 seconds. Reject future timestamps. The recipient validates subject and revision, then fetches current state independently.",
+        "security": [
+          {
+            "signature": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "subject",
+                  "revision",
+                  "timestamp"
+                ],
+                "properties": {
+                  "subject": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+                    "not": {
+                      "pattern": "^[.]{1,2}$|[^A-Za-z0-9_.-]"
+                    }
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991,
+                    "description": "Durably increasing producer sequence for this subject. Use canonical decimal integers without exponents."
+                  },
+                  "timestamp": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Current Unix time in seconds. Replace the sample timestamp before signing."
+                  }
+                }
+              },
+              "example": {
+                "subject": "build-42",
+                "revision": 3,
+                "timestamp": 1800000000
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted or ignored as unrelated, old or duplicate. No evidence of a user alert."
+          },
+          "401": {
+            "description": "Authentication or event validation failed"
+          },
+          "413": {
+            "description": "Body exceeds the limit"
+          },
+          "415": {
+            "description": "Use application/json without a browser Origin"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "readToken": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "signature": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Agent-Signature",
+        "description": "Per-message authentication tag. Never send the signing key."
+      }
+    }
+  },
+  "x-mcp": {
+    "protocolVersion": "2026-07-28",
+    "extension": "events",
+    "delivery": "push",
+    "transport": "stdio",
+    "event": "resource.changed",
+    "tool": "get_state",
+    "arguments": {
+      "subject": "build-42"
+    },
+    "eventData": {
+      "subject": "build-42",
+      "version": 2
+    },
+    "readResult": {
+      "subject": "build-42",
+      "revision": 3,
+      "status": "succeeded",
+      "version": 2,
+      "valid_until": 1800000030
+    },
+    "description": "Local version orders invalidations. Producer revision is independent. Read again on each new version. Commit only current, unexpired observations under a valid grant."
+  }
+}
