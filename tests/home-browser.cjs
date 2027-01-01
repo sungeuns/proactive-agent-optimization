@@ -120,6 +120,10 @@ async function main() {
         await page.locator("#tryFold").getAttribute("href"),
         "renew-fold.ko.html?lang=" + locale,
       );
+      assert.equal(
+        await page.locator("#tryMarkup").getAttribute("href"),
+        "markup.ko.html?lang=" + locale,
+      );
       for (const key of [
         "flash",
         "sift",

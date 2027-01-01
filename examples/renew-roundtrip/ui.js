@@ -272,20 +272,29 @@ function calculate() {
     );
   }
 }
-let reading = 0;
-function edit() {
-  reading++;
-  invalidate("기록이 바뀌었습니다. 결과 확인을 눌러주세요.");
+// Each input can have a pending read or a failed replacement. Receipt IDs
+// are local to one shop batch, even when the next file has the same name.
+const reads = new Map();
+function clearReceipts() {
+  reads.delete("notes");
+  $("notes").value = "";
+}
+function edited() {
+  $("run").disabled = reads.size > 0;
+  const failed = [...reads].find(([, state]) => state === "failed");
+  if (failed) {
+    const label = failed[0] === "shopCsv" ? "매장 가격" : "화면 기록";
+    invalidate(
+      label + " 파일을 읽지 못했습니다. 1MB 이하의 UTF-8 CSV를 선택하세요.",
+    );
+  } else if (reads.size) invalidate("파일을 읽고 있습니다.");
+  else invalidate("기록이 바뀌었습니다. 결과 확인을 눌러주세요.");
 }
 for (const id of ["shopCsv", "notes", "limit"])
   $(id).oninput = () => {
-    if (
-      id === "shopCsv" &&
-      $("notes").value === data.observations &&
-      $("shopCsv").value !== data.shop
-    )
-      $("notes").value = "";
-    edit();
+    reads.delete(id);
+    if (id === "shopCsv") clearReceipts();
+    edited();
   };
 for (const [picker, target] of [
   ["shopFile", "shopCsv"],
@@ -294,32 +303,37 @@ for (const [picker, target] of [
   $(picker).onchange = async () => {
     const file = $(picker).files[0];
     if (!file) return;
-    const ticket = ++reading;
-    invalidate("파일을 읽고 있습니다.");
+    $(picker).value = "";
+    if (target === "shopCsv") clearReceipts();
+    $(target).value = "";
+    const ticket = Symbol();
+    reads.set(target, ticket);
+    edited();
     try {
       if (file.size > 1e6) throw Error();
       const content = new TextDecoder("utf-8", { fatal: true }).decode(
         await file.arrayBuffer(),
       );
-      if (ticket !== reading) return;
+      if (reads.get(target) !== ticket) return;
       $(target).value = content;
-      $(target).dispatchEvent(new Event("input"));
+      reads.delete(target);
     } catch {
-      if (ticket === reading)
-        invalidate("1MB 이하의 UTF-8 CSV 파일을 선택하세요.");
-    } finally {
-      $(picker).value = "";
+      if (reads.get(target) !== ticket) return;
+      reads.set(target, "failed");
+      if (target === "shopCsv") clearReceipts();
     }
+    edited();
   };
 }
 $("run").onclick = calculate;
 $("clear").onclick = () => {
-  reading++;
-  $("notes").value = "";
-  calculate();
+  clearReceipts();
+  edited();
+  if (!reads.size) calculate();
 };
 $("reset").onclick = () => {
-  reading++;
+  reads.clear();
+  $("run").disabled = false;
   $("shopCsv").value = data.shop;
   $("notes").value = data.observations;
   $("limit").value = "100000";

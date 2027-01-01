@@ -23,6 +23,101 @@ for (const k of ["", "artifacts"]) {
   const f = path.join(root, k, "OfferWatch-Roundtrip.zip");
   if (fs.existsSync(f)) assert.deepEqual(kit, fs.readFileSync(f));
 }
+async function checkReplacement(p, put, ev, rec, status) {
+  // Same filename, event code and price, but a different shop batch.
+  const other = ev.replace("100001", "120000").replace(",2000", ",3000");
+  const setReceipts = async () => {
+    await p.fill("#notes", rec);
+    await p.click("#run");
+    await status(/둘 다 성공 1/);
+  };
+  const unknown = async () => {
+    assert.equal(await p.inputValue("#notes"), "");
+    await p.click("#run");
+    await status(/비교 미확인 1/);
+  };
+  await put("#shopFile", other);
+  await p.waitForFunction(
+    (text) => document.querySelector("#shopCsv").value === text,
+    other,
+  );
+  assert(await p.isHidden("#result"));
+  await unknown();
+  await setReceipts();
+  await p.fill("#limit", "95000");
+  assert.equal(await p.inputValue("#notes"), rec);
+  await p.fill("#shopCsv", ev);
+  await unknown();
+
+  // Gate a selected file's read so subsequent edits, failures and replacements
+  // can be tested in both completion orders without depending on timer delays.
+  async function hold(id, text, fail = false) {
+    await p.evaluate(
+      ({ id, text, fail }) => {
+        const input = document.querySelector(id);
+        const file = new File([text], "lab.csv");
+        file.arrayBuffer = () =>
+          new Promise((resolve, reject) => {
+            window.finishRead = () =>
+              fail
+                ? reject(Error("read"))
+                : resolve(new TextEncoder().encode(text).buffer);
+          });
+        Object.defineProperty(input, "files", {
+          value: [file],
+          configurable: true,
+        });
+        window.pendingRead = input.onchange();
+        delete input.files;
+      },
+      { id, text, fail },
+    );
+    assert(await p.isDisabled("#run"));
+    assert(await p.isHidden("#result"));
+  }
+  const finish = () =>
+    p.evaluate(() => {
+      window.finishRead();
+      return window.pendingRead;
+    });
+  await hold("#noteFile", rec);
+  await p.fill("#shopCsv", other);
+  await finish();
+  await unknown();
+  await hold("#shopFile", ev, true);
+  await put("#shopFile", other);
+  await p.waitForFunction(() => !document.querySelector("#run").disabled);
+  await setReceipts();
+  await finish();
+  await status(/둘 다 성공 1/);
+  await hold("#shopFile", ev);
+  await p.fill("#notes", rec);
+  assert(await p.isDisabled("#run"));
+  await finish();
+  await p.click("#run");
+  await status(/A만 1/);
+  await put("#noteFile", Buffer.from([0xff]));
+  await p.waitForFunction(() =>
+    document.querySelector("#error").textContent.includes("화면 기록 파일"),
+  );
+  assert(await p.isDisabled("#run"));
+  assert(await p.isHidden("#result"));
+  assert.equal(await p.inputValue("#notes"), "");
+  await p.click("#clear");
+  await status(/비교 미확인 1/);
+  await p.fill("#notes", rec);
+  await put("#shopFile", Buffer.alloc(1000001));
+  assert.match(await p.innerText("#error"), /매장 가격 파일/);
+  assert.equal(await p.inputValue("#shopCsv"), "");
+  assert.equal(await p.inputValue("#notes"), "");
+  assert(await p.isDisabled("#run"));
+  await hold("#shopFile", ev);
+  await p.click("#reset");
+  await finish();
+  assert.equal(await p.inputValue("#shopCsv"), data.shop);
+  assert.equal(await p.inputValue("#notes"), data.observations);
+  await status(/재할인 4건/);
+}
 async function main() {
   const browser = await require("playwright").chromium.launch();
   try {
@@ -139,6 +234,8 @@ async function main() {
       await p.click("#run");
       await status(/A만 1/);
       await status(/마감 초과 1/);
+      if (width === 390 || width === 1280)
+        await checkReplacement(p, put, ev, rec, status);
       await p.fill("#limit", "0");
       await p.click("#run");
       assert.match(await p.innerText("#error"), /한도/);

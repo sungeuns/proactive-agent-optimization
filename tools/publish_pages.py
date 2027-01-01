@@ -62,6 +62,11 @@ FILES = (
     "renew-proof-records.js",
     "renew-proof.css",
     "downloads/offerwatch_proof.py",
+    "markup.ko.html",
+    "markup.css",
+    "markup.js",
+    "markup-trial.js",
+    "downloads/offerwatch_compare.js",
 )
 CONFIG = {"source": SOURCE, "build_type": "legacy"}
 

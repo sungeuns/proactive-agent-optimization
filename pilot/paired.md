@@ -1,5 +1,7 @@
 # Compare offer markup and sale schedules
 
+For a subminute A/B trial with per-request logs, [open the timing comparison](../docs/markup.ko.html?lang=en). Download its two sample CSVs and the offline checker, then run `node offerwatch_compare.js observations.csv reads.csv`. It reports all eligible pairs and a subset with matching request starts, limits and publication records. [Timing requirements](markup.ko.md) · [Simulated three-second trial](../research/markup-trial.ko.md)
+
 Choose the comparison before seeing outcomes. The [prospective plan](plan.md) keeps the schedule test primary. Both comparisons require the same actual variant, delivered price and eligibility interval. Use Python 3.10+ and Node.js 20+ from the repository root.
 
 | Option | Question | Reported difference |

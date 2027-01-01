@@ -1,0 +1,568 @@
+"use strict";
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const translated = [...document.querySelectorAll("[data-en]")].map((el) => [
+    el,
+    el.textContent.trim(),
+    el.dataset.en,
+  ]);
+  let en = new URLSearchParams(location.search).get("lang") === "en";
+  const t = (ko, english) => (en ? english : ko);
+  const num = (n) => n.toLocaleString(en ? "en-US" : "ko-KR");
+  const signed = (n) => (n > 0 ? "+" : "") + num(n);
+  const api = window.OfferCompare;
+  const samples = {
+    demo: api.example(),
+    adaptive: window.MarkupTrial.adaptive,
+    visible: window.MarkupTrial.visible,
+  };
+  let generation = 0,
+    ledger = null,
+    report = null,
+    demo = false,
+    busy = "",
+    error = "",
+    strict = true;
+  const errors = {
+    ledger: [
+      "수신 기록을 읽을 수 없습니다. CSV 열과 A/B 쌍, 동의와 행사 기간을 확인하세요.",
+      "Check the ledger header, A/B pairs, consent and sale windows.",
+    ],
+    trace: [
+      "조회 기록을 읽을 수 없습니다. 열 순서와 시각, 조회 번호를 확인하세요.",
+      "Check the read log columns, timestamps and ordinal numbers.",
+    ],
+    join: [
+      "수신 기록과 연결되지 않는 조회가 있습니다. 두 파일의 실행 코드를 확인하세요.",
+      "A read could not be linked. Check the run codes in both files.",
+    ],
+    limit: [
+      "파일마다 2 MiB, 10,000행까지 지원합니다.",
+      "The limit is 2 MiB and 10,000 records per file.",
+    ],
+    read: [
+      "파일을 읽을 수 없습니다. UTF-8 CSV인지 확인하세요.",
+      "Could not read the file. Choose a UTF-8 CSV.",
+    ],
+  };
+  const issueLabels = {
+    missing: ["조회 기록 누락", "Missing reads"],
+    count: ["조회 수 불일치", "Read counts differ"],
+    ordinal: ["조회 순번 불일치", "Inconsistent sequence"],
+    limit: ["조회 한도 불일치", "Different read limits"],
+    time: ["시작 시각 불일치", "Different request starts"],
+    source: [
+      "가격표 판 또는 표시 내용 불일치",
+      "Different revision or visible page",
+    ],
+    surface: ["페이지 형식 불일치", "Wrong page format"],
+    publication: [
+      "공개 시각 등 불일치 또는 누락",
+      "Publication timing differs or is missing",
+    ],
+    unconfirmed: ["응답 확인 불가", "Unconfirmed response"],
+    chronology: [
+      "조회와 발송·수신 순서 확인 불가",
+      "Read, send or receipt order unverified",
+    ],
+  };
+  const riskLabels = {
+    invalid: ["무효 수신", "Invalid receipts"],
+    duplicate: ["중복 수신", "Duplicate receipts"],
+    wrong_price: ["금액 오류", "Wrong amount"],
+    wrong_sku: ["상품 오류", "Wrong item"],
+    early: ["시작 전", "Before sale"],
+    expired: ["종료 이후", "At or after expiry"],
+    unknown: ["수신 미확인", "Unknown outcome"],
+  };
+  function node(tag, value) {
+    const el = document.createElement(tag);
+    if (value !== undefined) el.textContent = value;
+    return el;
+  }
+  function panel(group, key) {
+    const outcome = group[strict ? "one_valid_only" : "before_expiry"];
+    const n = outcome.complete_pairs,
+      delta = outcome.delta_pp,
+      range = outcome.missingness_bounds_pp;
+    const card = node("section");
+    card.className = "panel";
+    card.id = key;
+    card.append(
+      node(
+        "h3",
+        key === "all"
+          ? t("전체 대상", "All eligible")
+          : t("조회 조건 일치", "Aligned checks"),
+      ),
+    );
+    card.append(
+      node(
+        "small",
+        t(
+          "대상 " + num(group.pairs) + "쌍 중 결과 확인 " + num(n) + "쌍",
+          num(n) + " complete of " + num(group.pairs) + " pairs",
+        ),
+      ),
+    );
+    card.append(
+      node("strong", delta === null ? "—" : signed(delta) + t("%p", " pp")),
+    );
+    if (n) {
+      for (const [arm, extra] of [
+        ["A", outcome.control_only],
+        ["B", outcome.treatment_only],
+      ]) {
+        const line = node("div"),
+          meter = node("progress"),
+          hit = extra + outcome.both;
+        line.className = "meter";
+        meter.max = n;
+        meter.value = hit;
+        meter.setAttribute(
+          "aria-label",
+          arm + t(" 유효 수신 쌍", " successful pairs"),
+        );
+        line.append(
+          node("span", arm),
+          meter,
+          node("b", num(hit) + " / " + num(n)),
+        );
+        card.append(line);
+      }
+      card.append(
+        node(
+          "small",
+          t(
+            "A만 " +
+              num(outcome.control_only) +
+              " · B만 " +
+              num(outcome.treatment_only) +
+              " · 모두 성공 " +
+              num(outcome.both) +
+              " · 모두 실패 " +
+              num(outcome.neither),
+            "A only " +
+              num(outcome.control_only) +
+              " · B only " +
+              num(outcome.treatment_only) +
+              " · Both " +
+              num(outcome.both) +
+              " · Neither " +
+              num(outcome.neither),
+          ),
+        ),
+      );
+    } else
+      card.append(
+        node(
+          "small",
+          t(
+            "결과를 모두 확인한 쌍이 없습니다.",
+            "No pairs with both results known.",
+          ),
+        ),
+      );
+    if (group.pairs) {
+      const late = group.expired_receipts;
+      const detail = node(
+        "small",
+        t("만료 수신", "Expired receipts") +
+          " · A " +
+          num(late.control) +
+          " · B " +
+          num(late.treatment),
+      );
+      detail.className = "expired";
+      card.append(detail);
+    }
+    card.append(
+      node(
+        "small",
+        range
+          ? t("가능 범위 ", "Possible range ") +
+              signed(range[0]) +
+              " " +
+              t("~", "to") +
+              " " +
+              signed(range[1]) +
+              t("%p", " pp")
+          : t(
+              "범위를 계산할 대상이 없습니다.",
+              "No eligible pairs for bounds.",
+            ),
+      ),
+    );
+    return card;
+  }
+  function diagnostics(r) {
+    $("counts").replaceChildren(
+      ...[
+        ["전체 쌍", "All pairs", r.pairs],
+        ["미지원", "Unsupported", r.unsupported],
+        ["대상 외", "Controls", r.negative],
+        ["대상", "Eligible", r.eligible],
+        [
+          "시작 시각 일치",
+          "Same starts",
+          r.trace_supplied ? r.equal_starts : null,
+        ],
+        ["조회 조건 일치", "Aligned", r.trace_supplied ? r.matched : null],
+      ].map(([ko, english, n]) => {
+        const el = node("p", t(ko, english));
+        el.append(node("b", n === null ? "—" : num(n)));
+        return el;
+      }),
+    );
+    const gap =
+      r.max_finish_skew_us === null ? "—" : num(r.max_finish_skew_us) + " μs";
+    $("skew").textContent = t(
+      "시작 시각이 같아도 판이나 한도가 다르면 제외합니다. 조건이 맞는 쌍의 최대 응답 완료 시차는 " +
+        gap +
+        "입니다. 응답이 느려도 쌍을 제외하지 않습니다.",
+      "Identical starts alone are insufficient. Among aligned checks the largest finish-time gap was " +
+        gap +
+        ". Slow responses do not disqualify a pair.",
+    );
+    const issues = r.trace_supplied
+      ? Object.entries(issueLabels).filter(([k]) => r.issues[k] > 0)
+      : [];
+    $("reasonNote").textContent = !r.trace_supplied
+      ? t(
+          "조회 기록이 없어 시각과 판을 검증할 수 없습니다.",
+          "No read log to verify times or revisions.",
+        )
+      : issues.length
+        ? t("한 쌍에 여러 사유가 있을 수 있습니다.", "Reasons may overlap.")
+        : r.eligible
+          ? t(
+              "제출한 대상 쌍의 조회 조건이 모두 맞습니다.",
+              "All submitted eligible pairs pass the alignment checks.",
+            )
+          : t("비교 대상이 없습니다.", "No eligible pairs.");
+    $("reasons").replaceChildren(
+      ...issues.map(([k, label]) => {
+        const row = node("div");
+        row.append(node("dt", t(...label)), node("dd", num(r.issues[k])));
+        return row;
+      }),
+    );
+    $("risks").replaceChildren(
+      ...Object.entries(riskLabels).map(([k, label]) => {
+        const row = node("tr"),
+          head = node("th", t(...label));
+        head.scope = "row";
+        row.append(
+          head,
+          node("td", num(r.control[k])),
+          node("td", num(r.treatment[k])),
+        );
+        return row;
+      }),
+    );
+    $("permission").textContent = t(
+      "동의 없는 발송 " +
+        num(r.unauthorized_sends) +
+        " · 동의 없는 수신 " +
+        num(r.unauthorized_receipts) +
+        " · 대상 외 수신 " +
+        num(r.control_receipts),
+      "Unauthorized sends " +
+        num(r.unauthorized_sends) +
+        " · Unauthorized receipts " +
+        num(r.unauthorized_receipts) +
+        " · Control receipts " +
+        num(r.control_receipts),
+    );
+  }
+  function delivery() {
+    $("deliveryRows").replaceChildren();
+    $("timingNote").textContent = "";
+    $("delivery").hidden = demo !== "adaptive" && demo !== "visible";
+    if ($("delivery").hidden) return;
+    const { policies, columns } = window.MarkupDelivery;
+    const names = {
+      immediate: t("즉시 발송·표시", "Send and show immediately"),
+      reserve: t("50ms 넘게 남으면 발송", "Send with over 50 ms left"),
+      inbox: t("표시 직전 마감 확인", "Check expiry on arrival"),
+      bounded: t("표시 전 10ms 여유 확보", "Check with a 10 ms margin"),
+    };
+    for (const values of policies[demo][$("arm").value]) {
+      const r = Object.fromEntries(columns.map((key, i) => [key, values[i]]));
+      if (
+        r.transit_ms !== Number($("transit").value) ||
+        r.clock_offset_ms !== Number($("offset").value)
+      )
+        continue;
+      const row = node("tr");
+      row.dataset.rule = r.rule;
+      const label = node("th", names[r.rule]);
+      label.scope = "row";
+      row.append(
+        label,
+        node("td", r.valid_receipts + " / " + r.expired_receipts),
+        node("td", r.valid_displays + " / " + r.expired_displays),
+        node("td", num(r.lost_timely_displays)),
+      );
+      $("deliveryRows").append(row);
+      if (r.rule === "inbox")
+        $("timingNote").textContent = t(
+          "표시 직전에 마감을 확인한 결과, 제때 온 알림 " +
+            r.valid_receipts +
+            "건 중 " +
+            r.valid_displays +
+            "건을 보여 줬습니다. 만료된 알림은 " +
+            r.expired_displays +
+            "건 표시됐습니다.",
+          "Checking on arrival showed " +
+            r.valid_displays +
+            " of " +
+            r.valid_receipts +
+            " timely alerts and " +
+            r.expired_displays +
+            " expired alerts.",
+        );
+    }
+  }
+  for (const id of ["arm", "transit", "offset"]) $(id).onchange = delivery;
+  function render() {
+    delivery();
+    $("example").value = demo || "";
+    $("ledgerSample").disabled = $("readsSample").disabled = !demo;
+    $("sourceHint").textContent =
+      demo === "adaptive"
+        ? t(
+            "모의 3초 할인에서 가격 칸 이름이 바뀌면 B의 JSON-LD로 금액을 확인했습니다. 제때 온 알림과 만료 뒤 온 알림이 모두 늘었습니다.",
+            "In this simulated three-second sale, JSON-LD recovered the price when a CSS class changed. Both on-time and expired alerts increased.",
+          )
+        : demo === "visible"
+          ? t(
+              "같은 모의 할인에서 ‘현재 총액’ 문구로 가격을 읽자 A와 B의 결과가 같았습니다.",
+              "In the same simulation, the reader used the visible price label. Both pages produced the same results.",
+            )
+          : demo === "demo"
+            ? t(
+                "조회 횟수가 같아도 시각이나 가격표가 다르면 결과가 달라지는 가상 예제입니다.",
+                "This constructed example varies request timing and price revisions while keeping read counts equal.",
+              )
+            : "";
+    $("message").textContent = error ? t(...errors[error]) : "";
+    $("origin").textContent = demo
+      ? t("가상 예제", "Synthetic data")
+      : report
+        ? t("내 기록", "Your data")
+        : "";
+    $("ledgerLabel").textContent =
+      busy === "ledger"
+        ? t("읽는 중", "Reading…")
+        : ledger !== null
+          ? t("선택됨 · 교체", "Loaded · Replace")
+          : t("필수 CSV 선택", "Choose required CSV");
+    $("readsLabel").textContent =
+      busy === "trace"
+        ? t("읽는 중", "Reading…")
+        : !demo && report?.trace_supplied
+          ? t("선택됨 · 교체", "Loaded · Replace")
+          : t("두 번째 CSV 선택", "Choose second CSV");
+    $("ledgerButton").classList.toggle("active", ledger !== null);
+    $("readsButton").classList.toggle(
+      "active",
+      Boolean(!demo && report?.trace_supplied),
+    );
+    $("readsButton").disabled = ledger === null || demo;
+    $("readsFile").disabled = $("readsButton").disabled;
+    $("exportArea").hidden = $("details").hidden = $("save").disabled = !report;
+    $("comparison").hidden = !report || report.status === "stop";
+    $("status").classList.toggle("stop", report?.status === "stop");
+    $("panels").replaceChildren();
+    for (const id of [
+      "counts",
+      "skew",
+      "reasonNote",
+      "reasons",
+      "risks",
+      "permission",
+      "warning",
+      "rule",
+    ])
+      $(id).replaceChildren();
+    if (!report) {
+      $("status").textContent = busy
+        ? t("파일을 확인하고 있습니다.", "Checking the file…")
+        : error
+          ? t(
+              "기존 집계를 지웠습니다. 파일을 다시 선택하세요.",
+              "Previous results cleared. Choose the file again.",
+            )
+          : t(
+              "수신 기록을 선택하거나 가상 예제를 불러오세요.",
+              "Choose a ledger or load the synthetic example.",
+            );
+      return;
+    }
+    diagnostics(report);
+    if (report.control_receipts) {
+      $("warning").textContent =
+        t(
+          "알림 대상이 아닌 경우에도 수신 ",
+          "Receipts outside eligible watches · ",
+        ) +
+        num(report.control_receipts) +
+        t("건", "") +
+        (demo === "adaptive" || demo === "visible"
+          ? t(
+              " · 양쪽에 같은 잘못된 할인 가격을 게시한 시험입니다.",
+              " · Both test pages showed the same incorrect discount.",
+            )
+          : "");
+    }
+    if (report.status === "stop") {
+      $("status").textContent = t(
+        "시험을 중단하세요. 알림 동의가 없는 발송 또는 수신이 있습니다. 동의 기록을 확인하기 전에는 성과를 비교하지 마세요.",
+        "Stop testing. Unauthorized sends or receipts were recorded. Review consent before comparing results.",
+      );
+      return;
+    }
+    $("status").textContent = !report.eligible
+      ? t("비교할 수 있는 대상 쌍이 없습니다.", "No eligible pairs to compare.")
+      : !report.trace_supplied
+        ? t(
+            "수신 기록만 확인했습니다. 두 방법의 조회 조건은 미확인입니다.",
+            "Ledger only. The read conditions cannot be verified.",
+          )
+        : t(
+            "전체 대상 " +
+              num(report.eligible) +
+              "쌍 중 " +
+              num(report.matched) +
+              "쌍은 조회 조건이 일치합니다.",
+            num(report.matched) +
+              " of " +
+              num(report.eligible) +
+              " eligible pairs have matching read conditions.",
+          );
+    $("strict").setAttribute("aria-pressed", String(strict));
+    $("any").setAttribute("aria-pressed", String(!strict));
+    $("rule").textContent =
+      t("수신율 차이 B − A · ", "Receipt rate difference B − A · ") +
+      (strict
+        ? t(
+            "중복이나 무효 수신이 있으면 실패입니다.",
+            "An extra or invalid receipt counts as a failure.",
+          )
+        : t(
+            "중복이 있어도 한 번 맞게 도착하면 성공입니다.",
+            "One valid receipt counts even with duplicates.",
+          ));
+    $("panels").append(
+      panel(report.all, "all"),
+      panel(report.aligned, "aligned"),
+    );
+  }
+  function language() {
+    document.documentElement.lang = en ? "en" : "ko";
+    document.title =
+      t("할인 알림 A/B 비교", "Sale alert A/B comparison") + " — OfferWatch";
+    for (const [el, ko, english] of translated) el.textContent = t(ko, english);
+    $("language").textContent = t("EN", "한국어");
+    $("language").lang = t("en", "ko");
+    $("language").setAttribute("aria-label", t("English", "한국어"));
+    $("home").href = "./index.html?lang=" + (en ? "en" : "ko");
+    $("back").href = $("home").getAttribute("href") + "#evidence";
+    render();
+  }
+  function reset(example) {
+    generation++;
+    busy = error = "";
+    ledger = report = null;
+    demo = example;
+    strict = true;
+    $("ledgerFile").value = $("readsFile").value = "";
+    if (example)
+      report = api.audit(samples[example].ledger, samples[example].reads);
+    render();
+  }
+  async function choose(kind, file) {
+    if (!file || (kind === "trace" && ledger === null)) return;
+    const token = ++generation;
+    if (kind === "ledger") ledger = null;
+    report = null;
+    demo = false;
+    busy = kind;
+    error = "";
+    render();
+    try {
+      if (file.size > 2 * 1024 * 1024)
+        throw Object.assign(new Error(), { code: "limit" });
+      const input = new TextDecoder("utf-8", { fatal: true }).decode(
+        await file.arrayBuffer(),
+      );
+      if (token !== generation) return;
+      if (kind === "ledger") {
+        report = api.audit(input);
+        ledger = input;
+      } else report = api.audit(ledger, input);
+    } catch (e) {
+      if (token !== generation) return;
+      error = Object.hasOwn(errors, e?.code) ? e.code : "read";
+    } finally {
+      if (token === generation) {
+        busy = "";
+        render();
+      }
+    }
+  }
+  function save(name, text, type) {
+    const href = URL.createObjectURL(new Blob([text], { type }));
+    const link = node("a");
+    link.href = href;
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(href), 1000);
+  }
+  for (const kind of ["ledger", "reads"]) {
+    const input = $(kind + "File");
+    $(kind + "Button").onclick = () => input.click();
+    input.onchange = () => {
+      const file = input.files[0];
+      input.value = "";
+      choose(kind === "ledger" ? "ledger" : "trace", file);
+    };
+    $(kind + "Sample").onclick = () => {
+      if (demo)
+        save(
+          kind === "ledger" ? "observations.csv" : "reads.csv",
+          samples[demo][kind],
+          "text/csv;charset=utf-8",
+        );
+    };
+  }
+  $("clear").onclick = () => reset(false);
+  $("example").onchange = () => reset($("example").value);
+  $("language").onclick = () => {
+    en = !en;
+    language();
+  };
+  $("strict").onclick = () => {
+    strict = true;
+    render();
+  };
+  $("any").onclick = () => {
+    strict = false;
+    render();
+  };
+  $("save").onclick = () => {
+    if (report)
+      save(
+        "offerwatch-comparison.json",
+        JSON.stringify(
+          { ...report, browser_source: demo || "files" },
+          null,
+          2,
+        ) + "\n",
+        "application/json",
+      );
+  };
+  reset("adaptive");
+  language();
+})();

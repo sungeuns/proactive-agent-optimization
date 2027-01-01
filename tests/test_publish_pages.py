@@ -64,6 +64,15 @@ class Publish(unittest.TestCase):
         self.assertIn(b"renew-margin.ko.html", files["index.html"])
         self.assertIn(b"renew-correct.ko.html", files["index.html"])
         self.assertIn(b"renew-fold.ko.html", files["index.html"])
+        self.assertIn(b"markup.ko.html", files["index.html"])
+        for part in (
+            "markup.js",
+            "markup.css",
+            "markup-trial.js",
+            "downloads/offerwatch_compare.js",
+        ):
+            self.assertIn(part.encode(), files["markup.ko.html"])
+            self.assertTrue(files[part])
         for part in (
             "renew-fold.js",
             "renew-fold.css",

@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <meta name="theme-color" content="#fafaf7" />
+    <title>할인 알림 A/B 비교 — OfferWatch</title>
+    <link rel="icon" href="pulse.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="markup.css" />
+    <script defer src="downloads/offerwatch_compare.js"></script>
+    <script defer src="markup-trial.js"></script>
+    <script defer src="markup.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a id="home" class="brand" href="./index.html"
+          ><img width="33" height="33" alt="" src="pulse.svg" />OfferWatch</a
+        >
+        <button type="button" id="language" lang="en" aria-label="English">
+          EN
+        </button>
+        <a id="back" href="./index.html#evidence"
+          >← <span data-en="Results">실험 결과</span></a
+        >
+      </div>
+    </header>
+    <main class="wrap">
+      <p class="kicker" data-en="A/B comparison · Local files">
+        A/B 비교 · 내 기기에서만 분석
+      </p>
+      <h1>
+        <span data-en="Did JSON-LD help">JSON-LD를 더하면</span>
+        <em data-en="alerts arrive in time?">제때 알림이 올까요?</em>
+      </h1>
+      <p
+        class="intro"
+        data-en="Compare a plain HTML page (A) with the same page plus a JSON-LD offer (B). Check how the result changes when both agents start their requests at the same time and see matching offer conditions."
+      >
+        일반 HTML 페이지(A)와 같은 페이지에 JSON-LD 오퍼를 추가한 경우(B)를
+        비교합니다. 조회 시작 시각과 판매 조건이 맞는 쌍만 따로 보면 결과가
+        어떻게 달라질까요?
+      </p>
+      <noscript
+        >JavaScript가 필요합니다. Enable JavaScript for this local
+        comparison.</noscript
+      >
+      <div class="board">
+        <section class="files" aria-labelledby="inputs">
+          <div class="section-head">
+            <h2 id="inputs" data-en="Local records">내 기록 불러오기</h2>
+            <button id="clear" type="button" data-en="Clear">비우기</button>
+          </div>
+          <p
+            class="hint"
+            data-en="Use anonymous test codes. UTF-8 CSV, up to 2 MiB and 10,000 records per file."
+          >
+            익명 시험 코드만 사용하세요. UTF-8 CSV 파일당 최대 2 MiB,
+            10,000행입니다.
+          </p>
+          <input
+            id="ledgerFile"
+            type="file"
+            hidden
+            accept=".csv,text/csv"
+            aria-label="observations.csv"
+          />
+          <input
+            id="readsFile"
+            type="file"
+            hidden
+            accept=".csv,text/csv"
+            aria-label="reads.csv"
+          />
+          <button class="picker" id="ledgerButton" type="button">
+            <span class="num">1</span
+            ><span
+              ><b data-en="Receipt ledger">수신 기록</b
+              ><small id="ledgerLabel"></small
+            ></span>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5" />
+            </svg>
+          </button>
+          <button class="picker" id="readsButton" type="button" disabled>
+            <span class="num">2</span
+            ><span
+              ><b data-en="Read log · optional">조회 기록 · 선택</b
+              ><small id="readsLabel"></small
+            ></span>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5" />
+            </svg>
+          </button>
+          <p
+            class="hint"
+            data-en="A new ledger clears the read log. Without a log, timing is unknown."
+          >
+            수신 기록을 바꾸면 조회 기록을 비웁니다. 조회 기록이 없으면 시각
+            일치를 확인할 수 없습니다.
+          </p>
+          <p id="message" role="alert"></p>
+          <div class="sample">
+            <label for="example" data-en="Synthetic examples">가상 예제</label>
+            <select id="example">
+              <option value="" disabled data-en="Choose an example">
+                예제 선택
+              </option>
+              <option value="adaptive" data-en="CSS reader + JSON-LD fallback">
+                CSS 판독과 JSON-LD 보완
+              </option>
+              <option value="visible" data-en="Visible labels only">
+                보이는 문구로 판독
+              </option>
+              <option value="demo" data-en="Unequal read times">
+                조회 시각이 다른 경우
+              </option>
+            </select>
+            <div class="downloads">
+              <button id="ledgerSample" data-en="Sample ledger ↓">
+                수신 예제 ↓</button
+              ><button id="readsSample" data-en="Sample read log ↓">
+                조회 예제 ↓
+              </button>
+            </div>
+          </div>
+        </section>
+        <section class="results" aria-labelledby="heading">
+          <div class="section-head">
+            <h2 id="heading" data-en="Receipts before expiry">
+              마감 전 수신 결과
+            </h2>
+            <span id="origin"></span>
+          </div>
+          <p id="status" role="status" aria-live="polite"></p>
+          <p id="sourceHint"></p>
+          <div id="comparison" hidden>
+            <div class="options" role="group" aria-labelledby="heading">
+              <button
+                type="button"
+                id="strict"
+                aria-pressed="true"
+                data-en="Exactly one valid receipt"
+              >
+                정확히 한 번만 수신
+              </button>
+              <button
+                type="button"
+                id="any"
+                aria-pressed="false"
+                data-en="Any valid receipt"
+              >
+                유효 수신 한 번 이상
+              </button>
+            </div>
+            <p class="hint" id="rule"></p>
+            <div class="panels" id="panels"></div>
+            <p id="warning"></p>
+            <p
+              class="hint"
+              data-en="B − A uses pairs with known results on both sides. The range covers all eligible pairs in that group under best and worst cases for missing receipts. It is not a confidence interval."
+            >
+              두 결과를 모두 아는 쌍으로 B − A를 계산합니다. 범위는 해당 집단의
+              미확인 수신을 포함해 가능한 최솟값과 최댓값입니다. 신뢰구간은
+              아닙니다.
+            </p>
+          </div>
+          <div class="foot" id="exportArea" hidden>
+            <button
+              type="button"
+              id="save"
+              disabled
+              data-en="Save summary JSON ↓"
+            >
+              집계 JSON 저장 ↓
+            </button>
+            <p
+              class="hint"
+              data-en="No uploads or automatic storage. Review small counts before sharing."
+            >
+              업로드나 자동 저장은 없습니다. 소수 집계도 공유 전 확인하세요.
+            </p>
+          </div>
+        </section>
+      </div>
+      <section id="delivery" aria-labelledby="timingHeading" hidden>
+        <h2 id="timingHeading" data-en="Which alerts should appear on screen?">
+          마감 전에 온 알림만 보여 줄 수 있을까요?
+        </h2>
+        <p
+          class="hint"
+          data-en="Separate simulation for the eight matched cases. Both pages have an independently verified deadline. Each cell shows on time / expired. A check on arrival can hide an alert after the inbox receives it."
+        >
+          조건이 맞은 8쌍의 별도 모의실험입니다. 두 방식 모두 마감을 미리 확인할
+          수 있다고 가정합니다. 각 칸은 제때 / 만료 건수입니다. 수신함에 이미
+          도착한 알림도 표시 직전에 거를 수 있습니다.
+        </p>
+        <div class="controls">
+          <label
+            ><span data-en="Page">상품 페이지</span
+            ><select id="arm">
+              <option value="A">A · HTML</option>
+              <option value="B" selected>B · HTML + JSON-LD</option>
+            </select></label
+          >
+          <label
+            ><span data-en="Delivery delay">전송 지연</span
+            ><select id="transit">
+              <option value="30">30 ms</option>
+              <option value="50" selected>50 ms</option>
+              <option value="70">70 ms</option>
+            </select></label
+          >
+          <label
+            ><span data-en="Device clock">기기 시계</span
+            ><select id="offset">
+              <option value="-10" data-en="10 ms slow">10 ms 느림</option>
+              <option value="0" selected data-en="Accurate">정확함</option>
+              <option value="10" data-en="10 ms fast">10 ms 빠름</option>
+            </select></label
+          >
+        </div>
+        <table aria-labelledby="timingHeading">
+          <thead>
+            <tr>
+              <th scope="col" data-en="Rule">판정 규칙</th>
+              <th scope="col" data-en="Received">수신</th>
+              <th scope="col" data-en="Shown">표시</th>
+              <th scope="col" data-en="Timely alerts lost">놓친 유효 알림</th>
+            </tr>
+          </thead>
+          <tbody id="deliveryRows"></tbody>
+        </table>
+        <p class="hint" id="timingNote" aria-live="polite"></p>
+        <p
+          class="hint"
+          data-en="Assumes immediate display after receipt. A 10 ms margin covers the tested clock offsets. These rules cannot correct a wrong price. Changes here leave the receipt audit and JSON export intact."
+        >
+          수신 즉시 표시하는 조건입니다. 10ms의 여유는 시험한 시계 오차를 고려한
+          값입니다. 어느 규칙도 잘못 게시한 가격을 고치지는 못합니다. 위 수신
+          집계와 저장하는 JSON은 그대로 유지됩니다.
+        </p>
+      </section>
+      <div id="details" hidden>
+        <h2 data-en="What matched across the two arms?">
+          두 조건에서 무엇이 같았나요?
+        </h2>
+        <div id="counts"></div>
+        <p class="hint" id="skew"></p>
+        <div class="checks">
+          <section>
+            <h3 data-en="Why pairs could not be aligned">
+              일치 여부를 확인하지 못한 사유
+            </h3>
+            <p id="reasonNote" class="hint"></p>
+            <dl id="reasons"></dl>
+          </section>
+          <section>
+            <h3 data-en="Receipt quality and consent">수신 품질과 동의</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col" data-en="Recorded issue">기록된 문제</th>
+                  <th scope="col">A</th>
+                  <th scope="col">B</th>
+                </tr>
+              </thead>
+              <tbody id="risks"></tbody>
+            </table>
+            <p class="hint" id="permission"></p>
+          </section>
+        </div>
+      </div>
+      <section class="scope">
+        <h2 data-en="Before you interpret the difference">
+          차이를 해석하기 전에
+        </h2>
+        <p
+          data-en="A valid receipt has the right product and delivered total, from sale start up to but excluding expiry, with permission. Receipt records do not establish that a person saw or acted on the alert."
+        >
+          유효한 수신은 동의를 얻은 대상 상품과 배송 포함 총액이 일치하고 행사
+          시작부터 종료 직전까지 도착한 경우입니다. 실제로 사람이 읽거나
+          구매했는지는 알 수 없습니다.
+        </p>
+        <p
+          data-en="Use a shared clock. Keep the product, region, stock, budget, reader and assignment rules fixed. Logs alone cannot verify the rendered page, random assignment or pairs missing from both files. An aligned subset can be selective. A difference does not establish cause."
+        >
+          양쪽 시계를 맞추고 상품, 지역, 재고, 예산, 판독기와 배정 규칙을
+          고정하세요. 기록만으로 실제 페이지, 무작위 배정, 두 파일에서 모두
+          누락된 쌍을 확인할 수 없습니다. 일치한 쌍만 보면 편향이 생길 수 있고,
+          차이의 원인은 단정할 수 없습니다.
+        </p>
+        <a
+          href="https://github.com/sungeuns/proactive-agent-optimization/blob/main/pilot/markup.ko.md"
+          data-en="Field guide and CSV format (KO) ↗"
+          >실험 가이드와 CSV 형식 ↗</a
+        >
+      </section>
+      <section class="kit">
+        <div>
+          <h2 data-en="Check the same files locally">
+            명령줄에서 같은 파일 검산하기
+          </h2>
+          <p
+            data-en="Save the tool and both CSV files in one folder. Use Node.js to run the command below."
+          >
+            검증 도구와 두 CSV 파일을 같은 폴더에 저장하고 Node.js로 실행하세요.
+          </p>
+          <code>node offerwatch_compare.js observations.csv reads.csv</code>
+        </div>
+        <a
+          href="downloads/offerwatch_compare.js"
+          id="checker"
+          download="offerwatch_compare.js"
+          data-en="Download checker ↓"
+          >검증 도구 받기 ↓</a
+        >
+      </section>
+    </main>
+  </body>
+</html>
