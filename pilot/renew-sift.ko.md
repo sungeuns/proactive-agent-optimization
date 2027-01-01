@@ -2,6 +2,23 @@
 
 [두 상품 가상 실습](../docs/renew-sift.ko.html) · [화면 실측 결과](../research/catch-renew-sift.ko.md) · [가격 이력 분석](../research/catch-renew-sift-data.ko.md)
 
+## 실측 기록을 한 줄로 재생하기
+
+[OfferWatch-Sift.zip](../docs/downloads/OfferWatch-Sift.zip)을 내려받은 폴더에서 Python 3.12 또는 3.14로 실행한다. 설치나 압축 해제 없이 저장된 공개 할인 신호와 최종 가격 응답을 다시 판정한다. 새 네트워크 요청, 알림 표시, 주문과 로컬 상태 저장은 없다.
+
+```sh
+python3 -I -B -S OfferWatch-Sift.zip demo
+python3 -I -B -S OfferWatch-Sift.zip demo both
+```
+
+첫 명령은 첫 매장의 `both`(다른 상품 할인과 한도 1원 초과), `over`(한도 1원 초과), `restock`(재입고)와 대조 매장의 `cancel`(판매자 취소)을 JSON으로 출력한다. 두 번째 명령에서는 `both` 대신 원하는 사례 이름을 쓸 수 있다. 전체 12건을 대표하는 표본은 아니다.
+
+- `cases.both.strategies`에서 `any`는 첫 번째, `id`는 두 번째, `html`과 `json`은 세 번째 신호에서 다시 확인한다. `fixed`는 두 번 정기 조회해 `event_id`가 없다.
+- `rechecks`는 응답 도착 시각, 총액, 후보 판정과 이유를 담는다. `target_absent`는 최신 할인 목록에 대상이 없다는 뜻이다. `cancel`에서는 신호가 왔어도 최신 확인 때 상품이 빠져 후보가 생기지 않는다.
+- 모든 시각은 해당 행사의 예정 시작을 0으로 한 밀리초이며, 음수는 행사 전이다. `submitted_ms`는 실험 당시 OS 접수 시각, `screen_ms`는 관찰한 최장 연속 표시 구간, `shown`은 마감 전 300ms 이상 정확히 보였는지다. `restock`은 같은 정보에도 응답 지연으로 표시가 달라진 사례다.
+
+저장소에서 실행할 때는 `python3 -B -S -m optional.catch_renew_sift_kit`으로 ZIP이 코드·측정 기록과 일치하는지 검증한다. `--write`를 붙이면 ZIP을 다시 만든다.
+
 ## 판매자
 
 1. 내려받은 저장소에서 `docs/renew-sift.ko.html`을 브라우저로 연다. 입력은 이 탭에서 계산하며 외부로 보내지 않는다.

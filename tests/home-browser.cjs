@@ -14,7 +14,8 @@ const results = (filename) =>
   );
 const events = results("launch"),
   flash = results("flash"),
-  sift = results("sift");
+  sift = results("sift"),
+  rejoin = results("rejoin");
 const base = "/proactive-agent-optimization/";
 const { createServer } = require("node:http");
 const { once } = require("node:events");
@@ -105,7 +106,7 @@ async function main() {
         await page.locator("#trySift").getAttribute("href"),
         "renew-sift.ko.html?lang=" + locale,
       );
-      for (const key of ["flash", "sift", "scheduled"]) {
+      for (const key of ["flash", "sift", "rejoin", "scheduled"]) {
         await page.click("#" + key);
         await page.setViewportSize({ width: 320, height: 850 });
         assert.equal(
@@ -123,19 +124,24 @@ async function main() {
           .locator("#bars meter")
           .evaluateAll((bars) => bars.map((b) => [b.value, b.max]));
         const expected =
-          key === "sift"
-            ? ["fixed", "any", "id", "html", "json"].map((k) => [
-                sift.pooled[k].shown,
-                sift.pooled[k].trials,
+          key === "rejoin"
+            ? ["direct", "tail", "history", "latest", "dated"].map((k) => [
+                rejoin.pooled[k].shown,
+                rejoin.pooled[k].trials,
               ])
-            : key === "flash"
-              ? ["fixed_html", "fixed_json", "wake_html", "wake_json"].map(
-                  (k) => [flash.pooled[k].shown, flash.pooled[k].trials],
-                )
-              : ["fixed30", "html30", "json30"].map((k) => [
-                  events.correct[k],
-                  events.valid,
-                ]);
+            : key === "sift"
+              ? ["fixed", "any", "id", "html", "json"].map((k) => [
+                  sift.pooled[k].shown,
+                  sift.pooled[k].trials,
+                ])
+              : key === "flash"
+                ? ["fixed_html", "fixed_json", "wake_html", "wake_json"].map(
+                    (k) => [flash.pooled[k].shown, flash.pooled[k].trials],
+                  )
+                : ["fixed30", "html30", "json30"].map((k) => [
+                    events.correct[k],
+                    events.valid,
+                  ]);
         assert.deepEqual(actual, expected);
         assert(
           (await page.locator("#source").getAttribute("href")).endsWith(
@@ -205,7 +211,7 @@ async function main() {
     assert.equal(await page.locator("#bars meter").count(), 4);
     assert.deepEqual(errors, []);
     console.log(
-      "OfferWatch home passed · 24 layouts, 6 cases, 3 studies, playback, estimator, legacy route, 3 downloads, file and project paths.",
+      "OfferWatch home passed · 24 layouts, 6 cases, 4 studies, playback, estimator, legacy route, 3 downloads, file and project paths.",
     );
   } finally {
     server.close();

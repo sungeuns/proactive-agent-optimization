@@ -2,10 +2,13 @@
 // NODE_PATH=<playwright node_modules> node tests/sift-browser.cjs
 const assert = require("node:assert/strict");
 const path = require("node:path");
+const fs = require("node:fs");
 const { pathToFileURL } = require("node:url");
 const { chromium } = require("playwright");
 const docs = path.resolve(__dirname, "../docs");
-const base = "https://pages.invalid/proactive-agent-optimization/";
+const { createServer } = require("node:http");
+const { once } = require("node:events");
+const prefix = "/proactive-agent-optimization/";
 const file = "renew-sift.ko.html";
 const local = pathToFileURL(path.join(docs, file)).href;
 const assets = [
@@ -14,7 +17,52 @@ const assets = [
   "headset.svg",
   "renew-sift.js",
   "renew-sift.css",
+  "downloads/OfferWatch-Sift.zip",
+  "downloads/offerwatch-sift-skill.zip",
 ];
+
+async function verifyKit(page) {
+  await page.locator("#openclaw summary").click();
+  for (const [selector, name] of [
+    ["#download", "OfferWatch-Sift.zip"],
+    ["#skillZip", "offerwatch-sift-skill.zip"],
+  ]) {
+    const link = page.locator(selector);
+    assert.equal(await link.getAttribute("href"), "downloads/" + name);
+    assert.equal(
+      await page.innerText("#command"),
+      "python3 -I -B -S OfferWatch-Sift.zip demo",
+    );
+    assert((await page.innerText("#kit-title")).includes("WooCommerce"));
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      link.click(),
+    ]);
+    assert.equal(await download.failure(), null);
+    try {
+      assert.equal(download.suggestedFilename(), name);
+      assert.deepEqual(
+        fs.readFileSync(await download.path()),
+        fs.readFileSync(path.join(docs, "downloads", name)),
+      );
+    } finally {
+      await download.delete();
+    }
+  }
+  await page.locator("#openclaw summary").click();
+  await page.click("#copy");
+  await page.waitForFunction(() =>
+    ["Copied", "Copy the selected command"].includes(
+      document.getElementById("copy").innerText,
+    ),
+  );
+  if ((await page.innerText("#copy")) === "Copy the selected command") {
+    assert.equal(
+      await page.evaluate(() => getSelection().toString()),
+      await page.innerText("#command"),
+    );
+  }
+}
 
 async function layouts(page) {
   for (const language of ["ko", "en"]) {
@@ -99,10 +147,34 @@ async function scenarios(page) {
 }
 async function run() {
   const browser = await chromium.launch();
+  const server = createServer((req, res) => {
+    const pathOnly = req.url.split("?")[0];
+    const asset = assets.find((name) => prefix + name === pathOnly);
+    if (req.method !== "GET" || !asset) {
+      res.writeHead(404);
+      res.end();
+      return;
+    }
+    const mime = {
+      ".html": "text/html; charset=utf-8",
+      ".js": "text/javascript",
+      ".css": "text/css",
+      ".svg": "image/svg+xml",
+      ".zip": "application/zip",
+    };
+    res.writeHead(200, { "Content-Type": mime[path.extname(asset)] });
+    res.end(fs.readFileSync(path.join(docs, asset)));
+  });
   try {
-    const ctx = await browser.newContext({ reducedMotion: "reduce" });
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const base = "http://127.0.0.1:" + server.address().port + prefix;
+    const ctx = await browser.newContext({
+      reducedMotion: "reduce",
+      acceptDownloads: true,
+    });
     const errors = [];
-    // Serve only known static files through a mock project prefix. Block all other requests.
+    // Keep ZIP downloads on an actual loopback connection. Block all outside requests.
     await ctx.route("**/*", (route) => {
       const request = route.request();
       const url = request.url().split("?")[0];
@@ -110,8 +182,7 @@ async function run() {
         if (request.method() !== "GET") break;
         if (url === pathToFileURL(path.join(docs, name)).href)
           return route.continue();
-        if (url === base + name)
-          return route.fulfill({ path: path.join(docs, name) });
+        if (url === base + name) return route.continue();
       }
       errors.push(request.url());
       return route.abort();
@@ -132,6 +203,7 @@ async function run() {
     assert((await page.innerText("#decisions")).includes("₩100,000"));
     await page.click("summary");
     await layouts(page);
+    await verifyKit(page);
     await page.click("#more");
     assert.deepEqual(await states(), ["inactive", "alert", "alert"]);
     await page.check("#swap");
@@ -181,6 +253,7 @@ async function run() {
       await page.getAttribute("#lab", "href"),
       base + "index.html?lang=en#evidence",
     );
+    await verifyKit(page);
     await page.focus("#play");
     await page.keyboard.press("Enter");
     assert.equal(await page.getAttribute("#play", "aria-pressed"), "true");
@@ -192,13 +265,15 @@ async function run() {
     assert.deepEqual(await states(), ["inactive", "over", "alert"]);
     await page.click("#language");
     assert.equal(await page.getAttribute("html", "lang"), "ko");
+    assert((await page.innerText("#download")).includes("키트 받기"));
     assert.deepEqual(errors, []);
     console.log(
       "Sift verified",
       count,
-      "offer and budget cases, 28 layouts, local files, simulated project prefix and replay.",
+      "offer and budget cases, 28 layouts, replay, ZIP bytes on local and project URLs.",
     );
   } finally {
+    server.close();
     await browser.close();
   }
 }

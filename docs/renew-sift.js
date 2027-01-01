@@ -241,6 +241,29 @@
     $("lab").href = $("home").href + "#evidence";
     stop();
   }
+  let copyTimer;
+  $("copy").onclick = async () => {
+    const code = $("command");
+    const label = $("copy").querySelector("span");
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      label.textContent = t("복사했습니다", "Copied");
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      label.textContent = t(
+        "선택한 명령어를 복사하세요",
+        "Copy the selected command",
+      );
+    }
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => {
+      label.textContent = t("명령어 복사", "Copy command");
+    }, 4000);
+  };
   $("play").onclick = () => {
     if (timers.length || budget() === null) return stop();
     render(0);

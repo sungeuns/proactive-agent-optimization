@@ -61,6 +61,9 @@ class Publish(unittest.TestCase):
         files = p.documents()
         self.assertEqual(tuple(files), p.FILES)
         self.assertIn(b"caret.svg", files["home.css"])
+        for name in ("OfferWatch-Sift.zip", "offerwatch-sift-skill.zip"):
+            self.assertIn(("downloads/" + name).encode(), files["renew-sift.ko.html"])
+            self.assertTrue(files["downloads/" + name].startswith(b"PK"))
         for key in ("caret.svg", "site.css", "page.js", "engine.js", "panels.js"):
             self.assertTrue(files[key])
 

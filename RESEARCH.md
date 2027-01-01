@@ -2,6 +2,8 @@
 
 ## Start with a measured alert
 
+- [Expiry after restart](research/catch-renew-rejoin.ko.md) · [1,920 return time scenarios](research/catch-renew-rejoin-timing.ko.md) · [Offline OpenClaw skill](pilot/renew-sift-skill.ko.md)
+
 - [Overlapping sales model](docs/renew-sift.ko.html?lang=en) · [Two products and 100 local watches](research/catch-renew-sift.ko.md) · [88 price snapshots](research/catch-renew-sift-data.ko.md) · [Replay code](pilot/renew-sift.ko.md)
 
 - [Replay the experiment](docs/index.html#demo) · [All demos](docs/lab.html) · [Connect one product](pilot/renew-launch.ko.md)

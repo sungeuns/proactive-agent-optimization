@@ -43,6 +43,8 @@ FILES = (
     "renew-sift.ko.html",
     "renew-sift.js",
     "renew-sift.css",
+    "downloads/OfferWatch-Sift.zip",
+    "downloads/offerwatch-sift-skill.zip",
 )
 CONFIG = {"source": SOURCE, "build_type": "legacy"}
 
@@ -194,6 +196,25 @@ def documents():
             and WOO in app.namelist()
             and app.read(WOO) == files[FILES[3]],
             "Check Launchpad ZIP files.",
+        )
+    with ZipFile(BytesIO(files["downloads/OfferWatch-Sift.zip"])) as demo:
+        require(
+            demo.testzip() is None
+            and {
+                "__main__.py",
+                "tools/samples.json",
+                "tools/offerwatch_renew_sift_demo.py",
+            }.issubset(demo.namelist()),
+            "Check the Sift replay download.",
+        )
+    with ZipFile(BytesIO(files["downloads/offerwatch-sift-skill.zip"])) as skill:
+        require(
+            skill.testzip() is None
+            and sorted(skill.namelist())
+            == ["offerwatch-sift/OfferWatch-Sift.zip", "offerwatch-sift/SKILL.md"]
+            and skill.read("offerwatch-sift/OfferWatch-Sift.zip")
+            == files["downloads/OfferWatch-Sift.zip"],
+            "Check the OpenClaw Sift replay skill.",
         )
     return files
 

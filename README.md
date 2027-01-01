@@ -6,6 +6,10 @@
 
 **What if another item goes on sale first?** In a two-product store, waiting for any sale used the last price check too soon. Matching the product and delivered price locally led to 11/12 timely alerts with an HTML table and 12/12 with JSON. One late recheck separated the formats. [Try the overlapping sales model](docs/renew-sift.ko.html?lang=en) · [Measured results](research/catch-renew-sift.ko.md) · [Agent example](pilot/renew-sift.ko.md)
 
+[Download the offline replay kit](docs/downloads/OfferWatch-Sift.zip?raw=1) and run `python3 -I -B -S OfferWatch-Sift.zip demo both` with Python 3.12 or later. The JSON output separates the public signal, the later price check and the recorded time on screen. No install or account is required.
+
+[OpenClaw skill and isolated test](pilot/renew-sift-skill.ko.md) · [What happens after an agent restart?](research/catch-renew-rejoin.ko.md)
+
 ## Try the price alert
 
 - **Sellers** can [find repeat discounts in the sample or a store CSV](docs/renew-roundtrip.ko.html#shop). Add an agent log to check when the alert appeared.
