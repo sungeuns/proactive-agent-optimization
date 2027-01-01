@@ -49,6 +49,11 @@ FILES = (
     "renew-margin.js",
     "renew-margin.css",
     "downloads/offerwatch_margin.py",
+    "renew-correct.ko.html",
+    "renew-correct.css",
+    "renew-correct.js",
+    "renew-correct-records.js",
+    "downloads/offerwatch_clear.py",
 )
 CONFIG = {"source": SOURCE, "build_type": "legacy"}
 

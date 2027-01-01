@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="theme-color" content="#fafaf7" />
+    <title>할인 알림은 언제 사라질까요? — OfferWatch</title>
+    <link rel="icon" href="pulse.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="renew-sift.css" />
+    <link rel="stylesheet" href="renew-correct.css" />
+    <script defer src="renew-correct-records.js"></script>
+    <script defer src="renew-correct.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" id="home" href="./index.html"
+          ><img src="pulse.svg" alt="" width="33" height="33" />OfferWatch</a
+        >
+        <button id="language" lang="en" aria-label="English">EN</button>
+        <a class="back" id="lab" href="./index.html#evidence"
+          >← <span data-en="Results">실험 결과</span></a
+        >
+      </div>
+    </header>
+    <main class="wrap">
+      <p class="kicker" data-en="Screen measurements · WooCommerce">
+        WooCommerce · 화면 실측 기록
+      </p>
+      <h1>
+        <span data-en="Price changed.">가격이 바뀌면,</span>
+        <em data-en="Alert still showing?">알림은 언제 사라질까요?</em>
+      </h1>
+      <p
+        class="intro"
+        data-en="Six agents displayed the same discount. Replay a store update and check how long each screen showed the old offer. Try an unrelated change to see which agents dismissed a valid alert."
+      >
+        같은 할인 알림을 여섯 화면에 띄웠습니다. 매장 정보가 바뀐 뒤 기존 가격이
+        언제까지 보였는지, 다른 상품을 수정하면 유효한 알림까지 사라지는지
+        확인해 보세요.
+      </p>
+      <noscript
+        >기록을 보려면 JavaScript를 켜 주세요. Enable JavaScript for the
+        replay.</noscript
+      >
+      <p
+        role="alert"
+        id="missing"
+        hidden
+        data-en="The recording is missing. Open this page with renew-correct-records.js in the same folder."
+      >
+        실측 기록을 열 수 없습니다. 같은 폴더에 renew-correct-records.js가
+        있는지 확인하세요.
+      </p>
+      <section id="study" hidden>
+        <div class="filters">
+          <div role="group" id="scenarios" aria-label="매장 변경">
+            <button data-case="reprice" data-en="₩1 increase">1원 인상</button>
+            <button data-case="cancel" data-en="Cancellation">할인 취소</button>
+            <button data-case="sold" data-en="Sold out">품절</button>
+            <button data-case="cut" data-en="Earlier end">마감 단축</button>
+            <button data-case="other" data-en="Another item">다른 상품</button>
+            <button data-case="same" data-en="Stock count">재고 수량</button>
+          </div>
+          <div role="group" id="stores" aria-label="매장">
+            <button data-run="first" data-en="Store 1">매장 1</button>
+            <button data-run="repeat" data-en="Store 2">매장 2</button>
+          </div>
+        </div>
+        <div class="summary">
+          <div class="offerCard">
+            <div>
+              <span data-en="Alert · CL-01">알림 · CL-01</span>
+              <strong data-en="₩100,000">100,000원</strong>
+              <span data-en="Including delivery">배송비 포함</span>
+            </div>
+            <img src="headset.svg" alt="" />
+          </div>
+          <div class="finding" role="status">
+            <h2 id="change"></h2>
+            <p id="contrast"></p>
+            <p id="latency"></p>
+          </div>
+        </div>
+        <section class="chart">
+          <div class="heading">
+            <h2 data-en="What stayed on screen?">기존 알림이 보인 구간</h2>
+            <div class="legend">
+              <span data-en="Valid">유효</span>
+              <span data-en="Outdated">조건 불일치</span>
+              <span data-en="First blank">첫 빈 화면</span>
+            </div>
+          </div>
+          <div class="player">
+            <button id="play" aria-pressed="false"></button>
+            <label
+              for="clock"
+              class="sr"
+              data-en="Time since update in milliseconds"
+              >변경 공개 시점 기준 시간 (밀리초)</label
+            >
+            <input type="range" step="1" id="clock" />
+            <output id="stamp" for="clock"></output>
+          </div>
+          <p id="phase"></p>
+          <div class="axis" aria-hidden="true">
+            <span data-en="Agent rule">비서의 판단 기준</span>
+            <span data-en="0 ms = store update">0ms = 매장 변경 공개</span>
+            <span data-en="Last price / First blank (ms)"
+              >마지막 표시 / 첫 빈 화면 (ms)</span
+            >
+          </div>
+          <ol id="rows"></ol>
+          <p
+            class="explain"
+            data-en="Each bar connects the first and last screen samples showing ₩100,000. The dark dot marks the next confirmed blank screen. The exact clearing time falls between samples. The moving line lets you explore the recorded intervals."
+          >
+            막대는 100,000원이 보인 첫 표본과 마지막 표본을 잇습니다. 검은 점은
+            그 뒤 처음으로 빈 화면을 확인한 시각입니다. 정확히 언제 사라졌는지는
+            두 표본 사이에서 알 수 없습니다. 시간 막대를 움직여 기록을
+            살펴보세요.
+          </p>
+          <p class="explain" id="bounds"></p>
+        </section>
+        <details>
+          <summary data-en="See timestamps, decisions and update sizes">
+            판단 근거와 관측 시각, 신호 크기 보기
+          </summary>
+          <ul id="details"></ul>
+        </details>
+      </section>
+      <section class="notes">
+        <h2 data-en="When should an agent keep the alert?">
+          언제 알림을 유지해야 할까요?
+        </h2>
+        <p
+          data-en="The agents received store updates in order. A change elsewhere in the store need not affect this item. Check the product, SKU, delivered total, availability and sale window. A shortened deadline can require earlier removal even when the price stays the same. Do not extend an alert just because the sale was extended."
+        >
+          비서는 매장 변경을 빠짐없이 순서대로 받았습니다. 다른 상품의 변경은 이
+          할인에 영향을 주지 않을 수 있습니다. 상품 번호와 SKU, 배송 포함 총액,
+          재고 여부, 행사 기간을 함께 확인하세요. 금액이 그대로여도 마감이
+          앞당겨지면 그때 알림을 거둬야 합니다. 행사가 연장돼도 기존 알림을
+          자동으로 연장하지 않습니다.
+        </p>
+        <p
+          data-en="Negative times precede publication at 0 ms. The seller's save request started 573–778 ms earlier. The largest observed sampling gap was 55 ms. One sample was unreadable with the full bulletin when Store 2 sold out. The bars show intervals between observations."
+        >
+          0ms는 변경을 공개한 시점이고 음수는 공개 전입니다. 판매자의 저장
+          요청부터 공개까지 573~778ms가 따로 걸렸습니다. 관측 간격은 최대
+          55ms였습니다. 매장 2의 품절 사례에서 전체 할인 목록을 읽은 화면의 표본
+          한 개를 판독할 수 없었습니다. 막대는 관측한 표본 사이의 구간입니다.
+        </p>
+        <p
+          data-en="Each store is an isolated WooCommerce installation. We sampled Linux virtual desktops. This replay sends no alerts and tells us nothing about human attention, purchases or phone notifications. Timing varies with the store, computer and connection."
+        >
+          격리된 WooCommerce 매장에서 Linux 가상 화면을 관측했습니다. 재생할
+          때는 알림을 보내지 않습니다. 사람의 열람, 구매와 실제 휴대전화 알림은
+          측정하지 않았습니다. 매장과 기기, 연결 상태에 따라 시간은 달라집니다.
+        </p>
+      </section>
+      <section class="kit">
+        <div>
+          <p class="kicker" data-en="For agent builders">비서 개발자용</p>
+          <h2 data-en="Check one active alert offline">
+            표시 중인 알림 한 건 점검하기
+          </h2>
+          <p
+            data-en="Compare two local offer lists. The checker recommends keeping, shortening or closing a notice. It never controls your screen."
+          >
+            기기에 저장한 할인 목록 두 개를 대조해 알림을 유지할지, 마감을
+            줄일지, 닫을지 확인합니다. 이 도구는 화면을 조작하지 않습니다.
+          </p>
+          <a
+            id="download"
+            download="offerwatch_clear.py"
+            href="./downloads/offerwatch_clear.py"
+            data-en="Download Python checker ↓"
+            >Python 검사 도구 받기 ↓</a
+          >
+        </div>
+        <div>
+          <code dir="ltr">python3 -I -B -S offerwatch_clear.py --demo</code>
+          <p
+            data-en="If code opens in a browser, save it as offerwatch_clear.py. Use Python 3.12 or later."
+          >
+            코드가 보이면 offerwatch_clear.py로 저장하세요. Python 3.12 이상이
+            필요합니다.
+          </p>
+          <div class="resources">
+            <a
+              href="https://github.com/sungeuns/proactive-agent-optimization/blob/main/pilot/renew-clear.ko.md"
+              data-en="Usage guide (Korean) ↗"
+              >사용법 ↗</a
+            >
+            <a
+              href="https://github.com/sungeuns/proactive-agent-optimization/blob/main/research/catch-renew-correct.ko.md"
+              data-en="Study and limitations (Korean) ↗"
+              >실험 방법과 한계 ↗</a
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

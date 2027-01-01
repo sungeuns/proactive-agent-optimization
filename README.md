@@ -14,6 +14,8 @@
 
 ## Try the price alert
 
+**What if the price changes after delivery?** Across six lab price increases, cancellations and stockouts, a correction list cut median time to a blank screen from 2,161.5 to 16.5 ms after publication. Counting from the start of the store command, it fell from 2,786 to 638 ms. [Replay six screens](docs/renew-correct.ko.html?lang=en) · [Seller and agent example](pilot/renew-clear.ko.md) · [Evidence and lost messages](research/catch-renew-correct.ko.md)
+
 - **Sellers** can [find repeat discounts in the sample or a store CSV](docs/renew-roundtrip.ko.html#shop). Add an agent log to check when the alert appeared.
 - **Agent developers** can [replay the alert and get the ZIP](docs/renew-roundtrip.ko.html). Follow the [local run guide](pilot/renew-roundtrip.ko.md) to check the result.
 

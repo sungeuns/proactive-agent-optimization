@@ -62,6 +62,15 @@ class Publish(unittest.TestCase):
         self.assertEqual(tuple(files), p.FILES)
         self.assertIn(b"caret.svg", files["home.css"])
         self.assertIn(b"renew-margin.ko.html", files["index.html"])
+        self.assertIn(b"renew-correct.ko.html", files["index.html"])
+        for part in (
+            "renew-correct.js",
+            "renew-correct-records.js",
+            "renew-correct.css",
+            "downloads/offerwatch_clear.py",
+        ):
+            self.assertIn(part.encode(), files["renew-correct.ko.html"])
+            self.assertTrue(files[part])
         for part in (
             "renew-margin.js",
             "renew-margin.css",

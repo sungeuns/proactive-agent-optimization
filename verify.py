@@ -339,6 +339,8 @@ CHECKS = (
     (*PYTHON, "-m", "optional.catch_renew_margin"),
     (*PYTHON, "-m", "optional.catch_renew_margin_data"),
     (*PYTHON, "-m", "optional.catch_renew_margin_probe"),
+    (*PYTHON, "-m", "optional.catch_renew_correct"),
+    (*PYTHON, "-m", "optional.catch_renew_correct_data"),
     (*PYTHON, "-m", "optional.catch_renew_launch"),
     (*PYTHON, "-m", "optional.catch_renew_launch_history"),
     (*PYTHON, "-m", "optional.catch_renew_launch_host"),

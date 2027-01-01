@@ -14,6 +14,8 @@
 
 ## 할인 알림을 직접 시험해 보세요
 
+**알림이 뜬 뒤 가격이 1원 오른다면?** 가격 인상·취소·품절 여섯 건에서 정정 발표 후 첫 빈 화면까지 중앙값은 2,161.5ms에서 16.5ms로 줄었습니다. 판매자 명령 시작부터는 2,786ms에서 638ms로 줄었습니다. [화면 6개 비교](docs/renew-correct.ko.html) · [판매자·비서용 판정 도구](pilot/renew-clear.ko.md) · [실험과 유실 대조](research/catch-renew-correct.ko.md)
+
 - **판매자**는 [예시나 매장 CSV에서 재할인을 찾아보세요](docs/renew-roundtrip.ko.html#shop). 비서의 기록을 더하면 마감 전에 알림이 떴는지 확인할 수 있습니다.
 - **비서 개발자**는 [알림을 재생하고 실습 ZIP을 받으세요](docs/renew-roundtrip.ko.html). [로컬 실행 안내](pilot/renew-roundtrip.ko.md)를 따라 결과를 확인하세요.
 

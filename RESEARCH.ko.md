@@ -2,6 +2,8 @@
 
 ## 첫 실험과 도입 안내
 
+- [이미 표시한 금액을 정정하는 실험](research/catch-renew-correct.ko.md) · [화면별 시각 재생](docs/renew-correct.ko.html) · [같은 가격에 앞당겨진 종료일](research/catch-renew-correct-data.ko.md) · [기존 알림과 새 매장 목록 비교](pilot/renew-clear.ko.md)
+
 - [마감 직전의 가격 확인](research/catch-renew-margin.ko.md) · [공개 판촉 자료 102판 재생](research/catch-renew-margin-data.ko.md) · [대기 시간 바꾸기](docs/renew-margin.ko.html) · [WooCommerce 페이지 검사](pilot/renew-margin.ko.md)
 
 - [재시작 후 만료 확인](research/catch-renew-rejoin.ko.md) · [복귀 시점 1,920개](research/catch-renew-rejoin-timing.ko.md) · [오프라인 스킬](pilot/renew-sift-skill.ko.md)

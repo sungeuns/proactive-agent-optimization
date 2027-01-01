@@ -6,6 +6,9 @@ study=optional.catch_renew_rejoin_live
 if [ "${1-}" = margin ]; then
   study=optional.catch_renew_margin_live
   shift
+elif [ "${1-}" = correct ]; then
+  study=optional.catch_renew_correct_live
+  shift
 fi
 exec bwrap --unshare-all --die-with-parent --new-session --clearenv \
   --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/sbin /sbin \
@@ -14,6 +17,7 @@ exec bwrap --unshare-all --die-with-parent --new-session --clearenv \
   --ro-bind artifacts/woo/wordpress.zip /lab/artifacts/woo/wordpress.zip \
   --ro-bind artifacts/woo/woocommerce.zip /lab/artifacts/woo/woocommerce.zip \
   --ro-bind tools /lab/tools \
+  --ro-bind docs/downloads/offerwatch_clear.py /lab/docs/downloads/offerwatch_clear.py \
   --ro-bind optional /lab/optional --ro-bind artifacts/native-tools /lab/artifacts/native-tools \
   --dev /dev --proc /proc --tmpfs /tmp --dir /tmp/.X11-unix \
   --tmpfs /usr/share/glvnd/egl_vendor.d \

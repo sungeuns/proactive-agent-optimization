@@ -123,8 +123,31 @@
     }
     tick(zero);
   }
-  const studies = ["flash", "sift", "rejoin", "margin", "scheduled"];
+  const studies = ["flash", "sift", "rejoin", "margin", "correct", "scheduled"];
   function study() {
+    if (topic === "correct")
+      return {
+        title: t(
+          "방금 보낸 할인 가격이 바뀌었다면?",
+          "What if the price changes after the alert?",
+        ),
+        body: t(
+          "가격 인상·취소·품절 6건에서 발표 후 첫 빈 화면까지 중앙값이 2,161.5ms에서 16.5ms로 줄었습니다. 판매자가 변경을 요청한 시점부터는 2,786ms와 638ms였습니다.",
+          "For six price increases, cancellations and stockouts, median time from publication to a blank screen fell from 2,161.5 to 16.5 ms. From the start of the store command it fell from 2,786 to 638 ms.",
+        ),
+        note: t(
+          "12건을 사후에 함께 셌습니다. 무효 6건은 150ms 안에 닫고, 마감 단축 2건과 정상 4건은 유효 기한의 마지막 300ms 구간까지 유지한 뒤 제때 닫아야 합니다. 정정 본문은 전체 목록 1,636B, 정정 목록 258B였습니다.",
+          "Post-study tally. Clear six invalid prices within 150 ms. For two shortened and four unchanged offers, keep the price into the last 300 ms and clear it by expiry. Update bodies totaled 1,636 B for full lists and 258 B for corrections.",
+        ),
+        rows: [
+          [t("원래 마감까지", "Original timer"), 4, 12, false],
+          [t("변경마다 닫기", "Close on any change"), 6, 12, false],
+          [t("재고 있는 상품 ID", "In-stock IDs"), 8, 12, false],
+          [t("상품 + 총액", "Item + total"), 10, 12, false],
+          [t("전체 할인 목록", "Full sale list"), 12, 12, true],
+          [t("정정 목록", "Corrections only"), 12, 12, true],
+        ],
+      };
     if (topic === "margin")
       return {
         title: t(
@@ -242,6 +265,10 @@
       root + (topic === "scheduled" ? "launch" : topic) + ".ko.md";
     $("finding").textContent = title;
     $("findingText").textContent = body;
+    $("measure").textContent =
+      topic === "correct"
+        ? t("유효한 동안 유지하고 제때 닫음", "Kept and cleared on time")
+        : t("마감 전 정확한 표시", "Correct alerts before expiry");
     $("caveat").textContent = note;
     $("bars").replaceChildren();
     for (const [name, count, all, signal] of rows) {
@@ -281,6 +308,7 @@
       el.href = "lab.html?lang=" + (en ? "en" : "ko");
     $("trySift").href = "renew-sift.ko.html?lang=" + (en ? "en" : "ko");
     $("tryMargin").href = "renew-margin.ko.html?lang=" + (en ? "en" : "ko");
+    $("tryCorrect").href = "renew-correct.ko.html?lang=" + (en ? "en" : "ko");
     $("language").textContent = en ? "한국어" : "EN";
     $("language").lang = en ? "ko" : "en";
     $("language").setAttribute("aria-label", en ? "한국어" : "English");

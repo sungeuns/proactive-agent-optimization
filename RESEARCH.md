@@ -2,6 +2,8 @@
 
 ## Start with a measured alert
 
+- [Corrections after display](research/catch-renew-correct.ko.md) · [Compare six screens](docs/renew-correct.ko.html?lang=en) · [Earlier expiry at the same price](research/catch-renew-correct-data.ko.md) · [Check an active alert against a later bulletin](pilot/renew-clear.ko.md)
+
 - [Delayed hints and corrections](research/catch-renew-margin.ko.md) · [Replay of 102 retail promotion issues](research/catch-renew-margin-data.ko.md) · [Change the delay](docs/renew-margin.ko.html?lang=en) · [Check a WooCommerce product page](pilot/renew-margin.ko.md)
 
 - [Expiry after restart](research/catch-renew-rejoin.ko.md) · [1,920 return time scenarios](research/catch-renew-rejoin-timing.ko.md) · [Offline OpenClaw skill](pilot/renew-sift-skill.ko.md)
