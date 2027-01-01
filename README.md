@@ -23,6 +23,8 @@ Open [the offline replay](docs/lantern-latch.ko.html) in a browser and select **
 
 ## When did alerts improve?
 
+**Can a change to the HTML alone recover missed alerts?** With the same visible text and JSON-LD, removing the article wrapper around one theme’s product description raised on-time alerts from 14 to 20 out of 20 in each OpenClaw mode. The long, clipped case still failed. [Replay six approaches](docs/markup-shape.ko.html?lang=en) · [Check your agent output and cart](docs/markup-channel.ko.html?lang=en#check) · [Results and trade-offs](research/markup-shape.ko.md)
+
 **Can your agent read the shipping rate?** We kept the visible price sentence identical and added the rate to JSON-LD. On-time alerts rose from 10 to 16 out of 16 for the CSS reader. Both OpenClaw extraction modes stayed at 14. [Compare placements and generate a store example](docs/markup-channel.ko.html?lang=en) · [Measurements and counterexamples](research/markup-channel.ko.md)
 
 **Can the agent still catch a discount after restarting?** In isolated WooCommerce trials, both pages that quoted shipping showed 8 of 12 alerts on time. Listing the packing fee too raised that to 12 with the same number of cart checks. Each trial repeated six cases twice. [Compare both trials](docs/markup.ko.html?lang=en#liveLab) · [Evidence and limitations](research/markup-live.ko.md)

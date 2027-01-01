@@ -23,6 +23,8 @@
 
 ## 알림이 달라진 조건
 
+**화면을 그대로 두고 HTML 구조만 바꾸면 어떨까요?** 한 테마에서 상품 설명을 감싼 article 태그만 없애자 OpenClaw 두 모드의 기한 내 알림이 각각 20건 중 14건에서 20건으로 늘었습니다. 긴 본문이 잘린 대조 사례는 놓쳤습니다. [여섯 가지 방식 비교](docs/markup-shape.ko.html) · [내 추출문과 장바구니 점검](docs/markup-channel.ko.html#check) · [실측 결과와 한계](research/markup-shape.ko.md)
+
 **내 비서가 배송비를 읽을 수 있을까요?** 화면에 같은 문장과 가격을 두고 JSON-LD에 배송료를 더했습니다. 지정 문단을 찾는 비서의 기한 내 알림은 16건 중 10건에서 16건으로 늘었습니다. OpenClaw로 본문을 추출한 두 방식은 각각 14건으로 같았습니다. [문장 위치 비교와 매장용 코드 만들기](docs/markup-channel.ko.html) · [실험과 반례](research/markup-channel.ko.md)
 
 **비서가 재시작해도 새 할인을 잡을까요?** WooCommerce에서 배송비만 적은 두 방식은 각각 12건 중 8건을 제때 표시했습니다. 포장비도 본문에 적자 같은 횟수의 장바구니 확인으로 각각 12건을 표시했습니다. 동일한 여섯 사례를 두 번씩 측정한 실험입니다. [포장비 표시 전후 비교](docs/markup.ko.html#liveLab) · [실측 결과와 한계](research/markup-live.ko.md)

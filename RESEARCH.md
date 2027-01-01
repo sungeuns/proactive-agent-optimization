@@ -2,6 +2,8 @@
 
 ## Start with a measured alert
 
+- [Change the description boundary while preserving the visible price](research/markup-shape.ko.md) · [Six layouts and their failure cases](docs/markup-shape.ko.html?lang=en) · [Check your agent output and cart](docs/markup-channel.ko.html?lang=en#check)
+
 - [Same visible price, four ways to read it](research/markup-channel.ko.md) · [OpenClaw and HTML replay](docs/markup-channel.ko.html?lang=en) · [Compare ten description lengths](docs/markup-channel.ko.html?lang=en#depth) · [Generate matching shipping examples](docs/markup-channel.ko.html?lang=en#seller)
 
 - [Fresh WooCommerce carts and browser restarts](research/markup-live.ko.md) · [Try the packing fee disclosure](docs/markup.ko.html?lang=en#liveLab) · [Equal cart budgets](results/markup-live-budget.json) · [Experiment design](docs/designs/markup-live.md)

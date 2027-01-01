@@ -330,6 +330,183 @@
     depth();
   }
   const copies = document.querySelectorAll("[data-copy]");
+  const samples = document.querySelectorAll("[data-example]");
+  const amounts = (unit, fee) =>
+    /^[1-9]\d{0,8}$/.test(unit) && /^(0|[1-9]\d{0,8})$/.test(fee);
+  let offer;
+  const quote = (fee) =>
+    offer.sku +
+    " 국내 비회원 단품 가격 " +
+    digits(offer.unit) +
+    "원 배송비 " +
+    digits(fee) +
+    "원";
+  function compare(unit, fee) {
+    const changes = [];
+    if (unit !== offer.unit) changes.push(t("상품가 ", "Item ") + won(unit));
+    if (fee !== offer.fee) changes.push(t("배송비 ", "Shipping ") + won(fee));
+    return changes.length
+      ? ["warn", t("기준과 다름 · ", "Mismatch · ") + changes.join(" / ")]
+      : [
+          "match",
+          t("상품가와 배송비 일치 · ", "Item and fee match · ") +
+            won(unit + fee),
+        ];
+  }
+  // Keep the scoped sentence rules in sync with optional/markup-channel-agent.cjs.
+  // Pasted content is only a string. Never parse it as HTML or render it.
+  function inspectText(raw) {
+    if (raw.length > 65536 || new TextEncoder().encode(raw).length > 65536)
+      return [
+        "warn",
+        t(
+          "64 KiB를 넘어서 검사하지 않았습니다.",
+          "Input exceeds 64 KiB. No check ran.",
+        ),
+      ];
+    if (!raw.trim())
+      return [
+        "idle",
+        t(
+          "추출문이나 예시를 넣어 보세요.",
+          "Paste the output or choose a sample.",
+        ),
+      ];
+    const prefix = offer.sku + " 국내 비회원 단품 가격";
+    const hits = [];
+    let embedded = false,
+      other = false;
+    for (const [i, s] of raw.split(/\r\n?|\n/).entries()) {
+      const line = s
+        .trim()
+        .replace(/\s+/g, " ")
+        .replace(/^[-+*] /, "")
+        .replace(/^(\*{1,2}|_{1,2})(.+)\1$/, "$2")
+        .trim();
+      if (line === prefix || line.startsWith(prefix + " "))
+        hits.push([i + 1, line.slice(prefix.length)]);
+      else if (/^[A-Za-z0-9_-]+ 국내 비회원 단품 가격 /.test(line))
+        other = true;
+      else if (line.includes(prefix)) embedded = true;
+    }
+    if (hits.length > 1)
+      return [
+        "warn",
+        t(
+          "같은 상품 문장이 " + hits.length + "개입니다. 한 줄만 남기세요.",
+          hits.length + " matching SKU lines. Keep just one.",
+        ),
+      ];
+    if (!hits.length)
+      return [
+        "warn",
+        embedded
+          ? t(
+              "문장이 다른 내용에 섞였습니다. 별도 줄에 두세요.",
+              "The quote is embedded in other text. Give it its own line.",
+            )
+          : other
+            ? t(
+                "다른 상품 문장만 찾았습니다. 코드를 확인하세요.",
+                "Found a different SKU. Check the code.",
+              )
+            : t(
+                "해당 문장을 찾지 못했습니다. 원본과 추출 위치를 확인하세요.",
+                "No scoped line found. Check the source and placement.",
+              ),
+      ];
+    const [n, line] = hits[0];
+    const at = t(n + "행 · ", "Line " + n + " · ");
+    const match =
+      /^ ([1-9]\d{0,2}(?:,\d{3}){0,3})원 배송비 (0|[1-9]\d{0,2}(?:,\d{3}){0,3})원$/.exec(
+        line,
+      );
+    if (!match)
+      return [
+        "warn",
+        at +
+          t(
+            "형식을 확인하세요. 쉼표와 문장 끝까지 기준과 맞춰 주세요.",
+            "Check comma groups and the end of the line against the example.",
+          ),
+      ];
+    const [state, result] = compare(
+      Number(match[1].replaceAll(",", "")),
+      Number(match[2].replaceAll(",", "")),
+    );
+    return [state, at + result];
+  }
+  function inspectCart() {
+    const unit = $("cart-unit").value,
+      fee = $("cart-fee").value;
+    if (!unit && !fee)
+      return [
+        "idle",
+        t("장바구니 금액을 입력하세요.", "Enter both cart amounts."),
+      ];
+    if (!amounts(unit, fee))
+      return [
+        "warn",
+        t(
+          "상품가 1원 이상, 배송비 0원 이상으로 각각 9자리 이내 정수를 입력하세요.",
+          "Use up to 9 digits for each amount. Price starts at ₩1 and shipping at ₩0.",
+        ),
+      ];
+    return compare(Number(unit), Number(fee));
+  }
+  function check() {
+    const invalid = [
+      "idle",
+      t(
+        "먼저 기준 금액과 코드를 확인하세요.",
+        "Check the expected price and SKU first.",
+      ),
+    ];
+    const raw = $("extracted").value;
+    const [state, reading] = offer ? inspectText(raw) : invalid;
+    const [status, cart] = offer ? inspectCart() : invalid;
+    const cut = $("truncated").value;
+    $("reading").parentElement.dataset.state =
+      state === "match" && cut !== "no" ? "idle" : state;
+    $("reading").textContent = reading;
+    $("cut-hint").textContent =
+      state === "idle" || cut === "no"
+        ? ""
+        : cut === "yes"
+          ? t(
+              "도구가 잘림을 보고했습니다. 누락이나 중복은 전체 본문에서 다시 확인하세요.",
+              "The tool reported truncation. Recheck omissions and duplicates in the full output.",
+            )
+          : t(
+              "잘림 여부를 모릅니다. 입력한 범위만 비교했습니다.",
+              "Truncation unknown. Only the pasted portion was checked.",
+            );
+    $("cart-check").dataset.state = status;
+    $("cart-check").textContent = cart;
+  }
+  for (const b of samples)
+    b.onclick = () => {
+      const line = quote(offer.fee);
+      $("extracted").value = {
+        match: "- **" + line + "**",
+        stale: quote(offer.fee === 4000 ? 2500 : 4000),
+        duplicate: line + "\n" + line,
+        missing: "상품 설명\n배송비는 장바구니에서 확인하세요.",
+      }[b.dataset.example];
+      $("truncated").value = "no";
+      check();
+    };
+  $("extracted").oninput = () => {
+    $("truncated").value = "unknown";
+    check();
+  };
+  for (const field of document.querySelectorAll("#check input, #truncated"))
+    field.oninput = check;
+  $("clear-check").onclick = () => {
+    for (const id of ["cart-fee", "cart-unit", "extracted"]) $(id).value = "";
+    $("truncated").value = "unknown";
+    check();
+  };
   function generate() {
     const sku = $("sku").value;
     const unit = $("unit").value,
@@ -340,10 +517,7 @@
         "영문·숫자로 시작해 영문·숫자·밑줄·하이픈만 32자 이내로 입력하세요.",
         "Start with a letter or digit. Use up to 32 letters, digits, underscores or hyphens.",
       );
-    else if (
-      !/^[1-9]\d{0,8}$/.test(unit) ||
-      !/^(0|[1-9]\d{0,8})$/.test(shipping)
-    )
+    else if (!amounts(unit, shipping))
       error = t(
         "쉼표 없이 9자리 이내 정수로 입력하세요. 상품가는 1원 이상, 배송비는 0원 이상입니다.",
         "Use up to 9 digits without commas. Price starts at ₩1 and shipping at ₩0.",
@@ -354,16 +528,16 @@
       t("단품 총액 ", "Single item total ") +
         won(Number(unit) + Number(shipping));
     $("total").classList.toggle("error", !!error);
-    for (const b of copies) b.disabled = !!error;
-    $("html").textContent = error
+    for (const b of [...copies, ...samples]) b.disabled = !!error;
+    offer = error ? null : { sku, unit: Number(unit), fee: Number(shipping) };
+    const line = offer ? quote(offer.fee) : "";
+    $("expected").textContent = line || "—";
+    $("html").textContent = error ? "" : '<p class="ow-quote">' + line + "</p>";
+    $("short").textContent = error
       ? ""
-      : '<p class="ow-quote">' +
-        sku +
-        " 국내 비회원 단품 가격 " +
-        digits(Number(unit)) +
-        "원 배송비 " +
-        digits(Number(shipping)) +
-        "원</p>";
+      : '<!doctype html><html lang="ko"><meta charset="utf-8"><title>단품 배송 안내</title><main><article><h1>단품 배송 안내</h1><p>' +
+        line +
+        "</p></article></main></html>";
     $("json").textContent = error
       ? ""
       : JSON.stringify(
@@ -385,6 +559,7 @@
           null,
           1,
         );
+    check();
   }
   for (const b of copies)
     b.onclick = async () => {
@@ -420,6 +595,7 @@
     $("language").setAttribute("aria-label", t("English", "한국어"));
     $("home").href = "./index.html?lang=" + lang;
     $("back").href = "./markup.ko.html?lang=" + lang;
+    $("shapeLink").href = "./markup-shape.ko.html?lang=" + lang;
     if (data) {
       matrix();
       menu();

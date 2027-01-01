@@ -311,6 +311,8 @@
     $("tryCorrect").href = "renew-correct.ko.html?lang=" + (en ? "en" : "ko");
     $("tryFold").href = "renew-fold.ko.html?lang=" + (en ? "en" : "ko");
     $("tryMarkup").href = "markup.ko.html?lang=" + (en ? "en" : "ko");
+    $("tryCheck").href =
+      "markup-channel.ko.html?lang=" + (en ? "en" : "ko") + "#check";
     $("language").textContent = en ? "한국어" : "EN";
     $("language").lang = en ? "ko" : "en";
     $("language").setAttribute("aria-label", en ? "한국어" : "English");

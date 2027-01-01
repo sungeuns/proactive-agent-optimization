@@ -33,7 +33,8 @@ Object.assign(plans, {
   expiry: "HHL",
   stale: "HHL",
 });
-const byArm = (fn) => Object.fromEntries(arms.map((k) => [k, fn(k)]));
+const byArm = (fn, keys = arms) =>
+  Object.fromEntries(keys.map((k) => [k, fn(k)]));
 
 async function withReader(use, expected = 210) {
   const worker = spawn(
@@ -170,12 +171,26 @@ function prepare({ pages, unit, shipping }, layout, stale, length = 80) {
   assert.deepEqual(graph("C"), b);
   return { pages: html, sentence };
 }
+async function observeText(extract, html, mode, sentence) {
+  const { text, ...meta } = await extract({ html, mode });
+  return {
+    text,
+    meta: {
+      ...meta,
+      sha256: digest(text),
+      bytes: Buffer.byteLength(text),
+      quotes: text.replace(/\s+/g, " ").split(sentence).length - 1,
+      ld: text.includes("shippingRate"),
+    },
+  };
+}
 async function phase(
   extract,
   ask,
   observe,
   page,
   { name, step, preset, order },
+  study = null,
 ) {
   const [unit, shipping, fee] = presets[preset];
   const configured = await ask({ op: "set", unit, shipping, fee });
@@ -187,12 +202,17 @@ async function phase(
   for (const k of ["unit", "shipping", "version", "allVersion"])
     assert.equal(listing[k], configured[k]);
   const layout = name.includes("-") ? name.split("-")[0] : "renamed";
-  const { pages, sentence } = prepare(
-    listing,
-    layout,
-    name === "stale" && step === 2,
-  );
-  assert(await page.evaluate(parity, { pages, sentence }));
+  const { pages, sentence, notice } = study
+    ? await study.publish(listing, name, step, extract)
+    : prepare(listing, layout, name === "stale" && step === 2);
+  if (study) {
+    // The separate summary intentionally has no theme, description or cart form.
+    const { D, ...full } = pages;
+    assert(await page.evaluate(parity, { pages: full, sentence }));
+    assert(
+      await page.evaluate(parity, { pages: { notice: D }, sentence: notice }),
+    );
+  } else assert(await page.evaluate(parity, { pages, sentence }));
   const {
     first,
     carts: [probe],
@@ -210,8 +230,8 @@ async function phase(
     revoked,
     first,
     probe,
-    hashes: byArm((k) => digest(pages[k])),
-    bytes: byArm((k) => Buffer.byteLength(pages[k])),
+    hashes: byArm((k) => digest(pages[k]), Object.keys(pages)),
+    bytes: byArm((k) => Buffer.byteLength(pages[k]), Object.keys(pages)),
     paired: true,
     sameText: true,
     requested: {},
@@ -221,26 +241,33 @@ async function phase(
     const mode = id.slice(0, -1);
     const html = pages[id.at(-1)];
     if (mode === "css" || mode === "line") return html;
-    const { text, ...meta } = await extract({ html, mode });
-    out.extract[id] = {
-      ...meta,
-      sha256: digest(text),
-      bytes: Buffer.byteLength(text),
-      quotes: text.replace(/\s+/g, " ").split(sentence).length - 1,
-      ld: text.includes("shippingRate"),
-    };
-    return text;
+    const { text, meta } = await observeText(
+      extract,
+      html,
+      mode,
+      id.endsWith("D") ? notice : sentence,
+    );
+    out.extract[id] = meta;
+    return study && meta.truncated ? "" : text;
   }
   const handle = gate({
     ask,
     out,
     pages: read,
     step,
-    methods,
+    methods: study?.methods ?? methods,
     hold: name === "expiry" && step === 2,
   });
   const { base, value } = await observe(handle, (base) =>
-    page.evaluate(runPhase, { base, step, order, revoked, limit, end }),
+    page.evaluate(runPhase, {
+      base,
+      step,
+      order,
+      revoked,
+      limit,
+      end,
+      shape: !!study,
+    }),
   );
   assert(Number.isSafeInteger(out.ack));
   assert.deepEqual(
@@ -272,4 +299,4 @@ if (require.main === module)
     console.error(e);
     process.exitCode = 1;
   });
-module.exports = { prepare, withReader };
+module.exports = { prepare, withReader, phase, observeText };

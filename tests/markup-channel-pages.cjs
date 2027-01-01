@@ -4,6 +4,12 @@
 // visible text in Chromium and confirms the amounts against a fresh cart.
 const assert = require("node:assert/strict");
 const { prepare } = require("../optional/markup-channel-browser.cjs");
+const {
+  variants,
+  select,
+  size,
+  trial,
+} = require("../optional/markup-shape-browser.cjs");
 
 const cart =
   '<form class="cart" method="post"><button class="single_add_to_cart_button">담기</button></form>';
@@ -135,3 +141,78 @@ assert.throws(
 console.log(
   "Woo page parity, quote placement, stale rate and invalid inputs passed.",
 );
+
+for (const count of [1, 5, 13, 43, 121, 512]) {
+  const name = count === 512 ? "cut" : "p" + count + "-late";
+  const { pages, sentence, notice } = variants(fixture(4000), name, 0);
+  const { A, B, C, D, F } = pages;
+  assert.equal(size(name, 0), count);
+  assert.equal(sentence, notice);
+  const source = prepare(fixture(4000), "long", false, count).pages;
+  assert.equal(A, source.A);
+  assert.equal(B, source.C);
+  assert.equal(C.length, B.length);
+  assert(
+    C.includes('<article><p class="ow-detail">' + sentence + "</p>" + cart),
+  );
+  assert.equal(C.replace("<article>", ""), B.replace("<article>", ""));
+  for (const form of [B, C])
+    assert.equal(F, form.replace("<article>", "").replace("</article>", ""));
+  assert(!D.includes(cart) && !D.includes("script"));
+  for (const html of Object.values(pages))
+    assert.equal(html.split(sentence).length, 2);
+}
+assert.equal(size("shift", 0), 1);
+assert.equal(size("shift", 1), 43);
+for (const [name, step, rate, wrong] of [
+  ["stale", 2, 2500, "4,000원"],
+  ["phantom", 1, 4000, "2,500원"],
+]) {
+  const x = variants(fixture(rate), name, step);
+  assert(x.notice.endsWith(wrong) && x.pages.D.includes(x.notice));
+  assert(!x.pages.F.includes(x.notice) && x.pages.F.includes(x.sentence));
+}
+const ok = { truncated: false, quotes: 1 };
+const all = { textB: ok, markdownB: ok, textC: ok, markdownC: ok };
+assert.equal(select(all), "B");
+for (const invalid of [
+  { ...ok, truncated: true },
+  { ...ok, quotes: 0 },
+  { ...ok, quotes: 2 },
+]) {
+  assert.equal(select({ ...all, textB: invalid }), "C");
+  assert.equal(select({ ...all, markdownB: invalid, textC: invalid }), "B");
+}
+async function calibration() {
+  const lab = trial();
+  let reads = 0;
+  const extract = async ({ html }) => {
+    reads++;
+    return {
+      text: html.includes('<article><p class="ow-detail">')
+        ? "LEAD-B 국내 비회원 단품 가격 97,500원 배송비 4,000원"
+        : "",
+      truncated: false,
+    };
+  };
+  for (let i = 0; i < 3; i++) {
+    const { pages } = await lab.publish(
+      fixture(i === 2 ? 2500 : 4000),
+      "p5-late",
+      i,
+      extract,
+    );
+    assert.equal(pages.E, pages.C);
+    assert.equal(reads, 4);
+  }
+}
+calibration()
+  .then(() =>
+    console.log(
+      "Verified matched layouts, compact notice and fixed registration choice.",
+    ),
+  )
+  .catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  });

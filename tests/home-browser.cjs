@@ -124,6 +124,10 @@ async function main() {
         await page.locator("#tryMarkup").getAttribute("href"),
         "markup.ko.html?lang=" + locale,
       );
+      assert.equal(
+        await page.locator("#tryCheck").getAttribute("href"),
+        "markup-channel.ko.html?lang=" + locale + "#check",
+      );
       for (const key of [
         "flash",
         "sift",

@@ -114,17 +114,20 @@ def acquisition(row, layout, cart, stale, revoked, index):
     return expected
 
 
-def trial(case, number, sequence, first, index):
-    fields(case, ("name", "restart", "staleRejected", "phases"))
-    name = tuple(CASES)[number]
+def trial(
+    case, number, sequence, first, index, *, cases=CASES, read=None, preflight=None
+):
+    extra = ("preflight",) if preflight else ()
+    fields(case, ("name", "restart", "staleRejected", "phases", *extra))
+    name = tuple(cases)[number]
     need(case["name"] == name and isinstance(case["phases"], list))
     need(case["restart"] is True and case["staleRejected"] is True)
-    layout = name.split("-")[0] if name in PRIMARY else "renamed"
-    state = {m: {"spent": 0, "done": False, "revoked": False} for m in METHODS}
-    scores = {m: Counter(watches=1, with_registration=1) for m in METHODS}
+    choice = preflight(case["preflight"], index) if preflight else None
+    state = {m: {"spent": 0, "done": False, "revoked": False} for m in sequence}
+    scores = {m: Counter(watches=1, with_registration=1) for m in sequence}
     timings, extraction = [], []
     first_offer = None
-    for step, (code, row) in enumerate(zip(CASES[name], case["phases"], strict=True)):
+    for step, (code, row) in enumerate(zip(cases[name], case["phases"], strict=True)):
         fields(
             row,
             (
@@ -153,15 +156,20 @@ def trial(case, number, sequence, first, index):
         exact(row["probe"], cart)
         exact(row["first"], first)
         revoked = name == "revoke" and step == 2
-        stale = name == "stale" and step == 2
         need(row["revoked"] is revoked)
-        publications(row, layout, cart, stale, index)
-        seen = acquisition(row, layout, cart, stale, revoked, index)
+        if read is None:
+            layout = name.split("-")[0] if name in PRIMARY else "renamed"
+            stale = name == "stale" and step == 2
+            publications(row, layout, cart, stale, index)
+            seen = acquisition(row, layout, cart, stale, revoked, index)
+            samples = row["extract"]
+        else:
+            seen, samples = read(row, name, step, cart, index, choice)
         timings.append(
             live.clocks(row, seen, step == 0, name == "expiry" and step == 2)
         )
         timings[-1]["cart_at_us"] = row["cartAt"]
-        extraction.append((row["extract"], seen))
+        extraction.append((samples, seen))
         # Every watch gets its own enrollment cart. On later observations a
         # missing or ambiguous price spends the same single check as a low one.
         checks = {
@@ -207,7 +215,9 @@ def trial(case, number, sequence, first, index):
     return first, scores, timings, extraction
 
 
-def audit(run, data):
+def audit(
+    run, data, *, plan=PLAN, cases=CASES, methods=METHODS, read=None, preflight=None
+):
     fields(
         data,
         (
@@ -223,25 +233,34 @@ def audit(run, data):
         ),
     )
     need(run in RUNS and data["run"] == run)
-    need(data["plan_sha256"] == sha256(PLAN.read_bytes()).hexdigest())
+    need(data["plan_sha256"] == sha256(plan.read_bytes()).hexdigest())
     need(
         isinstance(data["browser"], str)
         and re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", data["browser"])
     )
     exact([data["end"], data["limit"], data["orders"]], [END, LIMIT, 0])
-    need(isinstance(data["cases"], list) and len(data["cases"]) == len(CASES))
-    sequence = METHODS if run == "first" else METHODS[::-1]
+    need(isinstance(data["cases"], list) and len(data["cases"]) == len(cases))
+    sequence = methods if run == "first" else methods[::-1]
     first, index, trials, timing, extraction = 1, {}, {}, {}, {}
     for i, case in enumerate(data["cases"]):
-        name = tuple(CASES)[i]
+        name = tuple(cases)[i]
         try:
             first, trials[name], timing[name], extraction[name] = trial(
-                case, i, sequence, first, index
+                case,
+                i,
+                sequence,
+                first,
+                index,
+                cases=cases,
+                read=read,
+                preflight=preflight,
             )
         except ValueError as error:
             raise ValueError(f"Invalid {run} ledger in {name}") from error
     exact(data["cartCount"], first - 1)
     gets = sum(len(meta) for phases in extraction.values() for meta, _ in phases)
+    if preflight:
+        gets += sum(len(case["preflight"]) for case in data["cases"])
     exact(data["openclaw"], {"version": VERSION, "gets": gets})
     return trials, timing, extraction
 

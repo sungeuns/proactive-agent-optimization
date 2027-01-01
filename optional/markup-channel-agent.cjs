@@ -2,10 +2,21 @@
 
 // Playwright serializes this function into a fresh page at each observation.
 // Only the watch state crosses the process boundary. No oracle data enters here.
-async function runPhase({ base, step, order, revoked, limit, end }) {
+async function runPhase({
+  base,
+  step,
+  order,
+  revoked,
+  limit,
+  end,
+  shape = false,
+}) {
   const sku = "LEAD-B";
-  const lanes = ["css", "line", "markdown", "text"].flatMap((reader) =>
-    ["A", "B", "C"].map((arm) => reader + arm),
+  const readers = shape
+    ? ["markdown", "text"]
+    : ["css", "line", "markdown", "text"];
+  const lanes = readers.flatMap((reader) =>
+    Array.from(shape ? "ABCDEF" : "ABC", (arm) => reader + arm),
   );
   function check(ok, message) {
     if (!ok) throw Error(message);
