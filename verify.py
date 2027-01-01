@@ -6,6 +6,8 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from tools.prepare_replays import prepared
+
 ROOT = Path(__file__).resolve().parent
 PYTHON = (sys.executable, "-B")
 
@@ -2467,9 +2469,10 @@ def check_baselines():
 def main():
     if not shutil.which("node"):
         raise SystemExit("Install Node.js 20+ to run the JavaScript and interop tests.")
-    for command in CHECKS:
-        run(command)
-    check_baselines()
+    with prepared():
+        for command in CHECKS:
+            run(command)
+        check_baselines()
     print("All local checks passed.")
 
 

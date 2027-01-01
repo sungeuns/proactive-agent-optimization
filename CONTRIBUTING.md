@@ -6,7 +6,7 @@ For the separate weekly recovery experiment, run `node examples/resume/check.cjs
 
 ## Reproduce first
 
-1. Record the commit, runtime versions, system and role under test. Use a fresh copy and run `python3 -B verify.py`. The main suite needs Python 3.12+, Node 20+ and loopback access. The [browser tests](research/bindings.md) are optional.
+1. Record the commit, runtime versions, system and role under test. Use a fresh copy and run `python3 -B verify.py`. The main suite needs Python 3.12+, Node 20+ and loopback access. It rebuilds required historical ZIP and Python app files in `artifacts/` from tracked sources and removes its temporary copies on exit. If an existing copy differs, move it aside before rerunning. The [browser tests](research/bindings.md) are optional.
 2. Run [the cases](examples/vectors.json) against your own state machine. The [profile](PROFILE.md) defines the clock, update order, receipt counts and comparison command. Identify the exact implementation and upstream revision. A document parser, a connected transport and verified device delivery are different evidence.
 3. Reduce a disagreement to a synthetic case. State what the user allowed, the actual offer, clock boundaries, observed decision and expected result. Add one positive and one silent control. Use the [replay template](.github/ISSUE_TEMPLATE/replay.md) for observations and the [adapter template](.github/ISSUE_TEMPLATE/adapter.md) for integration reports.
 

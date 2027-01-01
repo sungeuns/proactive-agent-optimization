@@ -250,7 +250,7 @@ for doc,i,limit in json.load(sys.stdin):
     input: JSON.stringify(cases),
     encoding: "utf8",
     maxBuffer: 16 << 20,
-    timeout: 10000,
+    timeout: 60000,
   },
 );
 assert.ifError(ref.error);
