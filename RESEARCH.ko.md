@@ -2,6 +2,8 @@
 
 ## 첫 실험과 도입 안내
 
+- [끊긴 동안 바뀐 할인 복구](research/catch-renew-fold.ko.md) · [재접속 실험실](docs/renew-fold.ko.html) · [102판의 중간 변경](research/catch-renew-fold-data.ko.md) · [압축 후 크기](research/catch-renew-fold-scale.ko.md) · [판매자와 비서용 ZIP](pilot/renew-fold.ko.md)
+
 - [이미 표시한 금액을 정정하는 실험](research/catch-renew-correct.ko.md) · [화면별 시각 재생](docs/renew-correct.ko.html) · [같은 가격에 앞당겨진 종료일](research/catch-renew-correct-data.ko.md) · [기존 알림과 새 매장 목록 비교](pilot/renew-clear.ko.md)
 
 - [마감 직전의 가격 확인](research/catch-renew-margin.ko.md) · [공개 판촉 자료 102판 재생](research/catch-renew-margin-data.ko.md) · [대기 시간 바꾸기](docs/renew-margin.ko.html) · [WooCommerce 페이지 검사](pilot/renew-margin.ko.md)

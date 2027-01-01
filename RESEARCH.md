@@ -2,6 +2,8 @@
 
 ## Start with a measured alert
 
+- [Which alerts should survive a disconnect?](research/catch-renew-fold.ko.md) · [Reconnect lab](docs/renew-fold.ko.html?lang=en) · [Hidden revisions across 102 retail issues](research/catch-renew-fold-data.ko.md) · [Compressed sizes](research/catch-renew-fold-scale.ko.md) · [Seller and agent ZIP](pilot/renew-fold.ko.md)
+
 - [Corrections after display](research/catch-renew-correct.ko.md) · [Compare six screens](docs/renew-correct.ko.html?lang=en) · [Earlier expiry at the same price](research/catch-renew-correct-data.ko.md) · [Check an active alert against a later bulletin](pilot/renew-clear.ko.md)
 
 - [Delayed hints and corrections](research/catch-renew-margin.ko.md) · [Replay of 102 retail promotion issues](research/catch-renew-margin-data.ko.md) · [Change the delay](docs/renew-margin.ko.html?lang=en) · [Check a WooCommerce product page](pilot/renew-margin.ko.md)

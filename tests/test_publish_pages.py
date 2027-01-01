@@ -63,6 +63,14 @@ class Publish(unittest.TestCase):
         self.assertIn(b"caret.svg", files["home.css"])
         self.assertIn(b"renew-margin.ko.html", files["index.html"])
         self.assertIn(b"renew-correct.ko.html", files["index.html"])
+        self.assertIn(b"renew-fold.ko.html", files["index.html"])
+        for part in (
+            "renew-fold.js",
+            "renew-fold.css",
+            "downloads/OfferWatch-Fold.zip",
+        ):
+            self.assertIn(part.encode(), files["renew-fold.ko.html"])
+        self.assertTrue(files["downloads/OfferWatch-Fold.zip"].startswith(b"PK"))
         for part in (
             "renew-correct.js",
             "renew-correct-records.js",

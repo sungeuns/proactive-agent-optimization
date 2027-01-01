@@ -54,6 +54,10 @@ FILES = (
     "renew-correct.js",
     "renew-correct-records.js",
     "downloads/offerwatch_clear.py",
+    "renew-fold.ko.html",
+    "renew-fold.css",
+    "renew-fold.js",
+    "downloads/OfferWatch-Fold.zip",
 )
 CONFIG = {"source": SOURCE, "build_type": "legacy"}
 
@@ -215,6 +219,20 @@ def documents():
                 "tools/offerwatch_renew_sift_demo.py",
             }.issubset(demo.namelist()),
             "Check the Sift replay download.",
+        )
+    with ZipFile(BytesIO(files["downloads/OfferWatch-Fold.zip"])) as fold:
+        require(
+            fold.testzip() is None
+            and {
+                "__main__.py",
+                "tools/offerwatch_renew_fold.py",
+                "docs/downloads/offerwatch_clear.py",
+            }.issubset(fold.namelist())
+            and fold.read("docs/downloads/offerwatch_clear.py")
+            == files["downloads/offerwatch_clear.py"]
+            and fold.read("tools/offerwatch_renew_fold.py")
+            == (ROOT / "tools/offerwatch_renew_fold.py").read_bytes(),
+            "Check the Fold recovery download.",
         )
     with ZipFile(BytesIO(files["downloads/offerwatch-sift-skill.zip"])) as skill:
         require(

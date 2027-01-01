@@ -309,6 +309,7 @@
     $("trySift").href = "renew-sift.ko.html?lang=" + (en ? "en" : "ko");
     $("tryMargin").href = "renew-margin.ko.html?lang=" + (en ? "en" : "ko");
     $("tryCorrect").href = "renew-correct.ko.html?lang=" + (en ? "en" : "ko");
+    $("tryFold").href = "renew-fold.ko.html?lang=" + (en ? "en" : "ko");
     $("language").textContent = en ? "한국어" : "EN";
     $("language").lang = en ? "ko" : "en";
     $("language").setAttribute("aria-label", en ? "한국어" : "English");

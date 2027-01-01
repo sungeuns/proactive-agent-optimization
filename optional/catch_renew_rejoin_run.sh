@@ -9,6 +9,9 @@ if [ "${1-}" = margin ]; then
 elif [ "${1-}" = correct ]; then
   study=optional.catch_renew_correct_live
   shift
+elif [ "${1-}" = fold ]; then
+  study=optional.catch_renew_fold_live
+  shift
 fi
 exec bwrap --unshare-all --die-with-parent --new-session --clearenv \
   --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/sbin /sbin \

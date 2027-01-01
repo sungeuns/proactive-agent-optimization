@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="theme-color" content="#fafaf7" />
+    <title>놓친 할인 변경 복구하기 — OfferWatch</title>
+    <link rel="icon" href="pulse.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="renew-sift.css" />
+    <link rel="stylesheet" href="renew-fold.css" />
+    <script defer src="renew-fold.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" id="home" href="./index.html"
+          ><img src="pulse.svg" alt="" width="33" height="33" />OfferWatch</a
+        >
+        <button id="language" lang="en" aria-label="English">EN</button>
+        <a class="back" id="lab" href="./index.html#evidence"
+          >← <span data-en="Results">실험 결과</span></a
+        >
+      </div>
+    </header>
+    <main class="wrap">
+      <p class="kicker" data-en="Reconnect lab · Simulated store">
+        재접속 실험실 · 가상 매장
+      </p>
+      <h1>
+        <span data-en="One missed update.">놓친 변경 한 번,</span>
+        <em data-en="Keep the alert?">알림을 유지해도 될까요?</em>
+      </h1>
+      <p
+        class="intro"
+        data-en="Your agent displayed a discount at A, missed B and reconnected at C. Try changing B and C."
+      >
+        에이전트가 A에서 할인 알림을 띄운 뒤 B를 놓치고 C에서 재접속했습니다.
+        B와 C의 조건을 바꿔보세요.
+      </p>
+      <p class="policy">
+        <span
+          data-en="If you only need the current price, the latest snapshot may suffice. This lab checks alerts that must honor withdrawals during the gap."
+        >
+          현재 가격만 중요하다면 최신 기록으로 충분할 수 있습니다. 여기서는
+          중간에 취소된 할인까지 반영해야 하는 기존 알림을 다룹니다.
+        </span>
+        <a
+          href="https://github.com/sungeuns/proactive-agent-optimization/blob/main/research/catch-renew-fold.ko.md"
+          data-en="Read the study (KO) ↗"
+          >실험 보고서 ↗</a
+        >
+      </p>
+      <div class="board">
+        <section class="controls">
+          <div class="product">
+            <div>
+              <span data-en="Displayed at A · CL-01">알림 표시 A · CL-01</span>
+              <h2>₩100,000</h2>
+              <span data-en="₩95,000 + ₩5,000 shipping"
+                >₩95,000 + 배송비 ₩5,000</span
+              >
+            </div>
+            <img src="headset.svg" alt="" />
+          </div>
+          <div class="options">
+            <h2 data-en="Store history">판매 기록</h2>
+            <div id="scenarios">
+              <button data-case="cancel" data-en="Cancelled, then restored">
+                취소 후 재개
+              </button>
+              <button data-case="reprice" data-en="Up ₩1, then back">
+                1원 인상 후 복구
+              </button>
+              <button data-case="cut" data-en="Cut, then extended">
+                마감 단축 후 연장
+              </button>
+              <button data-case="other" data-en="Other item only">
+                다른 상품만 변경
+              </button>
+            </div>
+            <div class="edit">
+              <label for="missed" data-en="B · Missed">B · 놓친 변경</label>
+              <select id="missed"></select>
+              <label for="current" data-en="C · Reconnected">C · 재접속</label>
+              <select id="current"></select>
+            </div>
+            <p
+              class="note"
+              data-en="Each choice describes the store relative to A."
+            >
+              각 시점의 매장 상태는 A를 기준으로 선택합니다.
+            </p>
+          </div>
+        </section>
+        <section>
+          <h2 data-en="Three store snapshots">세 시점의 판매 조건</h2>
+          <ol id="offers"></ol>
+          <p
+            class="caption"
+            data-en="Prices include shipping. Times are seconds since A. The agent checks C at +2.1 s."
+          >
+            가격은 배송비를 포함합니다. 시간은 A부터 지난 초입니다. 에이전트는
+            +2.1초에 C를 확인합니다.
+          </p>
+          <div class="section-head">
+            <h2 data-en="The original alert">처음 띄운 알림은?</h2>
+            <span class="sku">CL-01</span>
+          </div>
+          <ol id="decisions"></ol>
+          <p id="insight" aria-live="polite" aria-atomic="true"></p>
+        </section>
+      </div>
+      <section class="notes">
+        <h2 data-en="How to read the corrections">정정 기록 읽는 법</h2>
+        <p
+          data-en="Only corrections for CL-01 count. A zero closes the alert, even if the sale returns. Otherwise the earliest deadline wins, including A’s original +10 s. A dash means no correction. Replaying consecutive updates or merging them once should give the same result."
+        >
+          CL-01의 정정만 적용합니다. 0이 한 번이라도 나오면 할인이 재개돼도
+          알림을 닫습니다. 그 외에는 처음 정한 +10초를 포함해 가장 이른 마감을
+          따릅니다. ‘—’는 정정이 없다는 뜻입니다. 변경을 순서대로 적용하든
+          합쳐서 한 번에 적용하든 결과는 같아야 합니다.
+        </p>
+        <p
+          data-en="The store retained all three snapshots in this simulation. If a step cannot be recovered, hide the old alert. A new alert requires a fresh, verified offer and permission to notify. This exercise measures no real delivery or screen latency."
+        >
+          이 모의 실험에서는 판매자가 세 기록을 모두 보관합니다. 중간 기록을
+          복구할 수 없다면 기존 알림을 숨기세요. 새 알림에는 새로 검증한 판매
+          조건과 알림 동의가 필요합니다. 실제 전달률이나 화면 반응 시간을 측정한
+          결과는 아닙니다.
+        </p>
+      </section>
+      <section class="notes measured" aria-labelledby="trialTitle">
+        <h2 id="trialTitle" data-en="What happened on the test screens?">
+          실제 시험 화면에서는 어땠을까요?
+        </h2>
+        <p
+          data-en="We ran six fixed cases in each of two isolated WooCommerce stores and checked Linux screen pixels after reconnecting. Each column scores the same 12 trials against a different promise."
+        >
+          격리된 WooCommerce 매장 두 곳에서 여섯 상황씩 실행한 뒤, 다시 연결된
+          Linux 화면을 확인했습니다. 같은 12건을 두 기준으로 따로 채점했습니다.
+        </p>
+        <table aria-labelledby="trialTitle">
+          <thead>
+            <tr>
+              <th scope="col" data-en="Recovery method">복구 방식</th>
+              <th scope="col" data-en="Valid now">현재 조건이 맞으면 유지</th>
+              <th scope="col" data-en="Valid throughout">계속 유효해야 유지</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-method="latest">
+              <th scope="row" data-en="Latest only">최신판만 확인</th>
+              <td>12 / 12</td>
+              <td>4 / 12</td>
+            </tr>
+            <tr data-method="all">
+              <th scope="row" data-en="Full replay">모든 기록 대조</th>
+              <td>4 / 12</td>
+              <td>12 / 12</td>
+            </tr>
+            <tr data-method="fold">
+              <th scope="row" data-en="Merged corrections">정정을 합쳐 적용</th>
+              <td>4 / 12</td>
+              <td>12 / 12</td>
+            </tr>
+          </tbody>
+        </table>
+        <p
+          data-en="If the user only needs the price now, a temporary cancellation can close a useful alert too soon. All three methods left outdated information on screen while offline."
+        >
+          지금 살 수 있는 가격만 중요하다면 중간 취소를 반영해 유용한 알림을
+          너무 일찍 닫을 수 있습니다. 세 방식 모두 연결이 끊긴 동안에는 잘못된
+          정보가 화면에 남았습니다.
+        </p>
+      </section>
+      <section class="kit">
+        <div>
+          <p class="kicker">OfferWatch Fold</p>
+          <h2 data-en="Check this history locally">
+            내 컴퓨터에서 같은 기록 검증하기
+          </h2>
+          <p
+            data-en="Save your selections as a fictional shop.example history. No customer data, account or upload."
+          >
+            선택한 조건을 가상 매장 shop.example의 기록으로 저장합니다. 고객
+            정보나 로그인, 서버 전송이 없습니다.
+          </p>
+          <div class="actions">
+            <button id="export" data-en="Save history.json ↓">
+              history.json 저장 ↓
+            </button>
+            <a
+              id="download"
+              href="downloads/OfferWatch-Fold.zip"
+              download
+              data-en="Get checker ZIP ↓"
+              >검증 도구 ZIP ↓</a
+            >
+          </div>
+        </div>
+        <div>
+          <h3>Python 3.12+ · macOS / Linux</h3>
+          <p
+            data-en="Run from the folder containing both files. Compare the folded output with this prediction. The deadline is in Unix milliseconds."
+          >
+            두 파일을 저장한 폴더에서 실행한 뒤 folded 판정을 아래 예상값과
+            대조하세요. 마감 시각은 유닉스 밀리초입니다.
+          </p>
+          <div class="command">
+            <!-- prettier-ignore -->
+            <code>python3 -I -B -S OfferWatch-Fold.zip compare &lt; history.json</code>
+            <code id="prediction"></code>
+          </div>
+          <nav>
+            <a
+              href="https://github.com/sungeuns/proactive-agent-optimization/blob/main/pilot/renew-fold.ko.md"
+              data-en="Seller guide (KO) ↗"
+              >판매자 가이드 ↗</a
+            >
+          </nav>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
