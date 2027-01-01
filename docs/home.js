@@ -334,6 +334,8 @@
       : window.OfferWatch.validate(JSON.stringify(packet[step]), step);
     for (const b of document.querySelectorAll("[data-runtime]"))
       b.setAttribute("aria-pressed", String(b.dataset.runtime === runtime));
+    for (const link of document.querySelectorAll("[data-sdk]"))
+      link.href = "sdk.html?lang=" + (en ? "en" : "ko") + "&runtime=" + runtime;
     for (const b of document.querySelectorAll("[data-step]"))
       b.setAttribute("aria-pressed", String(b.dataset.step === step));
     $("quickCommand").textContent =

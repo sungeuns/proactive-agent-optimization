@@ -1,6 +1,6 @@
 # Help reproduce a requested alert
 
-For the proposed [OfferWatch 0.2 profile](docs/spec/0.2/PROFILE.md), start with the [merchant and agent kit](docs/spec/0.2/README.md). The version folder and the corresponding kit carry [Apache-2.0](docs/spec/0.2/LICENSE). Contributions there must be available under those terms. Leave other projects' materials and data under their own terms.
+For the proposed [OfferWatch 0.2 profile](docs/spec/0.2/PROFILE.md), start with the [merchant and agent kit](docs/spec/0.2/README.md). The version folder, corresponding kit and [SDKs](sdk/README.md) carry [Apache-2.0](docs/spec/0.2/LICENSE). Contributions there must be available under those terms. Leave other projects' materials and data under their own terms.
 
 Use the [interoperability template](.github/ISSUE_TEMPLATE/interoperability.md) for a change or mismatch. Give an affected role, a reproducible synthetic example, expected and observed decisions, impact on older clients and a proposed migration. Changes to syntax or decisions need a new profile ID and directory. Compatible updates require an updated artifact version, tests, package and release notes. Keep existing released URLs available. Proposed changes remain drafts until reviewed.
 

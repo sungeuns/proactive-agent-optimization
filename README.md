@@ -7,7 +7,7 @@
 1. The [shop](https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/?lang=en#merchant) updates the quote when the price, stock or mandatory fees change. It sends an `offer.changed` hint with the SKU and revision to a verified subscriber.
 2. The [agent](https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/?lang=en#agent) authenticates the hint and reads the current KRW total and stock from `GET /offers/{sku}` at the agreed shop. It keeps the budget and consent private and rechecks them before notifying.
 
-## Check a price alert locally
+**[Install the SDK with pip or npm](https://sungeuns.github.io/proactive-agent-optimization/sdk.html?lang=en)** to build messages and evaluate raw responses inside your app. For a local check without installing anything, use the standalone files below.
 
 Run `cd docs/spec/0.2` from the repository root or unzip the [developer kit](https://sungeuns.github.io/proactive-agent-optimization/downloads/OfferWatch-0.2.0.zip) and run `cd OfferWatch-0.2.0`. Choose **Python 3.12+ or Node.js 20+**. No packages or API keys are required.
 
@@ -62,4 +62,4 @@ python3 -I -B artifacts/OfferWatch-Latch.zip demo
 
 Earlier section links now live in the [full research index](RESEARCH.md). For an older bookmark, keep its fragment and replace `README.md` with `RESEARCH.md`.
 
-The [portable 0.2 profile and kit](docs/spec/0.2/README.md) are available under [Apache-2.0](docs/spec/0.2/LICENSE). There is no project-wide license. Third-party data retains its own terms.
+The [portable 0.2 profile and kit](docs/spec/0.2/README.md) and [SDK](sdk/README.md) are available under [Apache-2.0](docs/spec/0.2/LICENSE). There is no project-wide license. Third-party data retains its own terms.

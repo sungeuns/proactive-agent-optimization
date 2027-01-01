@@ -7,7 +7,7 @@
 1. [매장](https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/?lang=ko#merchant)은 가격·재고·필수 비용이 바뀌면 견적을 갱신하고 인증된 구독자에게 상품과 변경 번호를 담은 `offer.changed` 신호를 보냅니다.
 2. [에이전트](https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/?lang=ko#agent)는 신호를 인증하고 미리 합의한 매장의 `GET /offers/{sku}`에서 최신 원화 총액과 재고를 확인합니다. 예산과 동의는 로컬에 보관하고 알리기 직전에 다시 확인합니다.
 
-## 로컬에서 가격 알림 조건 확인하기
+**[pip 또는 npm으로 SDK 설치하기](https://sungeuns.github.io/proactive-agent-optimization/sdk.html?lang=ko)** · 앱에서 메시지를 만들고 원문을 대조할 때 사용하세요. 설치 없이 판정만 확인하려면 아래 단독 실행 예제를 사용하세요.
 
 저장소 최상위에서 `cd docs/spec/0.2`를 실행하거나 [개발 키트](https://sungeuns.github.io/proactive-agent-optimization/downloads/OfferWatch-0.2.0.zip)를 풀고 `cd OfferWatch-0.2.0`을 실행하세요. 추가 패키지 없이 **Python 3.12 이상 또는 Node.js 20 이상** 중 하나로 실행합니다.
 
@@ -62,4 +62,4 @@ python3 -I -B artifacts/OfferWatch-Latch.zip demo
 
 기존 항목과 제목은 [전체 연구 목록](RESEARCH.ko.md)에 보존했습니다. 예전 북마크는 주소의 `README.ko.md`를 `RESEARCH.ko.md`로 바꾸고 `#` 뒤의 항목을 그대로 두면 됩니다.
 
-[새 0.2 규격과 해당 키트](docs/spec/0.2/README.md)에 [Apache-2.0](docs/spec/0.2/LICENSE)을 적용합니다. 저장소 전체에 적용되는 라이선스는 없습니다. 외부 데이터는 원출처의 조건을 따릅니다.
+[0.2 규격과 해당 키트](docs/spec/0.2/README.md), [SDK](sdk/README.md)에 [Apache-2.0](docs/spec/0.2/LICENSE)을 적용합니다. 저장소 전체에 적용되는 라이선스는 없습니다. 외부 데이터는 원출처의 조건을 따릅니다.

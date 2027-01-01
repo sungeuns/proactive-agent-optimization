@@ -15,6 +15,8 @@ CHECKS = (
     # Keep stdlib discovery first. All subsequent checks run repository code.
     (*PYTHON, "-m", "unittest", "discover", "-s", "tests"),
     (*PYTHON, "-m", "tools.offerwatch_profile"),
+    (*PYTHON, "-m", "tools.offerwatch_sdk"),
+    ("node", "tests/offerwatch-sdk.cjs"),
     ("node", "tests/offerwatch-packet.cjs"),
     (*PYTHON, "-m", "optional.lantern_latch_pulse_continuous_trial"),
     (*PYTHON, "-m", "optional.lantern_latch_pulse_continuous_field"),

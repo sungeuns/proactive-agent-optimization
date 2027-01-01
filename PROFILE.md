@@ -4,7 +4,7 @@
 
 **Implement the [portable 0.2 contract](docs/spec/0.2/PROFILE.md)** · [Merchant](https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/?lang=en#merchant) · [Agent](https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/?lang=en#agent) · [Check your messages](https://sungeuns.github.io/proactive-agent-optimization/spec/0.2/?lang=en#check) · [Machine-readable index](docs/offerwatch.json)
 
-The versioned contract defines the portable change and quote messages, acceptance rules and single-observation decisions. This document describes the original reference lab, transport experiments and lifecycle suite. Its fixed merchant `demo` is one binding of the portable alias. Keep the lab's internal negative controls separate from the public KRW quote. The portable kit release is 0.2.0. Only [the versioned materials](docs/spec/0.2/README.md) and their corresponding ZIP carry Apache-2.0.
+The versioned contract defines the portable change and quote messages, acceptance rules and single-observation decisions. This document describes the original reference lab, transport experiments and lifecycle suite. Its fixed merchant `demo` is one binding of the portable alias. Keep the lab's internal negative controls separate from the public KRW quote. The portable kit release is 0.2.0. [The versioned materials](docs/spec/0.2/README.md), their corresponding ZIP and the [installable SDKs](sdk/README.md) carry Apache-2.0.
 
 A user may want a queen mattress only if it costs at most KRW 700,000 with delivery. A merchant knows when a specific offer changes. The assistant knows whether to interrupt the user. These roles can exchange a small change reference without exchanging the buyer’s budget, messages or personal history.
 
