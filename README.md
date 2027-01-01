@@ -23,7 +23,7 @@ Open [the offline replay](docs/lantern-latch.ko.html) in a browser and select **
 
 ## When did alerts improve?
 
-**Can a change to the HTML alone recover missed alerts?** Across four WooCommerce themes, removing the article wrapper around the description raised on-time alerts from 23 to 39 out of 40 with OpenClaw Markdown. Hermes browser text stayed at 39. Adding JSON-LD alone changed neither result. [Compare both tools](docs/markup-shape.ko.html?lang=en#themes) · [Replay six layouts](docs/markup-shape.ko.html?lang=en) · [Check your agent output and cart](docs/markup-channel.ko.html?lang=en#check) · [Results and trade-offs](research/markup-theme.ko.md)
+**Can a change to the HTML alone recover missed alerts?** Across four WooCommerce themes, removing the article wrapper around the description raised on-time alerts from 23 to 39 out of 40 with OpenClaw Markdown. Hermes browser text stayed at 39. Adding JSON-LD alone changed neither result. [Compare both tools](docs/markup-shape.ko.html?lang=en#themes) · [Replay six layouts](docs/markup-shape.ko.html?lang=en) · [Check your agent output and cart](docs/markup-channel.ko.html?lang=en#check) · [Results and trade-offs](research/markup-theme.ko.md) · [Estimate repeated HTTP traffic](docs/markup-shape.ko.html?lang=en#wire-model)
 
 **Can your agent read the shipping rate?** We kept the visible price sentence identical and added the rate to JSON-LD. On-time alerts rose from 10 to 16 out of 16 for the CSS reader. Both OpenClaw extraction modes stayed at 14. [Compare placements and generate a store example](docs/markup-channel.ko.html?lang=en) · [Measurements and counterexamples](research/markup-channel.ko.md)
 

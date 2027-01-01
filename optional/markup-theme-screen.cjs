@@ -15,6 +15,9 @@ const files = [
   "markup-theme.css",
   "markup-theme.js",
   "markup-theme-data.js",
+  "markup-wire.css",
+  "markup-wire.js",
+  "markup-wire-data.js",
   "pulse.svg",
 ];
 const themes = [

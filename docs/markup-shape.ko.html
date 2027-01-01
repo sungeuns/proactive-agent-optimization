@@ -14,9 +14,12 @@
     <link rel="stylesheet" href="markup.css" />
     <link rel="stylesheet" href="markup-shape.css" />
     <link rel="stylesheet" href="markup-theme.css" />
+    <link rel="stylesheet" href="markup-wire.css" />
     <script defer src="markup-shape-data.js"></script>
     <script defer src="markup-theme-data.js"></script>
     <script defer src="markup-theme.js"></script>
+    <script defer src="markup-wire-data.js"></script>
+    <script defer src="markup-wire.js"></script>
     <script defer src="markup-shape.js"></script>
   </head>
   <body>
@@ -310,6 +313,13 @@
         </details>
         <div class="links">
           <a
+            id="wireJump"
+            href="#wire"
+            hidden
+            data-en="Count the cost of repeat visits ↓"
+            >재방문 때 실제 전송량 보기 ↓</a
+          >
+          <a
             id="theme-test"
             href="./markup-channel.ko.html#check"
             data-en="Check your own agent output →"
@@ -319,6 +329,201 @@
             href="https://github.com/sungeuns/proactive-agent-optimization/blob/main/research/markup-theme.ko.md"
             data-en="Methods and limits ↗"
             >실험 조건과 한계 ↗</a
+          >
+        </div>
+      </section>
+      <section id="wire" aria-labelledby="wire-title" hidden>
+        <div class="theme-header">
+          <p class="kicker" data-en="HTTP · From signup to the last check">
+            HTTP · 등록부터 마지막 확인까지
+          </p>
+          <h2 id="wire-title" data-en="How much does a price watch download?">
+            가격을 지켜보는 동안 얼마나 내려받을까요?
+          </h2>
+          <p
+            class="intro"
+            data-en="All five watches start with the same product page. Move the slider to count every response so far. Compare an unchanged page with one whose HTML comment changes on each visit."
+          >
+            다섯 비서 모두 같은 상품 페이지로 시작합니다. 슬라이더를 움직여
+            등록부터 해당 시점까지 받은 응답의 크기를 비교해 보세요. 가격이
+            그대로여도 HTML 주석만 바뀌면 결과가 달라집니다.
+          </p>
+        </div>
+        <div class="sheet wire-panel">
+          <div class="wire-tools">
+            <label
+              ><span data-en="Store conditions">매장 조건</span
+              ><select id="wire-case"></select
+            ></label>
+            <label
+              ><span data-en="Run">회차</span
+              ><select id="wire-run">
+                <option value="first" data-en="First">1차</option>
+                <option value="repeat" data-en="Repeat">2차</option>
+              </select></label
+            >
+            <label class="wire-time"
+              ><span data-en="Observation">관측 시점</span>
+              <output id="wire-now" for="wire-step"></output>
+              <input id="wire-step" type="range" min="0" max="24" value="24" />
+            </label>
+          </div>
+          <div class="theme-columns">
+            <div>
+              <table id="wire-grid">
+                <thead>
+                  <tr>
+                    <th scope="col" data-en="Reading method">판독 방식</th>
+                    <th scope="col" data-en="Total received">누적 응답 크기</th>
+                    <th scope="col" data-en="Alerts">알림</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+              <p
+                class="note"
+                data-en="Select a byte count for the request log. Alerts count only cart-verified displays before the 3-second deadline."
+              >
+                숫자를 누르면 해당 방식의 요청 기록을 볼 수 있습니다. 알림은
+                카트로 검증하고 3초 안에 표시를 확인한 건수입니다.
+              </p>
+              <p id="wire-ratio"></p>
+            </div>
+            <div id="wire-detail">
+              <h3 id="wire-choice"></h3>
+              <p id="wire-read"></p>
+              <ol id="wire-log"></ol>
+              <p id="wire-reason" role="status"></p>
+              <p id="wire-price"></p>
+            </div>
+          </div>
+        </div>
+        <section
+          id="wire-model"
+          class="sheet"
+          aria-labelledby="wire-model-title"
+        >
+          <h3
+            id="wire-model-title"
+            data-en="Estimate the response size for your store"
+          >
+            우리 매장의 응답량 계산하기
+          </h3>
+          <p
+            class="note"
+            data-en="Enter average response sizes with headers and the number of responses from one watch. A sale starts on the final visit. The notice stays current and the agent verifies that cut on the full page. The estimate stays on this device."
+          >
+            한 상품을 지켜본 동안의 응답 횟수와 헤더를 포함한 평균 크기를
+            입력하세요. 마지막에만 할인이 있고 안내는 최신이며, 비서는 할인을
+            원본에서 다시 확인한다고 가정합니다. 이 기기에서만 계산합니다.
+          </p>
+          <div class="wire-presets">
+            <button
+              type="button"
+              id="wire-stable"
+              data-en="Use stable page values"
+            >
+              고정 문서 예시
+            </button>
+            <button
+              type="button"
+              id="wire-dynamic"
+              data-en="Use changing page values"
+            >
+              주석 변경 예시
+            </button>
+          </div>
+          <div id="wire-inputs">
+            <label
+              ><span data-en="200s incl. signup">200 횟수 · 등록 포함</span
+              ><input id="wire-ok" type="number" min="2" max="1000000" required
+            /></label>
+            <label
+              ><span data-en="304 responses">304 횟수</span
+              ><input
+                id="wire-same"
+                type="number"
+                min="0"
+                max="1000000"
+                required
+            /></label>
+            <label
+              ><span data-en="200 with ETag (B)">상품 200 · ETag 포함 (B)</span
+              ><input
+                id="wire-tagged"
+                type="number"
+                min="1"
+                max="100000000"
+                required
+            /></label>
+            <label
+              ><span data-en="304 size (B)">304 응답 (B)</span
+              ><input
+                id="wire-short"
+                type="number"
+                min="1"
+                max="100000000"
+                required
+            /></label>
+            <label
+              ><span data-en="200 without ETag (B)"
+                >상품 200 · ETag 제외 (B)</span
+              ><input
+                id="wire-plain"
+                type="number"
+                min="1"
+                max="100000000"
+                required
+            /></label>
+            <label
+              ><span data-en="Notice size (B)">짧은 안내 (B)</span
+              ><input
+                id="wire-small"
+                type="number"
+                min="1"
+                max="100000000"
+                required
+            /></label>
+          </div>
+          <p id="wire-estimate" role="status"></p>
+          <p
+            class="note"
+            data-en="Examples round the first run's mean sizes to whole bytes. Conditional GET counts every 200 and 304. The other option adds two product responses to one notice per revisit. A missing or outdated notice can add extra reads."
+          >
+            예시는 1차 평균 크기를 정수로 반올림했습니다. 조건부 요청은 모든
+            200과 304를 합산합니다. 재확인 방식은 상품 두 번과 재방문마다 받은
+            안내를 더합니다. 안내가 사라지거나 늦어지면 추가 요청이 생길 수
+            있습니다.
+          </p>
+        </section>
+        <details class="theme-help">
+          <summary data-en="What did the browser measure?">
+            측정한 비용과 시간의 범위
+          </summary>
+          <p
+            data-en="Chromium read real HTTP/1.1 responses on this lab's loopback server. Values include status, headers and gzip bodies for product and notice GETs. They exclude requests, network setup, carts and inbox traffic. No model or customer was involved."
+          >
+            실험용 로컬 서버에서 Chromium이 받은 상품과 안내의 HTTP/1.1 응답을
+            쟀습니다. 상태 줄, 헤더와 gzip 본문을 포함합니다. 요청, 연결, 카트와
+            수신함 트래픽은 제외합니다. 모델과 실제 고객은 참여하지 않았습니다.
+          </p>
+          <p
+            data-en="On signup the reader discovers a local JSON link in the HTML. The age check rejects future timestamps and notices at least 60 seconds old. Price checks use simulated one-minute intervals. The 3-second deadline uses a separate real clock shared by all paths. The browser restarts before the last visit."
+          >
+            등록할 때 HTML에서 같은 폴더의 안내 링크를 찾습니다. 시각 검사는
+            미래 또는 60초 이상 지난 안내를 거릅니다. 관측 간격은 가상 1분이며,
+            다섯 경로가 공유하는 3초 표시 기한은 실제로 쟀습니다. 마지막 방문
+            전에 브라우저를 다시 시작합니다.
+          </p>
+        </details>
+        <div class="links">
+          <a href="#themes" data-en="Compare the two reading tools ↑"
+            >두 판독 도구 비교 ↑</a
+          >
+          <a
+            href="https://github.com/sungeuns/proactive-agent-optimization/blob/main/research/markup-wire.ko.md"
+            data-en="Methods, measurements and limits ↗"
+            >측정 방법과 한계 ↗</a
           >
         </div>
       </section>

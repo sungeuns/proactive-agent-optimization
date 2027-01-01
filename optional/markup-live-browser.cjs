@@ -116,7 +116,7 @@ function gate({ ask, out, pages, hold, step, methods = lanes }) {
   let stage = "open",
     start;
   const time = () => clock() - start;
-  return async function handle(route, body) {
+  async function handle(route, body) {
     if (route.startsWith("page/")) {
       assert(!out.revoked);
       assert.equal(stage, "cart");
@@ -175,7 +175,12 @@ function gate({ ask, out, pages, hold, step, methods = lanes }) {
       default:
         throw Error("Unexpected gateway transition");
     }
+  }
+  handle.elapsed = () => {
+    assert.equal(stage, "cart");
+    return time();
   };
+  return handle;
 }
 
 async function gateway(use) {
@@ -197,9 +202,15 @@ async function gateway(use) {
       );
     }
     const active = current;
-    if (!active || !req.url.startsWith(active.base)) return reject();
-    const route = req.url.slice(active.base.length);
-    const read = route.startsWith("page/");
+    if (!active) return reject();
+    // Watch resources keep their URLs across observations. Only an active
+    // experiment exposing this handler can serve one, and only by GET.
+    const watch =
+      typeof active.handle.serve === "function" &&
+      req.url.startsWith(prefix + "watch/");
+    if (!watch && !req.url.startsWith(active.base)) return reject();
+    const route = req.url.slice(watch ? prefix.length : active.base.length);
+    const read = watch || route.startsWith("page/");
     if (req.method !== (read ? "GET" : "POST")) return reject();
     if (
       !read &&
@@ -213,6 +224,7 @@ async function gateway(use) {
       assert(raw.length <= 4096);
     }
     if (active !== current) return reject();
+    if (watch) return active.handle.serve({ route, req, res });
     const result = await active.handle(route, read ? null : JSON.parse(raw));
     if (active !== current) return reject();
     res.setHeader(
@@ -366,13 +378,15 @@ async function runStore(
     context = null;
   }
   for (const [name, pathway] of Object.entries(plans)) {
+    assert(typeof pathway === "string" && pathway.length >= 3);
     profile = mkdtempSync(path.join(tmpdir(), "ow-profile-"));
     const phases = [];
     let oldBase;
     try {
       await launch();
-      for (let step = 0; step < 3; step++) {
-        if (step === 2) {
+      for (let step = 0; step < pathway.length; step++) {
+        const restart = step === pathway.length - 1;
+        if (restart) {
           await close();
           await launch();
         }
@@ -386,7 +400,7 @@ async function runStore(
             ),
             phases.at(-1).state,
           );
-        if (step === 2) {
+        if (restart) {
           const code = await page.evaluate(
             async (url) => (await fetch(url, { cache: "no-store" })).status,
             oldBase + "page/" + methods[0],

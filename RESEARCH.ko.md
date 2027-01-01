@@ -2,6 +2,8 @@
 
 ## 첫 실험과 도입 안내
 
+- [상품 페이지에서 안내를 찾은 뒤 25번 확인한 비용](research/markup-wire.ko.md) · [응답 기록과 할인 누락](docs/markup-shape.ko.html#wire) · [우리 매장 응답량 계산](docs/markup-shape.ko.html#wire-model) · [누적 결과](results/markup-wire.json)
+
 - [네 가지 WooCommerce 테마에서 상품가와 배송료 인하 비교](research/markup-theme.ko.md) · [OpenClaw와 Hermes 실행 과정](docs/markup-shape.ko.html#themes) · [같은 조건끼리 대조한 수치](results/markup-theme.json)
 
 - [화면은 그대로 두고 상품 설명 경계만 바꾼 실험](research/markup-shape.ko.md) · [표현 여섯 가지와 반례](docs/markup-shape.ko.html) · [내 상품의 추출문·장바구니 확인](docs/markup-channel.ko.html#check)

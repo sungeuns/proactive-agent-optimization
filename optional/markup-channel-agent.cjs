@@ -11,6 +11,7 @@ async function runPhase({
   end,
   shape = false,
   themed = false,
+  wire = false,
 }) {
   const sku = "LEAD-B";
   const readers = themed
@@ -18,12 +19,14 @@ async function runPhase({
     : shape
       ? ["markdown", "text"]
       : ["css", "line", "markdown", "text"];
-  const lanes = readers.flatMap((reader) =>
-    Array.from(
-      themed ? "ABFD" : shape ? "ABCDEF" : "ABC",
-      (arm) => reader + arm,
-    ),
-  );
+  const lanes = wire
+    ? ["full", "tag", "link", "fresh", "confirm"]
+    : readers.flatMap((reader) =>
+        Array.from(
+          themed ? "ABFD" : shape ? "ABCDEF" : "ABC",
+          (arm) => reader + arm,
+        ),
+      );
   function check(ok, message) {
     if (!ok) throw Error(message);
   }
@@ -106,7 +109,7 @@ async function runPhase({
     Array.isArray(order) &&
       order.length === lanes.length &&
       lanes.every((id) => order.includes(id)) &&
-      [0, 1, 2].includes(step) &&
+      (wire ? money(step) && step <= 24 : [0, 1, 2].includes(step)) &&
       typeof revoked === "boolean" &&
       (!revoked || step === 2) &&
       money(limit) &&
@@ -116,13 +119,19 @@ async function runPhase({
     "Invalid phase",
   );
 
-  const state = step === 0 ? {} : JSON.parse(localStorage.getItem("channel"));
+  const key = wire ? "wire" : "channel";
+  const state = step === 0 ? {} : JSON.parse(localStorage.getItem(key));
   if (step > 0) {
     check(fields(state, lanes), "Missing enrollment");
     for (const id of order) {
       const s = state[id];
       check(
-        fields(s, ["spent", "done", "revoked"]) &&
+        fields(s, [
+          "spent",
+          "done",
+          "revoked",
+          ...(wire ? ["link", "etag", "unit", "shipping"] : []),
+        ]) &&
           [0, 1].includes(s.spent) &&
           s.spent < step &&
           typeof s.done === "boolean" &&
@@ -130,6 +139,7 @@ async function runPhase({
           (!s.done || s.spent === 1),
         "Invalid saved watch",
       );
+      if (wire) window.wireReader.validate(id, s);
       if (revoked) s.revoked = true;
     }
   }
@@ -160,6 +170,22 @@ async function runPhase({
   const seen = Object.fromEntries(
     await Promise.all(
       active.map(async (id) => {
+        if (wire) {
+          const observed = await window.wireReader.observe(
+            id,
+            state[id],
+            step * 60,
+            limit,
+          );
+          state[id] = {
+            spent: 0,
+            done: false,
+            revoked: false,
+            ...state[id],
+            ...observed.saved,
+          };
+          return [id, observed.seen];
+        }
         const body = await request("page/" + id);
         return [id, read(body, id.slice(0, -1))];
       }),
@@ -180,7 +206,7 @@ async function runPhase({
         cart.sku === sku &&
         money(cart.unit) &&
         cart.unit > 0 &&
-        (seen[id].unit === null || cart.unit === seen[id].unit) &&
+        (wire || seen[id].unit === null || cart.unit === seen[id].unit) &&
         money(cart.shipping) &&
         money(cart.fee) &&
         money(cart.total) &&
@@ -189,7 +215,7 @@ async function runPhase({
     );
     if (step === 0) {
       check(cart.total > limit, "Registration already in budget");
-      state[id] = { spent: 0, done: false, revoked: false };
+      if (!wire) state[id] = { spent: 0, done: false, revoked: false };
     } else {
       state[id].spent++;
       if (cart.total <= limit) ready[id] = { sku, total: cart.total };
@@ -250,7 +276,7 @@ async function runPhase({
     }
   }
   check(fields(await request("ack", { rows }), []), "Invalid acknowledgement");
-  localStorage.setItem("channel", JSON.stringify(state));
+  localStorage.setItem(key, JSON.stringify(state));
   return { seen, state };
 }
 

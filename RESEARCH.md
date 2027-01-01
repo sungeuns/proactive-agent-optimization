@@ -2,6 +2,8 @@
 
 ## Start with a measured alert
 
+- [Discover a notice and measure 25 HTTP responses](research/markup-wire.ko.md) · [Replay response sizes and missed alerts](docs/markup-shape.ko.html?lang=en#wire) · [Estimate your store's traffic](docs/markup-shape.ko.html?lang=en#wire-model) · [Cumulative totals](results/markup-wire.json)
+
 - [Price and shipping cuts across four WooCommerce themes](research/markup-theme.ko.md) · [Compare OpenClaw and Hermes step by step](docs/markup-shape.ko.html?lang=en#themes) · [Matched results](results/markup-theme.json)
 
 - [Change the description boundary while preserving the visible price](research/markup-shape.ko.md) · [Six layouts and their failure cases](docs/markup-shape.ko.html?lang=en) · [Check your agent output and cart](docs/markup-channel.ko.html?lang=en#check)

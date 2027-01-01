@@ -94,6 +94,9 @@ class Publish(unittest.TestCase):
             "markup-theme.css",
             "markup-theme.js",
             "markup-theme-data.js",
+            "markup-wire.css",
+            "markup-wire.js",
+            "markup-wire-data.js",
         ):
             self.assertIn(part.encode(), files["markup-shape.ko.html"])
             self.assertTrue(files[part])

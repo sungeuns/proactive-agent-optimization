@@ -393,6 +393,7 @@
     $("seller").href = $("back").href + "#seller";
     $("theme-test").href = $("back").href + "#check";
     window.renderThemes?.(en);
+    window.renderWire?.(en);
     matrix();
     menu();
     replay();
