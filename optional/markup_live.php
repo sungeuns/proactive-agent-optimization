@@ -23,6 +23,14 @@ if ($role==='markup_live' && $input['op']==='stop') {
     $orders=count(wc_get_orders(['return'=>'ids','limit'=>-1,'status'=>$statuses]));
     ow_reply(['orders'=>$orders,'cartCount'=>is_file($live_log)?filesize($live_log):0]);
 }
+if ($role==='markup_live' && $input['op']==='theme') {
+    $slug=$input['theme'] ?? null;
+    if (!in_array($slug,['twentytwentythree','twentytwentyfour','twentytwentyfive'],true) ||
+        get_stylesheet()!=='ipsum' || !wp_get_theme($slug)->exists()) exit(1);
+    switch_theme($slug);
+    if (get_stylesheet()!==$slug || get_template()!==$slug) exit(1);
+    ow_reply(['theme'=>wp_get_theme()->get_stylesheet()]);
+}
 
 require_once __DIR__.'/woo/terms_signal.php';
 $live_fee=getenv('OW_LAB').'/lead-fee.flag';

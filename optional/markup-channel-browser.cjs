@@ -36,22 +36,26 @@ Object.assign(plans, {
 const byArm = (fn, keys = arms) =>
   Object.fromEntries(keys.map((k) => [k, fn(k)]));
 
-async function withReader(use, expected = 210) {
-  const worker = spawn(
-    "python3",
-    ["-B", "-S", "-m", "optional.markup_channel_openclaw"],
-    {
-      cwd: require("node:path").resolve(__dirname, ".."),
-      stdio: ["pipe", "pipe", "inherit"],
-    },
-  );
+async function withReader(use, expected = 210, reader = "openclaw") {
+  assert(["openclaw", "hermes"].includes(reader));
+  const [moduleName, version] =
+    reader === "openclaw"
+      ? ["optional.markup_channel_openclaw", "2026.12.12"]
+      : [
+          "optional.markup_theme_hermes",
+          "3158e0779add50282a6fa69e16e4eb2a26a9a623",
+        ];
+  const worker = spawn("python3", ["-B", "-S", "-m", moduleName], {
+    cwd: require("node:path").resolve(__dirname, ".."),
+    stdio: ["pipe", "pipe", "inherit"],
+  });
   const done = once(worker, "exit");
   const lines = createInterface({ input: worker.stdout, crlfDelay: Infinity })[
     Symbol.asyncIterator
   ]();
   const receive = async () => {
     const line = await lines.next();
-    assert(!line.done, "OpenClaw worker ended unexpectedly");
+    assert(!line.done, reader + " worker ended unexpectedly");
     return JSON.parse(line.value);
   };
   let queue = Promise.resolve();
@@ -65,14 +69,14 @@ async function withReader(use, expected = 210) {
   };
   try {
     const hello = await receive();
-    assert.deepEqual(hello, { ready: true, version: "2026.12.12" });
+    assert.deepEqual(hello, { ready: true, version });
     const data = await use(request);
     const { gets, stopped } = await request({ stop: true });
     assert.equal(stopped, true);
     assert.equal(gets, expected);
     worker.stdin.end();
     assert.deepEqual(await done, [0, null]);
-    return { ...data, openclaw: { version: hello.version, gets } };
+    return { ...data, [reader]: { version, gets } };
   } finally {
     worker.stdin.destroy();
     if (worker.exitCode === null && worker.signalCode === null) worker.kill();
@@ -94,10 +98,12 @@ const description = (length) =>
 function prepare({ pages, unit, shipping }, layout, stale, length = 80) {
   assert(layouts.includes(layout) || layout === "tail");
   assert(Number.isInteger(length) && length >= 1 && length <= 512);
-  assert.equal(unit, 97500);
+  assert([96000, 97500].includes(unit));
   assert([2500, 4000].includes(shipping));
   const sentence =
-    "LEAD-B 국내 비회원 단품 가격 97,500원 배송비 " +
+    "LEAD-B 국내 비회원 단품 가격 " +
+    unit.toLocaleString("en-US") +
+    "원 배송비 " +
     shipping.toLocaleString("en-US") +
     "원";
   const line =
@@ -267,6 +273,7 @@ async function phase(
       limit,
       end,
       shape: !!study,
+      themed: !!study?.themed,
     }),
   );
   assert(Number.isSafeInteger(out.ack));

@@ -18,6 +18,13 @@ ROLE = """if (in_array($role,['markup_live','lead_woo','counter_woo'],true))
 SKU = "LEAD-B"
 PID = 11
 MAX_COMMAND = 256
+DEFAULT_THEME = "ipsum"
+THEMES = (DEFAULT_THEME, "twentytwentythree", "twentytwentyfour", "twentytwentyfive")
+
+
+def theme_arg(args):
+    require(len(args) <= 1 and (not args or args[0] in THEMES), "Unexpected theme")
+    return args[0] if args else DEFAULT_THEME
 
 
 def command(line):
@@ -39,10 +46,10 @@ def command(line):
     return data
 
 
-def page(ask, state):
+def page(ask, state, theme=DEFAULT_THEME):
     rendered = ask("counter_woo", id=PID, state=state)
     require(
-        rendered["theme"] == "ipsum" and rendered["template"] == "template-canvas.php"
+        rendered["theme"] == theme and rendered["template"] == "template-canvas.php"
     )
     require(rendered["summary_calls"] == 1 and rendered["sku"] == SKU)
     require(len(rendered["html"].encode()) == rendered["bytes"])
@@ -69,7 +76,12 @@ def label(versions, key, prefix):
     return versions[key]
 
 
-def serve(ask, source, output):
+def serve(ask, source, output, theme=DEFAULT_THEME):
+    require(theme in THEMES)
+    if theme != DEFAULT_THEME:
+        # Switch once before the first storefront request. Each page is rendered
+        # by a new PHP process and must identify the requested active theme.
+        require(ask("markup_live", op="theme", theme=theme) == {"theme": theme})
     state = None
     versions = {}
     count = 0
@@ -92,7 +104,7 @@ def serve(ask, source, output):
             else:
                 require(state is not None)
                 if op == "page":
-                    result = page(ask, state) | labels
+                    result = page(ask, state, theme) | labels
                 else:
                     jobs = [pool.submit(cart, ask, state) for _ in range(data["n"])]
                     result = {
@@ -110,13 +122,14 @@ def serve(ask, source, output):
 
 
 def main():
+    theme = theme_arg(sys.argv[1:])
     with (
         redirect_stdout(sys.stderr),
         patch.object(native, "ROLE", ROLE + native.ROLE),
         native.shop() as (ask, ids, _),
     ):
         require(ids[SKU] == PID)
-        serve(ask, sys.stdin.buffer, sys.__stdout__.buffer)
+        serve(ask, sys.stdin.buffer, sys.__stdout__.buffer, theme)
 
 
 if __name__ == "__main__":

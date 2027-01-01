@@ -23,7 +23,7 @@
 
 ## 알림이 달라진 조건
 
-**화면을 그대로 두고 HTML 구조만 바꾸면 어떨까요?** 한 테마에서 상품 설명을 감싼 article 태그만 없애자 OpenClaw 두 모드의 기한 내 알림이 각각 20건 중 14건에서 20건으로 늘었습니다. 긴 본문이 잘린 대조 사례는 놓쳤습니다. [여섯 가지 방식 비교](docs/markup-shape.ko.html) · [내 추출문과 장바구니 점검](docs/markup-channel.ko.html#check) · [실측 결과와 한계](research/markup-shape.ko.md)
+**화면을 그대로 두고 HTML 구조만 바꾸면 어떨까요?** WooCommerce 네 테마에서 상품 설명을 감싼 article 태그 한 쌍을 빼자 OpenClaw Markdown의 기한 내 알림이 40건 중 23건에서 39건으로 늘었습니다. Hermes 브라우저 본문은 39건 그대로였습니다. JSON-LD만 추가했을 때는 두 도구 모두 변화가 없었습니다. [두 도구 비교](docs/markup-shape.ko.html#themes) · [여섯 가지 방식 비교](docs/markup-shape.ko.html) · [내 추출문과 장바구니 점검](docs/markup-channel.ko.html#check) · [실측 결과와 한계](research/markup-theme.ko.md)
 
 **내 비서가 배송비를 읽을 수 있을까요?** 화면에 같은 문장과 가격을 두고 JSON-LD에 배송료를 더했습니다. 지정 문단을 찾는 비서의 기한 내 알림은 16건 중 10건에서 16건으로 늘었습니다. OpenClaw로 본문을 추출한 두 방식은 각각 14건으로 같았습니다. [문장 위치 비교와 매장용 코드 만들기](docs/markup-channel.ko.html) · [실험과 반례](research/markup-channel.ko.md)
 

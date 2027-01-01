@@ -4,6 +4,7 @@
 // visible text in Chromium and confirms the amounts against a fresh cart.
 const assert = require("node:assert/strict");
 const { prepare } = require("../optional/markup-channel-browser.cjs");
+const { publish, themes } = require("../optional/markup-theme-browser.cjs");
 const {
   variants,
   select,
@@ -23,7 +24,7 @@ const script = (graph) =>
   JSON.stringify({ "@context": "https://schema.org", "@graph": graph }) +
   "</script>";
 
-function fixture(shipping) {
+function fixture(shipping, unit = 97500, theme = null) {
   const trail = { "@type": "BreadcrumbList" };
   const detail = {
     "@type": "OfferShippingDetails",
@@ -35,22 +36,32 @@ function fixture(shipping) {
     offers: [
       {
         "@type": "Offer",
-        price: "97500",
+        price: String(unit),
         priceCurrency: "KRW",
         availability: "https://schema.org/InStock",
         shippingDetails: [detail],
       },
     ],
   };
-  const A = body + script([trail]);
-  const B = body + script([trail, product]);
+  const content = body.replace("97,500₩", unit.toLocaleString("en-US") + "₩");
+  const page = (graph) =>
+    theme
+      ? '<body class="single wp-theme-' +
+        theme +
+        ' product">' +
+        content +
+        script(graph) +
+        "</body>"
+      : content + script(graph);
+  const A = page([trail]);
+  const B = page([trail, product]);
   detail.shippingRate = {
     "@type": "MonetaryAmount",
     value: shipping,
     currency: "KRW",
   };
-  const C = body + script([trail, product]);
-  return { pages: { A, B, C }, unit: 97500, shipping };
+  const C = page([trail, product]);
+  return { pages: { A, B, C }, unit, shipping };
 }
 
 let description;
@@ -140,6 +151,69 @@ assert.throws(
 );
 console.log(
   "Woo page parity, quote placement, stale rate and invalid inputs passed.",
+);
+
+for (const theme of themes) {
+  const sale = fixture(4000, 96000, theme);
+  const postage = fixture(2500, 97500, theme);
+  const short = publish(theme, sale, "short-sale", 2);
+  const long = publish(theme, sale, "long-sale", 2);
+  const low = publish(theme, postage, "long-postage", 2);
+  assert.equal(
+    long.sentence,
+    "LEAD-B 국내 비회원 단품 가격 96,000원 배송비 4,000원",
+  );
+  assert.equal(
+    low.sentence,
+    "LEAD-B 국내 비회원 단품 가격 97,500원 배송비 2,500원",
+  );
+  assert.equal(short.sentence, long.sentence);
+  assert.equal(short.pages.D, long.pages.D);
+  assert.deepEqual(publish(theme, sale, "brief-sale", 1), long);
+  assert.deepEqual(publish(theme, postage, "brief-postage", 1), low);
+  for (const [doc, count, source] of [
+    [short, 1, sale],
+    [long, 37, sale],
+    [low, 37, postage],
+  ]) {
+    const { A, B, F, D } = doc.pages;
+    assert.deepEqual(Object.keys(doc.pages).sort(), ["A", "B", "D", "F"]);
+    assert.equal(doc.notice, doc.sentence);
+    assert(D.includes("<p>" + doc.sentence + "</p>"));
+    assert(
+      !D.includes(cart) && !D.includes("script") && !D.includes("안내 1."),
+    );
+    for (const html of [A, B, F]) {
+      assert.equal(html.split("<p>안내 ").length, count + 1);
+      assert.equal(html.split(doc.sentence).length, 2);
+      assert(html.includes("wp-theme-" + theme) && html.includes(cart));
+    }
+    const graph = (html) => html.slice(html.indexOf("<script"));
+    assert.equal(graph(A), graph(source.pages.A));
+    assert.equal(graph(B), graph(source.pages.C));
+    assert.equal(A.replace(graph(A), graph(B)), B);
+    assert.equal(B.replace("<article>", "").replace("</article>", ""), F);
+  }
+  const high = fixture(4000, 97500, theme);
+  const current = publish(theme, high, "long-postage", 1);
+  assert.deepEqual(publish(theme, high, "stale", 1), current);
+  assert.notEqual(current.pages.D, low.pages.D);
+  assert.deepEqual(publish(theme, postage, "stale", 2), {
+    sentence: low.sentence,
+    notice: current.sentence,
+    pages: { ...low.pages, D: current.pages.D },
+  });
+  assert.throws(
+    () => publish(theme + "-wrong", sale, "long-sale", 2),
+    /Unexpected theme class/,
+  );
+  assert.throws(
+    () => publish(theme, fixture(4000), "long-sale", 2),
+    /Unexpected theme class/,
+  );
+}
+console.log(
+  "Verified theme selection, item and shipping cuts, matched text and stale notices.",
 );
 
 for (const count of [1, 5, 13, 43, 121, 512]) {

@@ -311,6 +311,8 @@
     $("tryCorrect").href = "renew-correct.ko.html?lang=" + (en ? "en" : "ko");
     $("tryFold").href = "renew-fold.ko.html?lang=" + (en ? "en" : "ko");
     $("tryMarkup").href = "markup.ko.html?lang=" + (en ? "en" : "ko");
+    $("tryThemes").href =
+      "markup-shape.ko.html?lang=" + (en ? "en" : "ko") + "#themes";
     $("tryCheck").href =
       "markup-channel.ko.html?lang=" + (en ? "en" : "ko") + "#check";
     $("language").textContent = en ? "한국어" : "EN";

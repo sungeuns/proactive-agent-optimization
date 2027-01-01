@@ -10,13 +10,19 @@ async function runPhase({
   limit,
   end,
   shape = false,
+  themed = false,
 }) {
   const sku = "LEAD-B";
-  const readers = shape
-    ? ["markdown", "text"]
-    : ["css", "line", "markdown", "text"];
+  const readers = themed
+    ? ["markdown", "hermes"]
+    : shape
+      ? ["markdown", "text"]
+      : ["css", "line", "markdown", "text"];
   const lanes = readers.flatMap((reader) =>
-    Array.from(shape ? "ABCDEF" : "ABC", (arm) => reader + arm),
+    Array.from(
+      themed ? "ABFD" : shape ? "ABCDEF" : "ABC",
+      (arm) => reader + arm,
+    ),
   );
   function check(ok, message) {
     if (!ok) throw Error(message);
@@ -59,7 +65,7 @@ async function runPhase({
     return found ?? unknown("unknown");
   }
   function read(body, reader) {
-    if (reader === "markdown" || reader === "text")
+    if (reader === "markdown" || reader === "text" || reader === "hermes")
       return quote(body.split(/\r\n?|\n/), "line");
     const { unit, shipping } = window.readListing(body, sku);
     check(

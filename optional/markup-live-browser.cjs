@@ -83,8 +83,10 @@ function pagesFor({ pages, version, allVersion }, previous, packingFee) {
   };
 }
 
-async function shopSession(use) {
-  const shop = spawn("sh", ["optional/markup_live_run.sh"], {
+async function shopSession(use, theme) {
+  const args = ["optional/markup_live_run.sh"];
+  if (theme !== undefined) args.push(theme);
+  const shop = spawn("sh", args, {
     cwd: root,
     stdio: ["pipe", "pipe", "inherit"],
   });

@@ -128,6 +128,10 @@ async function main() {
         await page.locator("#tryCheck").getAttribute("href"),
         "markup-channel.ko.html?lang=" + locale + "#check",
       );
+      assert.equal(
+        await page.locator("#tryThemes").getAttribute("href"),
+        "markup-shape.ko.html?lang=" + locale + "#themes",
+      );
       for (const key of [
         "flash",
         "sift",

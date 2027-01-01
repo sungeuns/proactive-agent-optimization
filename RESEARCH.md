@@ -2,6 +2,8 @@
 
 ## Start with a measured alert
 
+- [Price and shipping cuts across four WooCommerce themes](research/markup-theme.ko.md) · [Compare OpenClaw and Hermes step by step](docs/markup-shape.ko.html?lang=en#themes) · [Matched results](results/markup-theme.json)
+
 - [Change the description boundary while preserving the visible price](research/markup-shape.ko.md) · [Six layouts and their failure cases](docs/markup-shape.ko.html?lang=en) · [Check your agent output and cart](docs/markup-channel.ko.html?lang=en#check)
 
 - [Same visible price, four ways to read it](research/markup-channel.ko.md) · [OpenClaw and HTML replay](docs/markup-channel.ko.html?lang=en) · [Compare ten description lengths](docs/markup-channel.ko.html?lang=en#depth) · [Generate matching shipping examples](docs/markup-channel.ko.html?lang=en#seller)

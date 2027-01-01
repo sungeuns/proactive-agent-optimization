@@ -66,6 +66,7 @@ class Publish(unittest.TestCase):
         self.assertIn(b"renew-fold.ko.html", files["index.html"])
         self.assertIn(b"markup.ko.html", files["index.html"])
         self.assertIn(b"markup-channel.ko.html#check", files["index.html"])
+        self.assertIn(b"markup-shape.ko.html#themes", files["index.html"])
         for part in (
             "markup.js",
             "markup-rate.js",
@@ -86,7 +87,14 @@ class Publish(unittest.TestCase):
         ):
             self.assertIn(part.encode(), files["markup-channel.ko.html"])
             self.assertTrue(files[part])
-        for part in ("markup-shape.css", "markup-shape.js", "markup-shape-data.js"):
+        for part in (
+            "markup-shape.css",
+            "markup-shape.js",
+            "markup-shape-data.js",
+            "markup-theme.css",
+            "markup-theme.js",
+            "markup-theme-data.js",
+        ):
             self.assertIn(part.encode(), files["markup-shape.ko.html"])
             self.assertTrue(files[part])
         for part in (

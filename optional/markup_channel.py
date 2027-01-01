@@ -64,13 +64,13 @@ def quote(source, cart, *, stale=False):
     return {"source": source, "unit": cart["unit"], "shipping": shipping}
 
 
-def extracted(mode, meta, seen, cart, index):
+def extracted(mode, meta, seen, cart, index, *, extractor="readability"):
     # Only hashes and counters survive collection. A sentence may be present
     # inside other text without satisfying the standalone-line parser.
     fields(meta, ("sha256", "bytes", "extractor", "gets", "truncated", "quotes", "ld"))
     key = digest(meta["sha256"])
     exact(meta["gets"], 1)
-    need(meta["extractor"] == "readability")
+    need(meta["extractor"] == extractor)
     need(type(meta["ld"]) is bool and type(meta["truncated"]) is bool)
     size, count = meta["bytes"], meta["quotes"]
     need(type(count) is int and count >= 0)
@@ -86,7 +86,7 @@ def extracted(mode, meta, seen, cart, index):
     need(source != "line" or count >= 1)
     need(size > 0 or source == "unknown")
     remember(index, ("output", key), (size, meta["ld"]))
-    remember(index, ("count", key, cart["shipping"]), count)
+    remember(index, ("count", key, cart["unit"], cart["shipping"]), count)
     remember(index, (mode, key), seen)
     return quote(source, cart)
 
@@ -215,12 +215,12 @@ def trial(
     return first, scores, timings, extraction
 
 
-def audit(
-    run, data, *, plan=PLAN, cases=CASES, methods=METHODS, read=None, preflight=None
-):
+def replay(run, data, *, plan, cases, methods, read, preflight=None, extra=()):
+    """Replay all watches. Each study separately reconciles its reader traffic."""
     fields(
         data,
         (
+            *extra,
             "run",
             "plan_sha256",
             "browser",
@@ -258,6 +258,21 @@ def audit(
         except ValueError as error:
             raise ValueError(f"Invalid {run} ledger in {name}") from error
     exact(data["cartCount"], first - 1)
+    return trials, timing, extraction
+
+
+def audit(
+    run, data, *, plan=PLAN, cases=CASES, methods=METHODS, read=None, preflight=None
+):
+    trials, timing, extraction = replay(
+        run,
+        data,
+        plan=plan,
+        cases=cases,
+        methods=methods,
+        read=read,
+        preflight=preflight,
+    )
     gets = sum(len(meta) for phases in extraction.values() for meta, _ in phases)
     if preflight:
         gets += sum(len(case["preflight"]) for case in data["cases"])

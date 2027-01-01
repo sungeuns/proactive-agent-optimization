@@ -13,6 +13,9 @@ const files = [
   "markup-shape.css",
   "markup-shape.js",
   "markup-shape-data.js",
+  "markup-theme.css",
+  "markup-theme-data.js",
+  "markup-theme.js",
   "pulse.svg",
 ];
 

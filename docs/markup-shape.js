@@ -391,6 +391,8 @@
     $("back").href = "./markup-channel.ko.html" + suffix;
     $("check").href = $("back").href + "#check";
     $("seller").href = $("back").href + "#seller";
+    $("theme-test").href = $("back").href + "#check";
+    window.renderThemes?.(en);
     matrix();
     menu();
     replay();

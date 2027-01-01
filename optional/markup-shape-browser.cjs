@@ -32,11 +32,11 @@ function size(name, step) {
   return Number(name.match(/^p(\d+)-/)?.[1] ?? 43);
 }
 
-function variants(listing, name, step) {
+function variants(listing, name, step, length = size(name, step)) {
   const {
     pages: { A, C: B },
     sentence,
-  } = prepare(listing, "long", false, size(name, step));
+  } = prepare(listing, "long", false, length);
   const line = '<p class="ow-detail">' + sentence + "</p>";
   const start = B.indexOf(line);
   const opening = "<article>",

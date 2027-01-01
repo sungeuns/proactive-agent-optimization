@@ -11,4 +11,4 @@ exec bwrap --unshare-all --die-with-parent --new-session --clearenv \
   --ro-bind tools /lab/tools --ro-bind optional /lab/optional \
   --dev /dev --proc /proc --tmpfs /tmp \
   --setenv HOME /tmp --setenv PATH /usr/bin:/bin --setenv LANG C.UTF-8 \
-  --setenv PYTHONPATH /lab --chdir /lab /usr/bin/python3 -B -S -m optional.markup_live_woo
+  --setenv PYTHONPATH /lab --chdir /lab /usr/bin/python3 -B -S -m optional.markup_live_woo "$@"

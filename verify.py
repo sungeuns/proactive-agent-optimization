@@ -366,6 +366,8 @@ CHECKS = (
     (*PYTHON, "-m", "optional.markup_depth"),
     (*PYTHON, "-m", "optional.markup_shape"),
     (*PYTHON, "-m", "optional.markup_shape_kit"),
+    (*PYTHON, "-m", "optional.markup_theme"),
+    (*PYTHON, "-m", "optional.markup_theme_kit"),
     ("node", "tests/markup-channel-agent.cjs"),
     ("node", "tests/markup-channel-pages.cjs"),
     ("node", "tests/markup-channel-openclaw.cjs"),

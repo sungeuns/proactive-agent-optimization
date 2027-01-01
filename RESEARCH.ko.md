@@ -2,6 +2,8 @@
 
 ## 첫 실험과 도입 안내
 
+- [네 가지 WooCommerce 테마에서 상품가와 배송료 인하 비교](research/markup-theme.ko.md) · [OpenClaw와 Hermes 실행 과정](docs/markup-shape.ko.html#themes) · [같은 조건끼리 대조한 수치](results/markup-theme.json)
+
 - [화면은 그대로 두고 상품 설명 경계만 바꾼 실험](research/markup-shape.ko.md) · [표현 여섯 가지와 반례](docs/markup-shape.ko.html) · [내 상품의 추출문·장바구니 확인](docs/markup-channel.ko.html#check)
 
 - [같은 배송료 문장과 네 판독 경로](research/markup-channel.ko.md) · [OpenClaw와 HTML 재생](docs/markup-channel.ko.html) · [설명 길이 열 가지 비교](docs/markup-channel.ko.html#depth) · [매장용 배송료 예제 만들기](docs/markup-channel.ko.html#seller)
