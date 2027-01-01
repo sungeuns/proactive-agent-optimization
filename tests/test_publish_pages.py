@@ -69,6 +69,17 @@ class Publish(unittest.TestCase):
         self.assertIn(b"markup-shape.ko.html#themes", files["index.html"])
         self.assertIn(b"markup-origin.ko.html", files["index.html"])
         self.assertIn(b"markup-origin.ko.html", files["markup-shape.ko.html"])
+        for entry in ("index.html", "markup-origin.ko.html"):
+            self.assertIn(b"markup-flight.ko.html", files[entry])
+        for asset in (
+            "markup-flight.css",
+            "markup-flight.js",
+            "markup-flight-data.js",
+            "markup-flight-arrivals.js",
+            "downloads/offerwatch_flight.js",
+        ):
+            self.assertIn(asset.encode(), files["markup-flight.ko.html"])
+            self.assertTrue(files[asset])
         for part in ("markup-origin.css", "markup-origin.js", "markup-origin-data.js"):
             self.assertIn(part.encode(), files["markup-origin.ko.html"])
             self.assertTrue(files[part])

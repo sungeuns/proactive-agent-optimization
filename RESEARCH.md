@@ -2,6 +2,8 @@
 
 ## Start with a measured alert
 
+- [Can a late arrival reuse a price already in flight?](research/markup-flight.ko.md) · [Replay 24 watches](docs/markup-flight.ko.html?lang=en) · [Estimate reads from your own arrivals](docs/markup-flight.ko.html?lang=en#flight-arrivals) · [Display timing when everyone qualifies](docs/markup-flight.ko.html?lang=en#flight-rush)
+
 - [Which missed discounts can a fresh store read recover?](research/markup-origin.ko.md) · [Replay stale copies and intermediaries](docs/markup-origin.ko.html?lang=en) · [Compare HTTP/1.1 and HTTP/2 request costs](docs/markup-origin.ko.html?lang=en#origin-budget) · [Paired results](results/markup-origin.json)
 
 - [Discover a notice and measure 25 HTTP responses](research/markup-wire.ko.md) · [Replay response sizes and missed alerts](docs/markup-shape.ko.html?lang=en#wire) · [Estimate your store's traffic](docs/markup-shape.ko.html?lang=en#wire-model) · [Cumulative totals](results/markup-wire.json)

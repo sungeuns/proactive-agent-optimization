@@ -37,7 +37,7 @@ def command(line):
         require(all(type(data[k]) is int for k in ("unit", "shipping", "fee")))
         require(1 <= data["unit"] < 100000)
         require(data["shipping"] in (2500, 4000) and data["fee"] in (0, 2200))
-    elif op == "cart":
+    elif op in ("cart", "quotes"):
         require(
             set(data) == {"op", "n"} and type(data["n"]) is int and 1 <= data["n"] <= 12
         )
@@ -66,6 +66,17 @@ def cart(ask, state):
     data = {key: row[key] for key in ("sku", "unit", "shipping", "fee", "total")}
     require(data == {"sku": SKU, **state, "total": sum(state.values())})
     return data
+
+
+def quote(ask, state):
+    # The fixture serves only as a cross-check after this independent PHP read.
+    result = ask("markup_live", op="quote")
+    require(
+        result == {"sku": SKU, "unit": state["unit"], "shipping": state["shipping"]}
+        and type(result["unit"]) is int
+        and type(result["shipping"]) is int
+    )
+    return result
 
 
 def label(versions, key, prefix):
@@ -111,20 +122,17 @@ def serve(ask, source, output, theme=DEFAULT_THEME):
                 require(state is not None)
                 if op == "page":
                     result = page(ask, state, theme) | labels
-                elif op == "quote":
+                elif op in ("quote", "quotes"):
                     require(state["fee"] == 0)
-                    result = ask("markup_live", op="quote")
-                    require(
-                        result
-                        == {
-                            "sku": SKU,
-                            "unit": state["unit"],
-                            "shipping": state["shipping"],
-                        }
-                        and type(result["unit"]) is int
-                        and type(result["shipping"]) is int
-                    )
-                    quotes += 1
+                    if op == "quote":
+                        result = quote(ask, state)
+                        quotes += 1
+                    else:
+                        jobs = [
+                            pool.submit(quote, ask, state) for _ in range(data["n"])
+                        ]
+                        result = {"quotes": [job.result() for job in jobs]}
+                        quotes += len(jobs)
                 else:
                     jobs = [pool.submit(cart, ask, state) for _ in range(data["n"])]
                     result = {

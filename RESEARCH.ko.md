@@ -2,6 +2,8 @@
 
 ## 첫 실험과 도입 안내
 
+- [먼저 읽은 가격을 나중에 온 비서가 써도 될까](research/markup-flight.ko.md) · [24개 동시 감시 재생](docs/markup-flight.ko.html) · [우리 매장의 조회 횟수 계산](docs/markup-flight.ko.html#flight-arrivals) · [전원이 대상일 때 알림 시점 비교](docs/markup-flight.ko.html#flight-rush)
+
 - [같은 가격표인데 원본을 읽으면 어떤 할인을 되찾을까](research/markup-origin.ko.md) · [사본 오류와 중간 서버 지연 재생](docs/markup-origin.ko.html) · [HTTP/1.1과 HTTP/2 요청 비용](docs/markup-origin.ko.html#origin-budget) · [매장 두 곳의 실험 기록 집계](results/markup-origin.json)
 
 - [상품 페이지에서 안내를 찾은 뒤 25번 확인한 비용](research/markup-wire.ko.md) · [응답 기록과 할인 누락](docs/markup-shape.ko.html#wire) · [우리 매장 응답량 계산](docs/markup-shape.ko.html#wire-model) · [누적 결과](results/markup-wire.json)

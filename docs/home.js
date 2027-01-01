@@ -312,6 +312,7 @@
     $("tryFold").href = "renew-fold.ko.html?lang=" + (en ? "en" : "ko");
     $("tryMarkup").href = "markup.ko.html?lang=" + (en ? "en" : "ko");
     $("tryOrigin").href = "markup-origin.ko.html?lang=" + (en ? "en" : "ko");
+    $("tryFlight").href = "markup-flight.ko.html?lang=" + (en ? "en" : "ko");
     $("tryThemes").href =
       "markup-shape.ko.html?lang=" + (en ? "en" : "ko") + "#themes";
     $("tryCheck").href =

@@ -403,6 +403,7 @@
     for (const [id, path, hash] of [
       ["home", "index.html", ""],
       ["back", "markup-shape.ko.html", "#wire"],
+      ["flight", "markup-flight.ko.html", ""],
       ["calculator", "markup-shape.ko.html", "#wire-model"],
       ["seller", "markup-channel.ko.html", "#check"],
     ])

@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <meta name="theme-color" content="#fafaf7" />
+    <title>동시 조회와 할인 알림 — OfferWatch</title>
+    <link rel="icon" href="pulse.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="markup.css" />
+    <link rel="stylesheet" href="markup-flight.css" />
+    <script defer src="markup-flight-data.js"></script>
+    <script defer src="markup-flight.js"></script>
+    <script defer src="downloads/offerwatch_flight.js"></script>
+    <script defer src="markup-flight-arrivals.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar wrap">
+        <a id="home" class="brand" href="./index.html"
+          ><img width="33" height="33" alt="" src="pulse.svg" />OfferWatch</a
+        >
+        <button id="language" type="button" lang="en" aria-label="English">
+          EN
+        </button>
+        <a id="back" href="./markup-origin.ko.html" data-en="← Live prices"
+          >← 원본 조회</a
+        >
+      </div>
+    </header>
+    <main class="wrap">
+      <noscript
+        >실험을 재생하려면 JavaScript를 켜세요. Enable JavaScript to replay the
+        trials.</noscript
+      >
+      <section class="hero" aria-labelledby="title">
+        <div>
+          <p class="kicker" data-en="WooCommerce · 24 watches">
+            WooCommerce · 24개 알림 요청
+          </p>
+          <h1 id="title">
+            <span data-en="The price just fell.">가격이 방금 내렸어요.</span>
+            <em data-en="Which price arrives?">어떤 가격이 도착할까요?</em>
+          </h1>
+          <p
+            class="intro"
+            data-en="A store has read a price but its reply is still on the way. Then shipping gets cheaper and 24 agents check the same item. Can they share a reply and still catch the discount?"
+          >
+            매장이 금액을 읽고 첫 응답을 보내는 사이에 배송료가 내렸습니다. 그때
+            비서 24개가 같은 상품을 확인합니다. 먼저 요청한 가격표를 함께 써도
+            할인을 제때 알릴 수 있을까요?
+          </p>
+        </div>
+        <div class="score">
+          <h2 data-en="Four scenarios, two runs each">
+            주요 상황 4가지, 각 2회 합계
+          </h2>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" data-en="Method">조회 방식</th>
+                <th scope="col" data-en="Reads">원본 조회</th>
+                <th scope="col" data-en="Carts">카트</th>
+                <th scope="col" data-en="On time">기한 내 알림</th>
+              </tr>
+            </thead>
+            <tbody id="flight-score"></tbody>
+          </table>
+          <p
+            class="hint"
+            data-en="Each trial counts the first read. Alerts count only if eligible and shown within 3 seconds. Controls are separate."
+          >
+            첫 조회를 포함했습니다. 조건에 맞는 알림 중 3초 안에 화면에 표시한
+            건수를 셉니다. 대조 사례는 따로 봅니다.
+          </p>
+        </div>
+      </section>
+      <section class="sheet" id="flight-replay" aria-labelledby="replay">
+        <div class="controls">
+          <h2 id="replay" data-en="Follow the price">가격표가 도착하기까지</h2>
+          <label>
+            <span data-en="Scenario">상황</span>
+            <select id="flight-case"></select>
+          </label>
+          <label>
+            <span data-en="Run">회차</span>
+            <select id="flight-run">
+              <option value="first" data-en="First">1차</option>
+              <option value="repeat" data-en="Repeat">2차</option>
+            </select>
+          </label>
+        </div>
+        <p id="flight-event"></p>
+        <div
+          class="options"
+          id="flight-methods"
+          role="group"
+          aria-labelledby="replay"
+        ></div>
+        <div id="flight-story" aria-live="polite" aria-atomic="true">
+          <ol id="flight-path">
+            <li>
+              <h3 data-en="First store read">첫 요청 때 읽은 금액</h3>
+              <strong id="flight-old"></strong>
+              <p id="flight-hold"></p>
+            </li>
+            <li>
+              <h3 data-en="Actual total when agents ask">
+                비서들이 요청할 때 실제 합계
+              </h3>
+              <strong id="flight-actual"></strong>
+              <p id="flight-marker"></p>
+            </li>
+            <li>
+              <h3 data-en="What agents received">비서들이 받은 금액</h3>
+              <strong id="flight-seen"></strong>
+              <p id="flight-agreement"></p>
+            </li>
+          </ol>
+          <p id="flight-reason"></p>
+        </div>
+      </section>
+      <section class="sheet" aria-labelledby="compare">
+        <h2 id="compare" data-en="What reached the screen?">
+          어떤 알림이 화면에 떴을까요?
+        </h2>
+        <p id="flight-budgets" class="hint"></p>
+        <div id="flight-results"></div>
+        <p
+          class="hint"
+          data-en="The blue line ends when all prices arrive. The green line ends at screen confirmation. The vertical mark is the 3,000 ms deadline. An em dash means no confirmation."
+        >
+          파란 선은 모든 가격표가 도착한 시점, 초록 선은 화면 표시를 확인한
+          시점까지입니다. 세로선은 마감 시각인 3,000ms를 뜻합니다. 확인 기록이
+          없으면 — 로 표시합니다.
+        </p>
+        <a
+          id="flight-jump"
+          href="#flight-rush"
+          data-en="What if we show alerts in smaller groups? ↓"
+          >카트 확인을 마친 순서대로 알리면 달라질까요? ↓</a
+        >
+      </section>
+      <section
+        class="sheet"
+        id="flight-arrivals"
+        aria-labelledby="arrival-title"
+      >
+        <h2 id="arrival-title" data-en="How many reads could your store save?">
+          우리 매장에서는 얼마나 줄어들까요?
+        </h2>
+        <p
+          class="hint"
+          data-en="Try the first shipping trial or paste anonymous offsets for one public item with identical shipping terms. Only numbers in milliseconds, separated by spaces or lines. Calculated on this device."
+        >
+          배송료 인하 1차 실측값으로 시험하거나, 배송 조건이 같은 공개 상품 한
+          개의 익명 요청 시각을 넣어 보세요. 첫 도착부터 흐른 밀리초 숫자만
+          공백이나 줄바꿈으로 구분하세요. 이 기기 안에서만 계산합니다.
+        </p>
+        <div class="arrival-layout">
+          <div>
+            <div class="options">
+              <button
+                id="arrival-demo"
+                type="button"
+                data-en="Recorded arrivals"
+              >
+                실측 예시
+              </button>
+              <button
+                id="arrival-spread"
+                type="button"
+                data-en="100× wider gaps"
+              >
+                간격 100배
+              </button>
+            </div>
+            <label for="arrival-times" data-en="Time since first arrival (ms)"
+              >첫 도착부터 흐른 시간 (ms)</label
+            >
+            <textarea
+              id="arrival-times"
+              rows="3"
+              spellcheck="false"
+              autocomplete="off"
+              aria-describedby="arrival-help"
+            ></textarea>
+            <div class="arrival-inputs">
+              <label
+                ><span data-en="Wait (ms)">묶기 전 대기 (ms)</span>
+                <input
+                  id="arrival-wait"
+                  type="number"
+                  min="0"
+                  max="1000"
+                  value="10"
+                />
+              </label>
+              <label
+                ><span data-en="Cart checks">개인 카트 확인 수</span>
+                <input
+                  id="arrival-carts"
+                  type="number"
+                  min="0"
+                  max="1000"
+                  value="3"
+                />
+              </label>
+            </div>
+            <p
+              id="arrival-help"
+              class="hint"
+              data-en="1–1,000 offsets, up to 3 decimals. Use whole numbers for wait and carts. A request at the cutoff starts a new group."
+            >
+              도착 시각은 소수점 세 자리까지 1~1,000개, 대기 시간과 카트 수는
+              정수입니다. 대기 시간이 끝나는 순간에 도착하면 새로 묶습니다.
+            </p>
+          </div>
+          <div
+            class="arrival-summary"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            <p id="arrival-error" hidden></p>
+            <div id="arrival-output">
+              <h3 data-en="Public price reads">공개 원본 조회</h3>
+              <strong id="arrival-reads"></strong>
+              <h3 data-en="Including private carts">개인 카트까지 포함</h3>
+              <strong id="arrival-total"></strong>
+              <p id="arrival-queued"></p>
+            </div>
+          </div>
+        </div>
+        <p
+          class="hint"
+          data-en="Estimate only. Both totals include one earlier read. Counts exclude setup and the reference cart. Extra waiting may cost an alert. This model cannot predict delivery."
+        >
+          모의 계산입니다. 양쪽 모두 처음 진행 중이던 조회 1회를 포함하고 준비와
+          정답용 카트는 제외합니다. 기다리는 동안 할인이 끝날 수 있으며 알림
+          성공률은 예측하지 않습니다.
+        </p>
+        <a
+          download
+          href="./downloads/offerwatch_flight.js"
+          data-en="Download the offline Node.js calculator ↓"
+          >오프라인 Node.js 계산기 받기 ↓</a
+        >
+      </section>
+      <section class="sheet" id="flight-rush" aria-labelledby="rush-title">
+        <p class="kicker" data-en="Follow-up · All 24 qualify">
+          후속 실험 · 모두 예산 충족
+        </p>
+        <h2
+          id="rush-title"
+          data-en="Should the first buyer wait for all 24 carts?"
+        >
+          한 명에게 알리려면 카트 24개를 모두 기다려야 할까요?
+        </h2>
+        <p
+          class="hint"
+          data-en="The agents shared a fresh price. Four workers checked all 24 carts in six rounds. We tried displaying alerts after every 4, 12 or 24 checks, waiting for the screen before the next group."
+        >
+          비서들이 새 가격표를 함께 읽었습니다. 작업자 네 개가 카트 24개를 여섯
+          차례에 걸쳐 확인했습니다. 확인을 4건, 12건 또는 24건씩 마칠 때마다
+          알림을 띄우고 표시를 확인한 뒤 다음 묶음으로 넘어갔습니다.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" data-en="Carts per group">묶음당 카트</th>
+              <th scope="col" data-en="On screen within 3 s">3초 안에 표시</th>
+              <th scope="col" data-en="Fastest display">가장 빠른 표시</th>
+            </tr>
+          </thead>
+          <tbody id="flight-groups"></tbody>
+        </table>
+        <p id="flight-rush-result"></p>
+        <p
+          class="hint"
+          data-en="A separate exploratory trial in two test stores. We ran each group size four times in total, reversing the watch order in the second store. The fastest display is the earliest successful confirmation across the four trials. Every trial still opened 24 separate carts."
+        >
+          두 시험 매장에서 묶음 크기별로 모두 네 번씩 진행한 별도 탐색
+          실험입니다. 두 번째 매장에서는 감시 순서를 뒤집었습니다. 가장 빠른
+          표시는 네 번 중 기한 안에 가장 먼저 확인한 시각입니다. 어떤 크기에서도
+          매번 개별 카트 24개를 열었습니다.
+        </p>
+      </section>
+      <details>
+        <summary data-en="How did we test this?">실험 조건과 판정 방법</summary>
+        <p
+          data-en="We held the reply to one earlier price request. For the overlapping cases we released it after the new requests arrived. The first read counts toward public lookup costs. Only the 24 later watches can earn alerts."
+        >
+          먼저 들어온 요청 하나의 응답을 보류했습니다. 요청이 겹치는 경우에는
+          뒤의 요청이 도착한 뒤에 첫 응답을 보냈습니다. 원본 조회 수에 첫 요청을
+          포함하고, 알림은 나중에 요청한 24개만 평가했습니다.
+        </p>
+        <p
+          data-en="A buyer wants one item including shipping. The store can share the public quote. Each candidate gets a separate guest cart check. The clock starts when the later requests open, after a reference cart check. An alert must be correct, received locally and visibly confirmed before expiry."
+        >
+          배송료를 포함해 상품 한 개를 사는 조건입니다. 공개 가격표는 공유할 수
+          있습니다. 할인 후보는 각각 별도 비회원 카트로 확인했습니다. 정답
+          카트를 확인한 뒤 새 요청을 시작할 때부터 시간을 쟀습니다. 금액이
+          정확하고 마감 전에 로컬 수신과 화면 표시가 모두 확인돼야 성공입니다.
+        </p>
+        <p
+          data-en="The store used four workers. All 24 watches waited for the last price reply and then for all requested carts. Timings include these waits. A real store might answer each watch independently."
+        >
+          매장의 작업자 네 개가 가격과 카트를 처리했습니다. 비서들은 모든
+          가격표가 도착할 때까지 기다렸고, 카트 확인도 함께 마칠 때까지
+          기다렸습니다. 표시 시간에는 이 대기 시간이 포함됩니다.
+        </p>
+        <p
+          data-en="These controlled WooCommerce trials used one synthetic product and a local browser. They do not measure actual shoppers, purchases or service capacity."
+        >
+          WooCommerce 시험 매장의 합성 상품 한 개와 로컬 브라우저를
+          사용했습니다. 실제 고객의 열람이나 구매, 운영 매장의 처리량은 측정하지
+          않았습니다.
+        </p>
+      </details>
+      <footer>
+        <a
+          id="origin-study"
+          href="./markup-origin.ko.html"
+          data-en="Explore a stale price copy →"
+          >가격표 사본 오류 확인 →</a
+        >
+        <a
+          id="seller"
+          href="./markup-channel.ko.html#check"
+          data-en="Check a price from your agent →"
+          >내 비서가 읽은 금액 점검 →</a
+        >
+        <a
+          href="https://github.com/sungeuns/proactive-agent-optimization/blob/main/research/markup-flight.ko.md"
+          data-en="Methods and measurements ↗"
+          >실험 조건과 측정값 ↗</a
+        >
+      </footer>
+    </main>
+  </body>
+</html>

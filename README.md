@@ -31,7 +31,7 @@ Open [the offline replay](docs/lantern-latch.ko.html) in a browser and select **
 
 **Does adding JSON-LD alone help?** In eight pairs of generated pages with a simulated inbox, a reader that relied on CSS went from 2 to 4 timely alerts when it could fall back to JSON-LD. Expired alerts also rose from 2 to 4. A reader using visible price labels got 4 timely alerts either way. [Compare the readers and test delivery delays](docs/markup.ko.html?lang=en) · [Use your own CSV files](pilot/markup.ko.md) · [Offline checker](docs/downloads/offerwatch_compare.js?raw=1)
 
-[Three-second A/B results](research/markup-trial.ko.md) · [Delivery delays and device clocks](research/markup-delivery.ko.md)
+[Three-second A/B results](research/markup-trial.ko.md) · [Delivery delays and device clocks](research/markup-delivery.ko.md) · [Compare 24 watches and estimate store reads](docs/markup-flight.ko.html?lang=en)
 
 **Which field helped in a WooCommerce replay?** With one cart check per watch, plain HTML and the default Product each caught 10 of 18 eligible alerts. Adding the current shipping charge in either format caught 18. A second chance to check the cart also caught 18, using 36 checks against 18 with the fee. The same cases ran twice. [Try the four pages](docs/markup.ko.html?lang=en#shipping) · [Test a price history](pilot/markup.ko.md#배송료와-장바구니-확인-시점) · [Study and controls](research/markup-shipping.ko.md)
 

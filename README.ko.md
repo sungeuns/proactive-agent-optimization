@@ -31,7 +31,7 @@
 
 **같은 페이지에 JSON-LD만 더해도 효과가 있을까요?** 모의 수신함으로 확인한 8쌍에서 CSS로 가격을 찾는 비서가 JSON-LD를 보조로 쓰면 유효 알림이 2건에서 4건으로 늘었습니다. 만료 알림도 2건에서 4건으로 늘었습니다. ‘현재 총액’ 문구를 읽는 비서는 양쪽 모두 4건을 제때 알렸습니다. [판독기와 전송 지연 바꿔 보기](docs/markup.ko.html) · [내 CSV로 비교하기](pilot/markup.ko.md) · [오프라인 검증 도구](docs/downloads/offerwatch_compare.js?raw=1)
 
-[3초 A/B 결과](research/markup-trial.ko.md) · [전송 지연과 기기 시계 실험](research/markup-delivery.ko.md)
+[3초 A/B 결과](research/markup-trial.ko.md) · [전송 지연과 기기 시계 실험](research/markup-delivery.ko.md) · [24개 동시 감시와 매장 조회 횟수 계산](docs/markup-flight.ko.html)
 
 **WooCommerce에서 어떤 정보가 도움이 됐을까요?** 요청마다 카트를 한 번만 확인하면 HTML과 기본 Product는 각각 18건 중 10건을 잡았습니다. 현재 배송료를 본문이나 JSON-LD에 적으면 둘 다 18건을 잡았습니다. HTML에 재확인 기회를 줘도 18건을 잡았고 카트 조회는 36회, 배송료를 표시하면 18회였습니다. 같은 실험을 두 번 재생한 합계입니다. [방식 바꿔 보기](docs/markup.ko.html#shipping) · [가격 이력 검산](pilot/markup.ko.md#배송료와-장바구니-확인-시점) · [실험과 한계](research/markup-shipping.ko.md)
 

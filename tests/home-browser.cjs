@@ -136,6 +136,10 @@ async function main() {
         await page.locator("#tryOrigin").getAttribute("href"),
         "markup-origin.ko.html?lang=" + locale,
       );
+      assert.equal(
+        await page.locator("#tryFlight").getAttribute("href"),
+        "markup-flight.ko.html?lang=" + locale,
+      );
       for (const key of [
         "flash",
         "sift",
