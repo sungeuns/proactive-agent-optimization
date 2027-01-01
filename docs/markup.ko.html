@@ -15,6 +15,7 @@
     <script defer src="downloads/offerwatch_compare.js"></script>
     <script defer src="markup-trial.js"></script>
     <script defer src="markup-rate.js"></script>
+    <script defer src="markup-live.js"></script>
     <script defer src="markup.js"></script>
   </head>
   <body>
@@ -48,6 +49,13 @@
         어떻게 달라질까요?
       </p>
       <div class="rateLinks">
+        <a
+          id="jumpLive"
+          href="#liveLab"
+          data-en="See a browser restart ↓"
+          hidden
+          >비서 재시작 실험 보기 ↓</a
+        >
         <a
           id="jumpShipping"
           href="#shipping"
@@ -294,6 +302,156 @@
           </section>
         </div>
       </div>
+      <section id="liveLab" aria-labelledby="liveTitle" hidden>
+        <h2
+          id="liveTitle"
+          data-en="Can an agent still catch the sale after a restart?"
+        >
+          비서가 재시작해도 할인을 제때 알릴까요?
+        </h2>
+        <p
+          class="hint"
+          data-en="A shopper asked for one LEAD-B at up to KRW 100,000 delivered. In an isolated WooCommerce store each agent opened its own fresh carts. We closed Chromium after the first read and reopened it with the saved watches. These recorded runs are independent of your files."
+        >
+          LEAD-B 한 개의 총액이 10만 원 이하면 한 번 알려 달라는 요청입니다.
+          격리된 WooCommerce 매장에서 비서마다 새 카트를 열었습니다. 첫 조회 뒤
+          Chromium을 종료하고 저장된 요청을 다시 불러왔습니다. 내 파일과 별개인
+          실험 기록입니다.
+        </p>
+        <div class="controls">
+          <label>
+            <span data-en="Store change">매장 상황</span>
+            <select id="liveCase">
+              <option value="fee" data-en="Packing fee removed">
+                포장비만 면제
+              </option>
+              <option value="late" data-en="Shipping falls after restart">
+                재시작 후 배송비 인하
+              </option>
+              <option value="early" data-en="Shipping falls and stays low">
+                첫 조회부터 배송비 인하
+              </option>
+              <option
+                value="brief"
+                data-en="Cheaper shipping on first read only"
+              >
+                첫 조회 때만 배송비 인하
+              </option>
+              <option value="unit" data-en="Unit price falls">
+                단가만 인하
+              </option>
+              <option value="mixed" data-en="Shipping and packing change">
+                배송비와 포장비 모두 변경
+              </option>
+              <option value="never" data-en="Control · Always over budget">
+                대조 · 계속 예산 초과
+              </option>
+              <option value="revoke" data-en="Control · Consent withdrawn">
+                대조 · 알림 동의 철회
+              </option>
+              <option value="expiry" data-en="Control · Inbox delayed">
+                대조 · 수신 지연
+              </option>
+            </select>
+          </label>
+          <label>
+            <span data-en="Recorded run">실행 기록</span>
+            <select id="liveRun">
+              <option value="first" data-en="First run">첫 실행</option>
+              <option value="repeat" data-en="Repeat run">반복 실행</option>
+            </select>
+          </label>
+          <p id="liveOutcome" role="status" aria-atomic="true"></p>
+        </div>
+        <div id="livePackingBox" hidden>
+          <label>
+            <input
+              type="checkbox"
+              id="livePacking"
+              aria-describedby="livePackingNote"
+            />
+            <span data-en="Show the packing fee trial"
+              >포장비를 공개한 실험 보기</span
+            >
+          </label>
+          <strong
+            id="livePackingEffect"
+            role="status"
+            aria-atomic="true"
+          ></strong>
+          <p
+            id="livePackingNote"
+            data-en="In the follow-up, only the two pages showing shipping also listed packing in the page text, even at KRW 0. The switch loads a separate store run for all nine methods. Timings across runs are not directly comparable."
+          >
+            후속 실험에서는 배송비를 명시한 두 페이지에만 포장비를 본문에
+            적었습니다. 무료일 때도 0원으로 표시했습니다. 선택하면 아홉 방식
+            모두 별도 매장의 기록을 보여 줍니다. 실행 간 속도 차이는 해석하기
+            어렵습니다.
+          </p>
+        </div>
+        <ol id="liveSteps" aria-label="독립 검증용 카트"></ol>
+        <p
+          class="hint"
+          id="liveScope"
+          data-en="Independent carts establish the totals above. The table counts checks used / allowed after enrollment. Add one initial cart per agent. Each read allows three seconds for receipt and screen confirmation. Restart time falls outside these windows."
+        >
+          위 총액은 별도 검증용 카트에서 확인했습니다. 표의 카트는 등록 후 사용
+          횟수와 한도입니다. 등록할 때 비서마다 한 번 더 확인했습니다. 각 조회의
+          시작부터 3초가 되기 전에 수신과 화면 확인을 모두 마쳐야 합니다. 재시작
+          시간은 제외했습니다.
+        </p>
+        <table
+          aria-labelledby="liveTitle"
+          aria-describedby="liveScope liveTiming"
+        >
+          <thead>
+            <tr>
+              <th scope="col" data-en="Method">확인 규칙</th>
+              <th scope="col" data-en="Carts">카트</th>
+              <th scope="col" data-en="First read">첫 조회</th>
+              <th scope="col" data-en="After restart">재시작 후</th>
+            </tr>
+          </thead>
+          <tbody id="liveRows"></tbody>
+        </table>
+        <p
+          class="hint"
+          id="liveTiming"
+          data-en="Times are measured in milliseconds from each opening. We checked the text and visibility after two animation frames. Batch timing is shared across agents. We did not measure human attention."
+        >
+          조회별 시작점에서 잰 밀리초(ms)입니다. 두 번째 화면 갱신 뒤 문구와
+          가시성을 확인했습니다. 묶어서 처리한 알림은 시각이 같으며 사람이
+          읽었는지는 알 수 없습니다.
+        </p>
+        <details>
+          <summary data-en="What do the agents remember?">
+            비서는 무엇을 기억하나요?
+          </summary>
+          <p
+            class="hint"
+            data-en="With one check, compare plain HTML, the default WooCommerce Product, a shipping fee in JSON-LD and a visible shipping fee. With two checks, HTML can retry or skip a failed unit price."
+          >
+            한 번만 확인할 때는 HTML, WooCommerce 기본 Product, JSON-LD에
+            배송비를 넣은 페이지, 본문에 배송비를 쓴 페이지를 비교합니다. 두 번
+            확인할 수 있으면 HTML에서 재시도하거나 이미 실패한 단가를 건너뛸 수
+            있습니다.
+          </p>
+          <p
+            class="hint"
+            data-en="A version is a label that changes with shipping alone or with either shipping or packing. The delayed label shows the previous terms. An unchanged label lets an agent reuse the initial extra cost. The agent skips a failed price and label pair. It must verify a fresh cart before sending."
+          >
+            버전은 배송비만 바뀔 때 또는 배송비와 포장비 중 하나라도 바뀔 때
+            달라지는 표식입니다. 지연 조건은 직전 표식을 보여 줍니다. 등록 때와
+            같은 버전이면 처음 본 부대비용을 적용하고, 실패했던 단가와 표식
+            조합은 건너뜁니다. 알림을 보내려면 새 카트로 검증해야 합니다.
+          </p>
+        </details>
+        <a
+          href="https://github.com/sungeuns/proactive-agent-optimization/blob/main/research/markup-live.ko.md"
+          data-en="Restart study and limitations (KO) ↗"
+          >재시작 실험 방법과 한계 ↗</a
+        >
+      </section>
       <section id="shipping" aria-labelledby="shippingTitle" hidden>
         <h2
           id="shippingTitle"

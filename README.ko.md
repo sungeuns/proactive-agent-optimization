@@ -23,6 +23,8 @@
 
 ## 알림이 달라진 조건
 
+**비서가 재시작해도 새 할인을 잡을까요?** WooCommerce에서 배송비만 적은 두 방식은 각각 12건 중 8건을 제때 표시했습니다. 포장비도 본문에 적자 같은 횟수의 장바구니 확인으로 각각 12건을 표시했습니다. 동일한 여섯 사례를 두 번씩 측정한 실험입니다. [포장비 표시 전후 비교](docs/markup.ko.html#liveLab) · [실측 결과와 한계](research/markup-live.ko.md)
+
 **같은 페이지에 JSON-LD만 더해도 효과가 있을까요?** 모의 수신함으로 확인한 8쌍에서 CSS로 가격을 찾는 비서가 JSON-LD를 보조로 쓰면 유효 알림이 2건에서 4건으로 늘었습니다. 만료 알림도 2건에서 4건으로 늘었습니다. ‘현재 총액’ 문구를 읽는 비서는 양쪽 모두 4건을 제때 알렸습니다. [판독기와 전송 지연 바꿔 보기](docs/markup.ko.html) · [내 CSV로 비교하기](pilot/markup.ko.md) · [오프라인 검증 도구](docs/downloads/offerwatch_compare.js?raw=1)
 
 [3초 A/B 결과](research/markup-trial.ko.md) · [전송 지연과 기기 시계 실험](research/markup-delivery.ko.md)

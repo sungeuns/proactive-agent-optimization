@@ -325,6 +325,152 @@
     }
   }
   for (const id of ["arm", "transit", "offset"]) $(id).onchange = delivery;
+  const liveMethods = {
+    plain: ["HTML", "HTML", 1],
+    native: ["기본 Product", "Default Product", 1],
+    rate: ["JSON-LD 배송비", "Fee in JSON-LD", 1],
+    text: ["본문 배송비", "Fee in text", 1],
+    retry: ["HTML 재시도", "HTML retry", 2],
+    unit: ["실패한 단가 기억", "Remember price", 2],
+    shipping: ["배송비 버전", "Shipping version", 2],
+    terms: ["배송비 + 포장비 버전", "Shipping + packing version", 2],
+    lag: ["전체 버전 지연", "Both fees · one read late", 2],
+  };
+  function renderLive() {
+    const study = window.OfferLive;
+    if (!study) return;
+    $("liveLab").hidden = $("jumpLive").hidden = false;
+    const run = $("liveRun").value,
+      scenario = $("liveCase").value;
+    const baseline = study.runs[run][scenario];
+    const followup = study.packing?.[run][scenario];
+    const packing = !!followup && $("livePacking").checked;
+    const phases = packing ? followup : baseline;
+    const onTime = (lane) => lane.shown !== null && lane.shown < study.end;
+    const quoted = ["rate", "text"];
+    $("livePackingBox").hidden = !followup;
+    if (followup) {
+      const hits = (group) =>
+        quoted.filter((id) => group.slice(1).some((p) => onTime(p.lanes[id])))
+          .length;
+      const a = hits(baseline),
+        b = hits(followup);
+      $("livePackingEffect").textContent = t(
+        `배송비를 적은 두 방식의 기한 내 표시 · 포장비 생략 ${a}/2 · 공개 ${b}/2`,
+        `On-time displays across two shipping pages · packing omitted ${a}/2 · disclosed ${b}/2`,
+      );
+    }
+    const steps = $("liveSteps"),
+      body = $("liveRows");
+    steps.setAttribute(
+      "aria-label",
+      t("독립 검증용 카트", "Independent cart totals"),
+    );
+    steps.replaceChildren();
+    body.replaceChildren();
+    const titles = [
+      t("등록", "Enrollment"),
+      t("첫 조회", "First read"),
+      t("재시작 후", "After restart"),
+    ];
+    for (const [i, phase] of phases.entries()) {
+      const { unit, shipping, fee, total, revoked } = phase;
+      const item = node("li");
+      const eligible = total <= 100000 && !revoked;
+      item.classList.toggle("liveEligible", eligible);
+      item.append(
+        node("b", titles[i]),
+        node("strong", t(num(total) + "원", "KRW " + num(total))),
+        node(
+          "span",
+          t(
+            "단가 " +
+              num(unit) +
+              " + 배송 " +
+              num(shipping) +
+              " + 포장 " +
+              num(fee),
+            "Item " +
+              num(unit) +
+              " + shipping " +
+              num(shipping) +
+              " + packing " +
+              num(fee),
+          ),
+        ),
+        node(
+          "b",
+          revoked
+            ? t("동의 철회", "Consent withdrawn")
+            : eligible
+              ? t("예산 이내", "Within budget")
+              : t("예산 초과", "Over budget"),
+        ),
+      );
+      steps.append(item);
+    }
+    const reads = phases.slice(1);
+    const shown = reads.map(
+      (p) => Object.values(p.lanes).filter(onTime).length,
+    );
+    $("liveOutcome").textContent = t(
+      `기한 내 표시 · 첫 조회 ${shown[0]}/9 · 재시작 후 ${shown[1]}/9`,
+      `Displayed in time · ${shown[0]}/9 at first read · ${shown[1]}/9 after restart`,
+    );
+    for (const [id, [ko, english, cap]] of Object.entries(liveMethods)) {
+      const row = node("tr"),
+        name = node("th", t(ko, english));
+      row.dataset.lane = id;
+      if (packing && quoted.includes(id)) {
+        row.className = "livePackingRow";
+        name.append(t(" + 본문 포장비", " + packing in text"));
+      }
+      name.scope = "row";
+      const checks = reads.filter((p) => p.lanes[id].check).length;
+      row.append(name, node("td", checks + " / " + cap));
+      let spent = 0;
+      for (const phase of reads) {
+        const { read, check, received, shown } = phase.lanes[id];
+        const cell = node("td");
+        spent += Number(check);
+        if (received !== null) {
+          const time = (label, n) => {
+            const stamp = node(
+              "span",
+              label + " " + (n / 1000).toFixed(3) + " ms",
+            );
+            if (n >= study.end) {
+              stamp.className = "liveLate";
+              stamp.append(t(" · 만료", " · Late"));
+            }
+            return stamp;
+          };
+          cell.append(
+            time(t("수신", "Inbox"), received),
+            shown === null
+              ? node("span", t("표시 없음", "No display"))
+              : time(t("화면", "Screen"), shown),
+          );
+          if (shown !== null && shown < study.end) cell.className = "liveShown";
+        } else if (phase.revoked) cell.textContent = t("동의 철회", "Revoked");
+        else if (!read) cell.textContent = t("알림 완료", "Already alerted");
+        else if (check)
+          cell.textContent =
+            phase.total > 100000
+              ? t("확인 · 예산 초과", "Checked · Over budget")
+              : t("확인 · 수신 없음", "Checked · No receipt");
+        else
+          cell.textContent =
+            spent >= cap
+              ? t("한도 소진", "No checks left")
+              : t("확인 생략", "Skipped");
+        row.append(cell);
+      }
+      body.append(row);
+    }
+  }
+  for (const id of ["liveCase", "liveRun", "livePacking"])
+    $(id).onchange = renderLive;
   function shipping() {
     const data = window.MarkupShipping;
     $("shipping").hidden = !demo || !data;
@@ -799,6 +945,7 @@
     $("language").setAttribute("aria-label", t("English", "한국어"));
     $("home").href = "./index.html?lang=" + (en ? "en" : "ko");
     $("back").href = $("home").getAttribute("href") + "#evidence";
+    renderLive();
     renderRevision();
     renderRate();
     render();

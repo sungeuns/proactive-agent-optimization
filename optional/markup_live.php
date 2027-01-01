@@ -1,0 +1,57 @@
+<?php
+// Restricted to the one synthetic SKU and the disposable CLI-only Woo lab.
+if (PHP_SAPI!=='cli' || !defined('ABSPATH') || !WP_HTTP_BLOCK_EXTERNAL ||
+    !DISABLE_WP_CRON || get_current_user_id() || wp_get_environment_type()!=='local' ||
+    get_option('active_plugins')!==['woocommerce/woocommerce.php']) exit(1);
+require_once __DIR__.'/woo/patch.php';
+offerwatch_patch_guard();
+
+$live_log=getenv('OW_LAB').'/live-adds';
+if ($role==='lead_woo') {
+    // Count one byte per actual WooCommerce insertion, independently of the
+    // outer command count. All data disappears with this private instance.
+    if ($input['op']==='cart') {
+        add_action('woocommerce_add_to_cart',static function($key,$id,$qty) use ($live_log) {
+            if ($id!==11 || $qty!=1 || get_current_user_id() ||
+                file_put_contents($live_log,'.',FILE_APPEND|LOCK_EX)!==1) exit(1);
+        },10,3);
+    }
+    return;
+}
+if ($role==='markup_live' && $input['op']==='stop') {
+    $statuses=array_merge(array_keys(wc_get_order_statuses()),['wc-checkout-draft']);
+    $orders=count(wc_get_orders(['return'=>'ids','limit'=>-1,'status'=>$statuses]));
+    ow_reply(['orders'=>$orders,'cartCount'=>is_file($live_log)?filesize($live_log):0]);
+}
+
+require_once __DIR__.'/woo/terms_signal.php';
+$live_fee=getenv('OW_LAB').'/lead-fee.flag';
+if ($role==='markup_live' && $input['op']==='set') {
+    require_once __DIR__.'/woo/fixture.php';
+    $manager=get_user_by('login','lead-manager');
+    if (!$manager || !is_int($input['unit']) || $input['unit']<1 || $input['unit']>=100000 ||
+        !in_array($input['shipping'],[2500,4000],true) || !in_array($input['fee'],[0,2200],true)) exit(1);
+    wp_set_current_user($manager->ID);
+    if (!current_user_can('edit_products') || !current_user_can('manage_woocommerce')) exit(1);
+    $product=wc_get_product(11);
+    if (!$product || $product->get_sku()!=='LEAD-B' || !$product->is_type('simple') ||
+        !$product->is_in_stock() || (int)$product->get_regular_price()!==111000) exit(1);
+    $product->set_sale_price((string)$input['unit']);
+    if ($product->save()!==11) exit(1);
+    ow_terms(['cost'=>$input['shipping'],'threshold'=>100000]);
+    if ($input['fee']) {
+        if (file_put_contents($live_fee,'trial')!==5) exit(1);
+    } elseif (is_file($live_fee) && !unlink($live_fee)) exit(1);
+    clearstatcache(true,$live_fee);
+    wp_set_current_user(0);
+} elseif ($role!=='counter_woo' || $input['id']!==11) exit(1);
+
+// Before rendering, check the live public settings. No guest cart is opened.
+$live_terms=ow_terms_signal();
+$live_unit=(int)wc_get_product(11)->get_price();
+$live_state=['unit'=>$live_unit,'shipping'=>$live_terms['fee'],'fee'=>is_file($live_fee)?2200:0];
+if ($live_terms['minimum']!==100000 || $live_unit>=100000) exit(1);
+if ($role==='markup_live') ow_reply($live_state);
+if ($live_state!==$input['state']) exit(1);
+require __DIR__.'/counter_woo.php';
+exit(1);

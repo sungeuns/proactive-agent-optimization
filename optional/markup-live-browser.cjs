@@ -1,0 +1,439 @@
+// Live WordPress, browser restarts and a loopback inbox. Writes one JSON record to stdout.
+"use strict";
+const assert = require("node:assert/strict");
+const { spawn } = require("node:child_process");
+const { createHash, randomUUID } = require("node:crypto");
+const { once } = require("node:events");
+const { mkdtempSync, rmSync, readFileSync } = require("node:fs");
+const { createServer } = require("node:http");
+const { tmpdir } = require("node:os");
+const path = require("node:path");
+const { createInterface } = require("node:readline");
+const { setTimeout: delay } = require("node:timers/promises");
+const { runPhase } = require("./markup-live-agent.cjs");
+
+const root = path.resolve(__dirname, "..");
+const digest = (x) => createHash("sha256").update(x).digest("hex");
+const lanes = [
+  "plain",
+  "native",
+  "rate",
+  "text",
+  "retry",
+  "unit",
+  "shipping",
+  "terms",
+  "lag",
+];
+const limit = 100000,
+  end = 3000000;
+const cases = {
+  late: "HHL",
+  early: "HLL",
+  brief: "HLH",
+  unit: "HHP",
+  fee: "FFL",
+  mixed: "HFL",
+  never: "HHH",
+  revoke: "HHL",
+  expiry: "HHL",
+};
+const presets = {
+  H: [97500, 4000, 0],
+  L: [97500, 2500, 0],
+  F: [97500, 2500, 2200],
+  P: [96000, 4000, 0],
+};
+const mapObject = (ids, value) =>
+  Object.fromEntries(ids.map((k) => [k, value(k)]));
+const clock = () => Number(process.hrtime.bigint() / 1000n);
+
+function pagesFor({ pages, version, allVersion }, previous, packingFee) {
+  const { A: plain, B: native, C: rate, D: text } = pages;
+  assert.equal(plain.split("</head>").length, 2);
+  assert(!plain.includes("offerwatch-cost-version"));
+  function tagged(label) {
+    assert(/^[av][a-f0-9]{16}$/.test(label));
+    return plain.replace(
+      "</head>",
+      '<meta name="offerwatch-cost-version" content="' + label + '"></head>',
+    );
+  }
+  function disclose(html) {
+    if (packingFee === undefined) return html;
+    assert([0, 2200].includes(packingFee));
+    assert(!html.includes("data-packing"));
+    const line =
+      '<p data-packing="KR">포장비 ' +
+      packingFee.toLocaleString("en-US") +
+      "원</p>";
+    assert.equal((html.match(/<main\b[^>]*>/g) || []).length, 1);
+    return html.replace(/<main\b[^>]*>/, "$&" + line);
+  }
+  return {
+    plain,
+    native,
+    rate: disclose(rate),
+    text: disclose(text),
+    retry: plain,
+    unit: plain,
+    shipping: tagged(version),
+    terms: tagged(allVersion),
+    lag: tagged(previous ?? allVersion),
+  };
+}
+
+async function shopSession(use) {
+  const shop = spawn("sh", ["optional/markup_live_run.sh"], {
+    cwd: root,
+    stdio: ["pipe", "pipe", "inherit"],
+  });
+  const done = once(shop, "exit");
+  const lines = createInterface({ input: shop.stdout, crlfDelay: Infinity })[
+    Symbol.asyncIterator
+  ]();
+  const ask = async (data) => {
+    shop.stdin.write(JSON.stringify(data) + "\n");
+    const reply = await lines.next();
+    assert(!reply.done, "Store exited before " + data.op);
+    return JSON.parse(reply.value);
+  };
+  try {
+    const result = await use(ask);
+    shop.stdin.end();
+    assert.deepEqual(await done, [0, null]);
+    return result;
+  } finally {
+    shop.stdin.destroy();
+    if (shop.exitCode === null && shop.signalCode === null) shop.kill();
+    await done;
+  }
+}
+
+function gate({ ask, out, pages, hold, step }) {
+  let stage = "open",
+    start;
+  const time = () => clock() - start;
+  return async function handle(route, body) {
+    if (route.startsWith("page/")) {
+      assert(!out.revoked);
+      assert.equal(stage, "cart");
+      const id = route.slice(5);
+      assert(lanes.includes(id) && !Object.hasOwn(out.requested, id));
+      out.requested[id] = time();
+      return pages[id];
+    }
+    assert.equal(route, stage);
+    switch (route) {
+      case "open":
+        assert.deepEqual(body, {});
+        start = clock();
+        stage = "cart";
+        return {};
+      case "cart": {
+        stage = "waiting";
+        out.cartAt = time();
+        const { ids } = body;
+        if (out.revoked) assert.deepEqual(ids, []);
+        assert.deepEqual(
+          ids,
+          out.order.filter((k) => ids.includes(k)),
+        );
+        assert(ids.every((k) => Object.hasOwn(out.requested, k)));
+        let carts = [];
+        if (ids.length) {
+          const batch = await ask({ op: "cart", n: ids.length });
+          assert.equal(batch.first, out.first + 1);
+          carts = batch.carts;
+          assert.equal(carts.length, ids.length);
+        }
+        out.carts = Object.fromEntries(ids.map((id, i) => [id, carts[i]]));
+        out.cartDone = time();
+        stage = "inbox";
+        return out.carts;
+      }
+      case "inbox": {
+        if (out.revoked) assert.deepEqual(body.messages, {});
+        stage = "waiting";
+        out.sent = time();
+        out.messages = body.messages;
+        if (hold)
+          await delay(Math.max(0, Math.ceil((end - out.sent) / 1000) + 25));
+        out.received = time();
+        out.accepted = step === 0 || out.received < end;
+        stage = "ack";
+        return { accepted: out.accepted };
+      }
+      case "ack":
+        if (out.revoked) assert.deepEqual(body.rows, {});
+        out.ack = time();
+        out.rows = body.rows;
+        stage = "closed";
+        return {};
+      default:
+        throw Error("Unexpected gateway transition");
+    }
+  };
+}
+
+async function gateway(use) {
+  const prefix = "/" + randomUUID() + "/";
+  let current = null,
+    failure = null;
+  async function serve(req, res) {
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader(
+      "Content-Security-Policy",
+      "default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; base-uri 'none'",
+    );
+    const reject = () => res.writeHead(410).end();
+    if (req.headers.host !== server.authority) return reject();
+    if (req.method === "GET" && req.url === prefix) {
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      return res.end(
+        '<!doctype html><meta charset="utf-8"><title>OfferWatch</title><main></main>',
+      );
+    }
+    const active = current;
+    if (!active || !req.url.startsWith(active.base)) return reject();
+    const route = req.url.slice(active.base.length);
+    const read = route.startsWith("page/");
+    if (req.method !== (read ? "GET" : "POST")) return reject();
+    if (
+      !read &&
+      (req.headers.origin !== "http://" + server.authority ||
+        req.headers["content-type"] !== "application/json")
+    )
+      return reject();
+    let raw = "";
+    for await (const chunk of req) {
+      raw += chunk;
+      assert(raw.length <= 4096);
+    }
+    if (active !== current) return reject();
+    const result = await active.handle(route, read ? null : JSON.parse(raw));
+    if (active !== current) return reject();
+    res.setHeader(
+      "Content-Type",
+      read ? "text/html; charset=utf-8" : "application/json",
+    );
+    res.end(read ? result : JSON.stringify(result));
+  }
+  const server = createServer((req, res) =>
+    serve(req, res).catch((e) => {
+      failure ??= e;
+      res.writeHead(500).end();
+    }),
+  );
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  server.authority = "127.0.0.1:" + server.address().port;
+  const home = "http://" + server.authority + prefix;
+  try {
+    return await use(home, async (handle, worker) => {
+      assert.equal(current, null);
+      const base = prefix + randomUUID() + "/";
+      current = { base, handle };
+      try {
+        return { base, value: await worker(base) };
+      } finally {
+        current = null;
+        if (failure) throw failure;
+      }
+    });
+  } finally {
+    server.close();
+    server.closeAllConnections();
+  }
+}
+
+async function phase(
+  ask,
+  observe,
+  page,
+  { step, order, name, preset, previous, packing },
+) {
+  const [unit, shipping, fee] = presets[preset];
+  const configured = await ask({ op: "set", unit, shipping, fee });
+  assert.deepEqual(
+    [configured.unit, configured.shipping, configured.fee],
+    [unit, shipping, fee],
+  );
+  const listing = await ask({ op: "page" });
+  for (const k of ["unit", "shipping", "version", "allVersion"])
+    assert.equal(listing[k], configured[k]);
+  const pages = pagesFor(
+    listing,
+    previous,
+    packing ? configured.fee : undefined,
+  );
+  const hashes = mapObject(lanes, (id) => digest(pages[id]));
+  const {
+    first,
+    carts: [probe],
+  } = await ask({ op: "cart", n: 1 });
+  assert.deepEqual(probe, {
+    sku: "LEAD-B",
+    unit,
+    shipping,
+    fee,
+    total: unit + shipping + fee,
+  });
+  const revoked = name === "revoke" && step === 2;
+  const out = {
+    order,
+    revoked,
+    version: listing.version,
+    allVersion: listing.allVersion,
+    first,
+    probe,
+    hashes,
+    requested: {},
+  };
+  const handle = gate({
+    ask,
+    out,
+    pages,
+    step,
+    hold: name === "expiry" && step === 2,
+  });
+  const { base, value } = await observe(handle, (base) =>
+    page.evaluate(runPhase, { base, step, order, revoked, limit, end }),
+  );
+  assert(Number.isSafeInteger(out.ack));
+  assert.deepEqual(
+    await page.evaluate(() => JSON.parse(localStorage.getItem("live"))),
+    value.state,
+  );
+  return { base, record: { ...out, ...value } };
+}
+
+async function experiment(run, ask, home, observe, packing) {
+  const { chromium } = require("playwright");
+  const { installReader } = require("./markup-shipping-browser.cjs");
+  const result = {
+    run,
+    ...(packing ? { packing: true } : {}),
+    browser: null,
+    end,
+    limit,
+    plan_sha256: digest(
+      readFileSync(
+        path.join(
+          root,
+          packing
+            ? "research/markup-live-packing-plan.ko.md"
+            : "research/markup-live-plan.ko.md",
+        ),
+      ),
+    ),
+    cases: [],
+  };
+  const sequence = run === "first" ? lanes : lanes.toReversed();
+  let profile, context, page;
+  async function launch() {
+    context = await chromium.launchPersistentContext(profile, {
+      locale: "ko-KR",
+      args: ["--disable-gpu"],
+      serviceWorkers: "block",
+      viewport: { width: 1040, height: 768 },
+    });
+    const version = context.browser().version();
+    result.browser ??= version;
+    assert.equal(version, result.browser);
+    await context.route("**/*", (route) =>
+      route.request().url().startsWith(home) ? route.continue() : route.abort(),
+    );
+    page = context.pages()[0] || (await context.newPage());
+  }
+  async function close() {
+    if (!context) return;
+    const browser = context.browser();
+    await context.close();
+    assert(!browser.isConnected());
+    context = null;
+  }
+  for (const [name, pathway] of Object.entries(cases)) {
+    profile = mkdtempSync(path.join(tmpdir(), "ow-profile-"));
+    const phases = [];
+    let oldBase;
+    try {
+      await launch();
+      for (let step = 0; step < 3; step++) {
+        if (step === 2) {
+          await close();
+          await launch();
+        }
+        await page.goto(home, { waitUntil: "domcontentloaded" });
+        await page.evaluate(installReader);
+        if (step > 0)
+          assert.deepEqual(
+            await page.evaluate(() => JSON.parse(localStorage.getItem("live"))),
+            phases.at(-1).state,
+          );
+        if (step === 2) {
+          const code = await page.evaluate(
+            async (base) =>
+              (await fetch(base + "page/plain", { cache: "no-store" })).status,
+            oldBase,
+          );
+          assert.equal(code, 410);
+        }
+        const index = (result.cases.length * 3 + step) % lanes.length;
+        const order = sequence.slice(index).concat(sequence.slice(0, index));
+        const { base, record } = await phase(ask, observe, page, {
+          step,
+          packing,
+          order,
+          name,
+          preset: pathway[step],
+          previous: phases.at(-1)?.allVersion,
+        });
+        oldBase = base;
+        phases.push(record);
+      }
+      result.cases.push({ name, restart: true, staleRejected: true, phases });
+      console.error(
+        run,
+        name,
+        phases.map((x) => [
+          Object.keys(x.carts).length,
+          Object.keys(x.rows).length,
+          x.ack,
+        ]),
+      );
+    } finally {
+      try {
+        await close();
+      } finally {
+        rmSync(profile, { recursive: true, force: true });
+      }
+    }
+  }
+  const stop = await ask({ op: "stop" });
+  assert.equal(stop.orders, 0);
+  assert.equal(
+    stop.cartCount,
+    result.cases
+      .flatMap((c) => c.phases)
+      .reduce((n, p) => n + 1 + Object.keys(p.carts).length, 0),
+  );
+  return { ...result, ...stop };
+}
+
+async function main() {
+  const run = process.argv[2];
+  assert(["first", "repeat"].includes(run));
+  const packing = process.argv[3] === "--packing";
+  assert.equal(process.argv.length, packing ? 4 : 3);
+  const data = await shopSession((ask) =>
+    gateway((home, observe) => experiment(run, ask, home, observe, packing)),
+  );
+  console.log(JSON.stringify(data));
+}
+if (require.main === module)
+  main().catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  });
+module.exports = { gate, gateway, pagesFor };

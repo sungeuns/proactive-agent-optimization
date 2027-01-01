@@ -19,6 +19,7 @@ const assets = new Map([
   ["downloads/offerwatch_rate.py", "text/plain"],
   ["markup-trial.js", "text/javascript"],
   ["markup-rate.js", "text/javascript"],
+  ["markup-live.js", "text/javascript"],
   ["markup.js", "text/javascript"],
   ["markup.css", "text/css"],
   ["pulse.svg", "image/svg+xml"],
@@ -466,6 +467,219 @@ async function checkRevisions(p) {
   await p.click("#rateClear");
 }
 
+async function checkLive(p) {
+  const methods = [
+    "plain",
+    "native",
+    "rate",
+    "text",
+    "retry",
+    "unit",
+    "shipping",
+    "terms",
+    "lag",
+  ];
+  const study = await p.evaluate(() => window.OfferLive);
+  assert.equal(study.end, 3000000);
+  await p.click("#jumpLive");
+  assert.equal(new URL(p.url()).hash, "#liveLab");
+  assert.equal(await p.inputValue("#liveCase"), "fee");
+  assert.equal(await p.inputValue("#liveRun"), "first");
+  assert(await p.isVisible("#livePacking"));
+  assert(!(await p.isChecked("#livePacking")));
+  // Changing only the disclosure must immediately replace the selected run.
+  const original = await p.innerText("#liveRows");
+  await p.locator("#livePacking").press("Space");
+  assert.equal(await p.locator("#liveRows .livePackingRow").count(), 2);
+  assert.equal(await p.inputValue("#liveCase"), "fee");
+  assert.equal(await p.inputValue("#liveRun"), "first");
+  await p.locator("#livePacking").press("Space");
+  assert.equal(await p.innerText("#liveRows"), original);
+  for (const language of ["ko", "en"]) {
+    assert.equal(await p.getAttribute("html", "lang"), language);
+    for (const run of ["first", "repeat"]) {
+      const base = require("../results/measured/markup-live-" + run + ".json");
+      const packed = require(
+        "../results/measured/markup-live-packing-" + run + ".json",
+      );
+      assert.equal(packed.packing, true);
+      await p.selectOption("#liveRun", run);
+      for (const packing of [false, true]) {
+        const raw = packing ? packed : base;
+        assert.equal(raw.cases.length, 9);
+        await p.setChecked("#livePacking", packing);
+        for (const { name, phases } of raw.cases) {
+          const expected = phases.map((r) => ({
+            unit: r.probe.unit,
+            shipping: r.probe.shipping,
+            fee: r.probe.fee,
+            total: r.probe.total,
+            revoked: r.revoked,
+            lanes: Object.fromEntries(
+              methods.map((id) => [
+                id,
+                {
+                  read: Object.hasOwn(r.requested, id),
+                  check: Object.hasOwn(r.carts, id),
+                  received: Object.hasOwn(r.messages, id) ? r.received : null,
+                  shown: Object.hasOwn(r.rows, id) ? r.ack : null,
+                },
+              ]),
+            ),
+          }));
+          assert.deepEqual(
+            (packing ? study.packing : study.runs)[run][name],
+            expected,
+          );
+          for (const phase of phases) {
+            for (const id of ["rate", "text"]) {
+              if (Object.hasOwn(phase.seen, id)) {
+                assert.equal(
+                  phase.seen[id].packing,
+                  packing ? phase.probe.fee : undefined,
+                );
+              }
+            }
+          }
+          await p.selectOption("#liveCase", name);
+          const view = await p.locator("#liveLab").evaluate((lab) => ({
+            text: lab.innerText,
+            contrasts: lab
+              .querySelector("#livePackingEffect")
+              .textContent.match(/\d+\/2/g),
+            labeled: [...lab.querySelectorAll("#liveRows tr")]
+              .filter((r) =>
+                /본문 포장비|packing in text/.test(r.cells[0].textContent),
+              )
+              .map((r) => r.dataset.lane),
+            fees: [...lab.querySelectorAll("#liveSteps li")].map(
+              (item) =>
+                item.querySelector("span").textContent.match(/[\d,]+$/)?.[0],
+            ),
+            outcomes: lab
+              .querySelector("#liveOutcome")
+              .textContent.match(/\d+\/9/g),
+            after: [...lab.querySelectorAll("#liveRows tr")].map(
+              (row) => row.cells[3].textContent,
+            ),
+            totals: [...lab.querySelectorAll("#liveSteps li")].map((item) => [
+              item.querySelector("strong").textContent.replace(/\D/g, ""),
+              item.classList.contains("liveEligible"),
+            ]),
+            rows: [...lab.querySelectorAll("#liveRows tr")].map((row) => [
+              row.dataset.lane,
+              row.cells[1].innerText,
+              ...Array.from(row.cells)
+                .slice(2)
+                .map((cell) => [
+                  cell.classList.contains("liveShown"),
+                  [...cell.querySelectorAll("span")].map((stamp) => [
+                    stamp.textContent.match(/\d+\.\d{3}/)?.[0] ?? null,
+                    stamp.classList.contains("liveLate"),
+                  ]),
+                ]),
+            ]),
+          }));
+          assert(!/NaN|undefined/.test(view.text));
+          assert.equal(/[가-힣]/.test(view.text), language === "ko");
+          assert.deepEqual(
+            view.fees,
+            phases.map((r) => r.probe.fee.toLocaleString("en-US")),
+          );
+          assert.deepEqual(view.labeled, packing ? ["rate", "text"] : []);
+          assert.deepEqual(
+            view.contrasts,
+            [base, packed].map((data) => {
+              const checks = data.cases
+                .find((c) => c.name === name)
+                .phases.slice(1);
+              return (
+                ["rate", "text"].filter((id) =>
+                  checks.some(
+                    (phase) =>
+                      Object.hasOwn(phase.rows, id) && phase.ack < data.end,
+                  ),
+                ).length + "/2"
+              );
+            }),
+          );
+          assert.deepEqual(
+            view.outcomes,
+            phases
+              .slice(1)
+              .map(
+                (r) =>
+                  (r.ack < raw.end ? Object.keys(r.rows).length : 0) + "/9",
+              ),
+          );
+          if (name === "revoke")
+            assert(
+              view.after.every(
+                (s) => s === (language === "ko" ? "동의 철회" : "Revoked"),
+              ),
+            );
+          if (name === "early") {
+            for (const id of Object.keys(phases[1].rows)) {
+              assert.equal(
+                view.after[methods.indexOf(id)],
+                language === "ko" ? "알림 완료" : "Already alerted",
+              );
+            }
+          }
+          assert.deepEqual(
+            view.totals,
+            phases.map((r) => [
+              String(r.probe.total),
+              !r.revoked && r.probe.total <= raw.limit,
+            ]),
+          );
+          assert.deepEqual(
+            view.rows,
+            methods.map((id, i) => {
+              const reads = expected.slice(1).map((r) => r.lanes[id]);
+              return [
+                id,
+                reads.filter((x) => x.check).length + " / " + (i < 4 ? 1 : 2),
+                ...reads.map((r) => [
+                  r.shown !== null && r.shown < raw.end,
+                  r.received === null
+                    ? []
+                    : [r.received, r.shown].map((n) => [
+                        n === null ? null : (n / 1000).toFixed(3),
+                        n >= raw.end,
+                      ]),
+                ]),
+              ];
+            }),
+          );
+          if (run === "first") {
+            for (const width of name === "fee"
+              ? [320, 375, 540, 541, 740, 741, 1240]
+              : [320]) {
+              await p.setViewportSize({ width, height: 790 });
+              assert(
+                await p.evaluate(
+                  () =>
+                    document.documentElement.scrollWidth <= innerWidth &&
+                    Array.from(
+                      document.querySelectorAll(
+                        "#liveLab,#liveSteps li,#liveLab th,#liveLab td,#liveLab td span",
+                      ),
+                    ).every((el) => el.scrollWidth <= el.clientWidth + 1),
+                ),
+                [language, name, width].join(" "),
+              );
+            }
+          }
+        }
+      }
+    }
+    await p.click("#language");
+    assert.equal(await p.inputValue("#liveCase"), "expiry");
+    assert.equal(await p.inputValue("#liveRun"), "repeat");
+    assert(await p.isChecked("#livePacking"));
+  }
+}
 async function run() {
   const server = http.createServer((req, res) => {
     const pathname = new URL(req.url, "http://localhost").pathname;
@@ -621,12 +835,13 @@ async function run() {
       await inputs(p, samples.demo);
       await checkRates(p);
       await checkRevisions(p);
+      await checkLive(p);
       assert.deepEqual(errors, []);
     }
     console.log(
       "Markup checked",
       layouts,
-      "layouts, 3 examples, both outcomes, 144 delivery scenarios, WooCommerce replay, local joins, price histories, 3 revision cohorts with and without enrollment, errors, delayed reads and download bytes.",
+      "layouts, 3 examples, both outcomes, 144 delivery scenarios, WooCommerce replay, local joins, price histories, 3 revision cohorts with and without enrollment, 36 restart cases with and without packing disclosure and 9 methods, errors, delayed reads and download bytes.",
     );
   } finally {
     await browser.close();

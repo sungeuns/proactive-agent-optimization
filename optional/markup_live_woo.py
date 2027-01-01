@@ -1,0 +1,123 @@
+"""Live one-item requests over stdin/stdout in a disposable no-network lab."""
+
+import json
+import secrets
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import redirect_stdout
+from unittest.mock import patch
+
+from tools.sale_times import require, unique
+
+from . import lead_woo as native
+from .markup_shipping_woo import paired
+
+ROLE = """if (in_array($role,['markup_live','lead_woo','counter_woo'],true))
+    require __DIR__.'/../markup_live.php';
+"""
+SKU = "LEAD-B"
+PID = 11
+MAX_COMMAND = 256
+
+
+def command(line):
+    require(0 < len(line) <= MAX_COMMAND and line.endswith(b"\n"))
+    data = json.loads(line.decode("utf-8"), object_pairs_hook=unique)
+    require(isinstance(data, dict) and "op" in data)
+    op = data["op"]
+    if op == "set":
+        require(set(data) == {"op", "unit", "shipping", "fee"})
+        require(all(type(data[k]) is int for k in ("unit", "shipping", "fee")))
+        require(1 <= data["unit"] < 100000)
+        require(data["shipping"] in (2500, 4000) and data["fee"] in (0, 2200))
+    elif op == "cart":
+        require(
+            set(data) == {"op", "n"} and type(data["n"]) is int and 1 <= data["n"] <= 12
+        )
+    else:
+        require(op in ("stop", "page") and len(data) == 1)
+    return data
+
+
+def page(ask, state):
+    rendered = ask("counter_woo", id=PID, state=state)
+    require(
+        rendered["theme"] == "ipsum" and rendered["template"] == "template-canvas.php"
+    )
+    require(rendered["summary_calls"] == 1 and rendered["sku"] == SKU)
+    require(len(rendered["html"].encode()) == rendered["bytes"])
+    unit, shipping, pages = paired(rendered["html"], SKU, state["shipping"])
+    require((unit, shipping) == (state["unit"], state["shipping"]))
+    return {"pages": pages, "unit": unit, "shipping": shipping}
+
+
+def cart(ask, state):
+    # One clean PHP process, one empty guest cart and three WP REST requests.
+    row = ask("lead_woo", op="cart", id=PID)
+    require(row["status"] == "added" and row["id"] == PID and row["sku"] == SKU)
+    require(row["currency"] == "KRW" and row["decimals"] == row["tax"] == 0)
+    data = {key: row[key] for key in ("sku", "unit", "shipping", "fee", "total")}
+    require(data == {"sku": SKU, **state, "total": sum(state.values())})
+    return data
+
+
+def label(versions, key, prefix):
+    if key not in versions:
+        value = prefix + secrets.token_hex(8)
+        require(value not in versions.values())
+        versions[key] = value
+    return versions[key]
+
+
+def serve(ask, source, output):
+    state = None
+    versions = {}
+    count = 0
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        while True:
+            data = command(source.readline(MAX_COMMAND + 1))
+            op = data["op"]
+            if op == "stop":
+                result = ask("markup_live", op="stop")
+                require(result == {"orders": 0, "cartCount": count})
+            elif op == "set":
+                state = ask("markup_live", **data)
+                require({"op": "set", **state} == data)
+                cost = state["shipping"]
+                labels = {
+                    "version": label(versions, cost, "v"),
+                    "allVersion": label(versions, (cost, state["fee"]), "a"),
+                }
+                result = {**state, **labels}
+            else:
+                require(state is not None)
+                if op == "page":
+                    result = page(ask, state) | labels
+                else:
+                    jobs = [pool.submit(cart, ask, state) for _ in range(data["n"])]
+                    result = {
+                        "first": count + 1,
+                        "carts": [job.result() for job in jobs],
+                    }
+                    count += len(jobs)
+            output.write(
+                json.dumps(result, ensure_ascii=False, separators=(",", ":")).encode()
+                + b"\n"
+            )
+            output.flush()
+            if op == "stop":
+                return
+
+
+def main():
+    with (
+        redirect_stdout(sys.stderr),
+        patch.object(native, "ROLE", ROLE + native.ROLE),
+        native.shop() as (ask, ids, _),
+    ):
+        require(ids[SKU] == PID)
+        serve(ask, sys.stdin.buffer, sys.__stdout__.buffer)
+
+
+if __name__ == "__main__":
+    main()

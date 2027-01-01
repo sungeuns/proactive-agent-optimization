@@ -68,6 +68,7 @@ class Publish(unittest.TestCase):
         for part in (
             "markup.js",
             "markup-rate.js",
+            "markup-live.js",
             "markup.css",
             "markup-trial.js",
             "downloads/offerwatch_compare.js",

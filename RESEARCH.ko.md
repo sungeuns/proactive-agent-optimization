@@ -2,6 +2,8 @@
 
 ## 첫 실험과 도입 안내
 
+- [매장 비용과 브라우저 재시작](research/markup-live.ko.md) · [포장비 공개 전후 화면](docs/markup.ko.html#liveLab) · [장바구니 확인 기회를 같게 맞춘 비교](results/markup-live-budget.json) · [실험 설계](docs/designs/markup-live.md)
+
 - [배송료 변경 표시의 효과와 지연](research/markup-versions.ko.md) · [등록 비용을 포함하면 어떻게 달라질까](docs/markup.ko.html#revisionStudy) · [내 기기에서 14개 규칙 비교](docs/markup.ko.html#rateLab) · [아마존 가격 이력](research/markup-market.ko.md) · [브라질 결제 대조 주문](research/markup-paid.ko.md)
 
 - [단가는 그대로이고 배송비만 내렸을 때](research/markup-shipping.ko.md) · [WooCommerce 실험 화면](docs/markup.ko.html#shipping) · [오프라인 가격 이력 도구](docs/downloads/offerwatch_rate.py?raw=1)

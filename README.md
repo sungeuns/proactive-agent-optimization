@@ -23,6 +23,8 @@ Open [the offline replay](docs/lantern-latch.ko.html) in a browser and select **
 
 ## When did alerts improve?
 
+**Can the agent still catch a discount after restarting?** In isolated WooCommerce trials, both pages that quoted shipping showed 8 of 12 alerts on time. Listing the packing fee too raised that to 12 with the same number of cart checks. Each trial repeated six cases twice. [Compare both trials](docs/markup.ko.html?lang=en#liveLab) · [Evidence and limitations](research/markup-live.ko.md)
+
 **Does adding JSON-LD alone help?** In eight pairs of generated pages with a simulated inbox, a reader that relied on CSS went from 2 to 4 timely alerts when it could fall back to JSON-LD. Expired alerts also rose from 2 to 4. A reader using visible price labels got 4 timely alerts either way. [Compare the readers and test delivery delays](docs/markup.ko.html?lang=en) · [Use your own CSV files](pilot/markup.ko.md) · [Offline checker](docs/downloads/offerwatch_compare.js?raw=1)
 
 [Three-second A/B results](research/markup-trial.ko.md) · [Delivery delays and device clocks](research/markup-delivery.ko.md)
