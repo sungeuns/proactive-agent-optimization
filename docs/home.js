@@ -16,11 +16,10 @@
     e.textContent,
     e.dataset.en,
   ]);
-  const input = new URLSearchParams(location.search).get("lang");
-  let en = input === "en",
+  const params = new URLSearchParams(location.search);
+  let en = params.get("lang") === "en",
     topic = "flash",
-    frame = null,
-    reset = null;
+    frame = null;
   const t = (ko, english) => (en ? english : ko);
   const cases = {
     scheduled: [100000, 818, 2797],
@@ -299,7 +298,89 @@
   }
   $("lead").oninput = model;
 
-  let choice = "eligible";
+  const selectedButton = (key, initial) =>
+    [...document.querySelectorAll("[data-" + key + "]")].find(
+      (b) => b.dataset[key] === params.get(key),
+    )?.dataset[key] ?? initial;
+  let choice = selectedButton("case", "eligible");
+  let runtime = selectedButton("runtime", "python");
+  let step = selectedButton("step", "packet");
+  function remember() {
+    if (!/^https?:$/.test(location.protocol)) return;
+    const url = new URL(location.href);
+    url.searchParams.set("lang", en ? "en" : "ko");
+    for (const [name, value, initial] of [
+      ["case", choice, "eligible"],
+      ["step", step, "packet"],
+      ["runtime", runtime, "python"],
+    ]) {
+      if (value === initial) url.searchParams.delete(name);
+      else url.searchParams.set(name, value);
+    }
+    history.replaceState(null, "", url);
+  }
+  function quickstart() {
+    const python = runtime === "python";
+    const full = step === "packet";
+    const file = (full ? "example" : step) + ".json";
+    const cli = python ? "python3 -B -S offerwatch.py" : "node offerwatch.js";
+    const method = full ? "check" : "validate";
+    const args = full ? "raw" : 'raw, "' + step + '"';
+    const { packet } = window.OfferWatchCases.find(
+      (row) => row.id === "eligible",
+    );
+    const result = full
+      ? window.OfferWatch.check(JSON.stringify(packet))
+      : window.OfferWatch.validate(JSON.stringify(packet[step]), step);
+    for (const b of document.querySelectorAll("[data-runtime]"))
+      b.setAttribute("aria-pressed", String(b.dataset.runtime === runtime));
+    for (const b of document.querySelectorAll("[data-step]"))
+      b.setAttribute("aria-pressed", String(b.dataset.step === step));
+    $("quickCommand").textContent =
+      cli + (full ? "" : " --" + step) + " < " + file;
+    $("quickOutput").textContent = JSON.stringify(result);
+    $("quickWhy").textContent = {
+      hint: t(
+        "신호에는 상품과 변경 번호를 넣고 가격과 예산은 뺍니다. valid는 형식이 맞다는 뜻입니다. 실제 수신 시 출처와 전송 시각도 검증하세요.",
+        "The hint identifies the item and revision. Leave out prices and budgets. Valid means the shape passes. Verify the sender and timestamp on receipt.",
+      ),
+      quote: t(
+        "총액은 배송비와 필수 비용을 포함한 원화 금액입니다. valid는 형식만 확인합니다. 상품, 변경 번호와 만료 시각도 대조하세요.",
+        "The KRW total includes shipping and mandatory fees. Valid covers the format only. Check the item, revision and expiry before using the price.",
+      ),
+      packet: t(
+        "총액이 한도 70만 원과 같아 알림 후보입니다. 이 예제는 인증을 가정합니다. watch와 now가 담긴 전체 파일은 매장에 보내지 마세요.",
+        "The total matches the ₩700,000 budget, so the alert qualifies for a final check. This example assumes authentication. Keep the full file with watch and now private.",
+      ),
+    }[step];
+    $("quickInput").href = "spec/0.2/" + file;
+    $("quickInput").textContent = file + t(" 열기 ↗", " ↗");
+    $("quickFilename").textContent = python ? "demo.py" : "demo.cjs";
+    $("quickSource").textContent = python
+      ? `import json
+from pathlib import Path
+from offerwatch import ${method}
+
+raw = Path("${file}").read_bytes()
+result = ${method}(${args})
+print(json.dumps(result))`
+      : `const { readFileSync } = require("node:fs")
+const { ${method} } = require("./offerwatch.js")
+
+const decoder = new TextDecoder("utf-8", {
+  fatal: true, ignoreBOM: true
+})
+const raw = decoder.decode(readFileSync("${file}"))
+const result = ${method}(${args})
+console.log(JSON.stringify(result))`;
+  }
+  for (const b of document.querySelectorAll("[data-step], [data-runtime]"))
+    b.onclick = () => {
+      if (b.dataset.step) step = b.dataset.step;
+      if (b.dataset.runtime) runtime = b.dataset.runtime;
+      quickstart();
+      remember();
+    };
   function preview() {
     const row = window.OfferWatchCases.find((item) => item.id === choice);
     const { hint, quote, watch } = row.packet;
@@ -318,6 +399,24 @@
     };
     $("sampleVerdict").textContent = descriptions[result.decision];
     $("sampleResult").dataset.outcome = result.decision;
+    $("sampleWhy").textContent = {
+      eligible: t(
+        "한도와 같아도 후보입니다. 실제 알림은 보내지 않습니다.",
+        "Exactly on budget. This demo sends no alerts.",
+      ),
+      "over-budget": t(
+        "총액이 한도를 1원 넘어서 알리지 않습니다.",
+        "The total is ₩1 over budget. No alert.",
+      ),
+      behind: t(
+        "조회한 버전이 변경 신호보다 오래돼 다시 확인합니다.",
+        "The quote is older than the hint. Retry before deciding.",
+      ),
+      revoked: t(
+        "가격이 맞아도 사용자가 동의를 철회하면 중단합니다.",
+        "Permission was revoked. Stop even if the price qualifies.",
+      ),
+    }[choice];
     for (const b of document.querySelectorAll("[data-case]"))
       b.setAttribute("aria-pressed", String(b.dataset.case === choice));
     for (const link of document.querySelectorAll("[data-guide]")) {
@@ -325,7 +424,11 @@
       link.href =
         "spec/0.2/index.html?lang=" +
         (en ? "en" : "ko") +
-        (link.id === "sampleResult" ? "&case=" + choice : "") +
+        (link.id === "sampleResult"
+          ? "&case=" + choice
+          : link.id === "tryLimit"
+            ? "&case=over-budget"
+            : "") +
         (tag ? "#" + tag : "");
     }
   }
@@ -333,6 +436,7 @@
     b.onclick = () => {
       choice = b.dataset.case;
       preview();
+      remember();
     };
   function language() {
     model();
@@ -356,12 +460,14 @@
     $("language").lang = en ? "ko" : "en";
     $("language").setAttribute("aria-label", en ? "한국어" : "English");
     preview();
+    quickstart();
     showRest();
     chart();
   }
   $("language").onclick = () => {
     en = !en;
     language();
+    remember();
   };
   $("scenario").onchange = showRest;
   $("play").onclick = start;
@@ -370,22 +476,29 @@
       topic = key;
       chart();
     };
-  $("copy").onclick = async () => {
-    clearTimeout(reset);
-    try {
-      await navigator.clipboard.writeText($("command").textContent);
-      $("copy").textContent = t("복사됨", "Copied");
-    } catch {
-      const range = document.createRange();
-      range.selectNodeContents($("command"));
-      const sel = window.getSelection();
-      sel.removeAllRanges();
-      sel.addRange(range);
-      $("copy").textContent = t("선택됨", "Selected");
-    }
-    reset = setTimeout(() => {
-      $("copy").textContent = t("복사", "Copy");
-    }, 2000);
-  };
+  function enableCopy(button, source) {
+    const ko = button.textContent.trim();
+    let timer;
+    button.onclick = async () => {
+      clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(source.textContent);
+        button.textContent = t("복사됨", "Copied");
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(source);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        button.textContent = t("선택됨", "Selected");
+      }
+      timer = setTimeout(() => {
+        button.textContent = t(ko, button.dataset.en);
+      }, 2000);
+    };
+  }
+  enableCopy($("copy"), $("command"));
+  for (const b of document.querySelectorAll("[data-clip]"))
+    enableCopy(b, $(b.dataset.clip));
   language();
 })();

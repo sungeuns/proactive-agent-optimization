@@ -12,9 +12,10 @@ ROOT = Path(__file__).resolve().parent
 PYTHON = (sys.executable, "-B")
 
 CHECKS = (
+    # Keep stdlib discovery first. All subsequent checks run repository code.
+    (*PYTHON, "-m", "unittest", "discover", "-s", "tests"),
     (*PYTHON, "-m", "tools.offerwatch_profile"),
     ("node", "tests/offerwatch-packet.cjs"),
-    (*PYTHON, "-m", "unittest", "discover", "-s", "tests"),
     (*PYTHON, "-m", "optional.lantern_latch_pulse_continuous_trial"),
     (*PYTHON, "-m", "optional.lantern_latch_pulse_continuous_field"),
     (*PYTHON, "-m", "optional.lantern_latch_pulse_wake_trial"),

@@ -48,22 +48,39 @@ class LatchEntry(unittest.TestCase):
                 profile = site + "spec/0.2/?lang=" + lang
                 guides = {
                     site + ("?lang=en" if lang == "en" else ""),
+                    site + "?lang=" + lang + "#quickstart",
                     site + "downloads/OfferWatch-0.2.0.zip",
-                    *(profile + "#" + section for section in ("merchant", "agent", "check", "contract")),
+                    *(
+                        profile + "#" + section
+                        for section in ("merchant", "agent", "check", "contract", "loopback")
+                    ),
                 }
                 self.assertFalse(guides.difference(links[:11]))
                 offline = [link for link in links if link not in guides]
                 self.assertFalse(first_steps.difference(offline[:10]))
                 self.assertLessEqual(len(body.splitlines()), 65)
-                before_demo = body.partition(b"```sh")[0]
-                self.assertIn(b"Linux", before_demo)
-                self.assertIn(b"Python 3.11", before_demo)
-                commands = re.findall(r"```sh\n(.*?)\n```", body.decode(), re.DOTALL)
-                self.assertEqual(commands[0], "python3 -I -B OfferWatch-Latch.zip demo")
+                intro, _, exercises = body.decode().partition("<details>")
+                commands = re.compile(r"```sh\n(.*?)\n```", re.DOTALL)
+                self.assertEqual(commands.findall(intro), [
+                    "python3 -B -S offerwatch.py < example.json",
+                    "node offerwatch.js < example.json",
+                ])
+                for item in (
+                    "cd docs/spec/0.2", "cd OfferWatch-0.2.0", "Python 3.12", "Node.js 20",
+                    "offer.changed", "GET /offers/{sku}", "quote.total", "700001",
+                    '{"decision":"candidate","reason":"eligible"}',
+                    '{"decision":"silent","reason":"over-budget"}',
+                ):
+                    self.assertIn(item, intro)
+                before_demo = exercises.partition("```sh")[0]
+                self.assertIn("Linux", before_demo)
+                self.assertIn("Python 3.11", before_demo)
+                demos = commands.findall(exercises)
+                self.assertEqual(demos[0], "python3 -I -B OfferWatch-Latch.zip demo")
                 self.assertIn(
                     "python3 -B -m optional.lantern_latch_kit --write\n"
                     "python3 -I -B artifacts/OfferWatch-Latch.zip demo",
-                    commands,
+                    demos,
                 )
 
     def test_navigation_against_original_pages(self):

@@ -10,7 +10,20 @@
     />
     <meta
       name="description"
-      content="OfferWatch 0.2 상호운용 규격 초안. 커머스와 개인 AI 비서를 위한 가격 변경 신호, 총액 조회, 로컬 호환성 검사와 개발 키트입니다."
+      content="OfferWatch 0.2는 매장이 상품 변경을 알리고 AI 에이전트가 배송 포함 가격을 확인하는 공개 규격 초안입니다. Python 또는 Node.js로 가격 알림을 시험해 보세요."
+    />
+    <meta
+      property="og:title"
+      content="OfferWatch · Price alerts for AI agents"
+    />
+    <meta
+      property="og:description"
+      content="Explore a change webhook, a delivered price and a private agent decision. Run the examples in Python or Node.js."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://sungeuns.github.io/proactive-agent-optimization/"
     />
     <meta name="theme-color" content="#fafaf7" />
     <title>OfferWatch — Commerce alerts for personal AI agents</title>
@@ -22,13 +35,16 @@
     <script defer src="home.js"></script>
   </head>
   <body id="home">
-    <a class="skip" href="#demo" data-en="Skip to replay">재생으로 이동</a>
+    <a class="skip" href="#quickstart" data-en="Skip to quickstart"
+      >빠른 시작으로 이동</a
+    >
     <header>
       <div class="wrap bar">
         <a href="#home" class="brand"
           ><img src="pulse.svg" alt="" width="36" height="36" />OfferWatch</a
         >
         <nav aria-label="Main">
+          <a href="#quickstart" data-en="Quickstart">빠른 시작</a>
           <a
             data-guide="contract"
             href="spec/0.2/index.html#contract"
@@ -90,10 +106,10 @@
             </h1>
             <p
               class="lede"
-              data-en="Send a change once. The agent checks the current price, including delivery, against a budget that stays on the device."
+              data-en="Skip repeated price checks. When a shop sends a change webhook, the agent reads the current total with shipping and checks it against a private budget."
             >
-              매장은 상품의 변경 사실만 보냅니다. AI 비서는 배송비를 포함한 최신
-              가격을 다시 읽고, 기기에 저장된 예산과 대조합니다.
+              가격을 주기적으로 조회할 필요 없이, 매장이 변경을 웹훅으로 알리면
+              AI 비서가 배송 포함 총액을 조회해 기기에 저장된 예산과 비교합니다.
             </p>
             <div class="actions">
               <a
@@ -123,6 +139,13 @@
                 data-en="Price drop"
               >
                 가격 인하
+              </button>
+              <button
+                data-case="over-budget"
+                aria-pressed="false"
+                data-en="₩1 over"
+              >
+                1원 초과
               </button>
               <button
                 data-case="behind"
@@ -180,20 +203,13 @@
               ><b id="sampleVerdict"></b
               ><span data-en="Inspect JSON →">JSON 검사하기 →</span></a
             >
-            <p data-en="Local example · No notifications are sent.">
-              기기에서 실행하는 예제입니다. 알림은 발송되지 않습니다.
-            </p>
+            <p id="sampleWhy" aria-live="polite"></p>
           </div>
         </div>
       </section>
       <div class="resources">
         <div class="wrap resource-links">
-          <a
-            href="spec/0.2/index.html#contract"
-            data-guide="contract"
-            data-en="Read the profile →"
-            >규격 읽기 →</a
-          >
+          <a href="#quickstart" data-en="Run locally ↓">로컬에서 실행 ↓</a>
           <a href="spec/0.2/openapi.json">OpenAPI 3.1</a>
           <a href="spec/0.2/hint.schema.json">Hint Schema</a>
           <a href="spec/0.2/quote.schema.json">Quote Schema</a>
@@ -211,6 +227,168 @@
           >
         </div>
       </div>
+      <section id="quickstart" aria-labelledby="quickTitle">
+        <div class="wrap quick-grid">
+          <div>
+            <div class="eyebrow"><i></i>Quickstart · 0.2.0</div>
+            <h2 id="quickTitle" data-en="Run your first price check">
+              가격 알림 예제 실행하기
+            </h2>
+            <p class="quick-intro">
+              <a
+                href="downloads/OfferWatch-0.2.0.zip"
+                download
+                data-en="Download the kit"
+                >개발 키트를 내려받아</a
+              >
+              <span
+                data-en="and open a terminal in the extracted OfferWatch-0.2.0 folder. From a checkout, use docs/spec/0.2 instead. Pick either runtime. No packages or API keys needed."
+                >압축을 푼 뒤 OfferWatch-0.2.0 폴더에서 터미널을 여세요.
+                저장소를 복제했다면 docs/spec/0.2에서 시작하세요. Python 또는
+                Node.js 하나면 됩니다. 패키지나 API 키는 필요 없습니다.</span
+              >
+            </p>
+            <div class="quick-steps" role="group" aria-labelledby="quickTitle">
+              <button data-step="hint" aria-pressed="false">
+                <b>01</b
+                ><span
+                  ><strong data-en="Shop sends a change"
+                    >매장이 변경을 알립니다</strong
+                  ><small data-en="Webhook · offer.changed"
+                    >웹훅 · offer.changed</small
+                  ></span
+                ><code>hint.json</code>
+              </button>
+              <button data-step="quote" aria-pressed="false">
+                <b>02</b
+                ><span
+                  ><strong data-en="Agent reads the total"
+                    >비서가 총액을 조회합니다</strong
+                  ><small>GET /offers/Q</small></span
+                ><code>quote.json</code>
+              </button>
+              <button data-step="packet" aria-pressed="true">
+                <b>03</b
+                ><span
+                  ><strong data-en="Agent checks the watch"
+                    >비서가 알림을 판단합니다</strong
+                  ><small data-en="Local only · watch + now"
+                    >기기 내부 · watch + now</small
+                  ></span
+                ><code>example.json</code>
+              </button>
+            </div>
+          </div>
+          <div class="quick-console">
+            <div class="quick-top" role="group" aria-label="Runtime">
+              <button data-runtime="python" aria-pressed="true">
+                Python 3.12+
+              </button>
+              <button data-runtime="node" aria-pressed="false">
+                Node.js 20+
+              </button>
+            </div>
+            <div class="quick-main">
+              <div class="quick-label">
+                <span>Terminal · macOS / Linux</span>
+                <button data-clip="quickCommand" data-en="Copy command">
+                  명령 복사
+                </button>
+              </div>
+              <pre id="quickCommand">
+python3 -B -S offerwatch.py &lt; example.json</pre>
+              <div aria-live="polite" aria-atomic="true">
+                <div class="quick-label">
+                  <span data-en="Expected output">예상 출력</span>
+                </div>
+                <pre id="quickOutput"></pre>
+                <p id="quickWhy"></p>
+              </div>
+              <details class="quick-source">
+                <summary data-en="Use it in your code">
+                  코드에서 직접 호출하기
+                </summary>
+                <div class="quick-label">
+                  <span id="quickFilename"></span
+                  ><button data-clip="quickSource" data-en="Copy code">
+                    코드 복사
+                  </button>
+                </div>
+                <pre id="quickSource"></pre>
+              </details>
+            </div>
+            <div class="quick-next">
+              <a id="quickInput" href="spec/0.2/example.json"></a>
+              <a
+                data-guide="check"
+                id="tryLimit"
+                href="spec/0.2/index.html?case=over-budget#check"
+                data-en="Try ₩1 over budget →"
+                >1원 초과 예제 열기 →</a
+              >
+            </div>
+          </div>
+          <details class="quick-live">
+            <summary data-en="How do I connect a live store?">
+              실제 매장에서는 웹훅을 어디로 보내나요?
+            </summary>
+            <div>
+              <section>
+                <h3 data-en="Agree on the endpoints">서로 주소 등록하기</h3>
+                <p
+                  data-en="The agent team runs the webhook receiver. The shop provides the price API. Agree on the variant, delivery context and authentication for each subscription. These static pages only run examples."
+                >
+                  에이전트 팀은 웹훅 수신 주소를, 매장은 가격 조회 API를
+                  제공합니다. 상품 옵션과 배송 조건, 구독별 인증 방법을 미리
+                  합의합니다. 이 페이지는 예제 실행용이며 웹훅을 받지 않습니다.
+                </p>
+              </section>
+              <section>
+                <h3 data-en="Start with consent">사용자가 승인하면 시작하기</h3>
+                <p
+                  data-en="Record permission and expiry locally. Verify both endpoints and read a baseline price before activation. Authenticate each hint, reject duplicates and check consent before reading the shop’s latest price."
+                >
+                  동의와 기한을 로컬에 기록합니다. 양쪽 주소와 기준 가격을
+                  확인한 뒤 구독을 활성화합니다. 신호가 오면 출처, 중복 여부,
+                  동의를 확인하고 매장에 최신 가격을 요청합니다.
+                </p>
+              </section>
+              <section>
+                <h3 data-en="Recover missed updates">끊긴 연결 복구하기</h3>
+                <p
+                  data-en="Remember the highest authenticated revision across restarts. After a gap, re-read or replay missing changes. Retry stale quotes within limits. Recheck permission and expiry before committing a one-time alert."
+                >
+                  확인한 가장 높은 변경 번호를 재시작 후에도 유지합니다. 연결이
+                  끊겼다면 현재 가격을 조회하거나 누락된 변경을 다시 받습니다.
+                  이전 가격은 정해진 한도 내에서 재조회하고, 알림 확정 전에
+                  동의와 기한을 다시 확인합니다.
+                </p>
+              </section>
+            </div>
+          </details>
+          <div class="quick-more">
+            <span data-en="Next steps">다음 단계</span>
+            <a
+              data-guide="loopback"
+              href="spec/0.2/index.html#loopback"
+              data-en="Test a signed webhook →"
+              >서명된 웹훅 실습 →</a
+            >
+            <a
+              data-guide="terminal"
+              href="spec/0.2/index.html#terminal"
+              data-en="Compare your implementation →"
+              >내 구현을 예제 30개와 비교 →</a
+            >
+            <a
+              data-guide="contract"
+              href="spec/0.2/index.html#contract"
+              data-en="Read the specification →"
+              >규격 읽기 →</a
+            >
+          </div>
+        </div>
+      </section>
       <div class="wrap hero" id="demo">
         <div class="copy">
           <div class="eyebrow"><i></i>WooCommerce · 03 s</div>

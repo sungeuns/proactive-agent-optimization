@@ -1,6 +1,7 @@
 "use strict";
 // Render the committed Pages tree under its project prefix, entirely offline.
 const assert = require("node:assert/strict");
+const { execFileSync } = require("node:child_process");
 const { readFileSync, statSync } = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
@@ -74,7 +75,7 @@ async function home(page, lang) {
   }
   for (const width of widths) {
     await layout(page, width, lang);
-    for (const id of ["eligible", "behind", "revoked"]) {
+    for (const id of ["eligible", "over-budget", "behind", "revoked"]) {
       const button = page.locator('[data-case="' + id + '"]');
       await button.press("Enter");
       assert.equal(
@@ -111,6 +112,109 @@ async function home(page, lang) {
     base + profile + "?lang=" + lang + "&case=revoked#check",
   );
   await selected(page, example("revoked"));
+}
+
+async function quickstart(page, lang) {
+  const cwd = path.join(docs, "spec/0.2");
+  await page.goto(base + "?lang=" + lang + "#quickstart");
+  await page.locator(".quick-live summary").press("Enter");
+  assert.equal(await page.locator(".quick-live h3:visible").count(), 3);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        async writeText(value) {
+          window.lastCopy = value;
+        },
+      },
+    });
+  });
+  assert.equal(
+    await page.getAttribute('[data-step="packet"]', "aria-pressed"),
+    "true",
+  );
+  await page.locator(".quick-source summary").press("Enter");
+  for (const runtime of ["python", "node"]) {
+    const py = runtime === "python";
+    await page.locator('[data-runtime="' + runtime + '"]').press("Enter");
+    for (const step of ["packet", "hint", "quote"]) {
+      await page.locator('[data-step="' + step + '"]').press("Enter");
+      const full = step === "packet";
+      const file = (full ? "example" : step) + ".json";
+      const command = py
+        ? ["python3", "-B", "-S", "offerwatch.py"]
+        : ["node", "offerwatch.js"];
+      if (!full) command.push("--" + step);
+      const expected = full
+        ? example("eligible").expected
+        : { decision: "valid", reason: step };
+      assert.equal(
+        await page.getAttribute("#quickInput", "href"),
+        "spec/0.2/" + file,
+      );
+      assert.equal(
+        await page.textContent("#quickCommand"),
+        command.join(" ") + " < " + file,
+      );
+      assert.deepEqual(
+        JSON.parse(await page.textContent("#quickOutput")),
+        expected,
+      );
+      for (const id of ["quickCommand", "quickSource"]) {
+        await page.locator('[data-clip="' + id + '"]').press("Enter");
+        assert.equal(
+          await page.evaluate(() => window.lastCopy),
+          await page.textContent("#" + id),
+        );
+      }
+      // Only the offline checkout is loaded by this test. Never invoke a shell.
+      const output = execFileSync(command[0], command.slice(1), {
+        cwd,
+        input: readFileSync(path.join(cwd, file)),
+      });
+      assert.deepEqual(JSON.parse(output), expected);
+      const code = await page.textContent("#quickSource");
+      const embedded = execFileSync(
+        command[0],
+        py ? ["-B", "-S", "-c", code] : ["--input-type=commonjs", "-e", code],
+        { cwd },
+      );
+      assert.deepEqual(JSON.parse(embedded), expected);
+      await layout(page, step === "hint" ? 320 : 940, lang);
+    }
+  }
+  await page.locator('[data-case="over-budget"]').press("Enter");
+  const other = lang === "ko" ? "en" : "ko";
+  await page.locator("#language").press("Enter");
+  await page.reload();
+  assert.equal(new URL(page.url()).hash, "#quickstart");
+  assert.equal(await page.getAttribute("html", "lang"), other);
+  for (const [key, value] of [
+    ["case", "over-budget"],
+    ["runtime", "node"],
+    ["step", "quote"],
+  ]) {
+    assert.equal(
+      await page.getAttribute(
+        "[data-" + key + "][aria-pressed=true]",
+        "data-" + key,
+      ),
+      value,
+    );
+  }
+  await page.locator("#tryLimit").click();
+  await page.waitForURL(
+    base + profile + "?lang=" + other + "&case=over-budget#check",
+  );
+  await selected(page, example("over-budget"));
+  await page.goto(base + "?step=other&runtime=other&case=other#quickstart");
+  assert.equal(
+    await page.textContent("#quickCommand"),
+    "python3 -B -S offerwatch.py < example.json",
+  );
+  assert.equal(
+    await page.getAttribute("#sampleResult", "data-outcome"),
+    "candidate",
+  );
 }
 
 async function guide(page, lang) {
@@ -249,12 +353,13 @@ async function main() {
     for (const lang of ["ko", "en"]) {
       await home(page, lang);
       await guide(page, lang);
+      await quickstart(page, lang);
     }
     await page.goto(local + profile + "?lang=en&case=behind#check");
     await selected(page, example("behind"));
     assert.deepEqual(errors, []);
     console.log(
-      "OfferWatch profile: both locales at five widths, home links, 300 case views, keyboard, edits, resets, local suite and offline guide passed.",
+      "OfferWatch profile: both locales, 300 case views, command and library examples, deep links, keyboard, edits, resets, local suite and offline guide passed.",
     );
   } finally {
     await browser.close();

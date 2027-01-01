@@ -88,7 +88,8 @@ async function main() {
       if (locale === "en") await page.click("#language");
       assert.equal(await page.locator("html").getAttribute("lang"), locale);
       for (const width of [
-        320, 360, 390, 412, 520, 768, 840, 854, 975, 1024, 1280, 1440,
+        320, 360, 390, 412, 520, 768, 840, 854, 900, 901, 940, 975, 1024, 1071,
+        1261, 1280, 1440,
       ]) {
         await page.setViewportSize({ width, height: 850 });
         const overflow = await page.evaluate(
@@ -98,6 +99,28 @@ async function main() {
           overflow <= 0,
           locale + " width " + width + " overflow " + overflow,
         );
+        const wrapped = await page
+          .locator(".bar a:visible, .bar button:visible")
+          .evaluateAll((nodes) =>
+            nodes
+              .filter((n) => {
+                const line = parseFloat(getComputedStyle(n).lineHeight);
+                const range = document.createRange();
+                range.selectNodeContents(n);
+                return (
+                  n.scrollWidth > n.clientWidth + 1 ||
+                  (Number.isFinite(line) &&
+                    range.getBoundingClientRect().height > line * 1.6)
+                );
+              })
+              .map((n) => n.innerText),
+          );
+        assert.deepEqual(
+          wrapped,
+          [],
+          locale + " header at " + width + "px " + wrapped,
+        );
+        assert.ok(await page.locator('nav [href="#quickstart"]').isVisible());
         assert.ok(
           await page
             .locator(".product")
@@ -241,7 +264,8 @@ async function main() {
         document.getElementById("copy").innerText,
       ),
     );
-    for (const link of await page.locator("a[download]").all()) {
+    const downloads = await page.locator("a[download]").all();
+    for (const link of downloads) {
       const rel = await link.getAttribute("href");
       const [dl] = await Promise.all([
         page.waitForEvent("download"),
@@ -260,7 +284,7 @@ async function main() {
     assert.equal(await page.locator("#bars meter").count(), 4);
     assert.deepEqual(errors, []);
     console.log(
-      "OfferWatch home passed · 24 layouts, 6 cases, 6 studies, playback, estimator, legacy route, 3 downloads, file and project paths.",
+      `OfferWatch home passed · 34 layouts, 6 cases, 6 studies, playback, estimator, legacy route, ${downloads.length} downloads, file and project paths.`,
     );
   } finally {
     server.close();

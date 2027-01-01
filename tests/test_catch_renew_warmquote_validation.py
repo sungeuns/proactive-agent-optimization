@@ -4,13 +4,13 @@ import unittest
 
 import verify
 
+DISCOVERY = (*verify.PYTHON, "-m", "unittest", "discover", "-s", "tests")
+
 
 class VerificationTests(unittest.TestCase):
     def test_full_checklist_can_be_loaded(self):
         checks = verify.CHECKS
-        self.assertEqual(
-            checks[0], (*verify.PYTHON, "-m", "unittest", "discover", "-s", "tests")
-        )
+        self.assertEqual(checks[0], DISCOVERY)
         self.assertEqual(len(checks), len(set(checks)))
         # Exercise both sides of the earlier truncation and each kind of
         # command in the affected block. Allow new commands and reordering.
@@ -27,6 +27,8 @@ class VerificationTests(unittest.TestCase):
         ):
             self.assertIn((*verify.PYTHON, "-m", "optional." + name), checks)
         for command in (
+            (*verify.PYTHON, "-m", "tools.offerwatch_profile"),
+            ("node", "tests/offerwatch-packet.cjs"),
             ("node", "tests/renew-warmquote-browser.cjs", "--data-only"),
             ("node", "tests/renew-command-agent.cjs"),
             ("node", "tests/catch-sync.test.cjs"),
@@ -38,7 +40,9 @@ class VerificationTests(unittest.TestCase):
             self.assertIn(command, checks)
 
     def test_entry_points_exist(self):
-        for command in (*verify.CHECKS[1:], *verify.GENERATORS):
+        for command in (*verify.CHECKS, *verify.GENERATORS):
+            if command == DISCOVERY:
+                continue
             with self.subTest(command=command):
                 if command[:2] == verify.PYTHON and command[2] == "-m":
                     files = [command[3].replace(".", "/") + ".py"]
